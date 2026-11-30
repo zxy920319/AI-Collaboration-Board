@@ -1,0 +1,57 @@
+{
+  "data": {
+    "snapshot_id": "22222222-2222-4222-8222-222222222222",
+    "snapshot_sha256": "ae1f41da643a269ca66921705e40e0be87114989a2cd48bb48eb9f5d04103895",
+    "content": {
+      "ticket": {
+        "id": "33333333-3333-4333-8333-333333333333",
+        "key": "RP4-021",
+        "task_version": 3,
+        "assignment_epoch": 2,
+        "type": "code",
+        "definition": {
+          "description": "示例去重任务",
+          "scope": [
+            "采集处理"
+          ],
+          "out_of_scope": [
+            "部署"
+          ],
+          "acceptance": [
+            {
+              "id": "AC-01",
+              "text": "重复输入不重复落库",
+              "required": true
+            }
+          ],
+          "spec_ids": [],
+          "depends_on_ids": [],
+          "resource_scopes": [
+            "repo:primary/src/collector/**"
+          ]
+        }
+      },
+      "instruction": {
+        "revision": 1,
+        "body": "仅执行用户明确指派的任务。\n",
+        "sha256": "ddf3eb7823593b9bf3c444690be3ecfd3f284f48e1523fdc8a7b488a43bf0455"
+      },
+      "specs": [],
+      "dependencies": [],
+      "repository": {
+        "id": "55555555-5555-4555-8555-555555555555",
+        "canonical_url": "https://example.invalid/owner/project.git",
+        "integration_branch": "main",
+        "configuration_revision": 1
+      }
+    },
+    "ticket": {
+      "id": "33333333-3333-4333-8333-333333333333",
+      "etag": "\"ticket-33333333-3333-4333-8333-333333333333-v12\""
+    },
+    "created_at": "2026-11-29T17:00:00Z"
+  },
+  "meta": {
+    "request_id": "req-example"
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "description": "Local board status verification: lifecycle IDs only; no chat text or network.",
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"D:\\Personal Projects\\AI-Collaboration-Board\\experiments\\codex-session-status\\capture_event.py\"",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"D:\\Personal Projects\\AI-Collaboration-Board\\experiments\\codex-session-status\\capture_event.py\"",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "Interrupt": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"D:\\Personal Projects\\AI-Collaboration-Board\\experiments\\codex-session-status\\capture_event.py\"",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"D:\\Personal Projects\\AI-Collaboration-Board\\experiments\\codex-session-status\\capture_event.py\"",
+            "timeout": 3
+          }
+        ]
+      }
+    ]
+  }
+}

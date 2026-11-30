@@ -1,0 +1,11 @@
+{
+  "name": "@collaboration/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite ../../prototypes/collaboration-hifi --host 127.0.0.1 --port 4173 --strictPort",
+    "build": "node scripts/build.mjs"
+  },
+  "devDependencies": { "vite": "8.4.0" }
+}

@@ -1,0 +1,19 @@
+{
+  "name": "ai-collaboration-board",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "workspaces": ["apps/*", "packages/*"],
+  "engines": { "node": "^24.0.0 || ^26.0.0" },
+  "scripts": {
+    "dev": "npm run dev -w @collaboration/web",
+    "dev:api": "npm run dev -w @collaboration/api",
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "tsc --noEmit -p apps/api/tsconfig.json && tsc --noEmit -p packages/contracts/tsconfig.json",
+    "test": "npm run test -w @collaboration/api",
+    "docs:build": "python AI-Collaboration-Board-Docs/tools/build_docs.py",
+    "docs:check": "python AI-Collaboration-Board-Docs/tools/build_docs.py --check && python AI-Collaboration-Board-Docs/tools/validate_docs.py",
+    "check": "npm run typecheck && npm test && npm run build && npm run docs:check"
+  },
+  "devDependencies": { "typescript": "7.0.2", "@types/node": "^24.0.0" }
+}

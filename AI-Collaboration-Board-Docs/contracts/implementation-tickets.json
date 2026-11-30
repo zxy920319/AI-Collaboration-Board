@@ -1,0 +1,455 @@
+{
+  "schema_version": 1,
+  "tickets": [
+    {
+      "id": "DEV-01",
+      "title": "应用骨架、空间owner登录及项目入口",
+      "state": "draft",
+      "depends_on": [
+        "DEV-20"
+      ],
+      "requirements": [
+        "FR-001",
+        "FR-060"
+      ],
+      "acceptance_tests": [
+        "AT-001",
+        "AT-002"
+      ],
+      "file": "docs/tickets/dev-01.md"
+    },
+    {
+      "id": "DEV-02",
+      "title": "项目树、移动、归档和聚合",
+      "state": "draft",
+      "depends_on": [
+        "DEV-01"
+      ],
+      "requirements": [
+        "FR-002",
+        "FR-003",
+        "FR-004",
+        "FR-005",
+        "FR-055"
+      ],
+      "acceptance_tests": [
+        "AT-003",
+        "AT-004",
+        "AT-005"
+      ],
+      "file": "docs/tickets/dev-02.md"
+    },
+    {
+      "id": "DEV-03",
+      "title": "Ticket定义、编号、准备、依赖与版本",
+      "state": "draft",
+      "depends_on": [
+        "DEV-02"
+      ],
+      "requirements": [
+        "FR-020",
+        "FR-021",
+        "FR-022",
+        "FR-023",
+        "FR-025",
+        "FR-026"
+      ],
+      "acceptance_tests": [
+        "AT-007",
+        "AT-008",
+        "AT-009",
+        "AT-026"
+      ],
+      "file": "docs/tickets/dev-03.md"
+    },
+    {
+      "id": "DEV-04",
+      "title": "Spec草稿和不可变发布修订",
+      "state": "draft",
+      "depends_on": [
+        "DEV-03"
+      ],
+      "requirements": [
+        "FR-010",
+        "FR-011",
+        "FR-012",
+        "FR-013"
+      ],
+      "acceptance_tests": [
+        "AT-005",
+        "AT-006"
+      ],
+      "file": "docs/tickets/dev-04.md"
+    },
+    {
+      "id": "DEV-05",
+      "title": "项目instruction发布与hash",
+      "state": "draft",
+      "depends_on": [
+        "DEV-04"
+      ],
+      "requirements": [
+        "FR-040",
+        "FR-042"
+      ],
+      "acceptance_tests": [
+        "AT-021"
+      ],
+      "file": "docs/tickets/dev-05.md"
+    },
+    {
+      "id": "DEV-06",
+      "title": "Agent身份、受限token与人工指派",
+      "state": "draft",
+      "depends_on": [
+        "DEV-03"
+      ],
+      "requirements": [
+        "FR-024",
+        "FR-060"
+      ],
+      "acceptance_tests": [
+        "AT-001",
+        "AT-010",
+        "AT-030"
+      ],
+      "file": "docs/tickets/dev-06.md"
+    },
+    {
+      "id": "DEV-07",
+      "title": "精简context、快照与版本失效",
+      "state": "draft",
+      "depends_on": [
+        "DEV-05",
+        "DEV-06"
+      ],
+      "requirements": [
+        "FR-040",
+        "FR-041",
+        "FR-042",
+        "FR-043"
+      ],
+      "acceptance_tests": [
+        "AT-011",
+        "AT-021",
+        "AT-024"
+      ],
+      "file": "docs/tickets/dev-07.md"
+    },
+    {
+      "id": "DEV-08",
+      "title": "事务start和工作位置互斥",
+      "state": "draft",
+      "depends_on": [
+        "DEV-07"
+      ],
+      "requirements": [
+        "FR-030",
+        "FR-041",
+        "FR-024"
+      ],
+      "acceptance_tests": [
+        "AT-013",
+        "AT-022",
+        "AT-023"
+      ],
+      "file": "docs/tickets/dev-08.md"
+    },
+    {
+      "id": "DEV-09",
+      "title": "进展、阻塞、ack、停止与接手",
+      "state": "draft",
+      "depends_on": [
+        "DEV-08"
+      ],
+      "requirements": [
+        "FR-031",
+        "FR-032",
+        "FR-033",
+        "FR-042"
+      ],
+      "acceptance_tests": [
+        "AT-014",
+        "AT-015",
+        "AT-016"
+      ],
+      "file": "docs/tickets/dev-09.md"
+    },
+    {
+      "id": "DEV-10",
+      "title": "完成证据、原子Done与重开",
+      "state": "draft",
+      "depends_on": [
+        "DEV-09"
+      ],
+      "requirements": [
+        "FR-026",
+        "FR-034",
+        "FR-035",
+        "FR-036"
+      ],
+      "acceptance_tests": [
+        "AT-012",
+        "AT-017",
+        "AT-018"
+      ],
+      "file": "docs/tickets/dev-10.md"
+    },
+    {
+      "id": "DEV-11",
+      "title": "人工验收、合并和部署确认",
+      "state": "draft",
+      "depends_on": [
+        "DEV-10"
+      ],
+      "requirements": [
+        "FR-036",
+        "FR-037"
+      ],
+      "acceptance_tests": [
+        "AT-019",
+        "AT-020"
+      ],
+      "file": "docs/tickets/dev-11.md"
+    },
+    {
+      "id": "DEV-12",
+      "title": "看板、列表、详情及冲突交互",
+      "state": "draft",
+      "depends_on": [
+        "DEV-10"
+      ],
+      "requirements": [
+        "FR-050",
+        "FR-051",
+        "FR-052",
+        "FR-053"
+      ],
+      "acceptance_tests": [
+        "AT-026",
+        "AT-027",
+        "AT-028"
+      ],
+      "file": "docs/tickets/dev-12.md"
+    },
+    {
+      "id": "DEV-13",
+      "title": "Spec/instruction界面及复制给AI",
+      "state": "draft",
+      "depends_on": [
+        "DEV-07",
+        "DEV-12"
+      ],
+      "requirements": [
+        "FR-010",
+        "FR-011",
+        "FR-040",
+        "FR-044"
+      ],
+      "acceptance_tests": [
+        "AT-006",
+        "AT-021",
+        "AT-025"
+      ],
+      "file": "docs/tickets/dev-13.md"
+    },
+    {
+      "id": "DEV-14",
+      "title": "搜索、活动cursor与进展展示",
+      "state": "draft",
+      "depends_on": [
+        "DEV-12"
+      ],
+      "requirements": [
+        "FR-031",
+        "FR-052",
+        "FR-054",
+        "FR-055",
+        "FR-061"
+      ],
+      "acceptance_tests": [
+        "AT-014",
+        "AT-029",
+        "AT-031",
+        "AT-035"
+      ],
+      "file": "docs/tickets/dev-14.md"
+    },
+    {
+      "id": "DEV-15",
+      "title": "导出、预检和空空间逻辑恢复",
+      "state": "draft",
+      "depends_on": [
+        "DEV-11",
+        "DEV-14"
+      ],
+      "requirements": [
+        "FR-062",
+        "FR-063"
+      ],
+      "acceptance_tests": [
+        "AT-032"
+      ],
+      "file": "docs/tickets/dev-15.md"
+    },
+    {
+      "id": "DEV-16",
+      "title": "部署配置、备份、数据库恢复与升级",
+      "state": "draft",
+      "depends_on": [
+        "DEV-15"
+      ],
+      "requirements": [
+        "FR-063"
+      ],
+      "acceptance_tests": [
+        "AT-033"
+      ],
+      "file": "docs/tickets/dev-16.md"
+    },
+    {
+      "id": "DEV-17",
+      "title": "并发、安全及两目录端到端验收",
+      "state": "draft",
+      "depends_on": [
+        "DEV-13",
+        "DEV-14",
+        "DEV-16"
+      ],
+      "requirements": [
+        "FR-001",
+        "FR-030",
+        "FR-034",
+        "FR-041",
+        "FR-060",
+        "FR-063"
+      ],
+      "acceptance_tests": [
+        "AT-001",
+        "AT-008",
+        "AT-013",
+        "AT-016",
+        "AT-017",
+        "AT-021",
+        "AT-022",
+        "AT-023",
+        "AT-028",
+        "AT-030",
+        "AT-032",
+        "AT-033",
+        "AT-034",
+        "AT-035"
+      ],
+      "file": "docs/tickets/dev-17.md"
+    },
+    {
+      "id": "DEV-18",
+      "title": "用户试跑、操作文档与发布交接",
+      "state": "draft",
+      "depends_on": [
+        "DEV-17"
+      ],
+      "requirements": [
+        "FR-044",
+        "FR-053",
+        "FR-062",
+        "FR-063"
+      ],
+      "acceptance_tests": [
+        "AT-025",
+        "AT-027",
+        "AT-032",
+        "AT-033"
+      ],
+      "file": "docs/tickets/dev-18.md"
+    },
+    {
+      "id": "DEV-19",
+      "title": "轻量知识、手动复盘与协作来源的契约化设计",
+      "state": "draft",
+      "depends_on": [],
+      "requirements": [
+        "FR-070",
+        "FR-071",
+        "FR-072",
+        "FR-073",
+        "FR-074",
+        "FR-075",
+        "FR-076",
+        "FR-077",
+        "FR-096",
+        "FR-101",
+        "FR-102"
+      ],
+      "acceptance_tests": [
+        "AT-036",
+        "AT-037",
+        "AT-038",
+        "AT-039",
+        "AT-040",
+        "AT-041",
+        "AT-042",
+        "AT-043",
+        "AT-060",
+        "AT-065",
+        "AT-066"
+      ],
+      "file": "docs/tickets/dev-19.md"
+    },
+    {
+      "id": "DEV-20",
+      "title": "公开个人服务的身份与隔离契约设计",
+      "state": "draft",
+      "depends_on": [],
+      "requirements": [
+        "FR-080",
+        "FR-081",
+        "FR-082",
+        "FR-083",
+        "FR-084",
+        "FR-085",
+        "FR-086",
+        "FR-087",
+        "FR-088",
+        "FR-089",
+        "FR-090",
+        "FR-091",
+        "FR-092",
+        "FR-093",
+        "FR-094",
+        "FR-095",
+        "FR-096",
+        "FR-097",
+        "FR-098",
+        "FR-099",
+        "FR-100",
+        "FR-103"
+      ],
+      "acceptance_tests": [
+        "AT-044",
+        "AT-045",
+        "AT-046",
+        "AT-047",
+        "AT-048",
+        "AT-049",
+        "AT-050",
+        "AT-051",
+        "AT-052",
+        "AT-053",
+        "AT-054",
+        "AT-055",
+        "AT-056",
+        "AT-057",
+        "AT-058",
+        "AT-059",
+        "AT-060",
+        "AT-061",
+        "AT-062",
+        "AT-063",
+        "AT-064",
+        "AT-067"
+      ],
+      "file": "docs/tickets/dev-20.md"
+    }
+  ]
+}

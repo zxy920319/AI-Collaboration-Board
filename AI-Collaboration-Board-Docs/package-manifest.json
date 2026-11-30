@@ -1,0 +1,303 @@
+{
+  "package": "AI-Collaboration-Board-Docs",
+  "version": "0.13",
+  "date": "2026-11-30",
+  "counts": {
+    "requirements": 71,
+    "acceptance_cases": 67,
+    "implementation_tickets": 20,
+    "api_operations": 50
+  },
+  "files": [
+    {
+      "file": "FULL-SPEC.md",
+      "bytes": 296409,
+      "sha256": "0726d78e4d1c06a981e441cda394c2e957242363833b91e9d14fdac44fbedadc"
+    },
+    {
+      "file": "GLOSSARY.md",
+      "bytes": 4337,
+      "sha256": "ce51c9473e9ea442c607ae4d4a8b259096357e21c5ed3aeba498ce88a9289330"
+    },
+    {
+      "file": "QUALITY-REPORT.md",
+      "bytes": 3842,
+      "sha256": "0ca4930f56c846aeb884d8a8c8b0be8b1e05294b569acf529b8fdf52912e3ee1"
+    },
+    {
+      "file": "README.md",
+      "bytes": 6152,
+      "sha256": "bd9d7ed26eb3685c76819b7ba433e1357bc47da2174e26044470e16386fa7dce"
+    },
+    {
+      "file": "VERSION-HISTORY.md",
+      "bytes": 2995,
+      "sha256": "c97aec4774ae60b5c42d7b930f5dcf15a33a6679277648b0db6cba6e13a2a0de"
+    },
+    {
+      "file": "contracts/README.md",
+      "bytes": 2576,
+      "sha256": "985f405b24e4a7d9f9b499a5612408a1469191607f28acef091cb91f9348624a"
+    },
+    {
+      "file": "contracts/implementation-tickets.json",
+      "bytes": 8952,
+      "sha256": "b3e911e6d53768c647a7877bdcd357256625ed7eb5831fcabb1f8582082745a1"
+    },
+    {
+      "file": "contracts/openapi.json",
+      "bytes": 273379,
+      "sha256": "41d0b6055d149fc9044b49b051d94b730a85ed89be528c2e3abb5854c649ec92"
+    },
+    {
+      "file": "docs/00-product-brief.md",
+      "bytes": 6894,
+      "sha256": "eb5df255de10a858b774910d9aee40fc702900c396bc840bd72552232c86f12e"
+    },
+    {
+      "file": "docs/01-prd.md",
+      "bytes": 18034,
+      "sha256": "d01db7977d5914f1e5c4f38458e662d9ad8674bfbdef35795886b328c334e3b9"
+    },
+    {
+      "file": "docs/02-ux.md",
+      "bytes": 10065,
+      "sha256": "9c047604ce72ecd6b3e34b1c55f57269d33eb8b2b631f597cd4de369de905452"
+    },
+    {
+      "file": "docs/03-domain-data.md",
+      "bytes": 13310,
+      "sha256": "17e3f917db3f25535e7f11f6d13d4aaaee22601b795de168d592ecad5dcda910"
+    },
+    {
+      "file": "docs/04-ai-protocol.md",
+      "bytes": 9902,
+      "sha256": "7b753db6f866d451780e64b23f6979680936981c4c0c2c80d4a7fd5c9896e5df"
+    },
+    {
+      "file": "docs/05-api-contract.md",
+      "bytes": 19127,
+      "sha256": "9f3f3237f5e086780bd00e42dcd4b3625f124a162e4cbb7be079f0bf26e2ab85"
+    },
+    {
+      "file": "docs/06-architecture.md",
+      "bytes": 8531,
+      "sha256": "e77bf2d508290fd90ac6477c627a56ac04d8752328655abe6757936e71317821"
+    },
+    {
+      "file": "docs/07-security-ops.md",
+      "bytes": 9440,
+      "sha256": "419525d78149d3b3c1325587e7a4b1e3b0e4375ecef2cb5b34cb60f9a3f83ff6"
+    },
+    {
+      "file": "docs/08-acceptance.md",
+      "bytes": 17352,
+      "sha256": "bf79eb4b193b9325a7b19c6f36249838bce92abe1e6f641bf232aa3c3ab9c22a"
+    },
+    {
+      "file": "docs/09-roadmap.md",
+      "bytes": 8420,
+      "sha256": "03dedc2477b230bbde847ac449429b7cfaa3c71b48f6ba58bcf8b914d32ae5c3"
+    },
+    {
+      "file": "docs/10-risks-decisions.md",
+      "bytes": 7798,
+      "sha256": "4f798f03b2128ee12f9826b5f87bb186578f3fe13fe773886c75729efdf4e35e"
+    },
+    {
+      "file": "docs/11-bootstrap-prompt.md",
+      "bytes": 5278,
+      "sha256": "ab603d5d3d96a3dacc591a249d103bc4b099ee73776f23a5a4b75ff93b14dd55"
+    },
+    {
+      "file": "docs/12-references.md",
+      "bytes": 1600,
+      "sha256": "a9c6c5fc2fa95e591148e482cbab460d29dfceb4614de6a9c9113e1205f568f7"
+    },
+    {
+      "file": "docs/13-knowledge-retrospective.md",
+      "bytes": 8878,
+      "sha256": "8a745acf82dccd319865590e37e5e8bc6cd854fa06ee5175edf7102c6ff96204"
+    },
+    {
+      "file": "docs/14-hosted-product.md",
+      "bytes": 8357,
+      "sha256": "6638ff87cc8e2863efcf37996164d4e308134fb707acafc887adb4a04bee6b81"
+    },
+    {
+      "file": "docs/15-collaboration-mvp.md",
+      "bytes": 51221,
+      "sha256": "ab77fc7e89b9f62d1f9dced6beb1b702fc9e7c05f1e18038c68475763b4c1273"
+    },
+    {
+      "file": "docs/adr/0001-knowledge-authority.md",
+      "bytes": 547,
+      "sha256": "4be707e187abadf5606526cabb710812902c0f600418ed3bdbfddb8da9b4303c"
+    },
+    {
+      "file": "docs/adr/0002-manual-retrospective.md",
+      "bytes": 505,
+      "sha256": "84fdb9fdaf8cc4c95f8d84623c6194d9c07f59bf11236aa3f390e3256173be8b"
+    },
+    {
+      "file": "docs/adr/0003-hosted-personal-service.md",
+      "bytes": 712,
+      "sha256": "e8d84d8139328f9ba8358487e12ca2867a443655a6635d9feba0197cfe4a126e"
+    },
+    {
+      "file": "docs/adr/0004-open-source-mvp.md",
+      "bytes": 1068,
+      "sha256": "054777dce229ef05b6a37dd94a31dbb8ba9291caf57dc40270b51b33f81a97a1"
+    },
+    {
+      "file": "docs/adr/0005-session-nested-cards-retro.md",
+      "bytes": 1256,
+      "sha256": "f329107d6bbab52c6699cd3d5c0596ae445e0232c935c08e64e7f117915c7c77"
+    },
+    {
+      "file": "docs/adr/0006-scoped-retrospective-documents.md",
+      "bytes": 787,
+      "sha256": "b9095ac32ff11889134b6a2fdc2822cc63af6d509299ba1a538d78ae8f9166e9"
+    },
+    {
+      "file": "docs/adr/0007-platform-project-instruction-authority.md",
+      "bytes": 782,
+      "sha256": "f3cd73c102ee36173b6f72c24dea206400a6bef4ca76b45a9654ee55e0728eff"
+    },
+    {
+      "file": "docs/tickets/dev-01.md",
+      "bytes": 2757,
+      "sha256": "f922c13932a6daede471fc555de7cf5b0df2493de5c53787c84cd748224ea056"
+    },
+    {
+      "file": "docs/tickets/dev-02.md",
+      "bytes": 2535,
+      "sha256": "dae9b4703e431b39f4b5786437ff424ef64a2d5a40ba60431a9e29022a782ec8"
+    },
+    {
+      "file": "docs/tickets/dev-03.md",
+      "bytes": 2715,
+      "sha256": "3276ba4c65489e8512636b97abb051884ac8b5ac533e2fc53bd7ecf3c3001583"
+    },
+    {
+      "file": "docs/tickets/dev-04.md",
+      "bytes": 2427,
+      "sha256": "6d02e40132c20a4fa770c994a0570ba1d7081a1265b27faefc4ae0a7ced52b82"
+    },
+    {
+      "file": "docs/tickets/dev-05.md",
+      "bytes": 2316,
+      "sha256": "2166a9243b20389357133f79e25947315984a7412aeb871fa96ba8dccefc98e0"
+    },
+    {
+      "file": "docs/tickets/dev-06.md",
+      "bytes": 2537,
+      "sha256": "3662ec9ecf89103030fdb290ad501572230662e3b0fcaf994e1f045d229ec6fc"
+    },
+    {
+      "file": "docs/tickets/dev-07.md",
+      "bytes": 2616,
+      "sha256": "718e0a6628dd9c831692aabd20497d2fdd40b731304fdf661c5e765ffcb7c2ff"
+    },
+    {
+      "file": "docs/tickets/dev-08.md",
+      "bytes": 2540,
+      "sha256": "00e42c4eeaed0e9ab82c2c70c6537f8b3c58bf369f281a504a1f32108cdd8f6c"
+    },
+    {
+      "file": "docs/tickets/dev-09.md",
+      "bytes": 2525,
+      "sha256": "3439d1d671a80603bff19d03537aec2e6eec7c25f2668f426a74ca39723fff10"
+    },
+    {
+      "file": "docs/tickets/dev-10.md",
+      "bytes": 2588,
+      "sha256": "6664f0b59ff97af3cd727bf3fe6ac3bb7aa833927e3c4691c942bc447ef202a6"
+    },
+    {
+      "file": "docs/tickets/dev-11.md",
+      "bytes": 2438,
+      "sha256": "82ac7c3b6ae789d513655fce3a7c55276d01c06670b2ade5808404acfd15e202"
+    },
+    {
+      "file": "docs/tickets/dev-12.md",
+      "bytes": 2541,
+      "sha256": "74bf1f5da91c59b5d36de983d7040fbaa962033d8e2fca96c454feeb574d3191"
+    },
+    {
+      "file": "docs/tickets/dev-13.md",
+      "bytes": 2538,
+      "sha256": "4467683a60788c017f0b0fa2736487b84db0a88ba243893127cdd78c53d3c3a9"
+    },
+    {
+      "file": "docs/tickets/dev-14.md",
+      "bytes": 2641,
+      "sha256": "ad61c99732162ec6bd64d61c9cf14fd9b6aa548e642b611421bc6642fa690062"
+    },
+    {
+      "file": "docs/tickets/dev-15.md",
+      "bytes": 2382,
+      "sha256": "f61b67d6ca075cff8f67c44551e5247845f421e5902a7726fd5d1b1fa89325b5"
+    },
+    {
+      "file": "docs/tickets/dev-16.md",
+      "bytes": 2607,
+      "sha256": "dee70e963e4fe0cebc04f02f9b89d1ad7b4511e323cfb7149e9ef886a80709cc"
+    },
+    {
+      "file": "docs/tickets/dev-17.md",
+      "bytes": 3646,
+      "sha256": "95539efa946fc88330e2c692ef31c7d70096164d3bd2fd95faafeffcf32b4161"
+    },
+    {
+      "file": "docs/tickets/dev-18.md",
+      "bytes": 2789,
+      "sha256": "1679453c2ba917517eb4f70ee2c115abfc51bd51e7e21b254abbc3b25144a7c7"
+    },
+    {
+      "file": "docs/tickets/dev-19.md",
+      "bytes": 1998,
+      "sha256": "3e62f33f0361c846dd2faa82f92ea161564ebcb265ef9c02392900b91d20dfd9"
+    },
+    {
+      "file": "docs/tickets/dev-20.md",
+      "bytes": 3125,
+      "sha256": "1160b62c00d34be43fe0c6895d1fc5afe87ac5b05f0e1bc2ecbcbc364380a00f"
+    },
+    {
+      "file": "examples/rp4-obd.md",
+      "bytes": 1564,
+      "sha256": "afe37b96aaa08c082d11d0174333088a1bf68388999cdee2b8be678918c5faf3"
+    },
+    {
+      "file": "examples/sample-context.json",
+      "bytes": 1619,
+      "sha256": "d7424af46baf572b31d884c554f94ffd4e45f5f7be46c8dcaaeb3a7671374eac"
+    },
+    {
+      "file": "templates/AGENTS.integration.md",
+      "bytes": 4046,
+      "sha256": "b11d05b8376330e1142e8aeb2f9cdd71b9833294d9e1824104286716413b237a"
+    },
+    {
+      "file": "templates/SPEC.md",
+      "bytes": 1164,
+      "sha256": "493c286e9eaecdbbaadde4659f1bd3aa1dd48126c6a9a07be97f26a6269c1501"
+    },
+    {
+      "file": "templates/TICKET.md",
+      "bytes": 2667,
+      "sha256": "57a80f1bb2cc20264b08d8baa55f19b2318d0de2d49bb1aedffc3034e5ce1a72"
+    },
+    {
+      "file": "tools/build_docs.py",
+      "bytes": 4685,
+      "sha256": "4c765f1b52a75d5b4b3c1eeafb4fee9f517636b8abcfc468e5b3cec33cb30de9"
+    },
+    {
+      "file": "tools/validate_docs.py",
+      "bytes": 5832,
+      "sha256": "3af780520b6e2ab275e43592b470182e7ee65e94be7222dbf5c18556a43f1205"
+    }
+  ]
+}
