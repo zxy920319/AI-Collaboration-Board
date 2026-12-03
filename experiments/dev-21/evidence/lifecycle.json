@@ -1,0 +1,90 @@
+{
+  "setupSha256": "36000faf6c4f02efba854181b4776645612753350a90f22f4a14e6fa977fe8b6",
+  "results": [
+    {
+      "scenario": "install EXE",
+      "status": "pass",
+      "observed": "per-user payload extracted without npm or admin"
+    },
+    {
+      "scenario": "baseline version",
+      "status": "pass",
+      "observed": "installed v0.1.0-spike"
+    },
+    {
+      "scenario": "upgrade failure",
+      "status": "pass",
+      "observed": "injected failure exits 1 before replacement"
+    },
+    {
+      "scenario": "rollback intact",
+      "status": "pass",
+      "observed": "binary hash and package-external data unchanged"
+    },
+    {
+      "scenario": "commit failure restores old install",
+      "status": "pass",
+      "observed": "old directory moved back after commit failure"
+    },
+    {
+      "scenario": "upgrade",
+      "status": "pass",
+      "observed": "same-package replacement preserves data"
+    },
+    {
+      "scenario": "upgraded version",
+      "status": "pass",
+      "observed": "v0.1.0 -> v0.2.0, data preserved"
+    },
+    {
+      "scenario": "occupied default port",
+      "status": "pass",
+      "observed": {
+        "occupied": 3000,
+        "selected": 33328,
+        "runtime": "v26.13.1",
+        "PATH": "bundled directory only"
+      }
+    },
+    {
+      "scenario": "unauthenticated",
+      "status": "pass",
+      "observed": "GET / -> 401"
+    },
+    {
+      "scenario": "forged Host",
+      "status": "pass",
+      "observed": "forged Host -> 403"
+    },
+    {
+      "scenario": "forged Origin",
+      "status": "pass",
+      "observed": "foreign Origin -> 403"
+    },
+    {
+      "scenario": "bootstrap and authenticated workbench",
+      "status": "pass",
+      "observed": "one-use secret in header; HttpOnly SameSite cookie; authenticated GET -> 200"
+    },
+    {
+      "scenario": "bootstrap replay",
+      "status": "pass",
+      "observed": "spent bootstrap rejected"
+    },
+    {
+      "scenario": "stdin close exits service",
+      "status": "pass",
+      "observed": "service EOF -> exit 0"
+    },
+    {
+      "scenario": "uninstall retains data",
+      "status": "pass",
+      "observed": "install directory removed; data retained"
+    },
+    {
+      "scenario": "explicit data cleanup",
+      "status": "pass",
+      "observed": "only explicitly named isolated test data removed"
+    }
+  ]
+}

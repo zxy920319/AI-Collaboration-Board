@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8fa">
+  <title>项目 · 协作工作台</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/fonts/dm-mono.css">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/live.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <a href="#main" class="skip">跳到工作区</a>
+  <div class="shell">
+    <aside class="sidebar" aria-label="工作空间">
+      <a class="brand" href="/" aria-label="返回所有项目"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span class="brand-name">协作工作台</span></a>
+      <div class="workspace-switch"><span class="workspace-avatar">P</span><div><strong>个人工作空间</strong><small>Personal workspace</small></div></div>
+      <div class="space-label muted">个人空间</div>
+      <nav aria-label="项目导航"><a class="live-nav" href="/" aria-current="page">▦ <span>所有项目</span></a></nav>
+      <div class="sidebar-bottom"><div class="owner-profile"><span class="owner-avatar">O</span><div><strong>Owner</strong><small>私有工作空间</small></div><span class="online-dot" aria-hidden="true"></span></div></div>
+    </aside>
+    <div class="workspace-main">
+      <header class="topbar"><a class="live-home" href="/">Projects</a><div class="row"><span class="environment-badge"><span class="demo-dot"></span>本机工作空间</span><button type="button" id="logout" hidden>退出会话</button></div></header>
+      <main id="main" tabindex="-1"><p class="loading" role="status">正在打开工作空间…</p></main>
+      <footer class="app-footer"><span>保存在本机 · 由你决定下一步</span><span id="connection" role="status"></span></footer>
+    </div>
+  </div>
+  <dialog id="project-dialog" class="live-dialog" aria-labelledby="form-title"><div id="form-content"></div></dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true" hidden></div>
+  <noscript><p>工作台需要 JavaScript 才能安全提交项目。请启用后重新打开；未提交任何改动。</p></noscript>
+</body>
+</html>

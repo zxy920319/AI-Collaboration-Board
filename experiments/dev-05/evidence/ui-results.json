@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-01",
+  "results": [
+    {
+      "scenario": "instruction draft does not publish or imply synchronization",
+      "status": "pass",
+      "observed": "owner project authority"
+    },
+    {
+      "scenario": "editing next draft preserves published original",
+      "status": "pass",
+      "observed": "v1 still current; no automatic instruction ack"
+    },
+    {
+      "scenario": "unique instructions and exact revision survive actual restart",
+      "status": "pass",
+      "observed": "published body and next draft separated"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-02",
+  "results": [
+    {
+      "scenario": "selected task header and open full definition refresh together",
+      "observed": "actual local API and installed browser",
+      "status": "pass"
+    },
+    {
+      "scenario": "published Instructions and newly created identity/session refresh on board",
+      "observed": "actual local API and installed browser",
+      "status": "pass"
+    },
+    {
+      "scenario": "pre-snapshot boundary drains changes older than recent100 window",
+      "observed": "actual local API and installed browser",
+      "status": "pass"
+    },
+    {
+      "scenario": "expiry recovery captures boundary before snapshot and drains concurrent changes",
+      "observed": "actual local API and installed browser",
+      "status": "pass"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+# DEV-10 accepted results, atomic completion and parent closure
+
+Execute inline against DEV10/FR026/034/035/036/095/097 and AT012/017/018/059/061 after DEV09 evidence. No provider completion event marks business Done.
+
+1. Migration16 immutable completions, parent closure records and owner integration confirmations; current accepted-result pointers on tickets. Published context resolves direct dependency to a real current accepted result. No placeholder UUIDs.
+2. Atomic complete checks current actor/epoch/ETag, executable leaf, explicit current ack, dependencies/tools, exact AC coverage and result. Mandatory AC pass; optional fail/not_run must explain. General accepts independently reviewable body/artifact, body<=200000 UTF8 bytes. Code requires matching repository/base/result commit, changed paths and test evidence. Save result/criteria/evidence+end execution+release claim+done+event+idempotency in one transaction. Trigger failure proves rollback.
+3. Owner-only exact execution/result_commit integration confirmation supports merged gate; does not assert remote verification or accept AI owner confirmation. Other delivery dimensions belong DEV11.
+4. Parent preview computes effective leaf completion/context eligibility and deterministic descendant signature; explicit closure checks own AC/current context, active descendants, signature and all effective leaves. No parent execution, no automatic parent Done. History remains readable after reopening/adding/restoring work invalidates ancestors.
+5. Owner/session UI AC forms, durable exact mutation drafts, dependency checks and readable result/history. Actual HTTP/browser restart and a controlled real Git repository prove named code commits exist. Independent review once, one regression fix pass.
+
+Ruling: a closed aggregate is an accepted dependency result but has no leaf completion/execution. Extend dependency content/checks with explicit nullable completion_id/closure_id, exactly one concrete result reference, rather than inventing a parent execution or mislabelling a closure UUID as a completion. Existing completion references remain valid. Cost: additive DTO branch and explicit comparison in local checks.
+
+Ruling: parent closure follows the specified effective-leaf condition, not an invented requirement that every intermediate aggregate has already closed. Each parent still needs its own explicit current AC evidence. All-cancelled/archived trees have no effective leaf proof and are ineligible; user must restore/define real work. Structural descendant state participates in the signature; progress timestamps do not.
+
+## 2026-12-02 stage gate
+
+Migration16 and complete/current accepted-result pointers/parent closure/owner integration gate are implemented. Nine API scenarios cover atomic late-failure rollback for both leaf and parent, AC coverage/required/optional criteria, UTF8 bound, real accepted dependency kinds, exact merged gate, session/grant isolation, reopen/history and all-cancelled trees. Six real HTTP/browser/Git scenarios pass. General UI starts at not_run, requires explicit pass/evidence, and persists independent body. Parent does not auto-close, creates no execution, and child reopen invalidates its history projection. Controlled Git work is performed between actual API start/complete; verified bundles retain baseline/A/B commits and actual ancestry proof after temporary service data is cleaned.
+
+Final independent review identified one P2 integration-target binding defect. Reproduced RED: changing main→release then ack allowed old main confirmation to finish merged. Fixed in one pass: confirmation requires a current snapshot, stores repository identity/configuration revision/target branch, and completion/parent merged gate only consumes matching target declarations. A stale open confirmation also fails CONTEXT_STALE. Modal displays current target and requires explicit check. Legacy declarations lacking target metadata fail closed for new gating; no metadata is invented for them.
+
+Ruling: parent merged gate consumes already owner-confirmed exact accepted code-leaf results for the current target; it neither invents a parent commit nor grants closure callers owner confirmation authority. No-code-leaf trees cannot satisfy merged. Other delivery dimensions remain DEV11.
+
+History reads page lightweight IDs/ETags before loading large immutable result bodies. Closure view ETag includes current validity, while stored history remains immutable. Ticket has_children is read-only derived metadata, including archived/cancelled children, so historical aggregates cannot appear executable just because visible children are filtered.

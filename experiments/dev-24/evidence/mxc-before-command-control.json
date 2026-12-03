@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-02",
+  "version": "0.172.0",
+  "configuration": "explicit_mxc_root_deny",
+  "readiness": "ready",
+  "proof": {
+    "state": "unsupported",
+    "reason": "DIRECTORY_SCOPE_UNVERIFIED"
+  },
+  "diagnostics": [
+    {
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "AuthorizationManager check failed.\r\n    + CategoryInfo          : SecurityError: (:) [], ParentContainsErrorRecordException\r\n    + FullyQualifiedErrorId : UnauthorizedAccess\r\n"
+    }
+  ],
+  "setup_invoked": false,
+  "model_invoked": false,
+  "credential_read": false
+}

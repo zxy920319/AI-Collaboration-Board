@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-02",
+  "results": [
+    {
+      "scenario": "real SQLite writer holds uncommitted event while authenticated HTTP writer waits",
+      "status": "pass",
+      "observed": {
+        "wait_ms": 765,
+        "a_sequence": 13,
+        "b_sequence": 14,
+        "poll_union_contains_both": true,
+        "duplicate_events": false,
+        "source_a": "direct controlled database fixture",
+        "source_b": "authenticated planning session"
+      }
+    }
+  ]
+}

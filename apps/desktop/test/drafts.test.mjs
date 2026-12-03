@@ -1,0 +1,20 @@
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import {mkdtempSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {createDraftFile} from '../drafts.mjs';
+
+test('rejected native draft update never poisons committed map or later writes',t=>{
+  const root=mkdtempSync(join(tmpdir(),'acb-draft-'));t.after(()=>{assert.ok(root.startsWith(join(tmpdir(),'acb-draft-')));rmSync(root,{recursive:true,force:true});});
+  const store=createDraftFile(join(root,'drafts.json'),'owner');const key='acb:draft:v1:new-project';
+  store.set(key,JSON.stringify({name:'before'}));
+  assert.throws(()=>store.set(key,'x'.repeat(32769)),/INVALID_DRAFT/);
+  assert.equal(JSON.parse(store.read()[key]).name,'before');
+  store.set(key,JSON.stringify({name:'after'}));assert.equal(JSON.parse(store.read()[key]).name,'after');
+  assert.equal(JSON.parse(createDraftFile(join(root,'drafts.json'),'owner').read()[key]).name,'after');
+});
+
+test('native conversation and original provider-request drafts persist through reload within the fixed key scope',t=>{const root=mkdtempSync(join(tmpdir(),'acb-conversation-draft-'));t.after(()=>{assert.ok(root.startsWith(join(tmpdir(),'acb-conversation-draft-')));rmSync(root,{recursive:true,force:true});});const file=join(root,'drafts.json'),store=createDraftFile(file,'owner'),id='338e78c6-40ea-4fc6-9d0d-b867850cd074',key='acb:draft:v1:conversation:'+id+':'+id+':'+id,requestKey=key+':request:'+id;store.set(key,JSON.stringify({values:{text:'\n中文'},pending:{body:'x'.repeat(50000),key:id}}));store.set(requestKey,JSON.stringify({values:{question:'Answer'},pending:null}));const reopened=createDraftFile(file,'owner').read();assert.equal(JSON.parse(reopened[key]).values.text,'\n中文');assert.equal(JSON.parse(reopened[requestKey]).values.question,'Answer');assert.throws(()=>store.set(key+':arbitrary-path',JSON.stringify({})),/INVALID_DRAFT/);});
+
+test('reference drafts retain original metadata and upload descriptors without binary data',t=>{const prefix=join(tmpdir(),'acb-reference-draft-'),root=mkdtempSync(prefix);t.after(()=>{assert.ok(root.startsWith(prefix));rmSync(root,{recursive:true,force:true});});const file=join(root,'drafts.json'),key='acb:draft:v1:reference-new:338e78c6-40ea-4fc6-9d0d-b867850cd074:root',value=JSON.stringify({values:{provenance:'\nOriginal source'},uploadPending:{key:'fixed',descriptor:{sha256:'a'.repeat(64),size:12,media_type:'image/png',name:'source.png'}}}),store=createDraftFile(file,'owner');store.set(key,value);assert.equal(createDraftFile(file,'owner').read()[key],value);});

@@ -1,7 +1,7 @@
 {
   "data": {
     "snapshot_id": "22222222-2222-4222-8222-222222222222",
-    "snapshot_sha256": "ae1f41da643a269ca66921705e40e0be87114989a2cd48bb48eb9f5d04103895",
+    "snapshot_sha256": "987eaeb943fac9df35162722d3248aabbef1f8005997f766f5f4c32f6ec99c3e",
     "content": {
       "ticket": {
         "id": "33333333-3333-4333-8333-333333333333",
@@ -29,12 +29,14 @@
           "resource_scopes": [
             "repo:primary/src/collector/**"
           ]
-        }
+        },
+        "parent_ticket_id": null,
+        "session_id": "77777777-7777-4777-8777-777777777777"
       },
       "instruction": {
         "revision": 1,
-        "body": "仅执行用户明确指派的任务。\n",
-        "sha256": "ddf3eb7823593b9bf3c444690be3ecfd3f284f48e1523fdc8a7b488a43bf0455"
+        "body": "仅执行用户明确授权的任务；保存决定后显式交回原会话，不自动完成任务。\n",
+        "sha256": "1d0a5495442fd3cf6359a03b1930dc8d614ec9f56e3367bc97cd57024f46a711"
       },
       "specs": [],
       "dependencies": [],
@@ -43,7 +45,14 @@
         "canonical_url": "https://example.invalid/owner/project.git",
         "integration_branch": "main",
         "configuration_revision": 1
-      }
+      },
+      "schema_version": 2,
+      "ancestors": [],
+      "tool_manifest": {
+        "revision": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "reference_ids": []
     },
     "ticket": {
       "id": "33333333-3333-4333-8333-333333333333",

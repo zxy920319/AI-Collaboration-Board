@@ -1,8 +1,14 @@
 # 多 AI 协作工作台：导航与核心流程设计
 
-类型：software；交付：UX 设计稿，待审阅。
+类型：software；本文保留 2026-11-30 原型演进过程，**不再作为正式开发的当前规格**。当前行为与开发验收以 [0.14 规格包](../../../AI-Collaboration-Board-Docs/README.md)、[当前 UX](../../../AI-Collaboration-Board-Docs/docs/02-ux.md)及 [本地会话方案](../../2026-12-01-local-session-design.md)为准。
 
-## 高保真原型 v1
+## 2026-12-01 当前决定
+
+用户确认本地双击安装包、内嵌 Codex 对话、处理决定后显式交回原 session，保持任务归属和进度。首页为 Projects，所有看板仅 To do / In progress / Done 三栏；复盘附着来源任务／看板并从根文档索引访问。Instructions、Spec、References、项目工具清单分别承担不同权威和用途。
+
+高保真 v2 采用摄影背景、瓷白卡片、分级半透明与遮罩、长春花紫操作色，以及 SF Mono 本地优先／自托管 DM Mono 回退；见 [DESIGN.md](../../../DESIGN.md)。中英文 UI 和输入保留是首版要求。此前低保真与 v1 的暗色视觉、四栏、独立 Retro、公开注册等内容只保留为历史，不能覆盖当前基线。
+
+## 历史：高保真原型 v1
 
 依据 low-fi v0.3 与后续明确决定，独立生成 `prototypes/collaboration-hifi/`，保留低保真原件。采用近黑底、青柠强调色、Instrument Sans 和 Lucide 图标；应用操作结构优先，不采用营销页全屏 hero、滚动场景或宣传内容。
 

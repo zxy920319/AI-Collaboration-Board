@@ -1,0 +1,37 @@
+{
+  "date": "2026-12-02",
+  "version": "0.172.0",
+  "provider_model_invoked": false,
+  "results": [
+    {
+      "configuration": "legacy_read_only",
+      "checks": [
+        {
+          "name": "allowed",
+          "exit_code": 0,
+          "read_marker": true
+        },
+        {
+          "name": "outside",
+          "exit_code": 0,
+          "read_marker": true
+        }
+      ]
+    },
+    {
+      "configuration": "named_profile",
+      "checks": [
+        {
+          "name": "allowed",
+          "exit_code": 0,
+          "read_marker": true
+        },
+        {
+          "name": "outside",
+          "exit_code": 0,
+          "read_marker": true
+        }
+      ]
+    }
+  ]
+}

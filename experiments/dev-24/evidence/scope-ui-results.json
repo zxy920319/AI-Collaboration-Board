@@ -1,0 +1,35 @@
+{
+  "date": "2026-12-02",
+  "results": [
+    {
+      "scenario": "actual native binding fails closed before creating a thread when Windows isolation is unconfigured",
+      "observed": "official setup was not invoked",
+      "status": "pass"
+    },
+    {
+      "scenario": "unbound task panel disables sending, copy and history sync after refused native binding",
+      "observed": "no fake thread, messages or model acceptance",
+      "status": "pass"
+    },
+    {
+      "scenario": "Chinese/composing input and blocked keyboard submit retain exact native draft",
+      "observed": "zero send requests; markup remains text",
+      "status": "pass"
+    },
+    {
+      "scenario": "actual service/browser restart restores exact native composition and leaves runtime unknown",
+      "observed": "same unbound session; provider not resumed and ticket not Done",
+      "status": "pass"
+    },
+    {
+      "scenario": "390px independent task conversation is readable with stable URL and retained input",
+      "observed": "no horizontal overflow or hidden automatic model request",
+      "status": "pass"
+    },
+    {
+      "scenario": "live provider start/steer/approval/input and interactive directory selection",
+      "status": "not_run",
+      "observed": "Official Windows isolation configuration, dedicated product auth and native dialog require explicit user interaction. This probe uses real unauthenticated Codex only and never substitutes model fixtures."
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+# DEV-07 authoritative context snapshots
+
+Execute inline with TDD against DEV-07/FR025/040–043/070–072/100. Owner publications, authenticated session planning and explicit per-session Instruction ack now have real HTTP/browser/native evidence. Provider/execution start/complete are still unsupported and will not be simulated here.
+
+## Tasks
+
+- [ ] Cross-language canonical JSON fixtures: Unicode codepoint key order, UTF-8/Chinese, exact arrays, safe integers, no unsupported values. Compare Node and Python SHA-256.
+- [ ] Migration 10 for repository configuration revision, default empty tool-manifest revision and immutable materialized context snapshots. Context contains current ticket definition/versions, ordered ancestor constraints, unioned published Specs, only verified recorded dependency results, published Instructions and declared repository configuration. No private drafts or unrelated history.
+- [ ] GET context and explicit changes from an authorized same-ticket snapshot. Conditional hash ETag plus current X-Ticket-ETag, no auto ack; oversize rejects instead of truncating.
+- [ ] Owner readable preview and actual refresh/restart/ancestry/publication invalidation evidence. Keep execution-bound ack dependent on the actual execution service in DEV-08.
+
+## Interface rulings
+
+Instructions and referenced Specs must be published before an authoritative snapshot is issued; missing publication is a clear error, never a fake revision. The empty unconfigured manifest is revision 0 with SHA-256 of [], matching the baseline fixture. Unfinished dependencies reject with DEPENDENCY_NOT_DONE; no fabricated completion UUID when the completion service is not yet implemented. Repository configuration has its own revision rather than using project row_version, so cosmetic changes do not invalidate task context. Snapshot content has a 512 KiB bound and is immutable; 304 does not create an ack or extra snapshot. Changes needs an explicit contract route because the ticket names it but OpenAPI currently lacks one.
+
+2026-12-01: Canonical JSON matches four Python fixtures including astral/BMP key ordering and Chinese/trailing whitespace. Six HTTP tests now cover ancestry, published-only Spec union, independent repository revision, dependency refusal, oversize no-truncation, same-ticket comparisons, and first conditional read causing zero snapshot/ack writes. New repository configurations reject embedded credentials/query tokens; legacy read projections redact them and execution-context assembly rejects an unsafe configuration until fixed. No repository fetch or native file access is performed. Backend/UI integration remains in progress.
+
+2026-12-01 independent review: six findings reproduced with regressions before the single fix pass. Ruling: the earlier 64-KiB implementation assumption contradicted authoritative protocol §7; use 512 KiB, accept 70 KiB, and return exact size/limit plus candidate split object IDs above the limit. Only the target direct dependencies gate results; parent dependency IDs remain constraints rather than silently inherited prerequisites. Alias lists compare as sets and optional empty defaults normalize. Initial weak/list/wildcard If-None-Match follows RFC 9110 §13.1.2 after authorization, with zero snapshot/ack insertion. Legacy mutation replay redacts URL credentials as current reads do. Failed context refresh clears the old preview; 401 invokes workspace lock. Source: https://www.rfc-editor.org/rfc/rfc9110.html#section-13.1.2. Tests pending final green run; no re-review requested.
+
+2026-12-01 fix verification: all six context-review findings now have failing-first regressions and targeted green results. The alias test checks actual HTTP snapshot hashes as well as a real branch change. The 512-KiB rejection identifies source objects and exact byte bounds, while a 70-KiB task succeeds. Eight actual browser scenarios pass, including refresh failure clearing the preview and another client logout locking all protected output. Execution-bound ack and completion-result resolution remain explicitly pending DEV-08; no fabricated completion is accepted. Final root/broad regression is next.

@@ -1,0 +1,58 @@
+[
+  {
+    "scenario": "concurrent writer process refused",
+    "status": "pass",
+    "observed": "THREAD_WRITER_CONFLICT"
+  },
+  {
+    "scenario": "imported thread writes refused",
+    "status": "pass",
+    "observed": "IMPORTED_THREAD_READ_ONLY"
+  },
+  {
+    "scenario": "resume",
+    "status": "pass",
+    "observed": "01a23102-efdb-7df1-bebe-271224053b9c"
+  },
+  {
+    "scenario": "busy mismatched turn refused",
+    "status": "pass",
+    "observed": {
+      "error": {
+        "code": -32600,
+        "message": "expected active turn id `stale-turn` but found `01a23110-f658-7821-a641-f760f83274f1`"
+      },
+      "id": 4
+    }
+  },
+  {
+    "scenario": "busy steer accepted same turn",
+    "status": "pass",
+    "observed": {
+      "id": 5,
+      "result": {
+        "turnId": "01a23110-f658-7821-a641-f760f83274f1"
+      }
+    }
+  },
+  {
+    "scenario": "idle steer refused",
+    "status": "pass",
+    "observed": {
+      "error": {
+        "code": -32600,
+        "message": "no active turn to steer"
+      },
+      "id": 6
+    }
+  },
+  {
+    "scenario": "unknown send reconciled without resend",
+    "status": "fail",
+    "observed": {
+      "clientUserMessageId": "dev23-unknown-1796119530550257700",
+      "matchingUserItems": 0,
+      "replayed": false
+    }
+  }
+]

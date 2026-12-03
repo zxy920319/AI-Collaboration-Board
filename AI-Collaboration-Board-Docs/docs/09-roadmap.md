@@ -1,82 +1,72 @@
 # 分期实施与开发票索引
 
-DEV-01至DEV-18覆盖0.9任务执行基线；0.13由DEV-19契约化轻量知识和手动复盘，DEV-20协调AI规划/session/认领与嵌套卡的严格契约；实施票待补。0.11公开注册、个人空间隔离由DEV-20先契约化；DEV-01在DEV-20完成且修订后才可实施。既有M0至M3仅为旧基线路径，不是当前公开产品的完整排期。
-
-本章是待新项目评审的工作分解，不授权立即实施，不声称已建代码仓库。各票初始状态draft，用户在新项目确认设计和技术栈后再标ready-for-agent。可先完成第一个闭环，但不能跳过安全的版本和执行归属约束。
+基线：0.14 DRAFT，2026-12-01。原 DEV-01至DEV-18是任务执行基础，DEV-19/20先使关联复盘/指令/References/项目工具、嵌套协作、本地安装与Codex续接的严格契约一致；各票状态以机器索引与独立票为准；契约/接入实验可在其依赖满足时先行，不因原型存在而视为运行测试通过。完整票索引以同轮修订的机器索引及独立票为准；下表保留基础票导航，不替代新增票责任。
 
 ## 1. 里程碑
 
-旧基线M0：人能登录、建项目树、写Spec和票。M1：人手动指派、AI通过API读取context并更新完成，包含版本/并发保护。M2：完善看板、搜索、交接、证据与确认。M3：备份、恢复、安全/并发验收与私有部署。
+| 门槛 | 退出条件 |
+|---|---|
+| M0 正式开发前 | 0.14文档/稳定FR-AT/严格schema/API/票映射一致；SQLite本地存储、包装与支持系统选择留记录；原有版本/授权/并发保护保持 |
+| M1 本地可用切片 | 干净机器双击安装启动，本地owner与项目卡首页、三栏、Spec/Instructions、叶子认领/进展/证据完成及持久存储可用 |
+| M2 原会话继续 | Codex嵌入thread绑定、问题/审批、保存并交回同session，busy/单写者/失败队列/断线对账有真实集成证据 |
+| M3 日常协作 | 3–5session、递归子板/父收口、后代关注、复盘零产出/原件落实、工具版本就绪、zh/en/手机/照片可读性及恢复验收 |
+| M4 本地公开交付 | 安装/更新/卸载、回环安全、凭据、备份恢复与所声明adapter版本实测；MIT/真实GitHub/安装包与操作文档齐全 |
 
-M0可内部演示；M1可用测试仓库试跑；旧M3通过不代表公开产品可用；当前还须通过DEV-19/20派生的知识、注册、隔离与运营验收。自动AI调度、模型调用、Git自动合并、自动部署和团队成员均为后续独立立项，不顺手加入第一期。
+不以公开注册、服务器部署或支付作为前置。自动找票/唤醒、团队、自动Git合并与部署不加入首版。用户显式发送start/steer属于M2既定范围。
 
 ## 2. 开发票
 
+下表由本轮最终机器索引逐项同步；依赖以票据 JSON 为准，ready 仅表示可开始，不表示完成。
+
 | 票 | 独立交付 | 依赖 | 主要验收 |
 |---|---|---|---|
-| [DEV-01](tickets/dev-01.md) | 应用骨架、空间owner登录及项目入口（待修订） | DEV-20 | AT-001,AT-002 |
-| [DEV-02](tickets/dev-02.md) | 项目树、移动、归档和聚合 | DEV-01 | AT-003,AT-004,AT-005 |
-| [DEV-03](tickets/dev-03.md) | Ticket定义、编号、准备、依赖与版本 | DEV-02 | AT-007,AT-008,AT-009,AT-026 |
-| [DEV-04](tickets/dev-04.md) | Spec草稿和不可变发布修订 | DEV-03 | AT-005,AT-006 |
-| [DEV-05](tickets/dev-05.md) | 项目instruction发布与hash | DEV-04 | AT-021 |
-| [DEV-06](tickets/dev-06.md) | Agent身份、受限token与人工指派 | DEV-03 | AT-001,AT-010,AT-030 |
-| [DEV-07](tickets/dev-07.md) | 精简context、快照与版本失效 | DEV-05,DEV-06 | AT-011,AT-021,AT-024 |
-| [DEV-08](tickets/dev-08.md) | 事务start和工作位置互斥 | DEV-07 | AT-013,AT-022,AT-023 |
-| [DEV-09](tickets/dev-09.md) | progress、阻塞、ack、停止与接手 | DEV-08 | AT-014,AT-015,AT-016 |
-| [DEV-10](tickets/dev-10.md) | 完成证据、原子Done与重开 | DEV-09 | AT-012,AT-017,AT-018 |
-| [DEV-11](tickets/dev-11.md) | 人工验收/合并/部署确认维度 | DEV-10 | AT-019,AT-020 |
-| [DEV-12](tickets/dev-12.md) | 看板、列表、详情及冲突交互 | DEV-10 | AT-026,AT-027,AT-028 |
-| [DEV-13](tickets/dev-13.md) | Spec/instruction界面与复制给AI | DEV-07,DEV-12 | AT-006,AT-021,AT-025 |
-| [DEV-14](tickets/dev-14.md) | 搜索、活动cursor与进展展示 | DEV-12 | AT-014,AT-029,AT-031,AT-035 |
-| [DEV-15](tickets/dev-15.md) | 导出、预检和空空间逻辑恢复 | DEV-11,DEV-14 | AT-032 |
-| [DEV-16](tickets/dev-16.md) | 部署配置、备份、数据库恢复与升级 | DEV-15 | AT-033 |
-| [DEV-17](tickets/dev-17.md) | 并发、安全及两目录端到端验收 | DEV-13,DEV-14,DEV-16 | AT-001至AT-035 |
-| [DEV-18](tickets/dev-18.md) | 用户试跑、操作文档与发布交接 | DEV-17 | 上线验收走查8步 |
-| [DEV-19](tickets/dev-19.md) | 轻量知识、手动复盘与协作来源契约（general，不实施软件） | 无，可在基础开发前进行 | MVP FR-070至FR-077及FR-096,FR-101,FR-102；AT-036至AT-043,AT-060,AT-065,AT-066 |
-| [DEV-20](tickets/dev-20.md) | 公开个人服务的身份与隔离契约设计（general） | 无，与DEV-19协调 | FR-080至FR-091及AT-044至AT-055设计走查 |
+| [DEV-01](tickets/dev-01.md) | 本地工作空间与 Projects 首页 | DEV-22 | AT-001,AT-002,AT-044,AT-045,AT-049,AT-050,AT-068 |
+| [DEV-02](tickets/dev-02.md) | 分类树、嵌套卡结构与归档 | DEV-01 | AT-003,AT-004,AT-005,AT-056,AT-061 |
+| [DEV-03](tickets/dev-03.md) | 任务定义、准备条件、依赖与规划写入 | DEV-02 | AT-007,AT-008,AT-009,AT-010,AT-011,AT-012,AT-062 |
+| [DEV-04](tickets/dev-04.md) | Spec 修订、导入归档与引用 | DEV-03 | AT-005,AT-006,AT-074 |
+| [DEV-05](tickets/dev-05.md) | 权威 Instructions 发布与版本核对 | DEV-04 | AT-021,AT-074 |
+| [DEV-06](tickets/dev-06.md) | 本地 agent 凭据、项目 grant 与 session 身份 | DEV-22,DEV-03 | AT-001,AT-010,AT-030,AT-046,AT-047,AT-062,AT-063 |
+| [DEV-07](tickets/dev-07.md) | 祖先上下文、版本快照和按需读取 | DEV-05,DEV-06 | AT-011,AT-021,AT-024,AT-036,AT-037,AT-038,AT-064 |
+| [DEV-08](tickets/dev-08.md) | 原子认领、目录互斥与活跃票拆分 | DEV-07,DEV-26 | AT-013,AT-022,AT-023,AT-058,AT-063,AT-073 |
+| [DEV-09](tickets/dev-09.md) | 进展、阻塞、停止及换负责人交接 | DEV-08 | AT-014,AT-015,AT-016,AT-065 |
+| [DEV-10](tickets/dev-10.md) | 成果完成、父卡显式收口与重开 | DEV-09 | AT-012,AT-017,AT-018,AT-059,AT-061 |
+| [DEV-11](tickets/dev-11.md) | 人工验收、合并和发布来源确认 | DEV-10 | AT-019,AT-020 |
+| [DEV-12](tickets/dev-12.md) | 三栏嵌套看板、详情和冲突交互 | DEV-10 | AT-026,AT-027,AT-028,AT-055,AT-057 |
+| [DEV-13](tickets/dev-13.md) | Instructions 与 Spec 页面及 AI 接入说明 | DEV-07,DEV-12 | AT-006,AT-021,AT-025 |
+| [DEV-14](tickets/dev-14.md) | 搜索、活动游标与可信运行观察 | DEV-12 | AT-014,AT-029,AT-031,AT-035 |
+| [DEV-15](tickets/dev-15.md) | 完整逻辑导出、预检和隔离恢复 | DEV-11,DEV-14,DEV-25,DEV-26,DEV-27,DEV-30,DEV-31 | AT-032,AT-048,AT-067,AT-078 |
+| [DEV-16](tickets/dev-16.md) | SQLite 一致性备份、恢复与升级回滚 | DEV-15,DEV-21 | AT-033,AT-054,AT-069,AT-078 |
+| [DEV-17](tickets/dev-17.md) | 本地安全、并发与端到端验收 | DEV-13,DEV-14,DEV-16,DEV-24,DEV-25,DEV-26,DEV-27,DEV-28,DEV-29,DEV-30,DEV-31,DEV-19,DEV-20 | AT-001,AT-008,AT-013,AT-016,AT-017,AT-021,AT-022,AT-023,AT-028,AT-030,AT-032,AT-033,AT-034,AT-035,AT-046,AT-051,AT-079,AT-080 |
+| [DEV-18](tickets/dev-18.md) | 安装用户试跑、文档与本地发布交接 | DEV-17,DEV-32 | AT-025,AT-027,AT-032,AT-033,AT-049,AT-051,AT-052,AT-053,AT-054,AT-055,AT-069,AT-080 |
+| [DEV-19](tickets/dev-19.md) | 复盘、经验与权威原件契约核对 | 无 | AT-036,AT-037,AT-038,AT-039,AT-040,AT-041,AT-042,AT-043,AT-060,AT-065,AT-066 |
+| [DEV-20](tickets/dev-20.md) | 本地产品与领域接口基线核对 | 无 | AT-044,AT-045,AT-046,AT-047,AT-048,AT-049,AT-050,AT-051,AT-054,AT-055,AT-062,AT-063,AT-064,AT-067,AT-080 |
+| [DEV-21](tickets/dev-21.md) | 双击安装与桌面外壳有界技术实验 | 无 | AT-054,AT-069,AT-080 |
+| [DEV-22](tickets/dev-22.md) | 本地服务安全启动与 SQLite 基础迁移 | DEV-21 | AT-044,AT-045,AT-046,AT-051,AT-079 |
+| [DEV-23](tickets/dev-23.md) | Codex App Server 兼容性与单写者实验 | 无 | AT-070,AT-072,AT-080 |
+| [DEV-24](tickets/dev-24.md) | 内嵌 Codex 对话、审批与运行事件 | DEV-23,DEV-06,DEV-12 | AT-070,AT-072 |
+| [DEV-25](tickets/dev-25.md) | 同 owner 决定保存、可靠交回与对账重试 | DEV-24,DEV-09,DEV-07 | AT-071 |
+| [DEV-26](tickets/dev-26.md) | 项目 Skills/MCP 清单与环境就绪核对 | DEV-07,DEV-23 | AT-073 |
+| [DEV-27](tickets/dev-27.md) | 参考资料与本地附件来源管理 | DEV-04,DEV-06 | AT-074 |
+| [DEV-28](tickets/dev-28.md) | 中英界面与无障碍核心流程 | DEV-12,DEV-24,DEV-26,DEV-27,DEV-30,DEV-31 | AT-075,AT-076 |
+| [DEV-29](tickets/dev-29.md) | 跨层需关注筛选与手机直接处理 | DEV-12,DEV-14,DEV-25 | AT-077 |
+| [DEV-30](tickets/dev-30.md) | 关联任务与看板的复盘和经验落实 | DEV-13 | AT-036,AT-037,AT-038,AT-039,AT-040,AT-041,AT-042,AT-043,AT-060,AT-065,AT-066 |
+| [DEV-31](tickets/dev-31.md) | 摄影背景、遮罩与稳定工作台视觉 | DEV-12,DEV-22 | AT-076 |
+| [DEV-32](tickets/dev-32.md) | 可分发安装包、许可证与升级发布验证 | DEV-21,DEV-17 | AT-052,AT-053,AT-054,AT-069,AT-080 |
 
-## 3. 每票执行格式
+## 3. 每票与执行证据
 
-每票采用templates/TICKET.md，必须包含：目标、范围、不做什么、前置票、受影响模块、输入/输出接口、实现步骤、验收ID、证据、回退边界和交接。先针对真实失败模式写测试，再实现最小行为，运行对应测试并记录结果。配置和脚手架随产生用户价值的票交付，不另造几十张空票。
+采用 templates/TICKET.md：目标、范围、非目标、依赖、接口输入输出、实施步骤、FR/AT、证据、回退和交接。设计票验证契约完整性；实现票交付可定位commit及真实命令/环境/结果，不能拿文档审阅代替运行通过。所有有效FR与AT须有实际票责任，不靠范围段落的泛引用冒充覆盖。
 
-建议新项目测试入口约定为pnpm test:unit、pnpm test:integration、pnpm test:contract和pnpm test:e2e；它们是要在DEV-01建立的命令契约，不是本包已经存在可运行的脚本。具体测试文件按feature放置，禁止凭不存在的文件路径声称已通过。
+事务/授权/ETag/epoch/context/幂等和证据应随第一切片交付。真实数据库并发、HTTP契约、浏览器、adapter集成及隔离恢复各验证自身边界。备份和迁移使用统一停用active策略，不自动重发已保存决定。
 
-## 4. 接口与文件责任
+## 4. 第一条演示与接口责任
 
-DEV-01创建apps/web、apps/api、packages/contracts和数据库迁移入口，给出本地启动/重置测试库命令。DEV-02实现projects/nodes领域和路由。DEV-03建立tickets/依赖、row_version/task_version、幂等runner与事件同事务基础。DEV-04/05实现发布修订与hash。DEV-06实现agent grant与指派权限。DEV-07输出ContextService.build/verifyCurrent，供DEV-08/09/10调用。
+用general票：双击启动 → Project卡 → 三栏父子票 → 最新context → 认领 → Codex提问 → 保存决定并送回原thread → 可信事件 → 证据完成 → 显式父收口。再加code仓库/commit与不同目录依赖交接。展示未送达、只链接能力和审批中断，不以模拟成功代替真实adapter。
 
-DEV-08输出ExecutionService.start和workspace_claim生命周期。DEV-09补ExecutionService.ack/block/resume/handoff/stop。DEV-10输出complete及completion保存。DEV-11只追加确认，不绕过complete门槛。DEV-12消费这些API，不新建另一套前端状态机。DEV-14活动流复用所有业务事务的events。DEV-15/16的恢复必须调用统一停用策略。
+前端消费统一领域API，不另建状态机。公共contracts、数据库迁移、幂等runner、事件与context签名先固定依赖；共享模块变更先协调。备份/导入校验父子/session/决定/复盘关系并排除秘密。原有接口路径和运行实现若未满足新契约须明确标缺口。
 
-公共模块（contracts、数据库迁移、幂等runner、事件签名）由当前基础票负责。并行改动这些模块前先人工协调；不同页面可在契约稳定后并行，不因为文件夹不同就默认没有冲突。
+## 5. 排期与交付
 
-## 5. 第一条可演示路径
+按退出条件估算，记录可运行切片耗时后更新后续；不承诺固定token或未验证工期。程序与数据分离、迁移备份、退出重开、未送达队列和单写者属于可靠性，不当美化延期。合并前按最新集成commit验证，发布以可定位构建及实测安装包为依据。本平台首次开发仍用人工Git和资料包，不依赖未建成平台管理自己。
 
-优先用general票跑通：owner最小身份/授权→外部对话约定→AI发布Spec/建父卡及叶子子卡→读取祖先context→明确认领→progress→证据完成→网页看到子卡Done及父进度→显式父卡收口。再用code票加入仓库/commit与依赖交接。这个演示仍须权限、ETag、epoch、幂等和原子完成，不能以「原型」为由绕开后续会依赖的核心规则。
-
-## 6. 估算方式
-
-不以固定token数或未经验证的「一天完成」承诺排期。DEV-01至DEV-03做出可运行切片后，记录实际开发、回归和返工时间，再更新后续估算。区分实现、验证、部署与运维成本。若资源有限，可延后美化、主题和高级筛选；不能删掉版本保护、权限与恢复。
-
-## 7. 版本交付
-
-每票提交可定位commit和验收证据。合并前对最新集成分支运行相关集成检查；发布以集成分支明确commit为来源。研发平台本身的第一次开发使用本资料包+人工Git流程，不依赖尚未建成的平台来引导自己的权限和状态。上线稳定后才把自己的开发票迁入。
-
-## 8. 全量开发票
-
-原18张实施票及新增DEV-19/20设计票均已展开为独立文件，表中票号可直接打开。机器索引见[implementation-tickets.json](../contracts/implementation-tickets.json)。这些是开发任务草案，不是当前已执行的tickets。
-
-## 9. 公开版实施入口
-
-先完成DEV-20的身份/隔离设计，并与DEV-19的知识模型对齐，再修订原实施票和增加缺失实现票。直接自助注册、每人私有空间和免费起步已确认；团队、完整订阅支付及自主编排不进入当前实施票。旧18票不能未经重排便视为公开版完整交付计划。
-
-## 10. 0.12 当前MVP
-
-当前范围原件见[第14章第8节](14-hosted-product.md#8-mvp与后续迭代)：基础协作、公开个人服务、轻量知识审批、MIT及自行部署。0.13当前体验以[第15章](15-collaboration-mvp.md)为准，DEV-19补轻量知识与手动复盘，DEV-20补AI规划/session/认领、嵌套卡及公开注册/隔离和双部署交付，原实施票按此重排。
-
-权限、版本保护、必要证据及运行恢复仍保留。复杂导入、自动知识匹配及高级界面等为后续候选，最终拆票时明确，不在本轮擅删FR。原18票与M0至M3是历史参考，不作为首版全量清单。
-
-## 11. 0.13 内部试用优先
-
-当前里程碑以第15章M0至M4为准。第一可用切片覆盖AI写入、子卡认领和成果；日常试用门槛还包含父卡聚合/收口、3–5 session协作、手动Retro与轻量知识、必要导出和恢复。公开运营准备单独设置退出条件，不以它们拖延内部试用；权限、版本与数据安全不可延期。
-
-旧DEV-01至DEV-18仍为历史实施草案，不代表0.13完整可执行拆票；DEV-19/20输出严格接口、FR/AT责任和新实施票后，才可进入开发。
+0.14修订旧草稿FR/AT含义并重排票，不继承0.9测试通过状态。AT-080验证契约/开发/发布门槛及证据分层，不声称本轮全部功能实现。严格API与实施票的具体完成状况以实际检查为准。

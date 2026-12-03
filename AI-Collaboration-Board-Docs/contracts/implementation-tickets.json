@@ -1,27 +1,74 @@
 {
   "schema_version": 1,
+  "baseline_version": "0.14",
+  "updated_at": "2026-12-01",
+  "status": "implementation-plan-not-implemented",
+  "readiness_definitions": {
+    "ready": "Scope is clear, prerequisite evidence is accepted, and work may begin; this never means completed. This baseline currently marks only DEV-21 and DEV-23 ready.",
+    "planned": "Scope and acceptance assigned; start after accepted dependencies and strict contract review.",
+    "done": "Only after ticket-specific acceptance evidence is received; documentation gates never imply software acceptance."
+  },
+  "development_gates": {
+    "documentation": [
+      "DEV-19",
+      "DEV-20"
+    ],
+    "independent_proofs": [
+      "DEV-21",
+      "DEV-23"
+    ],
+    "local_foundation": [
+      "DEV-22"
+    ],
+    "provider_feature_gate": [
+      "DEV-23"
+    ],
+    "release": [
+      "DEV-17",
+      "DEV-32",
+      "DEV-18"
+    ]
+  },
+  "sequence_policy": "Topological dependencies are authoritative; ready is not implemented. Preserve original IDs and accept evidence before releasing dependent work.",
   "tickets": [
     {
       "id": "DEV-01",
-      "title": "应用骨架、空间owner登录及项目入口",
-      "state": "draft",
+      "title": "本地工作空间与 Projects 首页",
+      "state": "planned",
       "depends_on": [
-        "DEV-20"
+        "DEV-22"
       ],
       "requirements": [
         "FR-001",
-        "FR-060"
+        "FR-050",
+        "FR-080",
+        "FR-081",
+        "FR-085",
+        "FR-086",
+        "FR-104"
       ],
       "acceptance_tests": [
         "AT-001",
-        "AT-002"
+        "AT-002",
+        "AT-044",
+        "AT-045",
+        "AT-049",
+        "AT-050",
+        "AT-068"
       ],
-      "file": "docs/tickets/dev-01.md"
+      "file": "docs/tickets/dev-01.md",
+      "kind": "code",
+      "completion_evidence": [
+        "source commit or reviewed document revision",
+        "per-AT result and reproducible evidence",
+        "migration/security/compatibility limitations where applicable"
+      ],
+      "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start"
     },
     {
       "id": "DEV-02",
-      "title": "项目树、移动、归档和聚合",
-      "state": "draft",
+      "title": "分类树、嵌套卡结构与归档",
+      "state": "planned",
       "depends_on": [
         "DEV-01"
       ],
@@ -30,19 +77,30 @@
         "FR-003",
         "FR-004",
         "FR-005",
-        "FR-055"
+        "FR-055",
+        "FR-092",
+        "FR-097"
       ],
       "acceptance_tests": [
         "AT-003",
         "AT-004",
-        "AT-005"
+        "AT-005",
+        "AT-056",
+        "AT-061"
       ],
-      "file": "docs/tickets/dev-02.md"
+      "file": "docs/tickets/dev-02.md",
+      "kind": "code",
+      "completion_evidence": [
+        "source commit or reviewed document revision",
+        "per-AT result and reproducible evidence",
+        "migration/security/compatibility limitations where applicable"
+      ],
+      "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start"
     },
     {
       "id": "DEV-03",
-      "title": "Ticket定义、编号、准备、依赖与版本",
-      "state": "draft",
+      "title": "任务定义、准备条件、依赖与规划写入",
+      "state": "planned",
       "depends_on": [
         "DEV-02"
       ],
@@ -51,21 +109,33 @@
         "FR-021",
         "FR-022",
         "FR-023",
+        "FR-024",
         "FR-025",
-        "FR-026"
+        "FR-026",
+        "FR-098"
       ],
       "acceptance_tests": [
         "AT-007",
         "AT-008",
         "AT-009",
-        "AT-026"
+        "AT-010",
+        "AT-011",
+        "AT-012",
+        "AT-062"
       ],
-      "file": "docs/tickets/dev-03.md"
+      "file": "docs/tickets/dev-03.md",
+      "kind": "code",
+      "completion_evidence": [
+        "source commit or reviewed document revision",
+        "per-AT result and reproducible evidence",
+        "migration/security/compatibility limitations where applicable"
+      ],
+      "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start"
     },
     {
       "id": "DEV-04",
-      "title": "Spec草稿和不可变发布修订",
-      "state": "draft",
+      "title": "Spec 修订、导入归档与引用",
+      "state": "planned",
       "depends_on": [
         "DEV-03"
       ],
@@ -73,92 +143,156 @@
         "FR-010",
         "FR-011",
         "FR-012",
-        "FR-013"
+        "FR-013",
+        "FR-110"
       ],
       "acceptance_tests": [
         "AT-005",
-        "AT-006"
+        "AT-006",
+        "AT-074"
       ],
-      "file": "docs/tickets/dev-04.md"
+      "file": "docs/tickets/dev-04.md",
+      "kind": "code",
+      "completion_evidence": [
+        "source commit or reviewed document revision",
+        "per-AT result and reproducible evidence",
+        "migration/security/compatibility limitations where applicable"
+      ],
+      "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start"
     },
     {
       "id": "DEV-05",
-      "title": "项目instruction发布与hash",
-      "state": "draft",
+      "title": "权威 Instructions 发布与版本核对",
+      "state": "planned",
       "depends_on": [
         "DEV-04"
       ],
       "requirements": [
         "FR-040",
-        "FR-042"
+        "FR-042",
+        "FR-110"
       ],
       "acceptance_tests": [
-        "AT-021"
+        "AT-021",
+        "AT-074"
       ],
-      "file": "docs/tickets/dev-05.md"
+      "file": "docs/tickets/dev-05.md",
+      "kind": "code",
+      "completion_evidence": [
+        "source commit or reviewed document revision",
+        "per-AT result and reproducible evidence",
+        "migration/security/compatibility limitations where applicable"
+      ],
+      "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start"
     },
     {
       "id": "DEV-06",
-      "title": "Agent身份、受限token与人工指派",
-      "state": "draft",
+      "title": "本地 agent 凭据、项目 grant 与 session 身份",
+      "state": "planned",
       "depends_on": [
+        "DEV-22",
         "DEV-03"
       ],
       "requirements": [
         "FR-024",
-        "FR-060"
+        "FR-060",
+        "FR-082",
+        "FR-083",
+        "FR-098",
+        "FR-099"
       ],
       "acceptance_tests": [
         "AT-001",
         "AT-010",
-        "AT-030"
+        "AT-030",
+        "AT-046",
+        "AT-047",
+        "AT-062",
+        "AT-063"
       ],
-      "file": "docs/tickets/dev-06.md"
+      "file": "docs/tickets/dev-06.md",
+      "kind": "code",
+      "completion_evidence": [
+        "source commit or reviewed document revision",
+        "per-AT result and reproducible evidence",
+        "migration/security/compatibility limitations where applicable"
+      ],
+      "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start"
     },
     {
       "id": "DEV-07",
-      "title": "精简context、快照与版本失效",
-      "state": "draft",
+      "title": "祖先上下文、版本快照和按需读取",
+      "state": "planned",
       "depends_on": [
         "DEV-05",
         "DEV-06"
       ],
       "requirements": [
+        "FR-025",
         "FR-040",
         "FR-041",
         "FR-042",
-        "FR-043"
+        "FR-043",
+        "FR-070",
+        "FR-071",
+        "FR-072",
+        "FR-100"
       ],
       "acceptance_tests": [
         "AT-011",
         "AT-021",
-        "AT-024"
+        "AT-024",
+        "AT-036",
+        "AT-037",
+        "AT-038",
+        "AT-064"
       ],
-      "file": "docs/tickets/dev-07.md"
+      "file": "docs/tickets/dev-07.md",
+      "kind": "code",
+      "completion_evidence": [
+        "source commit or reviewed document revision",
+        "per-AT result and reproducible evidence",
+        "migration/security/compatibility limitations where applicable"
+      ],
+      "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start"
     },
     {
       "id": "DEV-08",
-      "title": "事务start和工作位置互斥",
-      "state": "draft",
+      "title": "原子认领、目录互斥与活跃票拆分",
+      "state": "planned",
       "depends_on": [
-        "DEV-07"
+        "DEV-07",
+        "DEV-26"
       ],
       "requirements": [
+        "FR-024",
         "FR-030",
         "FR-041",
-        "FR-024"
+        "FR-094",
+        "FR-099",
+        "FR-109"
       ],
       "acceptance_tests": [
         "AT-013",
         "AT-022",
-        "AT-023"
+        "AT-023",
+        "AT-058",
+        "AT-063",
+        "AT-073"
       ],
-      "file": "docs/tickets/dev-08.md"
+      "file": "docs/tickets/dev-08.md",
+      "kind": "code",
+      "completion_evidence": [
+        "source commit or reviewed document revision",
+        "per-AT result and reproducible evidence",
+        "migration/security/compatibility limitations where applicable"
+      ],
+      "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start"
     },
     {
       "id": "DEV-09",
-      "title": "进展、阻塞、ack、停止与接手",
-      "state": "draft",
+      "title": "进展、阻塞、停止及换负责人交接",
+      "state": "planned",
       "depends_on": [
         "DEV-08"
       ],
@@ -166,19 +300,28 @@
         "FR-031",
         "FR-032",
         "FR-033",
-        "FR-042"
+        "FR-042",
+        "FR-101"
       ],
       "acceptance_tests": [
         "AT-014",
         "AT-015",
-        "AT-016"
+        "AT-016",
+        "AT-065"
       ],
-      "file": "docs/tickets/dev-09.md"
+      "file": "docs/tickets/dev-09.md",
+      "kind": "code",
+      "completion_evidence": [
+        "source commit or reviewed document revision",
+        "per-AT result and reproducible evidence",
+        "migration/security/compatibility limitations where applicable"
+      ],
+      "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start"
     },
     {
       "id": "DEV-10",
-      "title": "完成证据、原子Done与重开",
-      "state": "draft",
+      "title": "成果完成、父卡显式收口与重开",
+      "state": "planned",
       "depends_on": [
         "DEV-09"
       ],
@@ -186,19 +329,30 @@
         "FR-026",
         "FR-034",
         "FR-035",
-        "FR-036"
+        "FR-036",
+        "FR-095",
+        "FR-097"
       ],
       "acceptance_tests": [
         "AT-012",
         "AT-017",
-        "AT-018"
+        "AT-018",
+        "AT-059",
+        "AT-061"
       ],
-      "file": "docs/tickets/dev-10.md"
+      "file": "docs/tickets/dev-10.md",
+      "kind": "code",
+      "completion_evidence": [
+        "source commit or reviewed document revision",
+        "per-AT result and reproducible evidence",
+        "migration/security/compatibility limitations where applicable"
+      ],
+      "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start"
     },
     {
       "id": "DEV-11",
-      "title": "人工验收、合并和部署确认",
-      "state": "draft",
+      "title": "人工验收、合并和发布来源确认",
+      "state": "planned",
       "depends_on": [
         "DEV-10"
       ],
@@ -210,12 +364,19 @@
         "AT-019",
         "AT-020"
       ],
-      "file": "docs/tickets/dev-11.md"
+      "file": "docs/tickets/dev-11.md",
+      "kind": "code",
+      "completion_evidence": [
+        "source commit or reviewed document revision",
+        "per-AT result and reproducible evidence",
+        "migration/security/compatibility limitations where applicable"
+      ],
+      "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start"
     },
     {
       "id": "DEV-12",
-      "title": "看板、列表、详情及冲突交互",
-      "state": "draft",
+      "title": "三栏嵌套看板、详情和冲突交互",
+      "state": "planned",
       "depends_on": [
         "DEV-10"
       ],
@@ -223,19 +384,32 @@
         "FR-050",
         "FR-051",
         "FR-052",
-        "FR-053"
+        "FR-053",
+        "FR-055",
+        "FR-091",
+        "FR-092",
+        "FR-093"
       ],
       "acceptance_tests": [
         "AT-026",
         "AT-027",
-        "AT-028"
+        "AT-028",
+        "AT-055",
+        "AT-057"
       ],
-      "file": "docs/tickets/dev-12.md"
+      "file": "docs/tickets/dev-12.md",
+      "kind": "code",
+      "completion_evidence": [
+        "source commit or reviewed document revision",
+        "per-AT result and reproducible evidence",
+        "migration/security/compatibility limitations where applicable"
+      ],
+      "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start"
     },
     {
       "id": "DEV-13",
-      "title": "Spec/instruction界面及复制给AI",
-      "state": "draft",
+      "title": "Instructions 与 Spec 页面及 AI 接入说明",
+      "state": "planned",
       "depends_on": [
         "DEV-07",
         "DEV-12"
@@ -251,12 +425,19 @@
         "AT-021",
         "AT-025"
       ],
-      "file": "docs/tickets/dev-13.md"
+      "file": "docs/tickets/dev-13.md",
+      "kind": "code",
+      "completion_evidence": [
+        "source commit or reviewed document revision",
+        "per-AT result and reproducible evidence",
+        "migration/security/compatibility limitations where applicable"
+      ],
+      "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start"
     },
     {
       "id": "DEV-14",
-      "title": "搜索、活动cursor与进展展示",
-      "state": "draft",
+      "title": "搜索、活动游标与可信运行观察",
+      "state": "planned",
       "depends_on": [
         "DEV-12"
       ],
@@ -273,48 +454,97 @@
         "AT-031",
         "AT-035"
       ],
-      "file": "docs/tickets/dev-14.md"
+      "file": "docs/tickets/dev-14.md",
+      "kind": "code",
+      "completion_evidence": [
+        "source commit or reviewed document revision",
+        "per-AT result and reproducible evidence",
+        "migration/security/compatibility limitations where applicable"
+      ],
+      "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start"
     },
     {
       "id": "DEV-15",
-      "title": "导出、预检和空空间逻辑恢复",
-      "state": "draft",
+      "title": "完整逻辑导出、预检和隔离恢复",
+      "state": "planned",
       "depends_on": [
         "DEV-11",
-        "DEV-14"
+        "DEV-14",
+        "DEV-25",
+        "DEV-26",
+        "DEV-27",
+        "DEV-30",
+        "DEV-31"
       ],
       "requirements": [
         "FR-062",
-        "FR-063"
+        "FR-063",
+        "FR-084",
+        "FR-103",
+        "FR-114"
       ],
       "acceptance_tests": [
-        "AT-032"
+        "AT-032",
+        "AT-048",
+        "AT-067",
+        "AT-078"
       ],
-      "file": "docs/tickets/dev-15.md"
+      "file": "docs/tickets/dev-15.md",
+      "kind": "code",
+      "completion_evidence": [
+        "source commit or reviewed document revision",
+        "per-AT result and reproducible evidence",
+        "migration/security/compatibility limitations where applicable"
+      ],
+      "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start"
     },
     {
       "id": "DEV-16",
-      "title": "部署配置、备份、数据库恢复与升级",
-      "state": "draft",
+      "title": "SQLite 一致性备份、恢复与升级回滚",
+      "state": "planned",
       "depends_on": [
-        "DEV-15"
+        "DEV-15",
+        "DEV-21"
       ],
       "requirements": [
-        "FR-063"
+        "FR-063",
+        "FR-090",
+        "FR-105",
+        "FR-114"
       ],
       "acceptance_tests": [
-        "AT-033"
+        "AT-033",
+        "AT-054",
+        "AT-069",
+        "AT-078"
       ],
-      "file": "docs/tickets/dev-16.md"
+      "file": "docs/tickets/dev-16.md",
+      "kind": "code",
+      "completion_evidence": [
+        "source commit or reviewed document revision",
+        "per-AT result and reproducible evidence",
+        "migration/security/compatibility limitations where applicable"
+      ],
+      "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start"
     },
     {
       "id": "DEV-17",
-      "title": "并发、安全及两目录端到端验收",
-      "state": "draft",
+      "title": "本地安全、并发与端到端验收",
+      "state": "planned",
       "depends_on": [
         "DEV-13",
         "DEV-14",
-        "DEV-16"
+        "DEV-16",
+        "DEV-24",
+        "DEV-25",
+        "DEV-26",
+        "DEV-27",
+        "DEV-28",
+        "DEV-29",
+        "DEV-30",
+        "DEV-31",
+        "DEV-19",
+        "DEV-20"
       ],
       "requirements": [
         "FR-001",
@@ -322,7 +552,11 @@
         "FR-034",
         "FR-041",
         "FR-060",
-        "FR-063"
+        "FR-063",
+        "FR-082",
+        "FR-087",
+        "FR-115",
+        "FR-116"
       ],
       "acceptance_tests": [
         "AT-001",
@@ -338,35 +572,70 @@
         "AT-032",
         "AT-033",
         "AT-034",
-        "AT-035"
+        "AT-035",
+        "AT-046",
+        "AT-051",
+        "AT-079",
+        "AT-080"
       ],
-      "file": "docs/tickets/dev-17.md"
+      "file": "docs/tickets/dev-17.md",
+      "kind": "code",
+      "completion_evidence": [
+        "source commit or reviewed document revision",
+        "per-AT result and reproducible evidence",
+        "migration/security/compatibility limitations where applicable"
+      ],
+      "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start"
     },
     {
       "id": "DEV-18",
-      "title": "用户试跑、操作文档与发布交接",
-      "state": "draft",
+      "title": "安装用户试跑、文档与本地发布交接",
+      "state": "planned",
       "depends_on": [
-        "DEV-17"
+        "DEV-17",
+        "DEV-32"
       ],
       "requirements": [
         "FR-044",
         "FR-053",
         "FR-062",
-        "FR-063"
+        "FR-063",
+        "FR-085",
+        "FR-087",
+        "FR-088",
+        "FR-089",
+        "FR-090",
+        "FR-091",
+        "FR-105",
+        "FR-116"
       ],
       "acceptance_tests": [
         "AT-025",
         "AT-027",
         "AT-032",
-        "AT-033"
+        "AT-033",
+        "AT-049",
+        "AT-051",
+        "AT-052",
+        "AT-053",
+        "AT-054",
+        "AT-055",
+        "AT-069",
+        "AT-080"
       ],
-      "file": "docs/tickets/dev-18.md"
+      "file": "docs/tickets/dev-18.md",
+      "kind": "code",
+      "completion_evidence": [
+        "source commit or reviewed document revision",
+        "per-AT result and reproducible evidence",
+        "migration/security/compatibility limitations where applicable"
+      ],
+      "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start"
     },
     {
       "id": "DEV-19",
-      "title": "轻量知识、手动复盘与协作来源的契约化设计",
-      "state": "draft",
+      "title": "复盘、经验与权威原件契约核对",
+      "state": "planned",
       "depends_on": [],
       "requirements": [
         "FR-070",
@@ -394,12 +663,19 @@
         "AT-065",
         "AT-066"
       ],
-      "file": "docs/tickets/dev-19.md"
+      "file": "docs/tickets/dev-19.md",
+      "kind": "documentation",
+      "completion_evidence": [
+        "source commit or reviewed document revision",
+        "per-AT result and reproducible evidence",
+        "migration/security/compatibility limitations where applicable"
+      ],
+      "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start"
     },
     {
       "id": "DEV-20",
-      "title": "公开个人服务的身份与隔离契约设计",
-      "state": "draft",
+      "title": "本地产品与领域接口基线核对",
+      "state": "planned",
       "depends_on": [],
       "requirements": [
         "FR-080",
@@ -410,20 +686,13 @@
         "FR-085",
         "FR-086",
         "FR-087",
-        "FR-088",
-        "FR-089",
         "FR-090",
         "FR-091",
-        "FR-092",
-        "FR-093",
-        "FR-094",
-        "FR-095",
-        "FR-096",
-        "FR-097",
         "FR-098",
         "FR-099",
         "FR-100",
-        "FR-103"
+        "FR-103",
+        "FR-116"
       ],
       "acceptance_tests": [
         "AT-044",
@@ -434,22 +703,346 @@
         "AT-049",
         "AT-050",
         "AT-051",
-        "AT-052",
-        "AT-053",
         "AT-054",
         "AT-055",
-        "AT-056",
-        "AT-057",
-        "AT-058",
-        "AT-059",
-        "AT-060",
-        "AT-061",
         "AT-062",
         "AT-063",
         "AT-064",
-        "AT-067"
+        "AT-067",
+        "AT-080"
       ],
-      "file": "docs/tickets/dev-20.md"
+      "file": "docs/tickets/dev-20.md",
+      "kind": "documentation",
+      "completion_evidence": [
+        "source commit or reviewed document revision",
+        "per-AT result and reproducible evidence",
+        "migration/security/compatibility limitations where applicable"
+      ],
+      "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start"
+    },
+    {
+      "id": "DEV-21",
+      "title": "双击安装与桌面外壳有界技术实验",
+      "state": "ready",
+      "depends_on": [],
+      "requirements": [
+        "FR-090",
+        "FR-105",
+        "FR-116"
+      ],
+      "acceptance_tests": [
+        "AT-054",
+        "AT-069",
+        "AT-080"
+      ],
+      "file": "docs/tickets/dev-21.md",
+      "kind": "spike",
+      "completion_evidence": [
+        "source commit or reviewed document revision",
+        "per-AT result and reproducible evidence",
+        "migration/security/compatibility limitations where applicable"
+      ],
+      "readiness_gate": "bounded independent experiment; may start in an authorized test directory"
+    },
+    {
+      "id": "DEV-22",
+      "title": "本地服务安全启动与 SQLite 基础迁移",
+      "state": "planned",
+      "depends_on": [
+        "DEV-21"
+      ],
+      "requirements": [
+        "FR-080",
+        "FR-081",
+        "FR-082",
+        "FR-087",
+        "FR-115"
+      ],
+      "acceptance_tests": [
+        "AT-044",
+        "AT-045",
+        "AT-046",
+        "AT-051",
+        "AT-079"
+      ],
+      "file": "docs/tickets/dev-22.md",
+      "kind": "code",
+      "completion_evidence": [
+        "source commit or reviewed document revision",
+        "per-AT result and reproducible evidence",
+        "migration/security/compatibility limitations where applicable"
+      ],
+      "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start"
+    },
+    {
+      "id": "DEV-23",
+      "title": "Codex App Server 兼容性与单写者实验",
+      "state": "ready",
+      "depends_on": [],
+      "requirements": [
+        "FR-106",
+        "FR-108",
+        "FR-116"
+      ],
+      "acceptance_tests": [
+        "AT-070",
+        "AT-072",
+        "AT-080"
+      ],
+      "file": "docs/tickets/dev-23.md",
+      "kind": "spike",
+      "completion_evidence": [
+        "source commit or reviewed document revision",
+        "per-AT result and reproducible evidence",
+        "migration/security/compatibility limitations where applicable"
+      ],
+      "readiness_gate": "bounded independent experiment; may start in an authorized test directory"
+    },
+    {
+      "id": "DEV-24",
+      "title": "内嵌 Codex 对话、审批与运行事件",
+      "state": "planned",
+      "depends_on": [
+        "DEV-23",
+        "DEV-06",
+        "DEV-12"
+      ],
+      "requirements": [
+        "FR-106",
+        "FR-108"
+      ],
+      "acceptance_tests": [
+        "AT-070",
+        "AT-072"
+      ],
+      "file": "docs/tickets/dev-24.md",
+      "kind": "code",
+      "completion_evidence": [
+        "source commit or reviewed document revision",
+        "per-AT result and reproducible evidence",
+        "migration/security/compatibility limitations where applicable"
+      ],
+      "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start"
+    },
+    {
+      "id": "DEV-25",
+      "title": "同 owner 决定保存、可靠交回与对账重试",
+      "state": "planned",
+      "depends_on": [
+        "DEV-24",
+        "DEV-09",
+        "DEV-07"
+      ],
+      "requirements": [
+        "FR-107"
+      ],
+      "acceptance_tests": [
+        "AT-071"
+      ],
+      "file": "docs/tickets/dev-25.md",
+      "kind": "code",
+      "completion_evidence": [
+        "source commit or reviewed document revision",
+        "per-AT result and reproducible evidence",
+        "migration/security/compatibility limitations where applicable"
+      ],
+      "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start"
+    },
+    {
+      "id": "DEV-26",
+      "title": "项目 Skills/MCP 清单与环境就绪核对",
+      "state": "planned",
+      "depends_on": [
+        "DEV-07",
+        "DEV-23"
+      ],
+      "requirements": [
+        "FR-109"
+      ],
+      "acceptance_tests": [
+        "AT-073"
+      ],
+      "file": "docs/tickets/dev-26.md",
+      "kind": "code",
+      "completion_evidence": [
+        "source commit or reviewed document revision",
+        "per-AT result and reproducible evidence",
+        "migration/security/compatibility limitations where applicable"
+      ],
+      "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start"
+    },
+    {
+      "id": "DEV-27",
+      "title": "参考资料与本地附件来源管理",
+      "state": "planned",
+      "depends_on": [
+        "DEV-04",
+        "DEV-06"
+      ],
+      "requirements": [
+        "FR-110"
+      ],
+      "acceptance_tests": [
+        "AT-074"
+      ],
+      "file": "docs/tickets/dev-27.md",
+      "kind": "code",
+      "completion_evidence": [
+        "source commit or reviewed document revision",
+        "per-AT result and reproducible evidence",
+        "migration/security/compatibility limitations where applicable"
+      ],
+      "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start"
+    },
+    {
+      "id": "DEV-28",
+      "title": "中英界面与无障碍核心流程",
+      "state": "planned",
+      "depends_on": [
+        "DEV-12",
+        "DEV-24",
+        "DEV-26",
+        "DEV-27",
+        "DEV-30",
+        "DEV-31"
+      ],
+      "requirements": [
+        "FR-111",
+        "FR-112"
+      ],
+      "acceptance_tests": [
+        "AT-075",
+        "AT-076"
+      ],
+      "file": "docs/tickets/dev-28.md",
+      "kind": "code",
+      "completion_evidence": [
+        "source commit or reviewed document revision",
+        "per-AT result and reproducible evidence",
+        "migration/security/compatibility limitations where applicable"
+      ],
+      "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start"
+    },
+    {
+      "id": "DEV-29",
+      "title": "跨层需关注筛选与手机直接处理",
+      "state": "planned",
+      "depends_on": [
+        "DEV-12",
+        "DEV-14",
+        "DEV-25"
+      ],
+      "requirements": [
+        "FR-113"
+      ],
+      "acceptance_tests": [
+        "AT-077"
+      ],
+      "file": "docs/tickets/dev-29.md",
+      "kind": "code",
+      "completion_evidence": [
+        "source commit or reviewed document revision",
+        "per-AT result and reproducible evidence",
+        "migration/security/compatibility limitations where applicable"
+      ],
+      "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start"
+    },
+    {
+      "id": "DEV-30",
+      "title": "关联任务与看板的复盘和经验落实",
+      "state": "planned",
+      "depends_on": [
+        "DEV-13"
+      ],
+      "requirements": [
+        "FR-070",
+        "FR-071",
+        "FR-072",
+        "FR-073",
+        "FR-074",
+        "FR-075",
+        "FR-076",
+        "FR-077",
+        "FR-096",
+        "FR-101",
+        "FR-102"
+      ],
+      "acceptance_tests": [
+        "AT-036",
+        "AT-037",
+        "AT-038",
+        "AT-039",
+        "AT-040",
+        "AT-041",
+        "AT-042",
+        "AT-043",
+        "AT-060",
+        "AT-065",
+        "AT-066"
+      ],
+      "file": "docs/tickets/dev-30.md",
+      "kind": "code",
+      "completion_evidence": [
+        "source commit or reviewed document revision",
+        "per-AT result and reproducible evidence",
+        "migration/security/compatibility limitations where applicable"
+      ],
+      "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start"
+    },
+    {
+      "id": "DEV-31",
+      "title": "摄影背景、遮罩与稳定工作台视觉",
+      "state": "planned",
+      "depends_on": [
+        "DEV-12",
+        "DEV-22"
+      ],
+      "requirements": [
+        "FR-112"
+      ],
+      "acceptance_tests": [
+        "AT-076"
+      ],
+      "file": "docs/tickets/dev-31.md",
+      "kind": "code",
+      "completion_evidence": [
+        "source commit or reviewed document revision",
+        "per-AT result and reproducible evidence",
+        "migration/security/compatibility limitations where applicable"
+      ],
+      "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start"
+    },
+    {
+      "id": "DEV-32",
+      "title": "可分发安装包、许可证与升级发布验证",
+      "state": "planned",
+      "depends_on": [
+        "DEV-21",
+        "DEV-17"
+      ],
+      "requirements": [
+        "FR-088",
+        "FR-089",
+        "FR-090",
+        "FR-105",
+        "FR-116"
+      ],
+      "acceptance_tests": [
+        "AT-052",
+        "AT-053",
+        "AT-054",
+        "AT-069",
+        "AT-080"
+      ],
+      "file": "docs/tickets/dev-32.md",
+      "kind": "code",
+      "completion_evidence": [
+        "source commit or reviewed document revision",
+        "per-AT result and reproducible evidence",
+        "migration/security/compatibility limitations where applicable"
+      ],
+      "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start"
     }
-  ]
+  ],
+  "documentation_review_policy": "DEV-19/20 review the reconciled baseline with bounded evidence; independent proofs and the concrete local foundation do not wait for undefined redesign. DEV-17 receives their evidence before release."
 }

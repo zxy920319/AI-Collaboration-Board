@@ -1,0 +1,35 @@
+{
+  "date": "2026-12-01",
+  "results": [
+    {
+      "scenario": "incomplete backlog cannot prepare",
+      "status": "pass",
+      "observed": "explicit missing description, draft retained"
+    },
+    {
+      "scenario": "explicit prepare changes complete general ticket to todo",
+      "status": "pass",
+      "observed": "no execution created"
+    },
+    {
+      "scenario": "before-start blocking resumes to todo",
+      "status": "pass",
+      "observed": "server-recorded origin, no fake execution"
+    },
+    {
+      "scenario": "cancel and reasoned reopen preserve same stable card",
+      "status": "pass",
+      "observed": "history retained, new execution not fabricated"
+    },
+    {
+      "scenario": "code preparation uses actual configured project repository and saved dependency",
+      "status": "pass",
+      "observed": "no fake start; todo dependency remains unresolved"
+    },
+    {
+      "scenario": "owner state survives actual service and browser restart",
+      "status": "pass",
+      "observed": "same SQLite ticket and definition"
+    }
+  ]
+}

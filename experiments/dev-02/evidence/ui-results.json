@@ -1,0 +1,45 @@
+{
+  "date": "2026-12-01",
+  "results": [
+    {
+      "scenario": "real classification created and linked",
+      "status": "pass",
+      "observed": "Node persisted, not local-only label"
+    },
+    {
+      "scenario": "real backlog card has stable nested board route",
+      "status": "pass",
+      "observed": "/projects/ece0764a-a6ff-4d90-b675-62ee5e54eefa/tickets/fc0d4aff-772d-4d77-bf98-f730070381bc"
+    },
+    {
+      "scenario": "child and grandchild persist after refresh",
+      "status": "pass",
+      "observed": "direct child boards, inherited classification"
+    },
+    {
+      "scenario": "no fake execution or ready status",
+      "status": "pass",
+      "observed": "all three saved as incomplete backlog"
+    },
+    {
+      "scenario": "scope progress comes from effective leaves",
+      "status": "pass",
+      "observed": "one unfinished grandchild, no duplicated parents"
+    },
+    {
+      "scenario": "editing root card from its own detail moves entire descendant scope",
+      "status": "pass",
+      "observed": "all three records moved to project root"
+    },
+    {
+      "scenario": "stale classification draft explicitly rebases without discarding input or reparenting",
+      "status": "pass",
+      "observed": "latest value compared, user kept draft, fresh ETag persisted"
+    },
+    {
+      "scenario": "nested deep link survives real application restart",
+      "status": "pass",
+      "observed": "same SQLite IDs and classification"
+    }
+  ]
+}

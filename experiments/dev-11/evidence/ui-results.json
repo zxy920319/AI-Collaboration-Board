@@ -1,0 +1,75 @@
+{
+  "date": "2026-12-02",
+  "results": [
+    {
+      "scenario": "explicit owner UI claim and start bind one session and current snapshot",
+      "observed": "business state active; external provider remains unknown",
+      "status": "pass"
+    },
+    {
+      "scenario": "actual UI requires explicit mandatory acceptance before general Done",
+      "observed": "default not_run fails; independently reviewable body is retained",
+      "status": "pass"
+    },
+    {
+      "scenario": "explicit parent closure creates no execution and child reopen invalidates it",
+      "observed": "old acceptance remains readable; last child completion never auto-closes parent",
+      "status": "pass"
+    },
+    {
+      "scenario": "controlled real Git commits and dependency ancestry exist independently of API claims",
+      "observed": "baseline/A/B retained in verified bundles; dependency context references actual completion ID",
+      "status": "pass"
+    },
+    {
+      "scenario": "actual owner UI confirms exact local main commit and completes code with test evidence",
+      "observed": "source remains human confirmation; no remote verification or deployment claim",
+      "status": "pass"
+    },
+    {
+      "scenario": "owner grants only read/report and issues a distinct session credential through actual UI",
+      "observed": "claim/start/complete remain unchecked; one-time secrets are not source evidence",
+      "status": "pass"
+    },
+    {
+      "scenario": "actual authenticated ended-session report updates only its exact accepted commit badge",
+      "observed": "local HTTP artifact exists; wrong commit stays historical, self-report is not confirmation",
+      "status": "pass"
+    },
+    {
+      "scenario": "owner confirmation takes precedence over a later contradictory session report",
+      "observed": "local preview is stopped explicitly; observed state never auto-releases or changes Done",
+      "status": "pass"
+    },
+    {
+      "scenario": "reasoned owner revocation reveals source report without changing immutable accepted context",
+      "observed": "separate metadata changes presentation ETag, not result/hash",
+      "status": "pass"
+    },
+    {
+      "scenario": "saved main confirmation draft cannot silently retarget release with the same ticket ETag",
+      "observed": "new target clears prior check and requires renewed explicit review",
+      "status": "pass"
+    },
+    {
+      "scenario": "actual owner review rejection atomically reopens current Done result",
+      "observed": "old immutable result and rejection evidence remain; no done+rejected business state",
+      "status": "pass"
+    },
+    {
+      "scenario": "new execution report form never borrows a historical result commit",
+      "observed": "no completion for selected execution means observed commit starts blank",
+      "status": "pass"
+    },
+    {
+      "scenario": "new execution/result does not inherit old report, merge confirmation or rejected review",
+      "observed": "ended author can append history; current exact artifact remains isolated",
+      "status": "pass"
+    },
+    {
+      "scenario": "source history, current artifact isolation and ownership survive actual restart",
+      "observed": "390px readable; local preview received no owner cookie; one-time secrets absent from drafts",
+      "status": "pass"
+    }
+  ]
+}

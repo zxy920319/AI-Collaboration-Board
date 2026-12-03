@@ -1,0 +1,22 @@
+[
+  {
+    "command": "npm run typecheck",
+    "exitCode": 0
+  },
+  {
+    "command": "npm run test",
+    "exitCode": 0
+  },
+  {
+    "command": "npm run build",
+    "exitCode": 0
+  },
+  {
+    "command": "npm run docs:check",
+    "exitCode": 0
+  },
+  {
+    "command": "node experiments/dev-22/smoke.mjs",
+    "exitCode": 0
+  }
+]

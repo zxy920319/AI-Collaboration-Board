@@ -1,0 +1,17 @@
+{
+  "date": "2026-12-01",
+  "branch": "codex/dev21-dev23-local-foundation",
+  "typecheck": "pass",
+  "test": {
+    "passed": 20,
+    "failed": 0
+  },
+  "build": "pass",
+  "docs:check": "pass",
+  "nativeRuntime": {
+    "passed": 10,
+    "failed": 0
+  },
+  "cleanMachine": "not_run-user-skipped",
+  "scope": "SQLite/local security and project backend; Projects UI/native installer integration/provider business not complete"
+}

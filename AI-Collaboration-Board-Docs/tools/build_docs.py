@@ -6,8 +6,8 @@ import json
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = '0.13'
-DATE = '2026-11-30'
+VERSION = '0.14'
+DATE = '2026-12-01'
 
 
 def package_files():
@@ -30,7 +30,7 @@ def reading_copy():
     expected = {p for p in package_files() if p.suffix == '.md' and p.name != 'FULL-SPEC.md'}
     if set(paths) != expected or len(paths) != len(set(paths)):
         raise ValueError('Reading-copy index does not cover every Markdown source exactly once')
-    parts = [f'# AI协作任务平台完整阅读副本\n\n版本{VERSION}，{DATE}。分文件原件为权威；MVP含AI维护、多session协作、嵌套卡/四栏、手动复盘、轻量知识与双部署，待补契约；现有API只覆盖0.9基线。由 tools/build_docs.py 生成，请勿双向编辑。\n']
+    parts = [f'# AI协作任务平台完整阅读副本\n\n版本{VERSION}，{DATE}。分文件原件为权威。当前基线：本地安装包、内嵌 Codex 对话、用户显式交回原 session、Projects 首页与递归三栏看板、权威 Instructions、Spec、References、项目工具清单和来源范围复盘。接口与开发票为待实施契约，不是软件验收证据。由 tools/build_docs.py 生成，请勿双向编辑。\n']
     for path in paths:
         source = path.read_text(encoding='utf-8')
         rel = path.relative_to(ROOT).as_posix()

@@ -1,0 +1,45 @@
+{
+  "date": "2026-12-01",
+  "results": [
+    {
+      "scenario": "one-time plaintext closes immediately even when native cleanup hangs",
+      "status": "pass",
+      "observed": "no secret textarea survives Close; reload recovers non-secret state"
+    },
+    {
+      "scenario": "owner adds tool and issues one-time project planning credential",
+      "status": "pass",
+      "observed": "secret removed from dialog DOM after explicit close"
+    },
+    {
+      "scenario": "three sessions sharing one tool have distinct session credentials",
+      "status": "pass",
+      "observed": "provider unknown, writer none and send capabilities disabled"
+    },
+    {
+      "scenario": "explicit authenticated acknowledgements remain separate for all three sessions",
+      "status": "pass",
+      "observed": "reading and issuing credentials did not create an acknowledgement"
+    },
+    {
+      "scenario": "new instruction publication makes all three old acknowledgements visibly stale",
+      "status": "pass",
+      "observed": "native drafts contain no issued plaintext secrets"
+    },
+    {
+      "scenario": "session identities, credential metadata and acknowledgement history survive actual restart",
+      "status": "pass",
+      "observed": "real SQLite and protected HMAC key"
+    },
+    {
+      "scenario": "individual session credential revocation preserves sibling authority",
+      "status": "pass",
+      "observed": "real owner action and immediate bearer rejection"
+    },
+    {
+      "scenario": "parent token revocation invalidates remaining derived credentials and is visible",
+      "status": "pass",
+      "observed": "no stale effective-authority badge"
+    }
+  ]
+}

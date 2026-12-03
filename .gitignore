@@ -20,3 +20,15 @@ coverage/
 Thumbs.db
 prototypes/**/*-results.json
 tmp/
+
+# Local agent caches and unrelated generated design output (preserved on disk).
+/.archify/
+/.memsearch/
+/output/
+# Runtime credentials and private application data must never be versioned.
+**/codex-home/
+**/board.sqlite*
+**/drafts.json
+*.dpapi
+# Scratch failure captures remain local; reviewed evidence is versioned explicitly.
+experiments/**/evidence/failure.png

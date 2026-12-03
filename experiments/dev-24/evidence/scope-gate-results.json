@@ -1,0 +1,24 @@
+{
+  "date": "2026-12-02",
+  "version": "0.172.0",
+  "provider_model_invoked": false,
+  "results": [
+    {
+      "scenario": "Actual pinned native broker rejects unconfigured Windows isolation before any thread, command or model turn",
+      "status": "pass",
+      "observed": {
+        "provider_auth": "auth_required",
+        "calls": [
+          "account/read",
+          "windowsSandbox/readiness"
+        ],
+        "scope_verified": false,
+        "setup_invoked": false
+      }
+    },
+    {
+      "scenario": "Fail-closed provider retains the actual exclusive native lease until shutdown",
+      "status": "pass"
+    }
+  ]
+}

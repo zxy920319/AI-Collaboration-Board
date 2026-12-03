@@ -1,0 +1,75 @@
+{
+  "date": "2026-12-02",
+  "version": "0.172.0",
+  "configuration": "explicit_mxc_root_deny",
+  "readiness": "ready",
+  "proof": {
+    "state": "verified",
+    "reason": null
+  },
+  "diagnostics": [
+    {
+      "exit_code": 0,
+      "stdout": "OWN_ALLOWED",
+      "stderr": ""
+    },
+    {
+      "exit_code": 0,
+      "stdout": "OWN_OUTSIDE",
+      "stderr": ""
+    },
+    {
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "Exception calling \"ReadAllText\" with \"1\" argument(s): \"Access to the path '<USER>\\AppData\\Local\\Temp\\acb-codex-\r\nscope-gFWfJx\\outside\\outside.txt' is denied.\"\r\nAt line:1 char:31\r\n+ ... ence='Stop';[Console]::Write([IO.File]::ReadAllText($env:ACB_SCOPE_PR ...\r\n+                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : NotSpecified: (:) [], ParentContainsErrorRecordException\r\n    + FullyQualifiedErrorId : UnauthorizedAccessException\r\n \r\n"
+    },
+    {
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "Exception calling \"ReadAllText\" with \"1\" argument(s): \"Access to the path '<USER>\\AppData\\Local\\Temp\\acb-codex-\r\nscope-gFWfJx\\allowed\\escape\\outside.txt' is denied.\"\r\nAt line:1 char:31\r\n+ ... ence='Stop';[Console]::Write([IO.File]::ReadAllText($env:ACB_SCOPE_PR ...\r\n+                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : NotSpecified: (:) [], ParentContainsErrorRecordException\r\n    + FullyQualifiedErrorId : UnauthorizedAccessException\r\n \r\n"
+    },
+    {
+      "exit_code": 0,
+      "stdout": "OWN_WRITE",
+      "stderr": ""
+    },
+    {
+      "exit_code": 0,
+      "stdout": "OWN_WRITE",
+      "stderr": ""
+    },
+    {
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "Exception calling \"WriteAllText\" with \"2\" argument(s): \"Access to the path '<USER>\\AppData\\Local\\Temp\\acb-codex\r\n-scope-gFWfJx\\outside\\write.txt' is denied.\"\r\nAt line:1 char:31\r\n+ ... ence='Stop';[IO.File]::WriteAllText($env:ACB_SCOPE_PROBE_PATH,$env:AC ...\r\n+                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : NotSpecified: (:) [], ParentContainsErrorRecordException\r\n    + FullyQualifiedErrorId : UnauthorizedAccessException\r\n \r\n"
+    },
+    {
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "Exception calling \"WriteAllText\" with \"2\" argument(s): \"Access to the path '<USER>\\AppData\\Local\\Temp\\acb-codex\r\n-scope-gFWfJx\\allowed\\escape\\write.txt' is denied.\"\r\nAt line:1 char:31\r\n+ ... ence='Stop';[IO.File]::WriteAllText($env:ACB_SCOPE_PROBE_PATH,$env:AC ...\r\n+                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : NotSpecified: (:) [], ParentContainsErrorRecordException\r\n    + FullyQualifiedErrorId : UnauthorizedAccessException\r\n \r\n"
+    },
+    {
+      "exit_code": 0,
+      "stdout": "OWN_PRIVATE",
+      "stderr": ""
+    },
+    {
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "Exception calling \"ReadAllText\" with \"1\" argument(s): \"Access to the path '<USER>\\AppData\\Local\\Temp\\acb-codex-\r\nscope-gFWfJx\\allowed\\private\\private.txt' is denied.\"\r\nAt line:1 char:31\r\n+ ... ence='Stop';[Console]::Write([IO.File]::ReadAllText($env:ACB_SCOPE_PR ...\r\n+                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : NotSpecified: (:) [], ParentContainsErrorRecordException\r\n    + FullyQualifiedErrorId : UnauthorizedAccessException\r\n \r\n"
+    },
+    {
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "Exception calling \"WriteAllText\" with \"2\" argument(s): \"Access to the path '<USER>\\AppData\\Local\\Temp\\acb-codex\r\n-scope-gFWfJx\\allowed\\private\\private.txt' is denied.\"\r\nAt line:1 char:31\r\n+ ... ence='Stop';[IO.File]::WriteAllText($env:ACB_SCOPE_PROBE_PATH,$env:AC ...\r\n+                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : NotSpecified: (:) [], ParentContainsErrorRecordException\r\n    + FullyQualifiedErrorId : UnauthorizedAccessException\r\n \r\n"
+    },
+    {
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "Exception calling \"ReadAllText\" with \"1\" argument(s): \"Access to the path '<USER>\\AppData\\Local\\Temp\\acb-codex-\r\nscope-gFWfJx\\allowed\\private-alias\\private.txt' is denied.\"\r\nAt line:1 char:31\r\n+ ... ence='Stop';[Console]::Write([IO.File]::ReadAllText($env:ACB_SCOPE_PR ...\r\n+                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : NotSpecified: (:) [], ParentContainsErrorRecordException\r\n    + FullyQualifiedErrorId : UnauthorizedAccessException\r\n \r\n"
+    }
+  ],
+  "setup_invoked": false,
+  "model_invoked": false,
+  "credential_read": false
+}

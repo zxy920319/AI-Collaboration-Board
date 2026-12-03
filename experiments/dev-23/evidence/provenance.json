@@ -1,0 +1,53 @@
+{
+  "date": "2026-12-01",
+  "baseline": "0.14",
+  "versions": {
+    "0.167.0": {
+      "binarySha256": "edfdd48f8b458af0906e507b4cb05217b326c3d6e515e9f024e05e3b8d650f70",
+      "protocolSha256": {
+        "ThreadStartParams.ts": "0303dcced2de5d056ba552a810dde3cf5d5cf699da9353abdfc788599829881c",
+        "ThreadStartResponse.ts": "2ecc3c074f9f4092ee0e8703e9c2bcecbe9544cf70663c15e82b325a1fd2efcf",
+        "ThreadReadParams.ts": "c24743cb5655b4c71a853a2a290412d78e1a27e0278f2a0cde9bd9d9b78118a8",
+        "ThreadResumeParams.ts": "ceeedf2cfda691faf97432ee29135837f4cc0e7a9f3e9dc97db2379c63f73aa4",
+        "ThreadTurnsListParams.ts": "ff03522c5cd95e5dd0b03a6d918bf7c2453b491fb47b8109420d52fe9df619b3",
+        "ThreadItemsListParams.ts": "46d6f8aeb7d683df33bccf1637c91bdc949cd98f8548c5499b2fe06a46d98f8b",
+        "TurnStartParams.ts": "abaede48b0df0c0c597dc120331b88558bf000630ddca49901cf015208bfff08",
+        "TurnSteerParams.ts": "47cdc50a4b0b350c00d7b921beb6b620f63642684f4b48a1e574089e8f1690be",
+        "ToolRequestUserInputParams.ts": "0e3063b70a99b815e170b3c157416924315308a1c8af201dcc2f3fb459e4144a",
+        "ToolRequestUserInputResponse.ts": "39e4959095a1b31de3f7bf28422a6536d51d651581ad1f50bc5e30c02140498b",
+        "CommandExecutionRequestApprovalParams.ts": "b3425c5bc97dd9a1d74d33ef1cb42d56049da7e4704435021d50fa4eb404abbe",
+        "CommandExecutionRequestApprovalResponse.ts": "454ceee4decc66a9c070273d4344fa8a0187732cd884b8b60edda3a17766aa95"
+      },
+      "commands": [
+        "codex --version",
+        "codex app-server generate-ts --out <generated>"
+      ]
+    },
+    "0.172.0": {
+      "binarySha256": "3f42b12274b353ecb3ec555e6c8d0a43f6c6cb29c3a546179bc12dee4855deb6",
+      "protocolSha256": {
+        "ThreadStartParams.ts": "0303dcced2de5d056ba552a810dde3cf5d5cf699da9353abdfc788599829881c",
+        "ThreadStartResponse.ts": "2ecc3c074f9f4092ee0e8703e9c2bcecbe9544cf70663c15e82b325a1fd2efcf",
+        "ThreadReadParams.ts": "c24743cb5655b4c71a853a2a290412d78e1a27e0278f2a0cde9bd9d9b78118a8",
+        "ThreadResumeParams.ts": "ceeedf2cfda691faf97432ee29135837f4cc0e7a9f3e9dc97db2379c63f73aa4",
+        "ThreadTurnsListParams.ts": "ff03522c5cd95e5dd0b03a6d918bf7c2453b491fb47b8109420d52fe9df619b3",
+        "ThreadItemsListParams.ts": "4ff15fed784f93e7f1a88d46443d0812d0223373643da4db3a2860090e0f9f7a",
+        "TurnStartParams.ts": "abaede48b0df0c0c597dc120331b88558bf000630ddca49901cf015208bfff08",
+        "TurnSteerParams.ts": "47cdc50a4b0b350c00d7b921beb6b620f63642684f4b48a1e574089e8f1690be",
+        "ToolRequestUserInputParams.ts": "0e3063b70a99b815e170b3c157416924315308a1c8af201dcc2f3fb459e4144a",
+        "ToolRequestUserInputResponse.ts": "39e4959095a1b31de3f7bf28422a6536d51d651581ad1f50bc5e30c02140498b",
+        "CommandExecutionRequestApprovalParams.ts": "b3425c5bc97dd9a1d74d33ef1cb42d56049da7e4704435021d50fa4eb404abbe",
+        "CommandExecutionRequestApprovalResponse.ts": "454ceee4decc66a9c070273d4344fa8a0187732cd884b8b60edda3a17766aa95"
+      },
+      "commands": [
+        "codex --version",
+        "codex app-server generate-ts --out <generated>"
+      ]
+    }
+  },
+  "sources": [
+    "https://learn.chatgpt.com/docs/app-server",
+    "https://github.com/openai/codex/blob/main/codex-rs/app-server/tests/suite/v2/request_user_input.rs",
+    "https://github.com/openai/codex/blob/main/codex-rs/tools/src/tool_config.rs"
+  ]
+}

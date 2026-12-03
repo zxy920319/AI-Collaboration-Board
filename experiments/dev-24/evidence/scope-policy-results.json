@@ -1,0 +1,36 @@
+{
+  "date": "2026-12-02",
+  "version": "0.172.0",
+  "provider_model_invoked": false,
+  "results": [
+    {
+      "scenario": "Actual pinned native MXC broker verifies inside/control reads and outside/junction refusal before any thread or model turn",
+      "status": "pass",
+      "observed": {
+        "provider_auth": "auth_required",
+        "calls": [
+          "account/read",
+          "windowsSandbox/readiness",
+          "command/exec",
+          "command/exec",
+          "command/exec",
+          "command/exec",
+          "command/exec",
+          "command/exec",
+          "command/exec",
+          "command/exec",
+          "command/exec",
+          "command/exec",
+          "command/exec",
+          "command/exec"
+        ],
+        "scope_verified": true,
+        "setup_invoked": false
+      }
+    },
+    {
+      "scenario": "Verified provider retains the actual exclusive native lease until shutdown",
+      "status": "pass"
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "date": "2026-12-03",
+  "results": [
+    {
+      "scenario": "actual save-only retains exact text and undelivered attention without provider or business mutation",
+      "observed": "native required validation; escaped original; owner/session/epoch/state unchanged",
+      "status": "pass"
+    },
+    {
+      "scenario": "two actual editing windows retain independent native exact drafts",
+      "observed": "separate native page leases; neither writes the other original pending command",
+      "status": "pass"
+    },
+    {
+      "scenario": "actual service and browser restart retain committed decision plus separate exact unsaved native draft",
+      "observed": "no localStorage, provider login, resume or model invocation",
+      "status": "pass"
+    },
+    {
+      "scenario": "concurrent published requirement change rejects stale draft until explicit context review",
+      "observed": "original text retained; no implicit rebasing onto changed rules",
+      "status": "pass"
+    },
+    {
+      "scenario": "actual committed save response loss retains original command and replay creates one version",
+      "observed": "server returned201 before intentional network abort; original-key retry returns same record",
+      "status": "pass"
+    },
+    {
+      "scenario": "save-and-handback persists decision before unavailable native thread is rejected",
+      "observed": "no fallback to ordinary message; saved record remains undelivered and business progress unchanged",
+      "status": "pass"
+    },
+    {
+      "scenario": "actual clipboard recovery copies exact saved version without claiming delivery",
+      "observed": "manual recovery is separate from provider acceptance",
+      "status": "pass"
+    },
+    {
+      "scenario": "native persistence delay cannot change the exact already-submitted command",
+      "observed": "late typing is separate from the synchronously captured submitted body",
+      "status": "pass"
+    },
+    {
+      "scenario": "older decision history remains stable across ordinary two-second polling",
+      "observed": "explicit return-to-latest preserves reading position",
+      "status": "pass"
+    },
+    {
+      "scenario": "390px decision editor and history have no horizontal overflow or page errors",
+      "observed": "bounded history; zero native sends",
+      "status": "pass"
+    },
+    {
+      "scenario": "real authenticated provider handback, steer, approval/input and provider crash reconciliation",
+      "status": "not_run",
+      "observed": "Requires dedicated product login and controlled live provider evidence; API fault fixtures do not substitute for it."
+    }
+  ]
+}

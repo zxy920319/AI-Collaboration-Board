@@ -1,0 +1,43 @@
+{
+  "date": "2026-12-02",
+  "version": "0.172.0",
+  "results": [
+    {
+      "scenario": "actual pinned0.172.0 native initialize and isolated authentication state",
+      "status": "pass",
+      "observed": {
+        "auth": "auth_required",
+        "connection_id": "637229ee-80c5-4f7d-854a-303945425c6e",
+        "application_home": true,
+        "desktop_credentials_read_or_copied": false
+      }
+    },
+    {
+      "scenario": "actual isolated managed local thread creation without model invocation",
+      "status": "pass",
+      "observed": {
+        "thread_id": "01a2373c-58cf-7391-a18f-0921a44522a4"
+      }
+    },
+    {
+      "scenario": "restart of empty thread before first authenticated turn",
+      "status": "not_run",
+      "observed": {
+        "provider_error_code": -32600,
+        "thread_id": "01a2373c-58cf-7391-a18f-0921a44522a4",
+        "policy": "Retain binding and require explicit recovery; never recreate or resend automatically."
+      }
+    },
+    {
+      "scenario": "authenticated model turn, approval and input roundtrip in product home",
+      "status": "not_run",
+      "observed": "Dedicated product home needs explicit user authentication; no shared desktop auth copied and no model call made."
+    }
+  ],
+  "notification_methods": [
+    "configWarning",
+    "remoteControl/status/changed",
+    "thread/started",
+    "warning"
+  ]
+}

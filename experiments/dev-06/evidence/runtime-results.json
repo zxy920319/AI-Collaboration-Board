@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-01",
+  "results": [
+    {
+      "scenario": "real owner-issued credential grants a filtered loopback read",
+      "status": "pass",
+      "observed": "plaintext response once; replay redacted"
+    },
+    {
+      "scenario": "credential survives real service restart with OS-protected HMAC pepper",
+      "status": "pass",
+      "observed": "same grant and agent identity; no token plaintext in database"
+    },
+    {
+      "scenario": "missing pepper fails closed without replacing verifier key",
+      "status": "pass",
+      "observed": "restore original protected secret re-enables unchanged valid credential"
+    },
+    {
+      "scenario": "revocation survives native service and rejects immediately",
+      "status": "pass",
+      "observed": "no cookie fallback"
+    }
+  ]
+}

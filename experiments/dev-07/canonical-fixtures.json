@@ -1,0 +1,58 @@
+{
+  "producer": "Python 3 json.dumps Unicode codepoint ordering / UTF-8 SHA-256",
+  "cases": [
+    {
+      "input": {
+        "z": "中文  \n",
+        "a": [
+          1,
+          true,
+          null,
+          {
+            "b": "é",
+            "a": "😀"
+          }
+        ]
+      },
+      "canonical": "{\"a\":[1,true,null,{\"a\":\"😀\",\"b\":\"é\"}],\"z\":\"中文  \\n\"}",
+      "sha256": "09d6c3a75857c247c9bde4742cf9f03b98bdfa17403a55ba66970f2f9386451f"
+    },
+    {
+      "input": {
+        "": "BMP",
+        "😀": "astral",
+        "A": "ASCII"
+      },
+      "canonical": "{\"A\":\"ASCII\",\"\":\"BMP\",\"😀\":\"astral\"}",
+      "sha256": "5a2bff2d73be77ef3a66e753e6cea40a1f0a68ab06b3f3f1958768b0a17f2e4f"
+    },
+    {
+      "input": {
+        "bounds": [
+          9007199254740991,
+          -9007199254740991,
+          0
+        ],
+        "control": "\t\n\r\b\f\\\"/"
+      },
+      "canonical": "{\"bounds\":[9007199254740991,-9007199254740991,0],\"control\":\"\\t\\n\\r\\b\\f\\\\\\\"/\"}",
+      "sha256": "7f22708a4f1c150b52da98a8e42a761a2ff8e160410115214c6a8a8f1c4766f7"
+    },
+    {
+      "input": {
+        "order": [
+          "二",
+          "一"
+        ],
+        "nested": {
+          "scope": [
+            "原始范围"
+          ],
+          "required": false
+        }
+      },
+      "canonical": "{\"nested\":{\"required\":false,\"scope\":[\"原始范围\"]},\"order\":[\"二\",\"一\"]}",
+      "sha256": "fc2de20e72f838246f2e03b6383611f36c422e79d4d39185d7167b7b04a91572"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "date": "2026-12-03",
+  "results": [
+    {
+      "scenario": "actual native thread appears in task sidepanel with auth_required and disabled sending",
+      "observed": "no fake messages or live-model claims",
+      "status": "pass"
+    },
+    {
+      "scenario": "Chinese/composing input and blocked keyboard submit retain exact native draft",
+      "observed": "zero send requests; markup remains text",
+      "status": "pass"
+    },
+    {
+      "scenario": "actual clipboard copies only the verified thread ID",
+      "observed": "no invented Desktop deeplink or extra write authority",
+      "status": "pass"
+    },
+    {
+      "scenario": "actual service/browser restart restores exact native composition and leaves runtime unknown",
+      "observed": "same session/thread; provider not resumed and ticket not Done",
+      "status": "pass"
+    },
+    {
+      "scenario": "explicit actual native empty-thread replacement retains immutable previous binding and user composition",
+      "observed": "no prompt ever dispatched; replacement is user-clicked and never automatic",
+      "status": "pass"
+    },
+    {
+      "scenario": "390px independent task conversation is readable with stable URL and retained input",
+      "observed": "no horizontal overflow or hidden automatic model request",
+      "status": "pass"
+    },
+    {
+      "scenario": "live provider start/steer/approval/input and interactive directory selection",
+      "status": "not_run",
+      "observed": "Dedicated product auth and native dialog require actual user interaction. This probe uses real unauthenticated Codex only and never substitutes model fixtures."
+    }
+  ]
+}
