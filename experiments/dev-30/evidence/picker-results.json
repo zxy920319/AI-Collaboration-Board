@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-03",
+  "evidence_kind": "actual local API/SQLite/native drafts/Edge390px; no provider/model calls",
+  "results": [
+    {
+      "scenario": "bounded replacement picker reaches later candidates and restores the exact chosen version after restart",
+      "status": "pass"
+    },
+    {
+      "scenario": "bounded Spec picker reaches later originals and never silently switches a persisted target after restart",
+      "status": "pass"
+    },
+    {
+      "scenario": "owner explicitly chooses an ordinary code improvement without silently weakening it to general work",
+      "status": "pass"
+    }
+  ]
+}

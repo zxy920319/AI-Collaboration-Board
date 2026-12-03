@@ -1,4 +1,14 @@
 /* Production interactions on the approved mono/periwinkle/porcelain system. */
+.candidates-page form,.candidates-page form>fieldset { display:grid; gap:1rem; }
+.candidates-page fieldset { min-inline-size:0; border:0; margin:0; padding:0; }
+.candidates-page legend { margin-block-end:.75rem; }
+.candidates-page button,.candidates-page input:not([type="radio"]):not([type="checkbox"]),.candidates-page select { min-block-size:48px; }
+.candidates-page pre { white-space:pre-wrap; overflow-wrap:anywhere; max-block-size:32rem; overflow:auto; }
+.candidates-page li,.candidates-page article,.candidates-page p { overflow-wrap:anywhere; }
+.candidates-page select { inline-size:100%; min-inline-size:0; }
+.candidate-options div,.candidates-page form input[type="checkbox"]+label { min-block-size:48px; }
+.candidate-options div { display:flex; gap:.5rem; align-items:center; }
+.candidate-options label { padding-block:.5rem; }
 .retrospectives-page form,.retrospectives-page fieldset { display:grid; gap:1rem; }
 .retrospectives-page fieldset { min-inline-size:0; border:0; padding:0; margin:0; }
 .retrospectives-page legend { margin-block-end:.75rem; }

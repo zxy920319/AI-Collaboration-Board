@@ -41,5 +41,6 @@ export const retrospectiveSchemas:Record<string,object>={
  RetrospectiveSummary:object(Object.fromEntries(['id','etag','project_id','ticket_id','node_id','scope','title','state','revision','created_at','updated_at'].map(key=>[key,retrospective.properties[key]]))),
  RetrospectiveListResponse:object({data:{type:'array',items:{$ref:'RetrospectiveSummary#'}},meta:{$ref:'Meta#'},page:{$ref:'Page#'}}),
  RetrospectiveRevision:object({id:uuid,etag:text(200,1),retro_id:uuid,revision:{type:'integer',minimum:1},record:{$ref:'Retrospective#'},provenance,created_at:{type:'string',format:'date-time'}}),
+ RetrospectiveRevisionResponse:object({data:{$ref:'RetrospectiveRevision#'},meta:{$ref:'Meta#'}}),
  RetrospectiveRevisionListResponse:object({data:{type:'array',items:{$ref:'RetrospectiveRevision#'}},meta:{$ref:'Meta#'},page:{$ref:'Page#'}}),
 };

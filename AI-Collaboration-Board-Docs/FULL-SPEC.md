@@ -770,9 +770,17 @@ AI 可在规划 grant 内建立父/子卡和更新 Spec，来源、理由与版�
 | GET /projects/{project_id}/retrospectives | owner/授权agent | 任务或根看板范围复盘 |
 | GET /retrospectives/{retro_id} | owner/授权agent | 读取关联工作范围的唯一复盘原件 |
 | GET /retrospectives/{retro_id}/revisions | owner/授权agent | 按身份绑定分页读取不可变复盘修订与来源 |
+| GET /retrospectives/{retro_id}/revisions/{revision} | owner/授权agent | 按需读取提案的精确历史来源，不扫描全部修订 |
 | POST /projects/{project_id}/retrospectives | owner/授权agent | 用户显式发起的复盘，可零产出 |
 | PATCH /retrospectives/{retro_id} | owner/授权agent | 记录复盘正文与状态 |
 | POST /retrospectives/{retro_id}/actions | owner | 去重 action 创建待办，不自动执行 |
+| GET /projects/{project_id}/knowledge-candidates | owner/授权agent | 有来源候选的有界索引；不复制全文、不注入当前规则 |
+| POST /projects/{project_id}/knowledge-candidates | owner/授权规划agent | 从本项目不可变复盘修订明确提交候选，不自批 |
+| GET /knowledge-candidates/{candidate_id} | owner/授权agent | 读取候选原文、假设、用户分类及原件落实记录 |
+| GET /knowledge-candidates/{candidate_id}/revisions | owner/授权agent | 不可变候选、审批和落实历史，按身份分页 |
+| GET /knowledge-candidates/{candidate_id}/action-result | owner/授权agent | 只读核对已关联改进票的当前有效验收成果 |
+| POST /knowledge-candidates/{candidate_id}/review | owner | 明确分类审批或拒绝；批准仍待落实 |
+| POST /knowledge-candidates/{candidate_id}/implementation | owner | 核对当前已发布原件；仓库自报仍待外部验证 |
 | GET /projects/{project_id}/documents | owner/授权agent | 根层文档索引及原任务定位 |
 | GET /projects/{project_id}/instruction/acks | owner/授权agent | 读取显式逐session确认记录；与当前revision/hash比较新旧，不因读取自动确认 |
 | POST /projects/{project_id}/instruction/acks | owner/授权agent | 显式确认确切发布版本与哈希 |
@@ -1008,6 +1016,14 @@ Every create includes a nonempty explicit user_instruction, immutable in provena
 All writes require Idempotency-Key; PATCH requires the current strong If-Match. One draft per exact task/classification/root-board scope is enforced transactionally (RETROSPECTIVE_OPEN includes the existing ID). Recorded originals are immutable (RETROSPECTIVE_RECORDED); later reviews are explicitly new records. Empty report bodies can close with a short nonempty receipt and no candidates or action tickets. Migration25 appends unique scope/revision tables and activity audit; migrations1–24 stay frozen. Native drafts retain exact text and unresolved original commands across navigation/restart; a lost successful response must use explicit original-key replay.
 
 Candidate classification/approval, ordinary improvement tickets, merging/retiring guidance, and verified implementation in published originals are subsequent DEV30 work; the previously designed /actions endpoint is not yet locally implemented. No new historical text enters canonical task context merely because it was created or recorded. This record-layer evidence does not close full DEV30 or its shared acceptance cases.
+
+#### DEV-30 proposal and confirmed-action implementation (development)
+
+Knowledge candidates are source-linked proposals, never a second current Instructions database. A proposal captures the exact immutable report revision/hash, original proposal key, future use, applicability, evidence, assumptions, suggested classification and exact prior candidate versions when revising/merging/simplifying/retiring. Project plan:write sessions may propose but cannot approve, create confirmed actions or assert implementation; owner-cookie presence does not rescue a bearer. The current bounded index excludes retired items by default, carries actual owner classification plus implementation status and omits body/evidence.
+
+Owner review chooses project_fact/recommendation/execution_rule/improvement; approval remains pending. Rules require the owner-published project Instruction target. Platform-original proof must identify a newer current published revision/hash and exact contained excerpt; draft, old, archived or foreign originals fail. Prior implemented excerpts must actually be absent before replaced candidates retire atomically. Historical proposal bodies never enter canonical context; only actual original publication invokes existing context invalidation. An applied_to_revision receipt is historical proof, not a claim that later publications remain identical or that effectiveness is verified. Repository change receipts remain explicit owner reports with commit/path/evidence and pending_external_verification; no unobserved native git verification is implied.
+
+POST /retrospectives/{retro_id}/actions requires the approved improvement candidate ETag, action_key and explicitly confirmed ordinary Ticket definition/parent/node. It uses the identical hierarchy creator, including active-parent, graph and closure invalidation rules, within one transaction. Duplicate confirmed action/candidate submissions do not create more tasks; a changed action payload conflicts. Creation retains backlog, no assignee/session and no execution. A late link failure rolls back numbering, hierarchy, candidate and activity. Action links are immutable separate relations; closed report bodies/revisions stay unchanged. Current retrospective action_ticket_ids and strong ETags reflect links; historical revisions retain their captured state. An improvement is implemented only after owner links the exact current accepted completion/closure proof; approval and task creation alone remain pending.
 
 ## 本地安装与技术架构（0.14）
 

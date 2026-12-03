@@ -60,3 +60,7 @@ export const decisionActivityMigration=trigger({table:'decisions',projects:ticke
 // Appended only to forward migration25; earlier generated SQL stays byte-identical.
 const retrospectiveDescriptor:Descriptor={table:'retrospectives',projects:one('NEW.project_id'),type:'retrospective',id:'NEW.id',version:'NEW.row_version',payload:{ticket_id:'NEW.ticket_id',state:'NEW.state'}};
 export const retrospectiveActivityMigration=trigger(retrospectiveDescriptor,'INSERT','retrospective.created')+trigger(retrospectiveDescriptor,'UPDATE','retrospective.updated');
+
+const candidateDescriptor:Descriptor={table:'knowledge_candidates',projects:one('NEW.project_id'),type:'knowledge_candidate',id:'NEW.id',version:'NEW.row_version',payload:{retro_id:'NEW.retro_id',state:'NEW.state'}};
+export const candidateActivityMigration=trigger(candidateDescriptor,'INSERT','candidate.proposed')+trigger(candidateDescriptor,'UPDATE','candidate.updated')+
+ trigger({table:'retrospective_action_links',projects:one('NEW.project_id'),type:'retrospective_action',id:'NEW.id',payload:{retro_id:'NEW.retro_id',candidate_id:'NEW.candidate_id',ticket_id:'NEW.ticket_id'}},'INSERT','retrospective.action_created');

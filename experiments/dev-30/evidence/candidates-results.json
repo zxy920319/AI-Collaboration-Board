@@ -1,0 +1,36 @@
+{
+  "date": "2026-12-03",
+  "evidence_kind": "actual local API/SQLite/native drafts/Edge390px; controlled HTTP response loss; ordinary logical owner execution; zero provider/model calls",
+  "results": [
+    {
+      "scenario": "actual390px source-bound proposal retains exact native draft through service/browser restart",
+      "observed": "No proposal on read; markup is text; one immutable source revision and concrete future use are retained.",
+      "status": "pass"
+    },
+    {
+      "scenario": "proposal reads its exact immutable historical source instead of silently rebasing to the current report",
+      "observed": "Explicit single-version read; latest report can differ without rewriting proposal provenance.",
+      "status": "pass"
+    },
+    {
+      "scenario": "owner approval stays pending until an exact newer published original is verified",
+      "observed": "Old/raw draft cannot count; real owner publication changes context, proof itself does not; effectiveness is not inferred.",
+      "status": "pass"
+    },
+    {
+      "scenario": "actual confirmed action survives committed response loss and direct return with one original-key retry",
+      "observed": "Exactly one ordinary backlog child, no automatic execution and no implementation claim at creation.",
+      "status": "pass"
+    },
+    {
+      "scenario": "keyboard explicit improvement verification links only the current accepted ordinary-ticket result",
+      "observed": "No candidate approval bypasses task acceptance; the result receipt is distinct from effectiveness.",
+      "status": "pass"
+    },
+    {
+      "scenario": "obsolete guidance retires atomically only after the actual published original removes it",
+      "observed": "Current index excludes retired items; historical versions remain; context uses the actual published original.",
+      "status": "pass"
+    }
+  ]
+}

@@ -98,8 +98,8 @@ export function registerHierarchy(app:FastifyInstance,store:Store,clock:()=>numb
     if(node.archived&&!changed.archived)invalidateMany([...cardIds].map(id=>all.get(id)!).filter(card=>!['done','cancelled'].includes(card.state)&&visibleCard(card,all,tree)).map(card=>card.parent_ticket_id),all);
     audit(node.project_id,node.id,'node.updated',{before_parent:node.parent_id,parent_id:changed.parent_id,archived:changed.archived});return changed;
   }));
-  app.post<{Params:{id:string};Body:CardInput}>('/projects/:id/tickets',{schema:{params,body:{$ref:'TicketCreate#'},response:{201:{$ref:'TicketResponse#'}}}},async(request,reply)=>command(store,request,reply,201,()=>{
-    const projectId=request.params.id;const p=project(projectId,true),all=cards(projectId),tree=nodes(projectId),input=request.body;
+  function createTicket(projectId:string,input:CardInput) {
+    const p=project(projectId,true),all=cards(projectId),tree=nodes(projectId);
     const parent=input.parent_ticket_id?all.get(input.parent_ticket_id):null;if(input.parent_ticket_id&&!parent)throw new CommandError(404,'NOT_FOUND');
     if(parent&&(parent.state==='cancelled'||cancelledAncestor(parent,all)))throw new CommandError(409,'INVALID_SCOPE',{field:'parent_ticket_id'});if(parent&&(!visibleCard(parent,all,tree)))throw new CommandError(409,'ARCHIVED');if(parent&&active(projectId,new Set([parent.id])))throw new CommandError(409,'ACTIVE_EXECUTION');
     const nodeId=parent?parent.node_id:input.node_id??null;if(parent&&input.node_id!==undefined&&input.node_id!==nodeId)throw new CommandError(422,'INVALID_SCOPE');if(!visibleNode(nodeId,tree))throw new CommandError(409,'ARCHIVED');
@@ -108,7 +108,8 @@ export function registerHierarchy(app:FastifyInstance,store:Store,clock:()=>numb
     all.set(id,card);validateGraph(all);
     db.prepare('INSERT INTO tickets(id,project_id,parent_ticket_id,node_id,position,record) VALUES (?,?,?,?,?,?)').run(id,projectId,card.parent_ticket_id,nodeId,position,JSON.stringify(card));db.prepare('UPDATE projects SET next_ticket_number=next_ticket_number+1 WHERE id=?').run(projectId);
     invalidate(card.parent_ticket_id,all);audit(projectId,id,'ticket.created',{parent_ticket_id:card.parent_ticket_id,node_id:nodeId,task_version:card.task_version,etag:card.etag});return card;
-  }));
+  }
+  app.post<{Params:{id:string};Body:CardInput}>('/projects/:id/tickets',{schema:{params,body:{$ref:'TicketCreate#'},response:{201:{$ref:'TicketResponse#'}}}},async(request,reply)=>command(store,request,reply,201,()=>createTicket(request.params.id,request.body)));
   app.get<{Params:{id:string}}>('/tickets/:id',{schema:{params,response:{200:{$ref:'TicketResponse#'}}}},async(request,reply)=>read(request,reply,()=>{const card=cardById(request.params.id);reply.header('ETag',card.etag);return {...card,has_children:!!db.prepare('SELECT id FROM tickets WHERE parent_ticket_id=? LIMIT 1').get(card.id),blockage:blockage(store,card)};}));
   const ticketQuery={type:'object',additionalProperties:false,properties:{...pageProperties,node_id:{type:'string',format:'uuid'},include_descendants:{type:'string',enum:['true','false']},state:{type:'string',enum:['backlog','todo','in_progress','blocked','done','cancelled']},q:{type:'string',maxLength:200}}};
   app.get<{Params:{id:string};Querystring:{node_id?:string;include_descendants?:string;state?:string;q?:string}}>('/projects/:id/tickets',{schema:{params,querystring:ticketQuery,response:{200:{$ref:'TicketListResponse#'}}}},async(request,reply)=>{
@@ -187,6 +188,6 @@ export function registerHierarchy(app:FastifyInstance,store:Store,clock:()=>numb
     audit(card.project_id,card.id,'ticket.transitioned',{action:input.action,from,to:card.state,reason:input.reason?.trim()??null,unblock_condition:input.unblock_condition?.trim()??null,source:'owner'});return card;
   }));
 
-  return {cardById,cards,ready,save,audit,invalidate,validateGraph,visibleCard,nodes};
+  return {createTicket,cardById,cards,ready,save,audit,invalidate,validateGraph,visibleCard,nodes};
 
 }

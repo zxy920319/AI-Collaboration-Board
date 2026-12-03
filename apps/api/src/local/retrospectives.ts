@@ -21,13 +21,16 @@ const query={...pageQuery,properties:{...pageQuery.properties,ticket_id:{type:'s
 export function registerRetrospectives(app:FastifyInstance,store:Store,clock:()=>number,h:ReturnType<typeof registerHierarchy>) {
  const {db,identity}=store;
  const now=()=>new Date(clock()).toISOString();
+ const projectionTag=(id:string,revision:number,actions:number)=>'"retro-'+id+'-v'+revision+(actions?'-actions'+actions:'')+'"';
  function project(id:string,write=false) {
   const row=db.prepare('SELECT archived FROM projects WHERE id=? AND workspace_id=?').get(id,identity.workspace_id);
   if(!row)throw new CommandError(404,'NOT_FOUND');if(write&&row.archived)throw new CommandError(409,'ARCHIVED');
  }
  function find(id:string):Retrospective {
   const row=db.prepare('SELECT r.record FROM retrospectives r JOIN projects p ON p.id=r.project_id WHERE r.id=? AND p.workspace_id=?').get(id,identity.workspace_id);
-  if(!row)throw new CommandError(404,'NOT_FOUND');return JSON.parse(String(row.record));
+  if(!row)throw new CommandError(404,'NOT_FOUND');const value=JSON.parse(String(row.record)) as Retrospective;
+  const actionIds=db.prepare('SELECT ticket_id FROM retrospective_action_links WHERE retro_id=? ORDER BY id').all(id).map(link=>String(link.ticket_id));
+  return {...value,action_ticket_ids:actionIds,etag:projectionTag(value.id,value.revision,actionIds.length)};
  }
  function scope(input:Pick<Input,'scope'|'ticket_id'|'node_id'>,projectId:string,write=false) {
   project(projectId,write);
@@ -72,7 +75,9 @@ export function registerRetrospectives(app:FastifyInstance,store:Store,clock:()=
   if(q.ticket_id&&q.node_id)throw new CommandError(422,'INVALID_SCOPE');
   if(q.ticket_id||q.node_id)scope({scope:q.ticket_id?'ticket':'board',ticket_id:q.ticket_id??null,node_id:q.node_id??null},id);
   const fields=['id','etag','project_id','ticket_id','node_id','scope','title','state','revision','created_at','updated_at'];
-  const select='json_object('+fields.map(field=>"'"+field+"',json_extract(record,'$."+field+"')").join(',')+') AS record';
+  const actionCount='(SELECT count(*) FROM retrospective_action_links l WHERE l.retro_id=retrospectives.id)';
+  const projected="char(34)||'retro-'||id||'-v'||json_extract(record,'$.revision')||CASE WHEN "+actionCount+">0 THEN '-actions'||"+actionCount+" ELSE '' END||char(34)";
+  const select='json_object('+fields.map(field=>"'"+field+"',"+(field==='etag'?projected:"json_extract(record,'$."+field+"')")).join(',')+') AS record';
   const items=db.prepare('SELECT '+select+' FROM retrospectives WHERE project_id=?'+(q.ticket_id?' AND ticket_id=?':q.node_id?' AND node_id=?':'')+' ORDER BY id')
    .all(id,...(q.ticket_id?[q.ticket_id]:q.node_id?[q.node_id]:[])).map(row=>JSON.parse(String(row.record)) as Retrospective);
   return stablePage(store,clock,request,'retrospectives:'+id+':'+principal(request)+':'+(q.ticket_id??q.node_id??'all'),items);
@@ -83,6 +88,11 @@ export function registerRetrospectives(app:FastifyInstance,store:Store,clock:()=
  app.get<{Params:{id:string}}>('/retrospectives/:id/revisions',{schema:{params,querystring:pageQuery,response:{200:{$ref:'RetrospectiveRevisionListResponse#'}}}},async(request,reply)=>read(reply,()=>{
   const r=find(request.params.id),items=db.prepare('SELECT * FROM retrospective_revisions WHERE retro_id=? ORDER BY revision').all(r.id).map(row=>({id:String(row.id),etag:'"retro-revision-'+row.id+'"',retro_id:r.id,revision:Number(row.revision),record:JSON.parse(String(row.record)),provenance:JSON.parse(String(row.provenance)),created_at:String(row.created_at)}));
   return stablePage(store,clock,request,'retrospective-revisions:'+r.id+':'+principal(request),items);
+ }));
+ app.get<{Params:{id:string;revision:string}}>('/retrospectives/:id/revisions/:revision',{schema:{params:{...params,required:['id','revision'],properties:{...params.properties,revision:{type:'string',pattern:'^[1-9][0-9]{0,8}$'}}},response:{200:{$ref:'RetrospectiveRevisionResponse#'}}}},async(request,reply)=>read(reply,()=>{
+  const c=find(request.params.id),row=db.prepare('SELECT * FROM retrospective_revisions WHERE retro_id=? AND revision=?').get(c.id,Number(request.params.revision));if(!row)throw new CommandError(404,'NOT_FOUND');
+  const data={id:String(row.id),etag:'"retro-revision-'+row.id+'"',retro_id:c.id,revision:Number(row.revision),record:JSON.parse(String(row.record)),provenance:JSON.parse(String(row.provenance)),created_at:String(row.created_at)};
+  reply.header('ETag',data.etag);if(ifNoneMatch(request.headers['if-none-match'],data.etag))return reply.code(304).send();return {data,meta:{request_id:request.id}};
  }));
  app.post<{Params:{id:string};Body:Input}>('/projects/:id/retrospectives',{schema:{params,body:{$ref:'RetroCreate#'},response:{201:{$ref:'RetrospectiveResponse#'}}}},async(request,reply)=>command(store,request,reply,201,()=>{
   const input=request.body,projectId=request.params.id;nonempty(input.title,'title');nonempty(input.user_instruction,'user_instruction');for(const unknown of input.unknowns??[])nonempty(unknown,'unknowns');
@@ -100,7 +110,7 @@ export function registerRetrospectives(app:FastifyInstance,store:Store,clock:()=
  app.patch<{Params:{id:string};Body:Patch}>('/retrospectives/:id',{schema:{params,body:{$ref:'RetroPatch#'},response:{200:{$ref:'RetrospectiveResponse#'}}}},async(request,reply)=>command(store,request,reply,200,()=>{
   const old=find(request.params.id),input=request.body;match(request,old.etag);const selected=scope(old,old.project_id,true);
   if(old.state!=='draft')throw new CommandError(409,'RETROSPECTIVE_RECORDED');
-  const value={...old,...input,revision:old.revision+1,etag:'"retro-'+old.id+'-v'+(old.revision+1)+'"',updated_at:now()};
+  const value={...old,...input,revision:old.revision+1,etag:projectionTag(old.id,old.revision+1,old.action_ticket_ids.length),updated_at:now()};
   nonempty(value.title,'title');for(const unknown of value.unknowns)nonempty(unknown,'unknowns');
   if(value.state==='recorded'&&!value.body.trim())nonempty(value.receipt,'receipt');
   if(input.source_ids)value.sources=sources(input.source_ids,old.project_id,selected.within,selected.key==='board:root');

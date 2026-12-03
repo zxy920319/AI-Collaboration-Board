@@ -1,3 +1,5 @@
+import {registerRetrospectiveActions} from './retrospective-actions.ts';
+import {registerCandidates} from './candidates.ts';
 import {registerRetrospectives} from './retrospectives.ts';
 import {registerAttention} from './attention.ts';
 import {registerDecisions} from './decisions.ts';
@@ -136,6 +138,8 @@ export function buildLocalApp(options:LocalOptions) {
   registerProjects(app,store,clock);
   const hierarchy=registerHierarchy(app,store,clock);
   registerRetrospectives(app,store,clock,hierarchy);
+  const candidates=registerCandidates(app,store,clock);
+  registerRetrospectiveActions(app,store,clock,hierarchy,candidates);
   registerBoard(app,store,clock);registerActivity(app,store,clock);
   registerAttachments(app,store,clock);registerReferences(app,store,clock);registerSpecs(app,store,clock);
   registerInstructions(app,store,clock);

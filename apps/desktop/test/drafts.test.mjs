@@ -28,3 +28,10 @@ test('scoped retrospective drafts retain long exact reports and original request
  const reopened=createDraftFile(file,'owner');for(const key of keys)assert.equal(reopened.read()[key],value);
  assert.throws(()=>store.set(keys[0]+':path',value),/INVALID_DRAFT/);
 });
+
+test('candidate proposal and owner-confirmation drafts retain separate exact commands after native restart',t=>{
+ const prefix=join(tmpdir(),'acb-candidate-draft-'),root=mkdtempSync(prefix);t.after(()=>{assert.ok(root.startsWith(prefix));rmSync(root,{recursive:true,force:true});});const file=join(root,'drafts.json'),id='338e78c6-40ea-4fc6-9d0d-b867850cd074',store=createDraftFile(file,'owner');
+ const value=JSON.stringify({values:{body:'\n'+('Exact original. '.repeat(4000))},pending:{stage:'action',operation:{key:id,body:'Confirmed narrow scope'}}});
+ for(const key of ['candidateproposal-new:'+id+':'+id,'candidate-edit:'+id+':'+id]){store.set('acb:draft:v1:'+key,value);assert.equal(createDraftFile(file,'owner').read()['acb:draft:v1:'+key],value);}
+ assert.throws(()=>store.set('acb:draft:v1:candidate-edit:'+id+':'+id+':path',value),/INVALID_DRAFT/);
+});

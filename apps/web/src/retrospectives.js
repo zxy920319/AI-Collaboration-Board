@@ -25,6 +25,8 @@ export function createRetrospectives({api,drafts,message,onUnauthorized}) {
     root().querySelector('[data-retro-rebase]').hidden=!c.conflict;
     for(const button of root().querySelectorAll('[data-retro-submit]'))button.disabled=!!(c.busy||c.pending||c.conflict||closed||c.project.archived);
     root().querySelector('[data-retro-create]').hidden=!!c.id;
+    root().querySelector('[data-retro-propose]').hidden=!c.id;
+    root().querySelector('[data-retro-propose]').href='/projects/'+c.project.id+'?section=experience&retro='+c.id;
     root().querySelector('[data-retro-save]').hidden=!c.id;
     root().querySelector('[data-retro-record]').hidden=!c.id;
     root().querySelector('[data-retro-history-button]').hidden=!c.id;
@@ -70,7 +72,7 @@ export function createRetrospectives({api,drafts,message,onUnauthorized}) {
       <div class="live-field"><label for="retro-receipt">简短收尾回执（零产出时必填）</label><textarea id="retro-receipt" name="receipt" maxlength="4000" rows="2" aria-describedby="retro-error"></textarea></div></fieldset>
       <p id="retro-error" class="form-error" role="alert" tabindex="-1"></p><p data-retro-status role="status" aria-live="polite"></p>
       <div class="row"><button type="submit" data-retro-create data-retro-submit value="create">发起本范围复盘</button><button type="submit" data-retro-save data-retro-submit value="save">保存复盘草稿</button><button type="submit" data-retro-record data-retro-submit value="record">完成本次复盘</button></div></form>
-      <button type="button" data-retro-retry hidden>核对原复盘请求</button><section data-retro-conflict hidden><h3>其他窗口保存的最新原文</h3><pre data-retro-latest></pre><p>你的改动保留在编辑器中，尚未覆盖最新内容。</p><button type="button" data-retro-rebase>核对后保留我的复盘改动</button></section><a data-retro-existing hidden>打开已有复盘</a>
+      <button type="button" data-retro-retry hidden>核对原复盘请求</button><section data-retro-conflict hidden><h3>其他窗口保存的最新原文</h3><pre data-retro-latest></pre><p>你的改动保留在编辑器中，尚未覆盖最新内容。</p><button type="button" data-retro-rebase>核对后保留我的复盘改动</button></section><a data-retro-existing hidden>打开已有复盘</a><p><a data-retro-propose hidden>提出经验或改进候选</a></p>
       <h3>已关联来源</h3><ul data-retro-sources></ul><button type="button" data-retro-history-button>读取复盘修订历史</button><section data-retro-history aria-label="复盘修订历史"></section></section></section>`;
     return {project,section:'retrospectives',html,retrospective:c};
   }
