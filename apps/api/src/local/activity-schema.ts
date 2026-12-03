@@ -56,3 +56,7 @@ export const referenceActivityMigration=referenceDescriptors.map(d=>(d.insert?tr
 
 // Forward migration23 only: historical migration SQL remains frozen.
 export const decisionActivityMigration=trigger({table:'decisions',projects:ticketProject('NEW.ticket_id'),type:'decision',id:'NEW.id',version:'NEW.version',insert:'decision.saved',payload:{ticket_id:'NEW.ticket_id',decision_id:'NEW.id',session_id:'NEW.session_id'}},'INSERT','decision.saved');
+
+// Appended only to forward migration25; earlier generated SQL stays byte-identical.
+const retrospectiveDescriptor:Descriptor={table:'retrospectives',projects:one('NEW.project_id'),type:'retrospective',id:'NEW.id',version:'NEW.row_version',payload:{ticket_id:'NEW.ticket_id',state:'NEW.state'}};
+export const retrospectiveActivityMigration=trigger(retrospectiveDescriptor,'INSERT','retrospective.created')+trigger(retrospectiveDescriptor,'UPDATE','retrospective.updated');

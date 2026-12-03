@@ -7,6 +7,7 @@ import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import type { Store } from './store.ts';
 import { contractSchemas } from './schemas.ts';
+import {retrospectiveSchemas} from './retrospective-schema.ts';
 import { projectCounts,projectSummary } from './counts.ts';
 
 type Row=Record<string,string|number|bigint|Uint8Array|null>;
@@ -19,6 +20,7 @@ const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]
 
 export function registerProjects(app:FastifyInstance,store:Store,clock:()=>number) {
   for(const schema of Object.values(contractSchemas)) app.addSchema(schema);
+  for(const [name,schema] of Object.entries(retrospectiveSchemas)) app.addSchema({...schema,$id:name});
   const {db,identity}=store;
   const wrap=(request:FastifyRequest,data:unknown,replayed?:boolean)=>({data,meta:{request_id:request.id,...(replayed?{replayed:true}:{})}});
   const fail=(request:FastifyRequest,reply:FastifyReply,status:number,code:string)=>reply.code(status).send({error:{code,message:code,retryable:status===503},meta:{request_id:request.id}});

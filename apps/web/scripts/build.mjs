@@ -4,7 +4,7 @@ const source = new URL('../src/', import.meta.url);
 const reference = new URL('../../../prototypes/collaboration-hifi/', import.meta.url);
 const output = new URL('../dist/', import.meta.url);
 await mkdir(output, { recursive: true });
-for (const path of ['index.html','app.js','api.js','drafts.js','hierarchy.js','card-editor.js','references.js','reference-model.js','document-model.js','document-pages.js','agent-protocol.txt','attention.js','attention-model.js','board-scope.js','board-view.js','specs.js','identities.js','context.js','tools.js','executions.js','lifecycle.js','polling.js','activity.js','conversation-model.js','conversations.js','decisions.js','completions.js','delivery.js','live.css']) {
+for (const path of ['index.html','app.js','api.js','drafts.js','hierarchy.js','card-editor.js','references.js','retrospectives.js','reference-model.js','document-model.js','document-pages.js','agent-protocol.txt','attention.js','attention-model.js','board-scope.js','board-view.js','specs.js','identities.js','context.js','tools.js','executions.js','lifecycle.js','polling.js','activity.js','conversation-model.js','conversations.js','decisions.js','completions.js','delivery.js','live.css']) {
   await cp(new URL(path, source), new URL(path, output), { recursive: true });
 }
 await cp(new URL('styles.css',reference),new URL('styles.css',output));

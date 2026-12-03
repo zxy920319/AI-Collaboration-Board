@@ -14627,7 +14627,7 @@
     "/projects/{project_id}/retrospectives": {
       "get": {
         "operationId": "get_projects_project_id_retrospectives",
-        "summary": "任务或根看板范围复盘",
+        "summary": "Read bounded unique retrospective index without report bodies; explicit task or classification scope.",
         "security": [
           {
             "ownerSession": []
@@ -14664,6 +14664,24 @@
               "minimum": 1,
               "maximum": 100,
               "default": 50
+            }
+          },
+          {
+            "name": "ticket_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "node_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
             }
           }
         ],
@@ -14792,7 +14810,7 @@
       },
       "post": {
         "operationId": "post_projects_project_id_retrospectives",
-        "summary": "用户显式发起的复盘，可零产出",
+        "summary": "Explicit user-requested scoped retrospective; one open draft; session attestation remains session_reported.",
         "security": [
           {
             "ownerSession": [],
@@ -15108,6 +15126,152 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/RetroPatch"
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "operationId": "getRetrospective",
+        "summary": "Read the unique retrospective original; historical reports do not publish instructions.",
+        "security": [
+          {
+            "ownerSession": [],
+            "csrfHeader": []
+          },
+          {
+            "agentBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "retro_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Unique original",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RetrospectiveResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "See error semantics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "See error semantics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "See error semantics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "See error semantics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "See error semantics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "See error semantics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "See error semantics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "See error semantics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "See error semantics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "See error semantics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "See error semantics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
               }
             }
           }
@@ -21123,6 +21287,171 @@
           }
         }
       }
+    },
+    "/retrospectives/{retro_id}/revisions": {
+      "get": {
+        "operationId": "listRetrospectiveRevisions",
+        "summary": "Read immutable source-labelled report revisions with principal-bound pagination.",
+        "security": [
+          {
+            "ownerSession": [],
+            "csrfHeader": []
+          },
+          {
+            "agentBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "retro_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Unique original",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RetrospectiveRevisionListResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "See error semantics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "See error semantics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "See error semantics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "See error semantics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "See error semantics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "See error semantics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "See error semantics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "See error semantics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "See error semantics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "See error semantics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "See error semantics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -24865,13 +25194,16 @@
       },
       "Retrospective": {
         "type": "object",
+        "additionalProperties": false,
         "properties": {
           "id": {
             "type": "string",
             "format": "uuid"
           },
           "etag": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
           },
           "project_id": {
             "type": "string",
@@ -24884,28 +25216,91 @@
             ],
             "format": "uuid"
           },
+          "node_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
           "scope": {
-            "type": "string",
             "enum": [
               "ticket",
               "board"
             ]
           },
-          "state": {
+          "title": {
             "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "body": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 200000
+          },
+          "source_ids": {
+            "type": "array",
+            "maxItems": 100,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "unknowns": {
+            "type": "array",
+            "maxItems": 50,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000
+            }
+          },
+          "state": {
             "enum": [
               "draft",
               "recorded"
             ]
           },
-          "body": {
-            "type": "string"
+          "receipt": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 4000
           },
-          "source_ids": {
+          "sources": {
             "type": "array",
+            "maxItems": 100,
             "items": {
-              "type": "string",
-              "format": "uuid"
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "kind": {
+                  "enum": [
+                    "ticket",
+                    "execution",
+                    "completion",
+                    "closure",
+                    "decision",
+                    "reference"
+                  ]
+                },
+                "version": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 300
+                }
+              },
+              "required": [
+                "id",
+                "kind",
+                "version"
+              ]
             }
           },
           "action_ticket_ids": {
@@ -24915,16 +25310,58 @@
               "format": "uuid"
             }
           },
-          "created_at": {
-            "type": "string",
-            "format": "date-time"
-          },
           "authorization_decision_id": {
             "type": [
               "string",
               "null"
             ],
             "format": "uuid"
+          },
+          "provenance": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "actor_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "session_id": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "uuid"
+              },
+              "source": {
+                "enum": [
+                  "owner_confirmed",
+                  "session_reported"
+                ]
+              },
+              "user_instruction": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4000
+              }
+            },
+            "required": [
+              "actor_id",
+              "session_id",
+              "source",
+              "user_instruction"
+            ]
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
           }
         },
         "required": [
@@ -24932,19 +25369,33 @@
           "etag",
           "project_id",
           "ticket_id",
+          "node_id",
           "scope",
-          "state",
+          "title",
           "body",
           "source_ids",
+          "unknowns",
+          "state",
+          "receipt",
+          "sources",
           "action_ticket_ids",
+          "authorization_decision_id",
+          "provenance",
+          "revision",
           "created_at",
-          "authorization_decision_id"
-        ],
-        "additionalProperties": false
+          "updated_at"
+        ]
       },
       "RetroCreate": {
         "type": "object",
+        "additionalProperties": false,
         "properties": {
+          "scope": {
+            "enum": [
+              "ticket",
+              "board"
+            ]
+          },
           "ticket_id": {
             "type": [
               "string",
@@ -24952,22 +25403,46 @@
             ],
             "format": "uuid"
           },
-          "scope": {
+          "node_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "title": {
             "type": "string",
-            "enum": [
-              "ticket",
-              "board"
-            ]
+            "minLength": 1,
+            "maxLength": 200
           },
           "body": {
-            "type": "string"
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 200000
           },
           "source_ids": {
             "type": "array",
+            "maxItems": 100,
+            "uniqueItems": true,
             "items": {
               "type": "string",
               "format": "uuid"
             }
+          },
+          "unknowns": {
+            "type": "array",
+            "maxItems": 50,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000
+            }
+          },
+          "user_instruction": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
           },
           "authorization_decision_id": {
             "type": [
@@ -24978,36 +25453,61 @@
           }
         },
         "required": [
-          "ticket_id",
           "scope",
+          "ticket_id",
+          "title",
           "body",
-          "source_ids"
-        ],
-        "additionalProperties": false
+          "source_ids",
+          "user_instruction"
+        ]
       },
       "RetroPatch": {
         "type": "object",
+        "additionalProperties": false,
         "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
           "body": {
-            "type": "string"
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 200000
+          },
+          "source_ids": {
+            "type": "array",
+            "maxItems": 100,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "unknowns": {
+            "type": "array",
+            "maxItems": 50,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000
+            }
           },
           "state": {
-            "type": "string",
             "enum": [
               "draft",
               "recorded"
             ]
           },
-          "source_ids": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "format": "uuid"
-            }
+          "receipt": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 4000
           }
         },
         "required": [],
-        "additionalProperties": false
+        "minProperties": 1
       },
       "RetroActionRequest": {
         "type": "object",
@@ -25920,11 +26420,12 @@
       },
       "RetrospectiveListResponse": {
         "type": "object",
+        "additionalProperties": false,
         "properties": {
           "data": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/Retrospective"
+              "$ref": "#/components/schemas/RetrospectiveSummary"
             }
           },
           "meta": {
@@ -25938,11 +26439,11 @@
           "data",
           "meta",
           "page"
-        ],
-        "additionalProperties": false
+        ]
       },
       "RetrospectiveResponse": {
         "type": "object",
+        "additionalProperties": false,
         "properties": {
           "data": {
             "$ref": "#/components/schemas/Retrospective"
@@ -25954,8 +26455,7 @@
         "required": [
           "data",
           "meta"
-        ],
-        "additionalProperties": false
+        ]
       },
       "DocumentIndexEntryListResponse": {
         "type": "object",
@@ -31079,6 +31579,177 @@
           "meta",
           "page",
           "summary"
+        ]
+      },
+      "RetrospectiveSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "etag": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ticket_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "node_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "scope": {
+            "enum": [
+              "ticket",
+              "board"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "state": {
+            "enum": [
+              "draft",
+              "recorded"
+            ]
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "etag",
+          "project_id",
+          "ticket_id",
+          "node_id",
+          "scope",
+          "title",
+          "state",
+          "revision",
+          "created_at",
+          "updated_at"
+        ]
+      },
+      "RetrospectiveRevision": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "etag": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "retro_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "record": {
+            "$ref": "#/components/schemas/Retrospective"
+          },
+          "provenance": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "actor_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "session_id": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "uuid"
+              },
+              "source": {
+                "enum": [
+                  "owner_confirmed",
+                  "session_reported"
+                ]
+              },
+              "user_instruction": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4000
+              }
+            },
+            "required": [
+              "actor_id",
+              "session_id",
+              "source",
+              "user_instruction"
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "etag",
+          "retro_id",
+          "revision",
+          "record",
+          "provenance",
+          "created_at"
+        ]
+      },
+      "RetrospectiveRevisionListResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RetrospectiveRevision"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          },
+          "page": {
+            "$ref": "#/components/schemas/Page"
+          }
+        },
+        "required": [
+          "data",
+          "meta",
+          "page"
         ]
       }
     }

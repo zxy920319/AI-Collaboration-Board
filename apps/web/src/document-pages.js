@@ -2,7 +2,7 @@ import {onboardingText,diffMarkup} from './document-model.js';
 import {ApiError} from './api.js';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const root=p=>'/projects/'+p.id;
-export function documentNavigation(project,section='',ticketId){return `<nav class="project-navigation" aria-label="项目导航">${[['','看板'],['instructions','Instructions'],['specs','Spec'],['references','参考资料'],['connect','AI 接入']].map(([key,title])=>`<a href="${root(project)}${key?'?section='+key:''}${key==='connect'&&ticketId?'&ticket='+ticketId:''}" ${section===key?'aria-current="page"':''}>${title}</a>`).join('')}</nav>`;}
+export function documentNavigation(project,section='',ticketId){return `<nav class="project-navigation" aria-label="项目导航">${[['','看板'],['instructions','Instructions'],['specs','Spec'],['references','参考资料'],['retrospectives','复盘'],['connect','AI 接入']].map(([key,title])=>`<a href="${root(project)}${key?'?section='+key:''}${key==='connect'&&ticketId?'&ticket='+ticketId:''}" ${section===key?'aria-current="page"':''}>${title}</a>`).join('')}</nav>`;}
 export function createDocumentPages({api,identities,specs,message}){
  let active,lastMessage='';const timers=new WeakMap();
  async function all(path){const result=[];let cursor;do{const r=await api.read(path+(path.includes('?')?'&':'?')+'limit=100'+(cursor?'&cursor='+encodeURIComponent(cursor):''));result.push(...r.data);cursor=r.page.next_cursor;}while(cursor);return result;}

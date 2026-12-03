@@ -1,0 +1,13 @@
+# DEV-30 linked retrospective records design
+
+Continues the user's explicitly authorized uninterrupted local development. DEV13 local completion evidence exists; DEV29 local direct-processing evidence is now accepted. Follow FR070–077/096/101/102 and ADR0006/0007.
+
+Use platform SQLite documents linked to one task (including its descendants), one classification board or the project root board. The project document root indexes the same record; never copy body into a second document or add a fourth board column. Only explicit owner/API actions create or update records. No model invocation, occupation/state changes or filesystem content read.
+
+Alternatives: a Retro task/column violates the current product decision; a second authoritative knowledge document duplicates current Instructions/Spec. Therefore retain historical reports and future candidates separately from published originals. This phase implements the independently useful record layer and actual UI before candidate approval/implementation, which remains a subsequent DEV30 gate.
+
+Record contract: one open draft per exact scope; bounded original body and source IDs, explicitly reported unknowns, immutable creator/provenance and revision history. External session submissions require project plan:write plus a nonempty explicit user-instruction statement; provenance is labelled session_reported (caller attestation, not proof of an owner action). Owner submissions are owner_confirmed. Both are manually invoked, never auto-triggered by conversation lifecycle. Existing authorization_decision_id may cite only an owner-created decision within the same task subtree. No cross-project evidence and no approval/self-publication privilege.
+
+Recorded empty body is a valid zero-output receipt, requiring only a nonempty short receipt and producing no candidates or action tickets. Closed records are immutable; start a new review explicitly later. GET/list/history remain read-only and use principal-bound bounded cursors. Sources must exist in the exact project and selected subtree; missing materials are unknowns rather than fabricated source records. Historical content does not enter canonical task context or alter its signature. Later candidates and published-original implementation will have their own tests before being enabled.
+
+UI: current work scope has a retrospective entry; root document navigation has an index. Detail is the unique record with link to original work, explicit create/save/record actions, native exact drafts and preserved pending commands. 390px/keyboard, conflict/response loss/restart, project separation and zero-output evidence are required before record-layer completion. Existing visual system and JavaScript/SQLite stack remain.

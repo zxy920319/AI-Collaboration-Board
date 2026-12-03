@@ -1,3 +1,4 @@
+import {registerRetrospectives} from './retrospectives.ts';
 import {registerAttention} from './attention.ts';
 import {registerDecisions} from './decisions.ts';
 import {registerAttachments} from './attachments.ts';
@@ -134,6 +135,7 @@ export function buildLocalApp(options:LocalOptions) {
   });
   registerProjects(app,store,clock);
   const hierarchy=registerHierarchy(app,store,clock);
+  registerRetrospectives(app,store,clock,hierarchy);
   registerBoard(app,store,clock);registerActivity(app,store,clock);
   registerAttachments(app,store,clock);registerReferences(app,store,clock);registerSpecs(app,store,clock);
   registerInstructions(app,store,clock);

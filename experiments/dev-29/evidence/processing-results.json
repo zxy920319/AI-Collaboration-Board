@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-03",
+  "evidence_kind": "actual local API/SQLite/native drafts/Edge390px; controlled HTTP response loss and delay; no provider login/model invocation",
+  "results": [
+    {
+      "scenario": "390px nested missing source opens the exact original reference and returns to the selected scope",
+      "observed": "Actual native grant and explicit missing-file inspection; direct read-only navigation preserves Done and reason filter.",
+      "status": "pass"
+    },
+    {
+      "scenario": "390px response-loss navigation preserves the exact original pending command until explicit replay",
+      "observed": "Real SQLite commit before response abort; same native draft lease, body and idempotency key after direct return; exactly one saved version.",
+      "status": "pass"
+    },
+    {
+      "scenario": "late completion after leaving the conversation cannot clear the retained original command",
+      "observed": "Response held after actual commit; return retains original operation; explicit replay produces no duplicate, no task change and zero native sends.",
+      "status": "pass"
+    }
+  ]
+}

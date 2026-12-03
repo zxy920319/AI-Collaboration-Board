@@ -1,3 +1,4 @@
+import {retrospectivesMigration} from './retrospective-schema.ts';
 import {attentionMigration} from './attention-schema.ts';
 import {decisionsMigration} from './decisions-schema.ts';
 import {referencesMigration} from './references-schema.ts';
@@ -261,7 +262,7 @@ CREATE INDEX provider_requests_session ON provider_requests(session_id,state);
 CREATE TABLE conversation_cursors(token TEXT PRIMARY KEY,session_id TEXT NOT NULL REFERENCES collaboration_sessions(id),kind TEXT NOT NULL,last_sequence INTEGER NOT NULL,upper_sequence INTEGER NOT NULL,page_limit INTEGER NOT NULL,expires_at INTEGER NOT NULL,principal TEXT NOT NULL,direction TEXT NOT NULL CHECK(direction IN ('asc','desc')),order_revision INTEGER NOT NULL DEFAULT 0) STRICT;
 CREATE TABLE conversation_history_sync(session_id TEXT PRIMARY KEY REFERENCES collaboration_sessions(id),connection_id TEXT NOT NULL,cursor TEXT,position INTEGER NOT NULL DEFAULT 0,complete INTEGER NOT NULL DEFAULT 0 CHECK(complete IN (0,1)),observed_at TEXT NOT NULL) STRICT;
 CREATE TABLE provider_effects(id TEXT PRIMARY KEY,session_id TEXT NOT NULL REFERENCES collaboration_sessions(id),kind TEXT NOT NULL,status TEXT NOT NULL CHECK(status IN ('saved','sending','accepted','failed','unknown')),scope TEXT NOT NULL,key TEXT NOT NULL,input_hash TEXT NOT NULL,record TEXT NOT NULL CHECK(json_valid(record)),UNIQUE(scope,key)) STRICT;
-`},{version:22,sql:referencesMigration},{version:23,sql:decisionsMigration},{version:24,sql:attentionMigration}];
+`},{version:22,sql:referencesMigration},{version:23,sql:decisionsMigration},{version:24,sql:attentionMigration},{version:25,sql:retrospectivesMigration}];
 
 const digest=(sql:string)=>createHash('sha256').update(sql).digest('hex');
 

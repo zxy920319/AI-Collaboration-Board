@@ -768,6 +768,8 @@ AI 可在规划 grant 内建立父/子卡和更新 Spec，来源、理由与版�
 | POST /projects/{project_id}/attachments | owner | 限定图片本机附件上传 |
 | GET /attachments/{attachment_id} | owner | 受授权读取本机图片 |
 | GET /projects/{project_id}/retrospectives | owner/授权agent | 任务或根看板范围复盘 |
+| GET /retrospectives/{retro_id} | owner/授权agent | 读取关联工作范围的唯一复盘原件 |
+| GET /retrospectives/{retro_id}/revisions | owner/授权agent | 按身份绑定分页读取不可变复盘修订与来源 |
 | POST /projects/{project_id}/retrospectives | owner/授权agent | 用户显式发起的复盘，可零产出 |
 | PATCH /retrospectives/{retro_id} | owner/授权agent | 记录复盘正文与状态 |
 | POST /retrospectives/{retro_id}/actions | owner | 去重 action 创建待办，不自动执行 |
@@ -996,6 +998,16 @@ DEV-25 审查修订：带 session 的 DecisionCreate 必须携 `GET decision-con
 #### 2026-12-03 合并前关注与原生轮次修订
 
 steer 在持久化意图与发帧前均验证 conversation_turns 的原 ticket_id 和 assignment_epoch，不允许同session的另一张卡把输入送进当前卡的轮次。AttentionMatch 每页最多展开50条原因，reason_count 与 reasons_has_more 明确完整数量/未展开部分；分页签名包含全部共享来源集合，未展示来源变化仍使旧游标失效。来源集合不在全项目上展开为每后代×每来源对象；只在请求页物化有界原因。Spec关联来源仅包含同项目、已发布且本身/分类路径未归档的Spec。权威范围失效（归档、取消、不可访问）清除旧处理入口，离线和过期游标仍按各自语义保留可读内容。手机直达操作采用点击时的当前筛选和状态，分别定位原问题、连接恢复、决定或上下文区域。
+
+#### DEV-30 local retrospective record layer (2026-12-03)
+
+Implemented record-layer endpoints are GET/POST /projects/{project_id}/retrospectives, GET/PATCH /retrospectives/{retro_id}, and GET /retrospectives/{retro_id}/revisions. Root listing returns bounded RetrospectiveSummary references, not copied bodies. GET detail owns the unique original. Optional ticket_id or node_id listing filters select exactly one work scope; an unfiltered project index lists all scopes. Board creation has null ticket_id and optional node_id. Ticket creation requires ticket_id and no node_id. Scope/task/provider state is never changed by a retrospective operation.
+
+Every create includes a nonempty explicit user_instruction, immutable in provenance. Owner actions are owner_confirmed; project-granted plan:write session credentials can attest an external user request, labelled session_reported rather than independently verified owner authorization. Owner cookies never rescue an invalid bearer. This API records the caller's attestation; it does not inspect private external chats. Optional authorization_decision_id must point to an existing owner decision in the selected task subtree. Cross-project evidence is denied even when the caller can read both projects. Source IDs must be existing in-scope tasks/executions/completions/closures/decisions or linked references; source versions and explicitly reported unknown materials remain traceable.
+
+All writes require Idempotency-Key; PATCH requires the current strong If-Match. One draft per exact task/classification/root-board scope is enforced transactionally (RETROSPECTIVE_OPEN includes the existing ID). Recorded originals are immutable (RETROSPECTIVE_RECORDED); later reviews are explicitly new records. Empty report bodies can close with a short nonempty receipt and no candidates or action tickets. Migration25 appends unique scope/revision tables and activity audit; migrations1–24 stay frozen. Native drafts retain exact text and unresolved original commands across navigation/restart; a lost successful response must use explicit original-key replay.
+
+Candidate classification/approval, ordinary improvement tickets, merging/retiring guidance, and verified implementation in published originals are subsequent DEV30 work; the previously designed /actions endpoint is not yet locally implemented. No new historical text enters canonical task context merely because it was created or recorded. This record-layer evidence does not close full DEV30 or its shared acceptance cases.
 
 ## 本地安装与技术架构（0.14）
 

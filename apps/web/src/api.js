@@ -71,6 +71,11 @@ export function createApi(fetcher=globalThis.fetch.bind(globalThis)) {
           const manifest=operation.path.endsWith('/tools');if(!data||typeof data.project_id!=='string'||typeof data.etag!=='string'||(manifest? !Number.isInteger(data.revision)||!Array.isArray(data.entries)||!/^[a-f0-9]{64}$/.test(data.sha256):typeof data.id!=='string'))throw new ApiError(200,'DELIVERY_UNKNOWN');return result;
         }
         if(/\/ticket-order$/.test(operation.path)){if(!data||typeof data.etag!=='string'||!Array.isArray(data.items)||data.items.some(item=>typeof item.id!=='string'||typeof item.etag!=='string'||!Number.isSafeInteger(item.position)))throw new ApiError(200,'DELIVERY_UNKNOWN');return result;}
+        if(/^\/(?:projects\/[a-f0-9-]{36}\/retrospectives|retrospectives\/[a-f0-9-]{36})$/.test(operation.path)){
+          const uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i,parts=operation.path.split('/'),input=JSON.parse(operation.body);
+          if(!data||!uuid.test(data.id)||!uuid.test(data.project_id)||typeof data.etag!=='string'||!['draft','recorded'].includes(data.state)||!Number.isSafeInteger(data.revision)||data.revision<1||typeof data.body!=='string'||!['owner_confirmed','session_reported'].includes(data.provenance?.source)||!uuid.test(data.provenance?.actor_id)||parts[1]==='projects'&&data.project_id!==parts[2]||parts[1]==='retrospectives'&&data.id!==parts[2]||typeof input.body==='string'&&data.body!==input.body)throw new ApiError(200,'DELIVERY_UNKNOWN');
+          return result;
+        }
         if(!data||typeof data!=='object'||!/^([0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})$/i.test(data.id)||typeof data.etag!=='string'||typeof data.archived!=='boolean')
           throw new ApiError(200,'DELIVERY_UNKNOWN');
         if(/^\/projects(?:\/[0-9a-f-]{36})?$/.test(operation.path)&&(typeof data.name!=='string'||typeof data.key!=='string'))throw new ApiError(200,'DELIVERY_UNKNOWN');
