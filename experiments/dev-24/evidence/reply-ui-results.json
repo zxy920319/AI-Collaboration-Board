@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-02",
+  "evidence_kind": "synthetic UI protocol fixture; not live provider acceptance",
+  "results": [
+    {
+      "scenario": "Existing provider question immediately exposes original-operation retry after unknown delivery without reload",
+      "status": "pass",
+      "observed": "UI fixture: same key/body/ETag, original answer retained, no ordinary prompt fallback"
+    }
+  ]
+}

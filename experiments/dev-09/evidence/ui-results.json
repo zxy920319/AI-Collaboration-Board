@@ -1,0 +1,60 @@
+{
+  "date": "2026-12-01",
+  "results": [
+    {
+      "scenario": "explicit owner UI claim and start bind one session and current snapshot",
+      "observed": "business state active; external provider remains unknown",
+      "status": "pass"
+    },
+    {
+      "scenario": "actual UI appends progress with server time and separately labelled future client time",
+      "observed": "evidence is an object reference; no fabricated percent or runtime",
+      "status": "pass"
+    },
+    {
+      "scenario": "open page observes another HTTP client progress within the ordinary ten-second polling cycle",
+      "observed": "no navigation, provider call or model invocation",
+      "status": "pass"
+    },
+    {
+      "scenario": "progress records and native unsubmitted drafts survive actual service/browser restart",
+      "observed": "active execution remains owned",
+      "status": "pass"
+    },
+    {
+      "scenario": "a changed context still permits explicitly stale progress",
+      "observed": "no completion or automatic release",
+      "status": "pass"
+    },
+    {
+      "scenario": "blocked work keeps the same execution and refuses resume before current acknowledgement",
+      "observed": "directory stays occupied",
+      "status": "pass"
+    },
+    {
+      "scenario": "explicit current context acknowledgement allows resume of the same execution",
+      "observed": "no new assignment or directory acquisition",
+      "status": "pass"
+    },
+    {
+      "scenario": "handoff preserves the complete work package and rejects old execution writes",
+      "observed": "new session is assigned but must explicitly start",
+      "status": "pass"
+    },
+    {
+      "scenario": "explicit new start and stop release ownership while retaining all progress and history",
+      "observed": "platform sends no native termination signal",
+      "status": "pass"
+    },
+    {
+      "scenario": "390px progress and handoff remain readable",
+      "observed": "history includes source and server timestamp",
+      "status": "pass"
+    },
+    {
+      "scenario": "polling adds lifecycle controls when a different client starts previously unstarted work",
+      "observed": "does not require navigation or erase unrelated context preview",
+      "status": "pass"
+    }
+  ]
+}

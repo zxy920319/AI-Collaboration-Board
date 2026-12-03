@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-03",
+  "results": [
+    {
+      "scenario": "source-scoped Spec drafts remain independent from generic and other-source drafts",
+      "status": "pass"
+    },
+    {
+      "scenario": "unknown metadata commands exclude uploads until original reconciliation",
+      "status": "pass"
+    },
+    {
+      "scenario": "archiving requires resolving dirty metadata and retains the unsaved draft",
+      "status": "pass"
+    },
+    {
+      "scenario": "expired bookmarked pages restore the selected native draft at a valid list boundary",
+      "status": "pass"
+    },
+    {
+      "scenario": "reference activity marks visible context stale before an explicit reread",
+      "status": "pass"
+    }
+  ]
+}

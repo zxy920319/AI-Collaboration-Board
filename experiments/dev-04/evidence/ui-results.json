@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-01",
+  "results": [
+    {
+      "scenario": "Chinese text imported as draft without implicit publication",
+      "status": "pass",
+      "observed": "exact body, no remote fetch"
+    },
+    {
+      "scenario": "publication is explicit and versioned",
+      "status": "pass",
+      "observed": "owner change note retained"
+    },
+    {
+      "scenario": "draft editing preserves immutable published original",
+      "status": "pass",
+      "observed": "published v1 compared with v2 draft"
+    },
+    {
+      "scenario": "card references actual same-project Spec identity",
+      "status": "pass",
+      "observed": "version remains explicit, no title-only reference"
+    },
+    {
+      "scenario": "drafts, revisions and references survive actual service restart",
+      "status": "pass",
+      "observed": "SQLite migration 5"
+    }
+  ]
+}

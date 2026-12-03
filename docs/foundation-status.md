@@ -20,6 +20,12 @@
 
 ## Next implementation gates
 
+**2026-12-01 update:** the statements below describe the earlier foundation handoff. The current [0.14 specification](../AI-Collaboration-Board-Docs/README.md) and [development readiness review](2026-12-01-development-readiness-review.md) supersede its hosted-service, PostgreSQL and draft-contract assumptions for product development. Double-click local installation and embedded Codex are confirmed targets; SQLite is the local engineering default. None of the historical connectivity checks validates this migration or the planned features.
+
 DEV-19/20 remain draft and incomplete: current instruction authority, retrospective sources, tenant identity/isolation, agent/session authorization, claims, nested cards and revised API must be reconciled before business implementation.
 
 No production business API, authentication, user registration, persistent task schema/migrations, React frontend or hosted service is claimed. The web prototype remains an in-memory design demo, separate from the health-only API. PostgreSQL readiness proves connectivity, not schema compatibility. Production image digest pinning, backups and deployment are future work.
+
+## Current local implementation · 2026-12-01
+
+The historical health-only/PostgreSQL statements above describe the original handoff. The current app uses a private native launcher, SQLite, authenticated project and hierarchy APIs, actual Projects/nested-board UI and owner readiness transitions. See the [current evidence ledger](2026-12-01-dev21-dev23-evidence.md) and real browser results linked there. External session execution, planning grants and production packaging are still pending.

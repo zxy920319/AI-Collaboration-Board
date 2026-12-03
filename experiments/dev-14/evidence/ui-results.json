@@ -1,0 +1,65 @@
+{
+  "date": "2026-12-02",
+  "results": [
+    {
+      "scenario": "activity panel reads actual committed metadata and source identities",
+      "observed": "bounded unique events; no full task body or credential payload",
+      "status": "pass"
+    },
+    {
+      "scenario": "ordinary ten-second refresh merges another client change without replacing focused card DOM",
+      "observed": "no modal or provider invoked",
+      "status": "pass"
+    },
+    {
+      "scenario": "incremental metadata refresh re-evaluates full-body search membership",
+      "observed": "new deep-body match appears once; filtering never changes saved position",
+      "status": "pass"
+    },
+    {
+      "scenario": "unrelated task update preserves current context preview and does not create an acknowledgement",
+      "observed": "no preview reset on background activity",
+      "status": "pass"
+    },
+    {
+      "scenario": "optional five-second local refresh shows server report time and separate future client time",
+      "observed": "same execution/epoch and context preview retained; no fake Done or runtime",
+      "status": "pass"
+    },
+    {
+      "scenario": "actual browser offline state retains content/sync time/native draft and prevents business dispatch",
+      "observed": "no empty-state replacement or silent queued overwrite",
+      "status": "pass"
+    },
+    {
+      "scenario": "reconnect reads latest activity/objects before conditional save and preserves conflicting local draft",
+      "observed": "explicit three-way rebase required; remote body preserved and execution retained",
+      "status": "pass"
+    },
+    {
+      "scenario": "expired real persisted cursor forces current snapshot refresh before a new checkpoint",
+      "observed": "history gap explicit; existing server records not fabricated or deleted",
+      "status": "pass"
+    },
+    {
+      "scenario": "actual temporary database table unavailability returns503 while UI retains last trusted data",
+      "observed": "restored table refreshes successfully; no fake empty state",
+      "status": "pass"
+    },
+    {
+      "scenario": "repeated activity pages do not duplicate displayed events or call provider endpoints",
+      "observed": "all observed browser requests remain on the exact local origin",
+      "status": "pass"
+    },
+    {
+      "scenario": "actual server rate limit is distinct from database/connection failures",
+      "observed": "429 preserves visible history, execution and draft authority",
+      "status": "pass"
+    },
+    {
+      "scenario": "activity cursor stream and active ownership survive actual restart",
+      "observed": "390px readable; unknown external runtime never inferred stopped/Done",
+      "status": "pass"
+    }
+  ]
+}

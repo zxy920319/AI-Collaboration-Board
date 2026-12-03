@@ -3,6 +3,7 @@
 ## Read current sources first
 
 1. Root [PRODUCT.md](../PRODUCT.md) explains the current product boundaries.
+   The [2026-12-01 local application and session design](2026-12-01-local-session-design.md) records the confirmed double-click installer, embedded Codex conversation and user-triggered continuation of the same AI session. These directions supersede historical hosted-service prerequisites; packaging and integration are not implemented yet.
 2. Root [DESIGN.md](../DESIGN.md), the [prototype README](../prototypes/collaboration-hifi/README.md), [screens](../prototypes/collaboration-hifi/SCREENS.md) and [interactions](../prototypes/collaboration-hifi/INTERACTIONS.md) describe the latest UI. Projects and nested boards use To do / In progress / Done; retrospective work remains attached to its source and indexed as documents.
 3. [ADR-0006](../AI-Collaboration-Board-Docs/docs/adr/0006-scoped-retrospective-documents.md) and [ADR-0007](../AI-Collaboration-Board-Docs/docs/adr/0007-platform-project-instruction-authority.md) amend earlier retrospective and instruction-authority assumptions.
 4. The [MVP source](../AI-Collaboration-Board-Docs/docs/15-collaboration-mvp.md), [UX design](superpowers/specs/2026-11-30-collaboration-workspace-ux-design.md), [architecture](../AI-Collaboration-Board-Docs/docs/06-architecture.md) and historical specification package supply the full context. Read older conflicting details as history, not as overrides of newer decisions.
@@ -11,12 +12,23 @@ The [FULL-SPEC](../AI-Collaboration-Board-Docs/FULL-SPEC.md) is a generated read
 
 ## Implementation gates
 
-The original [tickets](../AI-Collaboration-Board-Docs/docs/tickets/) and [machine-readable ticket list](../AI-Collaboration-Board-Docs/contracts/implementation-tickets.json) remain draft design material. They have not been accepted as implemented or imported as ready development issues.
+The [0.14 tickets](../AI-Collaboration-Board-Docs/docs/tickets/) and [machine-readable ticket list](../AI-Collaboration-Board-Docs/contracts/implementation-tickets.json) are the reconciled development backlog. Ticket readiness is separate from completion. Implemented local capabilities and their evidence are listed below; tickets with remaining shared acceptance cases are not marked fully complete. No external issue tracker has been updated.
 
-- [DEV-19](../AI-Collaboration-Board-Docs/docs/tickets/dev-19.md): reconcile knowledge, decisions, retrospective sources and context semantics with current ADRs.
-- [DEV-20](../AI-Collaboration-Board-Docs/docs/tickets/dev-20.md): settle identity, personal-space isolation, session claims, nested cards and dual deployment; revise the old implementation tickets and API.
-- Implement authenticated persistent product behavior only after those outputs agree. The public source repository is separate from a public hosted service, which has not been deployed.
+- [DEV-19](../AI-Collaboration-Board-Docs/docs/tickets/dev-19.md) and [DEV-20](../AI-Collaboration-Board-Docs/docs/tickets/dev-20.md) retain explicit contract-review responsibility, with implementation assigned to dependent tickets rather than left undefined.
+- Follow the ticket dependency graph for installer and Codex adapter compatibility evidence, then local persistence and the conversation/decision loop. See the [development readiness review](2026-12-01-development-readiness-review.md).
+- The local-install decision supersedes hosted or dual-deployment prerequisites. No public hosted service is required or claimed.
 
 ## Foundation
 
 See the [implementation plan](superpowers/plans/2026-11-30-repository-foundation.md) and [verification record](foundation-status.md).
+
+## 2026-12-01 执行进展
+
+[DEV-21/23实证与依赖记录](2026-12-01-dev21-dev23-evidence.md)及[DEV-22/项目后端报告](../experiments/dev-22/README.md)记录本轮真实执行。干净机验证按用户要求跳过；本地SQLite与项目服务已运行，完整产品UI、安装整合和provider业务连接仍未完成。
+
+Projects、嵌套卡与owner任务准备已连接实际SQLite；运行 `npm run dev` 打开原生入口。实际运行状态与未完成验收见[当前证据](2026-12-01-dev21-dev23-evidence.md)。
+
+
+## Current development snapshot · 2026-12-03
+
+[Implemented scope, verification and remaining acceptance gates](2026-12-03-development-snapshot.md) supersede earlier foundation-only implementation statements. Preserved [phase execution records](implementation-records/) distinguish local implementation evidence from live provider, clean-machine and release acceptance. The user explicitly requested committing this development snapshot and merging it locally into main; this does not change incomplete ticket/release gates.

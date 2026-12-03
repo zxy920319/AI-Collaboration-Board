@@ -1,0 +1,55 @@
+{
+  "date": "2026-12-03",
+  "results": [
+    {
+      "scenario": "actual resource page preserves exact provenance and restricted-book access without fetching or parsing a source",
+      "status": "pass",
+      "observed": "book remains reference_only; markup rendered as text; no external request"
+    },
+    {
+      "scenario": "actual resource-to-Spec import retains immutable source provenance and stays unpublished",
+      "status": "pass",
+      "observed": "owner explicitly pastes text; no source fetch or automatic publication"
+    },
+    {
+      "scenario": "actual browser/service restart restores native metadata draft with leading newline",
+      "status": "pass",
+      "observed": "saved resource remains unchanged until explicit save"
+    },
+    {
+      "scenario": "actual concurrent resource edit preserves local changed fields and remote unmodified fields",
+      "status": "pass",
+      "observed": "stale ETag is reviewed explicitly; no silent metadata overwrite"
+    },
+    {
+      "scenario": "actual corrupt or spoofed image upload fails with preserved source input",
+      "status": "pass",
+      "observed": "no copied attachment is claimed"
+    },
+    {
+      "scenario": "actual lost upload response replays the original request once and displays only persisted authorized image bytes",
+      "status": "pass",
+      "observed": "one immutable attachment, same original key; no binary native draft"
+    },
+    {
+      "scenario": "actual collection mutation expires old page cursor without losing successful save or selected input",
+      "status": "pass",
+      "observed": "list restarts at a valid boundary; persisted resource remains selected"
+    },
+    {
+      "scenario": "actual local-source UI distinguishes available, missing and revoked native grant without copying contents",
+      "status": "pass",
+      "observed": "trusted fixture creates the native grant; interactive folder dialog remains separate not_run"
+    },
+    {
+      "scenario": "actual owner explicitly associates task and Spec through bounded resource pickers",
+      "status": "pass",
+      "observed": "same-project IDs retained; clearing revoked local source does not discard metadata"
+    },
+    {
+      "scenario": "390px resource page remains readable and starts no provider",
+      "status": "pass",
+      "observed": "no overflow, page errors, model call or binary draft"
+    }
+  ]
+}

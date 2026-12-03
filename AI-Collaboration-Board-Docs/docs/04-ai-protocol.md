@@ -1,8 +1,6 @@
 # AI 执行与跨工作目录协作协议
 
-**0.13 协议更新：** [第15章](15-collaboration-mvp.md)为当前产品要求。下文旧 start/指派载荷、人工分配规则暂为基线示例，实际接入须等 DEV-19/20 完成新 session/规划/认领/嵌套/复盘契约；不能调用虚构端点。
-
-协议版本 1。这里的 AI 是用户主动打开并指挥的外部工具。平台不唤醒它、不替它执行，也无法在它忘记上报时强制获知进度。
+协议版本 2（资料包0.14）。这里的 AI 是用户主动打开并指挥的外部工具。平台不自主调度；owner显式发送可经受支持的本地适配器启动/引导一轮，不能在缺少可信事件时推断运行。
 
 ## 1. 最短工作闭环
 
@@ -44,7 +42,7 @@ owner发布新instruction后，活跃execution标context_stale。progress可继�
 
 平台可记录live_state_ref、baseline_hash、deployment_evidence，但只标self_reported或owner_confirmed。发布和恢复失败不自动回滚别人。仅网页上的Done、单一目录、分支名或平台资源提示都不能代替这些保护。
 
-## 5. 认领、接手与旧执行者（旧载荷待修订）
+## 5. 认领、接手与旧执行者
 
 人工指派以agent身份而不是token字符串为准，token轮换不改变当前assignment。owner重新指派active票必须走handoff或stop；ticket.assignment_epoch递增，旧execution终止。旧agent之后的progress/complete均拒绝，幂等重放只返回它原有的成功响应，不重新执行旧动作。
 
@@ -74,12 +72,24 @@ token从工具安全配置读取，不放在ticket、启动文本、commit、截
 
 行为原件见[第13章](13-knowledge-retrospective.md)。开工必读本票完整验收、必要约束和当前明确指令；其余材料按触发条件读取。改动时检查受影响的注释、契约、Spec或决策；收尾复用现有成果/验证记录，仅补充有用偏差与遗留。
 
-经验以提案提交，owner分类审批；agent不直接修改已发布规则。手动复盘筛选有依据、具体且不重复的改进，允许零产出及提议删减旧知识。Action item走普通票流程，不能把批准写成完成或效果证明。新增提案/复盘接口及scope待DEV-19完成，当前通过获授权的人工文档流程记录，不调用虚构API。
+经验以提案提交，owner分类审批；agent不直接修改已发布规则。手动复盘筛选有依据、具体且不重复的改进，允许零产出及提议删减旧知识。Action item走普通票流程，不能把批准写成完成或效果证明。复盘使用0.14项目retrospectives接口与retro:write授权；批准必须另行落实原件，当前接口不把建议自动升级为指令。
 
-## 10. 0.13 卡层级与协作检查点
+## 10. 卡层级与协作检查点
 
 AI 可在规划 grant 内建立父/子卡和更新 Spec，来源、理由与版本可追溯；发布共同 instruction、审批知识和管理 grant 仍由 owner 执行。一票一活跃 session，多张叶子票可由不同 session 并行。
 
-选择子卡前读祖先必要约束、相关决定和当前执行；开工、依赖/共享接口变更前、交接后及收尾主动读取变化。父卡有子卡后不直接执行；活跃票拆分显式停止并拆分，移动/归档受活跃子树约束。子卡完成不自动完成父卡，需提交父级验收收口。
+选择子卡前读祖先必要约束、相关决定和当前执行；开工、依赖/共享接口变更前、交接后及收尾主动读取变化。父卡有子卡后不直接执行；活跃票拆分必须使用split原子命令，显式确认、旧execution ID/epoch与交接正文同送；不得独立stop后逐张建卡，移动/归档受活跃子树约束。子卡完成不自动完成父卡，需提交父级验收收口。
 
-用户明确要求复盘后 AI 可直接创建记录，关联目标卡/子树及证据，结果允许零产出；进入 Retro 不等于 Done 或授予执行权限。具体新 API/错误/幂等由 DEV-19/20 输出，平台本身不调用模型。
+用户明确要求复盘后 AI 可直接创建记录，关联目标卡/子树及证据，结果允许零产出；复盘关联任务或根看板文档索引，不移动列、不等于Done或授予执行权限；用户显式要求后经受支持适配器启动复盘轮次仍须同样发送/审批保护。
+
+## 11. 本地嵌入对话与交回原会话（0.14）
+
+下载双击安装→原生选择项目目录→创建Project→检查/登录Codex→创建或绑定managed session→任务内打开对话。主线为Codex App Server history/approval/events集成，不是通用SDK聊天widget或官方iframe。provider/工具登录使用独立本机凭据渠道，不在输入框、共享Instructions、正文或导出中粘贴秘密。
+
+保存决定只POST tickets/{ticket_id}/decisions；“保存并交回原AI”随后显式调用sessions/{session_id}/send。idle mode=start；busy mode=steer必须expected_turn_id。送达accepted不等于已理解/已遵守，turn_ended不等于任务完成；保留原assignee/session/epoch/进度。换人handoff与交回原会话是不同命令。provider请求用精确request ID/expected turn的reply，不伪装成普通prompt。支持能力逐项发现，link-only不假成功。
+
+开工/继续检查project tools当前manifest；仅从用户授权的明确可信源同步到锁定版本与checksum，记录同步结果；manifest变更重验readiness。MCP auth独立由人授权；required工具未就绪阻止相关start/complete。发送正文不自动ack当前Instructions；显式核对revision/hash后提交instruction/acks，execution ack仍须最新snapshot和目录核对。
+
+连接中断先读取持久history/events/delivery；unknown发送结果先reconcile，禁止新key盲重试。恢复的session unbound/inactive，不接管旧桌面聊天。仅已验证链接能力可“在原应用打开”，不猜测codex://指定聊天协议。正文与参考材料不能授权任意shell、远程URL抓取、浏览器凭据读取。
+
+父卡收口由owner或持本项目execution:complete grant的session显式提交closure；核对最新context和有效叶子证据/后代签名，不创建父execution，不自行发布Instructions或替代owner的合并确认。普通建子卡遇active parent必须拒绝并改用同事务split，任一子卡失败保留旧执行/epoch/claim整体原状。

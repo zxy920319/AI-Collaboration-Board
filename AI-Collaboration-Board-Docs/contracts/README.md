@@ -1,25 +1,9 @@
-# 契约文件说明
+# 0.14机器契约
 
-- openapi.json：OpenAPI 3.1 开发前草案，覆盖0.9基线API正文中的50项操作及核心请求形状。业务条件校验（code/general、维度与state匹配、版本与权限）还须按正文实现。响应暂为通用ApiObject/ApiList包络，不能据此宣称完整客户端SDK已经可生成使用。DEV-01起在代码中建立严格响应模型并自动导出，DEV-17验收契约一致。
-- implementation-tickets.json：20张draft票（原18张实施票及DEV-19/20设计票）的ID、依赖、需求与验收索引，不自动写入任何看板。
-- sample-context.json位于examples/：可复算SHA-256的真实JSON形状，example.invalid及重复字符commit仅为示例，不是实际项目。
+`openapi.json`与docs/05-api-contract.md是同一91项GET/POST/PATCH本地首版接口基线；`implementation-tickets.json`定义实施依赖及FR/AT映射。它们是待实施规格，不代表现有健康服务已实现业务能力。
 
-资料包自带tools/validate_docs.py，使用Python标准库检查文件链接、需求/验收追踪、票据依赖无环、接口目录匹配、JSON引用和示例哈希。它不替代完整OpenAPI规范lint、运行中的API契约测试、浏览器测试或实际软件验收。
+所有成功JSON响应使用命名严格schema，新增请求不接受自由对象；附件GET为受授权图片二进制。保留执行ETag、幂等、epoch、context与完成校验。Codex App Server适配是显式用户操作，发送/运行/验收独立；能力不可用时禁用，不假成功。
 
-运行：在资料包根目录执行 `python tools/validate_docs.py`。不会访问网络、项目源码或线上服务。
+Context及逻辑导出schema_version=2；examples/sample-context.json保留data.content确切UTF-8递归排序紧凑JSON哈希和instruction确切body哈希，data.ticket.etag为任务写入标签。导出不含任何secret，恢复session一律unbound/inactive。旧schema1需要显式迁移，不静默接受。
 
-## 0.10覆盖边界
-
-现有50项操作及schema_version=1的执行基线不覆盖新增知识/复盘模型。0.10阶段新增DEV-19设计票；原18张实施草案仍为基线参考；后续知识/复盘实现票尚待拆分。先经DEV-19同步领域、严格接口、权限、context签名、导出恢复及验收，再扩充OpenAPI，不能沿用“全部50项”来声称0.10产品范围完整。
-
-## 0.11覆盖边界
-
-现有50项操作仍为0.9基线，尚未具备公开注册、账号生命周期及完整空间隔离契约。索引共20张draft票，新增DEV-20设计票，DEV-01以其为前置。实施公开版前须补齐身份、全路径授权、agent、缓存/幂等及空间级/全服务恢复；旧OpenAPI不可直接当作多用户服务规范。
-
-## 0.12 MVP边界
-
-0.12曾将专用复盘延期，0.13已替代：DEV-19补MVP轻量知识与手动复盘；DEV-20扩充FR-080至FR-091的公开服务、MIT发布与自行部署交付。旧50项API及原实施票需同步修订，不代表新MVP契约完整。
-
-## 0.13 当前契约缺口
-
-当前产品原件为[第15章](../docs/15-collaboration-mvp.md)。既有50项操作不覆盖AI规划写入、session绑定/认领、嵌套卡与父级收口、四栏/Retro、决定/待讨论及手动复盘；本轮仅更新需求/验收与设计票责任，未伪造新端点或修改旧路由权限。DEV-19/20完成严格契约后再扩充OpenAPI并重排实施票。
+结构验证只检查文档/引用/路由/哈希等，不代替JSON Schema运行时测试、SQLite迁移、安装器、真实provider、单写者与灾备演练。接口变化须同步文字、schema、fixture和验收后再生成资料包。

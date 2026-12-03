@@ -6,11 +6,12 @@
   "workspaces": ["apps/*", "packages/*"],
   "engines": { "node": "^24.0.0 || ^26.0.0" },
   "scripts": {
-    "dev": "npm run dev -w @collaboration/web",
+    "dev": "npm run build && node apps/desktop/launch.mjs",
+    "start": "npm run build && node apps/desktop/launch.mjs",
     "dev:api": "npm run dev -w @collaboration/api",
     "build": "npm run build --workspaces --if-present",
     "typecheck": "tsc --noEmit -p apps/api/tsconfig.json && tsc --noEmit -p packages/contracts/tsconfig.json",
-    "test": "npm run test -w @collaboration/api",
+    "test": "npm run test -w @collaboration/api && npm run test -w @collaboration/web && npm run test -w @collaboration/desktop",
     "docs:build": "python AI-Collaboration-Board-Docs/tools/build_docs.py",
     "docs:check": "python AI-Collaboration-Board-Docs/tools/build_docs.py --check && python AI-Collaboration-Board-Docs/tools/validate_docs.py",
     "check": "npm run typecheck && npm test && npm run build && npm run docs:check"

@@ -1,0 +1,45 @@
+{
+  "date": "2026-12-01",
+  "results": [
+    {
+      "scenario": "unpublished Instructions do not become a fake authoritative revision",
+      "status": "pass",
+      "observed": "explicit error, no acknowledgement"
+    },
+    {
+      "scenario": "grandchild preview includes full ordered ancestor requirements",
+      "status": "pass",
+      "observed": "published Instructions and complete acceptance, no unrelated history"
+    },
+    {
+      "scenario": "failed refresh removes the prior authoritative preview",
+      "status": "pass",
+      "observed": "no stale context presented as valid"
+    },
+    {
+      "scenario": "ancestor definition edit invalidates only the relevant context signature",
+      "status": "pass",
+      "observed": "explicit readable comparison"
+    },
+    {
+      "scenario": "reading and comparing do not implicitly acknowledge a session",
+      "status": "pass",
+      "observed": "publication v2 has a new hash"
+    },
+    {
+      "scenario": "390px context remains readable without horizontal page overflow",
+      "status": "pass",
+      "observed": "full text stays available"
+    },
+    {
+      "scenario": "immutable context identity and exact content survive actual service restart",
+      "status": "pass",
+      "observed": "same snapshot ID and SHA-256"
+    },
+    {
+      "scenario": "logout from another client locks a subsequent context read and clears protected output",
+      "status": "pass",
+      "observed": "401 cannot leave prior source content displayed"
+    }
+  ]
+}

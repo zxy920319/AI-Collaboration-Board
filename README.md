@@ -1,34 +1,29 @@
 # AI Collaboration Board · AI 协作工作台
 
-A human-guided workspace for coordinating multiple external AI sessions: shared instructions, specifications, task ownership, decisions, evidence and retrospectives. The platform records collaboration; it does not call models or schedule agents.
+A human-guided workspace for coordinating multiple external AI sessions: shared instructions, specifications, task ownership, decisions, evidence and retrospectives. The platform records collaboration and supports explicit user-triggered native Codex operations; it does not autonomously schedule agents.
 
-**Status: engineering foundation and interactive design prototype.** Authentication, tenant isolation, persistent project/task APIs and production deployment are not implemented. The prototype uses memory only and is not connected to the API.
+**Status: working local development app.** Projects, classification trees, nested cards, SQLite persistence, owner pairing, durable private drafts, task preparation, published Specs/Instructions, authenticated sessions, authoritative context snapshots, versioned tool requirements, atomic execution ownership, accepted results, explicit parent closure and independent review/delivery provenance are implemented. Embedded Codex conversation/provider events and production packaging remain in development. See the [current development snapshot](docs/2026-12-03-development-snapshot.md) and [initial evidence record](docs/2026-12-01-dev21-dev23-evidence.md).
+
+**Product direction, 2026-12-01:** double-click local installation and embedded Codex conversation. The installer and protocol experiments have actual evidence; the independent clean Windows machine test was skipped at the user's request and remains unverified.
 
 ## Start locally
 
-Requires Node.js 24 or 26, npm, and Python 3 for documentation checks.
+Requires Windows, Node.js 24 or 26, npm, installed Microsoft Edge or Google Chrome, and Python 3 for documentation checks.
 
 ```sh
 npm ci --ignore-scripts
 npm run dev
 ```
 
-Open http://127.0.0.1:4173/ for the existing bilingual prototype. Use `?scene=board&lang=en` for its English demonstration board. In another terminal:
+The native launcher builds the app, starts a private SQLite service on a random loopback port, pairs its private browser context and opens Projects. It keeps drafts in the owner's application data directory. No database or Docker installation is required. Closing the workbench stops its service; an unexpected service exit closes the browser context.
+
+To inspect the preserved visual prototype separately:
 
 ```sh
-npm run dev:api
+npm run dev:reference -w @collaboration/web
 ```
 
-The API listens at http://127.0.0.1:3000. `GET /health/live` checks the process; `GET /health/ready` returns 503 until a configured PostgreSQL connection succeeds. Readiness currently checks connectivity only; no business schema exists yet.
-
-For a local database, copy `.env.example` to `.env`, choose a local password, and update both `POSTGRES_PASSWORD` and the password in `DATABASE_URL` (URL-encode special characters). Then run:
-
-```sh
-docker compose up -d db
-npm run dev:api
-```
-
-The database binds only to loopback. `docker compose down` stops it while retaining its named volume. This setup is for development; migrations, registration, backups and production deployment remain future work. The image follows PostgreSQL 17 Alpine updates and is not digest-pinned for production.
+The prototype remains an independent in-memory design reference. `npm run dev:api` is a private-stdin bootstrap service entry, intended for the launcher rather than a standalone authenticated browser session. Historical PostgreSQL Compose files are retained as infrastructure history; they are not prerequisites for this app.
 
 ## Documentation and design
 
@@ -36,17 +31,18 @@ The database binds only to loopback. `docker compose down` stops it while retain
 - [Product boundaries](PRODUCT.md) and [visual design system](DESIGN.md)
 - [Current MVP source](AI-Collaboration-Board-Docs/docs/15-collaboration-mvp.md)
 - [Full specification reading copy](AI-Collaboration-Board-Docs/FULL-SPEC.md)
-- [ADR decisions](AI-Collaboration-Board-Docs/docs/adr/) and [20 draft implementation tickets](AI-Collaboration-Board-Docs/docs/tickets/)
+- [ADR decisions](AI-Collaboration-Board-Docs/docs/adr/) and [32 development tickets](AI-Collaboration-Board-Docs/docs/tickets/)
 - [High-fidelity prototype guide](prototypes/collaboration-hifi/README.md), [screens](prototypes/collaboration-hifi/SCREENS.md), [interactions](prototypes/collaboration-hifi/INTERACTIONS.md)
 - [Foundation scope and verification](docs/foundation-status.md)
 
-Historical tickets and the 50-operation OpenAPI are preserved as reference. They explicitly require reconciliation through DEV-19/20 before implementing business behavior. Newer project decisions take precedence over older four-column and knowledge-authority descriptions.
+The 0.14 specification reconciles the earlier tickets and API with the local application decisions. Development follows the machine-readable ticket dependencies and evidence gates; existing infrastructure and the prototype are not treated as completed product features. Earlier four-column, hosted-registration and competing knowledge-authority descriptions are superseded history.
 
 ## Layout and checks
 
 ```text
-apps/api/                      TypeScript Fastify process and health checks
-apps/web/                      Vite entry for the existing design prototype
+apps/api/                      TypeScript Fastify local API, SQLite and owner authorization
+apps/web/                      Production Projects, nested boards and durable draft UI
+apps/desktop/                  Private native launcher and browser lifecycle
 packages/contracts/            Infrastructure types; future generated business contracts
 AI-Collaboration-Board-Docs/   PRD, specifications, ADRs, draft tickets, contracts and tooling
 docs/                          Current design decisions and foundation records
@@ -60,6 +56,6 @@ npm run docs:build
 npm run docs:check
 ```
 
-`check` runs type checking, HTTP/configuration tests, builds and documentation validation. CI repeats these checks on Node 24 and 26. Production frontend work will use the documented React baseline; this initial workspace deliberately retains the original HTML/CSS/JavaScript prototype.
+`check` runs type checking, HTTP/configuration tests, builds and documentation validation. CI is configured to repeat these Windows-native checks on Node24 and26; remote CI execution is not claimed by local test results. The production UI currently uses native HTML/CSS/JavaScript modules and the approved visual assets; the design prototype is preserved separately. The React baseline remains a future implementation decision, not a claim that React is already present.
 
 MIT licensed. Third-party fonts, icons and photographs retain their own licenses; see [attribution](THIRD_PARTY_NOTICES.md). Contributions: [CONTRIBUTING.md](CONTRIBUTING.md).

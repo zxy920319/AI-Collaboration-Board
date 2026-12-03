@@ -9,6 +9,11 @@
     "start": "node --env-file-if-exists=../../.env dist/server.js",
     "test": "node --experimental-strip-types --test test/*.test.ts"
   },
-  "dependencies": { "fastify": "5.12.8", "pg": "^8.16.0" },
-  "devDependencies": { "@types/pg": "^8.15.0" }
+  "dependencies": {
+    "fastify": "5.12.8",
+    "sharp": "0.35.6"
+  },
+  "optionalDependencies": {
+    "@openai/codex": "0.172.0"
+  }
 }

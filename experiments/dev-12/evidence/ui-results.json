@@ -1,0 +1,105 @@
+{
+  "date": "2026-12-02",
+  "results": [
+    {
+      "scenario": "default board contains direct level only and three business columns",
+      "observed": "parent not replaced by descendant list",
+      "status": "pass"
+    },
+    {
+      "scenario": "explicit aggregate descendants occur once with complete ancestor path",
+      "observed": "filtered/aggregate views offer no persistent reorder",
+      "status": "pass"
+    },
+    {
+      "scenario": "full-body query matches text beyond bounded excerpts",
+      "observed": "leaf denominator remains whole effective scope",
+      "status": "pass"
+    },
+    {
+      "scenario": "keyboard reorder moves existing DOM node and restores reachable focus at boundary",
+      "observed": "no state/assignment/task-version mutation",
+      "status": "pass"
+    },
+    {
+      "scenario": "actual primary pointer drag persists same-list order",
+      "observed": "dedicated handle, pointer capture and drop marker",
+      "status": "pass"
+    },
+    {
+      "scenario": "Escape cancels an active drag without sending an order",
+      "observed": "same source DOM remains connected",
+      "status": "pass"
+    },
+    {
+      "scenario": "cross-column drop cannot perform a business transition",
+      "observed": "stored list unchanged",
+      "status": "pass"
+    },
+    {
+      "scenario": "second client changing a member invalidates rendered reorder basis",
+      "observed": "refreshed authoritative card without silent rebasing",
+      "status": "pass"
+    },
+    {
+      "scenario": "write after collection read rejects stale If-Match atomically",
+      "observed": "412 shows real server order",
+      "status": "pass"
+    },
+    {
+      "scenario": "accepted response loss retains exact native request through reload and replay",
+      "observed": "original key/body/ETag retry confirms once, does not reapply stale positions",
+      "status": "pass"
+    },
+    {
+      "scenario": "failed native order persistence sends zero POSTs and can recover by retry",
+      "observed": "durable acknowledgement precedes each send",
+      "status": "pass"
+    },
+    {
+      "scenario": "late real database rank failure restores actual positions and then retries atomically",
+      "observed": "no partial list displayed after failed drag command",
+      "status": "pass"
+    },
+    {
+      "scenario": "native metadata editor preserves exact whitespace, acceptance IDs and required flags",
+      "observed": "tags persisted without definition/context version change",
+      "status": "pass"
+    },
+    {
+      "scenario": "durable three-way editor rebase keeps edited fields and adopts untouched remote fields",
+      "observed": "local title never overwrites remotely updated body",
+      "status": "pass"
+    },
+    {
+      "scenario": "combined state/priority/executor/tag filters preserve real blocked reason and condition",
+      "observed": "list view has no reorder controls and does not change stored rank",
+      "status": "pass"
+    },
+    {
+      "scenario": "large board bounds DOM and keyboard moves across page boundary",
+      "observed": "moved existing row remains connected and focused",
+      "status": "pass"
+    },
+    {
+      "scenario": "captured drag auto-scrolls the actual long list and Escape cancels it",
+      "observed": "bounded pointer time-step scroll, no order command",
+      "status": "pass"
+    },
+    {
+      "scenario": "reduced motion reorder preserves DOM/focus without movement animation",
+      "observed": "120 row maximum remains",
+      "status": "pass"
+    },
+    {
+      "scenario": "cancelled ancestor suspends descendant work while history and self-reopen remain available",
+      "observed": "aggregate history remains read-only",
+      "status": "pass"
+    },
+    {
+      "scenario": "nested query deep link survives actual service/browser restart",
+      "observed": "390px list and controls readable; runtime errors absent",
+      "status": "pass"
+    }
+  ]
+}

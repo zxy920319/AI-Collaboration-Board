@@ -1,0 +1,99 @@
+import {spawn,execFile} from 'node:child_process';
+import {randomUUID,randomBytes,createHash,createHmac,timingSafeEqual} from 'node:crypto';
+import {existsSync} from 'node:fs';
+import {resolve,join,dirname} from 'node:path';
+import {createInterface} from 'node:readline';
+import {once} from 'node:events';
+import {chromium} from 'playwright-core';
+import {secureDataDirectory} from '../api/dist/local/secrets.js';
+import {createDraftFile} from './drafts.mjs';
+
+const repository=resolve(import.meta.dirname,'../..');
+export function browserExecutable() {
+  for(const path of [join(process.env['ProgramFiles(x86)']??'C:\\Program Files (x86)','Microsoft','Edge','Application','msedge.exe'),join(process.env.ProgramFiles??'C:\\Program Files','Google','Chrome','Application','chrome.exe')])
+    if(existsSync(path))return path;
+  throw new Error('SUPPORTED_BROWSER_REQUIRED');
+}
+export async function startRuntime({dataDirectory,codexBinary}) {
+  const pairingCode=randomBytes(32).toString('hex');
+  const env={...process.env,ACB_DATA_DIR:resolve(dataDirectory),HOST:'127.0.0.1',PORT:'0'};delete env.DATABASE_URL;if(codexBinary)env.ACB_CODEX_BINARY=resolve(codexBinary);
+  const child=spawn(process.execPath,[join(repository,'apps/api/dist/server.js')],{cwd:repository,env,stdio:['pipe','pipe','pipe'],windowsHide:true});
+  const exited=once(child,'exit');let errors='';child.stderr.on('data',data=>{errors+=data;});
+  const lines=createInterface({input:child.stdout});
+  let timer;
+  try {
+    const listening=once(lines,'line');
+    child.stdin.write(JSON.stringify({pairing_code:pairingCode})+'\n');
+    const [line]=await Promise.race([listening,exited.then(()=>{throw new Error('LOCAL_STARTUP_FAILED');}),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('LOCAL_STARTUP_TIMEOUT')),15000);})]);
+    const info=JSON.parse(line);
+    if(info.host!=='127.0.0.1'||!Number.isInteger(info.port)||info.port<1||info.port>65535)throw new Error('INVALID_LISTENER');
+    const origin=`http://127.0.0.1:${info.port}`;
+    return {origin,pairingCode,ownerId:info.owner_id,child,async stop(){
+      if(child.exitCode!==null||child.signalCode!==null)return;
+      child.stdin.end();let shutdown;
+      try {await Promise.race([exited,new Promise((_,reject)=>{shutdown=setTimeout(()=>reject(new Error('LOCAL_SHUTDOWN_TIMEOUT')),10000);})]);}
+      finally {clearTimeout(shutdown);if(child.exitCode===null&&child.signalCode===null)child.kill();}
+    }};
+  }catch(error){child.kill();throw error;}
+  finally {clearTimeout(timer);lines.close();}
+}
+export async function openWorkbench(runtime,{dataDirectory,headless=false,profileDirectory,viewport={width:1440,height:1000}}={}) {
+  const id=createHash('sha256').update(resolve(dataDirectory)).digest('hex').slice(0,16);
+  const profile=profileDirectory??join(dirname(resolve(dataDirectory)),'browser-'+id);
+  secureDataDirectory(profile);
+  const context=await chromium.launchPersistentContext(profile,{executablePath:browserExecutable(),headless,viewport,acceptDownloads:false,serviceWorkers:'block',chromiumSandbox:true,args:headless?['--enable-automation']:[]});
+  const alive=()=>runtime.child.exitCode===null&&runtime.child.signalCode===null;
+  const onExit=()=>{void context.close().catch(()=>{});};runtime.child.once('exit',onExit);
+  context.once('close',()=>runtime.child.removeListener('exit',onExit));
+  await context.route('**/*',async route=>{
+    if(!alive()||new URL(route.request().url()).origin!==runtime.origin)await route.abort('blockedbyclient');
+    else await route.continue();
+  });
+  try {
+    if(!alive())throw new Error('LOCAL_STARTUP_FAILED');
+    // This profile belongs exclusively to this app, never to the user's browser.
+    await context.clearCookies();
+    const existing=await context.request.get(runtime.origin+'/api/v1/local/app',{maxRedirects:0});
+    let owner;
+    if(existing.status()!==200) {
+    if(existing.status()!==401)throw new Error('LOCAL_PAIRING_FAILED');
+    const nonce=await context.request.get(runtime.origin+'/api/v1/auth/csrf',{maxRedirects:0});
+    if(!nonce.ok())throw new Error('LOCAL_PAIRING_FAILED');
+    const csrf=(await nonce.json()).data.csrf_token;
+    const auth=await context.request.post(runtime.origin+'/api/v1/local/bootstrap',{headers:{Origin:runtime.origin,'X-CSRF-Token':csrf},data:{pairing_code:runtime.pairingCode,locale:'zh-CN'},maxRedirects:0});
+    if(auth.status()!==201)throw new Error('LOCAL_PAIRING_FAILED');
+    owner=(await auth.json()).data.owner_id;
+    }
+    owner??=runtime.ownerId;
+    const drafts=createDraftFile(join(resolve(dataDirectory),'drafts.json'),owner);
+    function requireOrigin(source){if(!alive()||new URL(source.frame.url()).origin!==runtime.origin)throw new Error('INVALID_DRAFT_ORIGIN');}
+    async function requireOwner(source) {
+      requireOrigin(source);
+      const challenge=randomBytes(32).toString('hex');
+      const response=await context.request.get(runtime.origin+'/api/v1/local/app',{headers:{'X-Local-Challenge':challenge},maxRedirects:0});
+      const expected=createHmac('sha256',runtime.pairingCode).update('native:'+challenge+':'+runtime.ownerId).digest('hex');
+      const proof=response.headers()['x-local-proof'];
+      if(!alive()||response.status()!==200||typeof proof!=='string'||proof.length!==expected.length||!timingSafeEqual(Buffer.from(proof),Buffer.from(expected)))throw new Error('DRAFT_SESSION_EXPIRED');
+    }
+    const decisionClaims=new Map(),pageDecisionScopes=new WeakMap();
+    await context.exposeBinding('__acbClaimDecisionDraft',async(source,scope,preferred)=>{
+      await requireOwner(source);if(typeof scope!=='string'||!/^acb:draft:v1:conversation:[a-f0-9-]{36}:[a-f0-9-]{36}:(?:none|[a-f0-9-]{36}):decision$/.test(scope))throw Error('INVALID_DRAFT');
+      const page=source.page;let scopes=pageDecisionScopes.get(page);if(!scopes){scopes=new Map();pageDecisionScopes.set(page,scopes);page.once('close',()=>{for(const key of scopes.values())if(decisionClaims.get(key)===page)decisionClaims.delete(key);});}
+      const saved=drafts.read(),matches=Object.keys(saved).filter(k=>k.startsWith(scope+':')&&/^[a-f0-9-]{36}$/.test(k.slice(scope.length+1)));let key=scopes.get(scope);
+      if(preferred!==undefined){if(typeof preferred!=='string'||!matches.includes(preferred))throw Error('INVALID_DRAFT');if(decisionClaims.has(preferred)&&decisionClaims.get(preferred)!==page)throw Error('DRAFT_IN_USE');if(key&&key!==preferred)decisionClaims.delete(key);key=preferred;}
+      key??=matches.find(k=>!decisionClaims.has(k))??scope+':'+randomUUID();scopes.set(scope,key);decisionClaims.set(key,page);
+      return {key,raw:saved[key]??saved[scope]??null,alternatives:matches.filter(k=>k!==key).map(k=>({key:k,available:!decisionClaims.has(k)}))};
+    });
+    await context.exposeBinding('__acbReadDrafts' ,async source=>{await requireOwner(source);return {owner,drafts:drafts.read()};});
+    await context.exposeBinding('__acbPersistDraft',async(source,key,value)=>{
+      await requireOwner(source);
+      if(/:decision:[a-f0-9-]{36}$/.test(key)&&decisionClaims.get(key)!==source.page)throw Error('DRAFT_IN_USE');
+      drafts.set(key,value);
+    });
+    await context.exposeBinding('__acbClearDrafts',async source=>{requireOrigin(source);drafts.clear();});
+    await context.exposeBinding('__acbOpenCodexLogin',async source=>{await requireOwner(source);if(process.platform!=='win32')throw new Error('CAPABILITY_UNAVAILABLE');await new Promise((resolve,reject)=>execFile(join(process.env.SystemRoot??'C:\\Windows','System32','rundll32.exe'),['url.dll,FileProtocolHandler','https://auth.openai.com/codex/device'],{windowsHide:true},error=>error?reject(new Error('EXTERNAL_BROWSER_UNAVAILABLE')):resolve()));});
+    const page=context.pages()[0]??await context.newPage();
+    await page.goto(runtime.origin);
+    return {context,page,profile};
+  }catch(error){await context.close();throw error;}
+}

@@ -4,8 +4,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite ../../prototypes/collaboration-hifi --host 127.0.0.1 --port 4173 --strictPort",
-    "build": "node scripts/build.mjs"
+    "dev": "npm --prefix ../.. run dev",
+    "dev:reference": "vite ../../prototypes/collaboration-hifi --host 127.0.0.1 --port 4173 --strictPort",
+    "build": "node scripts/build.mjs",
+    "test": "node --test test/*.test.mjs"
   },
   "devDependencies": { "vite": "8.4.0" }
 }

@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-03",
+  "evidence_kind": "actual production UI/API/SQLite; controlled native transport and scope-proof fixture, NOT authenticated provider evidence",
+  "results": [
+    {
+      "scenario": "actual UI save-and-handback passes exact saved decision to controlled native frame once",
+      "observed": "provider/isolation fixture only; real SQLite intent and business invariants",
+      "status": "pass"
+    },
+    {
+      "scenario": "known-unsent failure exposes explicit original-key retry and one frame after retry",
+      "observed": "real UI/route/attempt compare-and-swap; controlled pre-dispatch provider failure",
+      "status": "pass"
+    },
+    {
+      "scenario": "unknown original request does not resend and read-only exact native-history fixture reconciles accepted",
+      "observed": "three total frames, no fourth prompt, no task Done",
+      "status": "pass"
+    }
+  ]
+}

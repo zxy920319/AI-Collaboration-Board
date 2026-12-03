@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-03",
+  "evidence_kind": "actual local production API/SQLite/browser; no native auth/model call",
+  "results": [
+    {
+      "scenario": "actual context destination exists and receives focus after SPA rendering",
+      "status": "pass"
+    },
+    {
+      "scenario": "actual connection recovery destination opens details and never focuses the decision editor",
+      "status": "pass"
+    },
+    {
+      "scenario": "actual concurrent scope archival clears stale attention links and counts",
+      "status": "pass"
+    }
+  ]
+}

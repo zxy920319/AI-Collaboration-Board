@@ -24,10 +24,12 @@ for path in markdown:
 prd=(ROOT/'docs/01-prd.md').read_text(encoding='utf-8')
 acceptance=(ROOT/'docs/08-acceptance.md').read_text(encoding='utf-8')
 requirements=set(re.findall(r'^- (FR-\d{3})：',prd,re.M))
+check(len(re.findall(r'^- (FR-\d{3})：',prd,re.M))==len(requirements),'Duplicate requirement definitions')
 traced=set(re.findall(r'FR-\d{3}',acceptance))
 check(not requirements-traced,'Untraced requirements: '+str(sorted(requirements-traced)))
 check(not traced-requirements,'Unknown requirements: '+str(sorted(traced-requirements)))
 at=set(re.findall(r'^\| (AT-\d{3}) ',acceptance,re.M))
+check(len(re.findall(r'^\| (AT-\d{3}) ',acceptance,re.M))==len(at),'Duplicate acceptance definitions')
 tickets=load('contracts/implementation-tickets.json')['tickets']
 byid={t['id']:t for t in tickets}
 check(len(byid)==len(tickets),'Duplicate implementation ticket IDs')
@@ -37,6 +39,42 @@ for ticket in tickets:
     check(set(ticket['depends_on'])<=set(byid),'Unknown dependency '+ticket['id'])
     check(set(ticket['requirements'])<=requirements,'Unknown FR in '+ticket['id'])
     check(set(ticket['acceptance_tests'])<=at,'Unknown AT in '+ticket['id'])
+    check(ticket.get('state') in {'ready','planned','blocked','draft','done'},'Unknown ticket state '+ticket['id'])
+    if ticket.get('state')=='ready':
+        check(all(byid.get(dep,{}).get('state')=='done' for dep in ticket['depends_on']),'Ready ticket has unfinished dependencies '+ticket['id'])
+    for field in ('depends_on','requirements','acceptance_tests'):
+        check(len(ticket[field])==len(set(ticket[field])),'Duplicate '+field+' in '+ticket['id'])
+    path=ROOT/ticket['file']
+    if path.is_file():
+        body=path.read_text(encoding='utf-8')
+        check(body.splitlines()[0].strip()=='# '+ticket['id']+' '+ticket['title'],'Ticket title mismatch '+ticket['id'])
+        state=re.search(r'^状态：([^。\n]+)',body,re.M)
+        check(state is not None and state.group(1)==ticket['state'],'Ticket state mismatch '+ticket['id'])
+        for label,field,pattern in (('依赖','depends_on',r'DEV-\d{2}'),('需求','requirements',r'FR-\d{3}'),('验收','acceptance_tests',r'AT-\d{3}')):
+            line=re.search(r'^'+label+r'：([^\n]*)',body,re.M)
+            check(line is not None,'Missing ticket '+label+' metadata '+ticket['id'])
+            if line:
+                check(set(re.findall(pattern,line.group(1)))==set(ticket[field]),'Ticket '+label+' mismatch '+ticket['id'])
+assigned_fr={rid for ticket in tickets for rid in ticket['requirements']}
+assigned_at={aid for ticket in tickets for aid in ticket['acceptance_tests']}
+check(requirements<=assigned_fr,'Requirements without implementation ticket: '+str(sorted(requirements-assigned_fr)))
+check(at<=assigned_at,'Acceptance cases without implementation ticket: '+str(sorted(at-assigned_at)))
+implementation=[t for t in tickets if t.get('kind')!='documentation']
+implementation_fr={rid for ticket in implementation for rid in ticket['requirements']}
+implementation_at={aid for ticket in implementation for aid in ticket['acceptance_tests']}
+check(requirements<=implementation_fr,'Requirements assigned only to documentation: '+str(sorted(requirements-implementation_fr)))
+check(at<=implementation_at,'Acceptance cases assigned only to documentation: '+str(sorted(at-implementation_at)))
+roadmap=(ROOT/'docs/09-roadmap.md').read_text(encoding='utf-8')
+roadmap_rows=re.findall(r'^\| \[(DEV-\d{2})\]\(tickets/(dev-\d{2}\.md)\) \| ([^|]+) \| ([^|]+) \| ([^|]+) \|$',roadmap,re.M)
+check(len(roadmap_rows)==len(tickets),'Roadmap ticket inventory mismatch')
+for tid,file,title,deps,cases in roadmap_rows:
+    ticket=byid.get(tid)
+    if ticket:
+        check(file==Path(ticket['file']).name and title.strip()==ticket['title'],'Roadmap title/file mismatch '+tid)
+        check(set(re.findall(r'DEV-\d{2}',deps))==set(ticket['depends_on']),'Roadmap dependencies mismatch '+tid)
+        check(set(re.findall(r'AT-\d{3}',cases))==set(ticket['acceptance_tests']),'Roadmap acceptance mismatch '+tid)
+ticket_files={p.relative_to(ROOT).as_posix() for p in (ROOT/'docs/tickets').glob('dev-*.md')}
+check(ticket_files=={t['file'] for t in tickets},'Ticket file inventory mismatch')
 visiting=set();visited=set()
 def visit(tid):
     if tid in visiting:errors.append('Ticket dependency cycle at '+tid);return

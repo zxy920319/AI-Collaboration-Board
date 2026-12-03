@@ -1,0 +1,76 @@
+[
+  {
+    "scenario": "concurrent writer process refused",
+    "status": "pass",
+    "observed": "THREAD_WRITER_CONFLICT"
+  },
+  {
+    "scenario": "imported thread writes refused",
+    "status": "pass",
+    "observed": "IMPORTED_THREAD_READ_ONLY"
+  },
+  {
+    "scenario": "resume",
+    "status": "pass",
+    "observed": "01a23111-f510-7f92-9c7a-f03ffe0269e4"
+  },
+  {
+    "scenario": "busy mismatched turn refused",
+    "status": "pass",
+    "observed": {
+      "error": {
+        "code": -32600,
+        "message": "expected active turn id `stale-turn` but found `01a23112-763c-73f1-bf4a-d5094ec07729`"
+      },
+      "id": 4
+    }
+  },
+  {
+    "scenario": "busy steer accepted same turn",
+    "status": "pass",
+    "observed": {
+      "id": 5,
+      "result": {
+        "turnId": "01a23112-763c-73f1-bf4a-d5094ec07729"
+      }
+    }
+  },
+  {
+    "scenario": "idle steer refused",
+    "status": "pass",
+    "observed": {
+      "error": {
+        "code": -32600,
+        "message": "no active turn to steer"
+      },
+      "id": 6
+    }
+  },
+  {
+    "scenario": "unknown send reconciled without resend",
+    "status": "pass",
+    "observed": {
+      "clientUserMessageId": "dev23-unknown-1796119629324927600",
+      "matchingUserItems": 1,
+      "replayed": false
+    }
+  },
+  {
+    "scenario": "stale real approval request rejected locally",
+    "status": "pass",
+    "observed": {
+      "requestId": 0,
+      "error": "STALE_OR_MISMATCHED_REQUEST"
+    }
+  },
+  {
+    "scenario": "lease can be acquired after release",
+    "status": "pass",
+    "observed": "second process acquired"
+  },
+  {
+    "scenario": "OS releases lease after process crash",
+    "status": "pass",
+    "observed": "third process lease acquired after owner termination"
+  }
+]

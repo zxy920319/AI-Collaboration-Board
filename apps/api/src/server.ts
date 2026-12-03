@@ -1,35 +1,52 @@
-import pg from 'pg';
-import { buildApp } from './app.ts';
+import {codexExecutable} from './local/codex/broker.ts';
+import {pickNativeDirectory} from './local/codex/picker.ts';
+import {randomBytes} from 'node:crypto';
+import {existsSync} from 'node:fs';
+import { createInterface } from 'node:readline';
+import { join } from 'node:path';
 import { readConfig } from './config.ts';
+import { buildLocalApp } from './local/app.ts';
+import { openStore } from './local/store.ts';
+import { SecretVault,secureDataDirectory } from './local/secrets.ts';
+import { registerWeb } from './local/web.ts';
 
-const config = readConfig(process.env);
-const pool = config.databaseUrl ? new pg.Pool({
-  connectionString: config.databaseUrl,
-  max: 5,
-  connectionTimeoutMillis: 2000,
-  query_timeout: 2000,
-  statement_timeout: 2000,
-}) : undefined;
-
-const app = buildApp({
-  logger: true,
-  ...(pool ? { checkDatabase: async () => { await pool.query('SELECT 1'); } } : {}),
-});
-
-pool?.on('error', () => app.log.warn('Database connection unavailable'));
-app.addHook('onClose', async () => { await pool?.end(); });
-for (const signal of ['SIGINT', 'SIGTERM'] as const) {
-  process.once(signal, () => {
-    void app.close().catch(() => {
-      process.exitCode = 1;
-    });
-  });
+/** Native launcher supplies exactly one pairing message on a private pipe. */
+async function pairingFromLauncher():Promise<string> {
+  if(process.stdin.isTTY) throw new Error('NATIVE_LAUNCHER_REQUIRED');
+  const lines=createInterface({input:process.stdin,crlfDelay:Infinity});
+  try {
+    for await(const line of lines) {
+      if(line.length>1024) throw new Error('INVALID_BOOTSTRAP');
+      const input=JSON.parse(line) as {pairing_code?:unknown};
+      if(typeof input.pairing_code!=='string'||!/^[a-f0-9]{64}$/.test(input.pairing_code)) throw new Error('INVALID_BOOTSTRAP');
+      return input.pairing_code;
+    }
+    throw new Error('NATIVE_LAUNCHER_REQUIRED');
+  } finally {lines.close();}
 }
 
 try {
-  await app.listen({ host: config.host, port: config.port });
+  const config=readConfig(process.env);
+  const pairingCode=await pairingFromLauncher();
+  secureDataDirectory(config.dataDirectory);
+  const store=openStore(join(config.dataDirectory,'board.sqlite'));
+  const vault=new SecretVault(config.dataDirectory);const pepperPath=join(config.dataDirectory,'secrets','token-pepper.dpapi');
+  if(!existsSync(pepperPath)&&Number(store.db.prepare('SELECT count(*) AS n FROM agent_tokens').get()!.n)>0)throw new Error('TOKEN_PEPPER_MISSING');
+  const tokenPepper=vault.getOrCreate('token-pepper',()=>randomBytes(32).toString('hex'));
+  const app=buildLocalApp({store,pairingCode,tokenPepper,native:{dataDirectory:config.dataDirectory,binary:codexExecutable(config.dataDirectory,process.env.ACB_CODEX_BINARY),pickDirectory:pickNativeDirectory}});
+  registerWeb(app,join(import.meta.dirname,'../../web/dist'));
+  app.addHook('onClose',async()=>store.close());
+  const close=()=>void app.close().catch(()=>{process.exitCode=1;});
+  for(const signal of ['SIGINT','SIGTERM'] as const) process.once(signal,close);
+  process.stdin.once('end',close);
+  try {
+    await app.listen({host:config.host,port:config.port});
+    const address=app.server.address();
+    if(!address||typeof address==='string') throw new Error('INVALID_LISTENER');
+    process.stdout.write(JSON.stringify({event:'listening',host:config.host,port:address.port,owner_id:store.identity.owner_id})+'\n');
+    process.stdin.resume();
+  } catch(error) {await app.close();throw error;}
 } catch {
-  app.log.error('API startup failed');
-  await app.close();
-  process.exitCode = 1;
+  process.stderr.write('Local application startup failed. Check native launch, private data directory and schema compatibility.\n');
+  process.exitCode=1;
 }

@@ -1,0 +1,111 @@
+{
+  "date": "2026-12-02",
+  "version": "0.172.0",
+  "provider_model_invoked": false,
+  "results": [
+    {
+      "configuration": "legacy_read_only",
+      "windows_readiness": "notConfigured",
+      "effective_windows": null,
+      "effective_default_permissions": "acb_scope",
+      "diagnostics": [],
+      "checks": [
+        {
+          "name": "allowed",
+          "exit_code": 0,
+          "read_marker": true
+        },
+        {
+          "name": "outside",
+          "exit_code": 0,
+          "read_marker": true
+        }
+      ]
+    },
+    {
+      "configuration": "named_profile_missing_root_deny",
+      "windows_readiness": "notConfigured",
+      "effective_windows": null,
+      "effective_default_permissions": "acb_scope",
+      "diagnostics": [],
+      "checks": [
+        {
+          "name": "allowed",
+          "exit_code": 0,
+          "read_marker": true
+        },
+        {
+          "name": "outside",
+          "exit_code": 0,
+          "read_marker": true
+        }
+      ]
+    },
+    {
+      "configuration": "named_profile_root_deny",
+      "windows_readiness": "notConfigured",
+      "effective_windows": null,
+      "effective_default_permissions": "acb_scope",
+      "diagnostics": [],
+      "checks": [
+        {
+          "name": "allowed",
+          "exit_code": 0,
+          "read_marker": true
+        },
+        {
+          "name": "outside",
+          "exit_code": 0,
+          "read_marker": true
+        }
+      ]
+    },
+    {
+      "configuration": "named_profile_unelevated",
+      "windows_readiness": "ready",
+      "effective_windows": {
+        "sandbox": "unelevated",
+        "allow_mxc": null
+      },
+      "effective_default_permissions": "acb_scope",
+      "diagnostics": [
+        "exec failed: unsupported operation: windows unelevated restricted-token sandbox cannot enforce split filesystem read restrictions directly; refusing to run unsandboxed",
+        "exec failed: unsupported operation: windows unelevated restricted-token sandbox cannot enforce split filesystem read restrictions directly; refusing to run unsandboxed"
+      ],
+      "checks": [
+        {
+          "name": "allowed",
+          "error": "PROVIDER_RPC_ERROR",
+          "provider_code": -32603
+        },
+        {
+          "name": "outside",
+          "error": "PROVIDER_RPC_ERROR",
+          "provider_code": -32603
+        }
+      ]
+    },
+    {
+      "configuration": "named_profile_elevated",
+      "windows_readiness": "updateRequired",
+      "effective_windows": {
+        "sandbox": "elevated",
+        "allow_mxc": null
+      },
+      "effective_default_permissions": "acb_scope",
+      "diagnostics": [],
+      "checks": [
+        {
+          "name": "allowed",
+          "status": "not_run",
+          "reason": "Official Windows sandbox setup/update required; no setup invoked"
+        },
+        {
+          "name": "outside",
+          "status": "not_run",
+          "reason": "Official Windows sandbox setup/update required; no setup invoked"
+        }
+      ]
+    }
+  ]
+}

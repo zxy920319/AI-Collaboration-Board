@@ -1,0 +1,40 @@
+﻿[
+    {
+        "scenario":  "install for UI",
+        "status":  "pass",
+        "observed":  0
+    },
+    {
+        "scenario":  "automatic protected workbench rendered",
+        "status":  "pass",
+        "observed":  "2026-12-01T10:12:39.7783010Z service-started pid=45568 port=33345\r\n2026-12-01T10:12:39.8984818Z protected-workbench-rendered\r\n"
+    },
+    {
+        "scenario":  "duplicate launch exits",
+        "status":  "pass",
+        "observed":  "second launch bounded to 5 seconds"
+    },
+    {
+        "scenario":  "single shell and service",
+        "status":  "pass",
+        "observed":  "[{\"ProcessId\":40236,\"Name\":\"Board.exe\"},{\"ProcessId\":45568,\"Name\":\"node.exe\"}]"
+    },
+    {
+        "scenario":  "service crash restarts",
+        "status":  "pass",
+        "observed":  {
+                         "oldPid":  45568,
+                         "newPid":  14104
+                     }
+    },
+    {
+        "scenario":  "running upgrade rejected",
+        "status":  "pass",
+        "observed":  "installer lock rejects replacement of running binaries"
+    },
+    {
+        "scenario":  "normal FormClosed cleans service",
+        "status":  "pass",
+        "observed":  "real authenticated render triggers Form.Close, then no owned shell or service remains"
+    }
+]

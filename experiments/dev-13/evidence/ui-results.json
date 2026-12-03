@@ -1,0 +1,65 @@
+{
+  "date": "2026-12-02",
+  "results": [
+    {
+      "scenario": "project navigation opens an independent Instructions page with a stable URL",
+      "observed": "published original and saved draft distinguished",
+      "status": "pass"
+    },
+    {
+      "scenario": "Instructions draft save never publishes implicitly and explicit publication shows exact immutable hash",
+      "observed": "separate read-only original survives edits",
+      "status": "pass"
+    },
+    {
+      "scenario": "pasted import preview writes nothing; saved draft retains exact original source and metadata",
+      "observed": "raw source hash, actual actor and server import time displayed",
+      "status": "pass"
+    },
+    {
+      "scenario": "Spec draft diff and explicit v2 publication preserve v1 and original import source",
+      "observed": "selected history is labelled, immutable and query-routed",
+      "status": "pass"
+    },
+    {
+      "scenario": "two-writer Spec conflict retains native editing draft and never mutates current publication",
+      "observed": "explicit rebase required",
+      "status": "pass"
+    },
+    {
+      "scenario": "publication conflict refreshes both reviewed draft and latest published comparison",
+      "observed": "stale published baseline is not reused",
+      "status": "pass"
+    },
+    {
+      "scenario": "selected Spec lists actual same-project referring tasks using metadata lookup",
+      "observed": "no full project definition payload required",
+      "status": "pass"
+    },
+    {
+      "scenario": "actual clipboard receives allowlisted project/ticket/API/protocol text with no secrets or private path",
+      "observed": "copy creates no fake session acknowledgement",
+      "status": "pass"
+    },
+    {
+      "scenario": "denied clipboard write is visibly announced and preserves retry/focus",
+      "observed": "actual fixed protocol entry resolves; no deprecated clipboard fallback",
+      "status": "pass"
+    },
+    {
+      "scenario": "missing Invoker Command feature uses one shared click fallback exactly once",
+      "observed": "no duplicated clipboard writes and no acknowledgement side effect",
+      "status": "pass"
+    },
+    {
+      "scenario": "only actual authenticated ack updates session version; newer publication makes it visibly stale",
+      "observed": "history and current published instruction remain distinct",
+      "status": "pass"
+    },
+    {
+      "scenario": "raw source, revision binding and stable history query survive actual restart",
+      "observed": "390px readable; token values absent native drafts; no page errors",
+      "status": "pass"
+    }
+  ]
+}

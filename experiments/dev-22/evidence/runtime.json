@@ -1,0 +1,76 @@
+{
+  "date": "2026-12-01",
+  "results": [
+    {
+      "scenario": "native startup metadata contains no pairing secret",
+      "status": "pass",
+      "observed": {
+        "host": "127.0.0.1",
+        "port": 20016
+      }
+    },
+    {
+      "scenario": "unauthenticated native business read refused",
+      "status": "pass",
+      "observed": "401"
+    },
+    {
+      "scenario": "native owner pairing",
+      "status": "pass",
+      "observed": "201"
+    },
+    {
+      "scenario": "real native project creation",
+      "status": "pass",
+      "observed": {
+        "projectId": "7330f981-2745-4f7f-bde3-861c5556ce43"
+      }
+    },
+    {
+      "scenario": "native pipe closure cleanly shuts down",
+      "status": "pass",
+      "observed": {
+        "exitCode": 0
+      }
+    },
+    {
+      "scenario": "native startup metadata contains no pairing secret",
+      "status": "pass",
+      "observed": {
+        "host": "127.0.0.1",
+        "port": 20047
+      }
+    },
+    {
+      "scenario": "owner session persisted across real process restart",
+      "status": "pass",
+      "observed": {
+        "status": 200
+      }
+    },
+    {
+      "scenario": "project persisted across real process restart",
+      "status": "pass",
+      "observed": {
+        "status": 200,
+        "projectId": "7330f981-2745-4f7f-bde3-861c5556ce43"
+      }
+    },
+    {
+      "scenario": "durable idempotency across process restart",
+      "status": "pass",
+      "observed": {
+        "status": 201,
+        "replayed": true,
+        "ownerId": "bb8c907b-3657-4d93-b5a2-84535b85e951"
+      }
+    },
+    {
+      "scenario": "native pipe closure cleanly shuts down",
+      "status": "pass",
+      "observed": {
+        "exitCode": 0
+      }
+    }
+  ]
+}

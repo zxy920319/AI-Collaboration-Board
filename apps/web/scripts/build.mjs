@@ -1,11 +1,14 @@
 import { cp, mkdir } from 'node:fs/promises';
 
-// Preserve classic scripts and runtime-resolved photo paths in this reference demo.
-// Production React bundling is a later increment, after business contracts settle.
-const source = new URL('../../../prototypes/collaboration-hifi/', import.meta.url);
+const source = new URL('../src/', import.meta.url);
+const reference = new URL('../../../prototypes/collaboration-hifi/', import.meta.url);
 const output = new URL('../dist/', import.meta.url);
 await mkdir(output, { recursive: true });
-for (const path of ['index.html', 'styles.css', 'app.js', 'assets', 'shots']) {
+for (const path of ['index.html','app.js','api.js','drafts.js','hierarchy.js','card-editor.js','references.js','reference-model.js','document-model.js','document-pages.js','agent-protocol.txt','attention.js','attention-model.js','board-scope.js','board-view.js','specs.js','identities.js','context.js','tools.js','executions.js','lifecycle.js','polling.js','activity.js','conversation-model.js','conversations.js','decisions.js','completions.js','delivery.js','live.css']) {
   await cp(new URL(path, source), new URL(path, output), { recursive: true });
 }
-console.log('Built reference prototype with original scripts and assets.');
+await cp(new URL('styles.css',reference),new URL('styles.css',output));
+await mkdir(new URL('assets/',output),{recursive:true});
+await cp(new URL('assets/fonts/',reference),new URL('assets/fonts/',output),{recursive:true});
+await cp(new URL('assets/favicon.svg',reference),new URL('assets/favicon.svg',output));
+console.log('Built production Projects UI with the approved visual system.');

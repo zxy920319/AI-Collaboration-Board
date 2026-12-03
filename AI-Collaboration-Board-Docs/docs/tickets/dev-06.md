@@ -1,42 +1,42 @@
-# DEV-06 Agent身份、受限token与人工指派
+# DEV-06 本地 agent 凭据、项目 grant 与 session 身份
 
-**0.13适用边界：** 本票保留为0.9实施草案，不是当前MVP可直接执行票。AI规划写权限/session认领、嵌套卡/父收口、四栏/Retro及手动复盘须由DEV-19/20按[当前产品原件](../15-collaboration-mvp.md)补齐严格契约并重排；以下旧人工指派/状态/权限描述不能覆盖新产品要求。
+状态：planned。类型：code。基线：0.14。完成门槛：本票成果及强制验收有证据，不代表产品或发布整体完成。
 
-状态：draft，等待新项目确认后标ready-for-agent。类型：code。完成门槛：work_completed；整合与部署另记。
+依赖：DEV-22、DEV-03
+需求：FR-024、FR-060、FR-082、FR-083、FR-098、FR-099
+验收：AT-001、AT-010、AT-030、AT-046、AT-047、AT-062、AT-063
 
-## 目标和范围
+## 目的和边界
 
-实现agent、项目scope、token签发轮换撤销；带kind的owner/agent assignee与epoch。
+在单人本地 workspace 内区分工具身份、凭据和多条协作 session。
 
-负责模块：auth-agents / ticket-assignment / settings。
+provider 登录与本地 agent token 分开；秘密不进入项目文档、复制文本或 URL。
 
-## 输入、输出和依赖
+## 输入、输出与开始条件
 
-输入：AuthContext、Ticket。输出：授权Principal、Assignment；手动指派表单和无明文token的列表。
+输入：[当前 PRD](../01-prd.md)、[验收矩阵](../08-acceptance.md)、[API 契约](../05-api-contract.md)和前置票已接收成果。涉及复盘/权威指令时同时遵守 [ADR-0006](../adr/0006-scoped-retrospective-documents.md) 与 [ADR-0007](../adr/0007-platform-project-instruction-authority.md)。
+前置票：[DEV-22](dev-22.md), [DEV-03](dev-03.md)。
 
-前置：[DEV-03](dev-03.md)。
+输出：受限 token 生命周期、项目 read/plan/execute 权限、session 凭据绑定及审计。
 
-需求：FR-024, FR-060。全局权限、ETag、幂等、epoch、context、归档和恢复规则始终适用，不以此处简写为豁免。
+ready 表示范围明确、所需前置证据已接收，可以开始但尚未完成；本轮仅 DEV-21/23 两张独立有界实验标为 ready。planned 表示有明确范围但仍须取得依赖成果、关闭具体契约差异。文档门槛只接受文档证据，软件验收须由实施票独立执行。现有健康检查、静态页面、模拟按钮和文档校验均不证明本票业务已实现。
 
-## 执行步骤
+## 强制验收与验证场景
 
-1. 读取本票及相关Spec/契约，核对获授权的新项目目录和分支，保留其他任务成果。
-2. 先测试越权、撤销、错assignee；实现token不可逆保存；测试签发响应丢失后的秘密不重放和安全重发流程。
-3. 运行本票领域测试、真实数据库集成或HTTP/页面检查；具体命令采用DEV-01建立的测试入口，不能声称不存在的命令已运行。
-4. 检查与最新集成分支的兼容，提交可定位commit、接口变化和测试证据，确认当前验收版本后更新任务。
+- [ ] token 只显示一次、轮换/撤销立即生效；缓存与幂等重放仍先检查当前授权。
+- [ ] 同工具同 token 的三个 session 不串任务；跨项目 UUID、游标和历史记录不可越权读取。
+- [ ] session 不可扩大 grant、修改长期规则或审批自己的候选；合法叶子认领无需先人工指派。
 
-## 验收
+逐项承担 AT-001、AT-010、AT-030、AT-046、AT-047、AT-062、AT-063；按验收矩阵保留输入、预期、观察、pass/fail/not_run 和证据位置，不因与其他票共有 AT 而省略本票责任。
 
-- [ ] AT-001：按[验收矩阵](../08-acceptance.md)记录实际输入、预期与证据。
-- [ ] AT-010：按[验收矩阵](../08-acceptance.md)记录实际输入、预期与证据。
-- [ ] AT-030：按[验收矩阵](../08-acceptance.md)记录实际输入、预期与证据。
+## 验证入口与完成证据
 
-## 边界和失败处理
+在仓库根执行 `npm run typecheck`、`npm test`、`npm run build`；增加本票对应真实业务/故障场景后记录测试文件和运行命令。已有健康检查测试通过不覆盖本票；UI、安装和 provider 场景另按上文执行并记录截图或脱敏日志。
 
-不增加自动找票、自己指派或owner bearer token。
+交付可定位 commit/文档修订、changed paths、接口和迁移说明、每项命令与结果、验收证据、未验证项及下游取得成果的方法。涉及本地数据需有迁移失败/回退结果；涉及 provider 需记版本和请求关联且去除秘密。不能把未跑或失败写为通过。
 
-测试失败保留复现输入，不能降低强制验收来标Done。共享contracts/迁移/状态服务发生并行修改时先比较与协调，不覆盖旧版本。遇部署或外部系统操作需求，按该环境单独授权和保护规则处理。
+失败时保留用户输入和复现材料；依赖失败则停止受影响写入并记录阻断原因。不覆盖其他任务成果，不为通过验收降低原需求。只有证据接收后才更新完成状态；本计划当前未宣称任何软件票完成。
 
-## 交付与交接
+## 2026-12-01 实施证据（阶段记录）
 
-交付源码commit、changed_paths、接口/迁移说明、每项测试命令与观察结果、未验证项、未合并/未部署状态和后续依赖者取得成果的方式。回退优先修正本票代码，不以旧全局快照覆盖其他任务或外部数据。
+本地Agent/token生命周期、项目读取隔离、独立session凭据、plan字段授权与来源/理由审计、显式Instructions逐session确认已运行。HTTP回归 `apps/api/test/agents.test.ts` 与 `sessions.test.ts`；真实Windows运行时 `experiments/dev-06/evidence/runtime-results.json`（4场景），界面/三session/重启/撤销与原生挂起恢复 `experiments/dev-06/evidence/ui-results.json`（8场景）。独立安全审查六项发现已修复并有失败先行回归。叶子认领、execution与provider共享验收仍需后续实现，不称整票完成。

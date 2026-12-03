@@ -1,93 +1,137 @@
-# HTTP API 契约
+# HTTP API 契约（0.14）
 
-**0.13 适用边界：** 本章50项路由及机器契约保留为旧基线对照，不是[当前 MVP](15-collaboration-mvp.md)的完整接口或权限权威。需补 AI 规划写入、session 绑定/认领/释放、父子卡与子看板读取、聚合收口/失效、决定/变化、手动复盘和 Retro 操作。本文旧 owner-only 与人工 assignee 限制待 DEV-19/20 修订；不得据产品文字声称这些旧路由已获得新能力。
+本章与 `contracts/openapi.json` 是完整本地首版实施基线；不是当前原型/健康服务已实现业务能力的声明。接口 `/api/v1`，GET/POST/PATCH；不要求云注册、支付或托管部署。FR-104–FR-116 / AT-068–AT-080覆盖新增范围。
 
-接口版本 /api/v1。本文为业务语义权威，contracts/openapi.json 是对应结构草案，实施前须通过契约测试校验一致。时间为 ISO 8601 UTC，UUID 为对象ID，ticket_key为人类可读别名。所有写入只接受 JSON；正文中任意URI、路径、命令均为数据，不由服务器执行。
+## 1. 认证、授权与共同规则
 
-**0.11适用边界：** 以下50项操作是0.9执行基线参考，尚无注册、账号恢复及完整多空间契约。owner必须理解为当前授权空间的所有者；DEV-20完成前不能据这些路由直接实施公开多用户服务。
+下载并双击安装器启动本地应用；本机owner由安装器一次性高熵配对码经POST /local/bootstrap建立，不先注册云账号。仅绑定回环地址，严格Host/Origin与CSRF校验，HttpOnly SameSite cookie；HTTP回环cookie不错误强制Secure，启用HTTPS时必须Secure。不提供公网注册/密码登录端点；会话过期或撤销后须在本机原生入口重新配对。AI bearer受project grants约束；read、plan:write、claim、execution:start/report/complete、retro:write分别授权，不能修改owner授权、发布Instructions、审批工具或抢占任务。
 
-## 1. 认证和共同规则
+单对象 `{data:{...},meta:{request_id}}`；列表另有`page:{next_cursor,has_more}`。OpenAPI命名响应严格限制字段，不接受任意自由对象。UUID对象ID、UTC时间；引用文字与命令均为数据，不自动执行。普通JSON上限1MiB，导入10MiB；仅图片附件允许限定二进制10MiB。
 
-浏览器使用 HttpOnly、Secure、SameSite=Lax 的 session cookie，写入同时要求 CSRF token 和同源校验。AI使用 Authorization: Bearer <token>。owner会话与agent令牌分开，第一期不提供API owner bearer token。可为owner自己的AI创建agent身份，权限仍受限。
+强ETag属于具体对象；覆盖写和状态命令需If-Match，缺失428、过期412。execution命令、claim、decision及closure用ticket ETag；session binding/resume/send/provider reply用session ETag；reconcile用delivery ETag；tool与retro写用自身ETag。无If-Match的追加progress、资源创建和版本确认仍校验当前epoch/版本及授权。context ETag仅缓存签名，X-Ticket-ETag及data.ticket.etag用于任务写入。除一次性bootstrap及auth/logout外，所有业务POST/PATCH须UUID Idempotency-Key；认证/当前授权→幂等→ETag→业务校验，同actor+完整路径+key+body重放原业务结果，不生成新事件；同key不同body 409。token明文只返回一次，重放`token_secret=null,secret_reissue_required=true`；认证秘密不缓存。幂等记录不自动过期。外部provider调用不假设同等幂等保证。
 
-read范围包括 context、项目结构、Spec/instruction发布正文、依赖摘要；write范围细分 execution:start、execution:report、execution:complete。token必须获项目grant且agent匹配人工assignee。所有agent令牌都无owner管理权限。无权对象返回404，已知项目下操作越权返回403。
-
-登录前先GET /auth/csrf，获取匿名nonce和绑定cookie；POST login同时验证nonce与Origin，成功后旋转为登录session的CSRF值。
-
-返回格式：单对象 {data:{...},meta:{request_id}}；列表 {data:[],page:{next_cursor,has_more},meta:{request_id}}。写入错误 {error:{code,message,details,retryable},meta:{request_id}}，不回显token、SQL、堆栈或私人目录。
-
-可变对象GET返回强ETag，如 "ticket-UUID-v12"。有状态覆盖写入要求If-Match；缺失428，版本不符412。If-Match只属于该对象，不可把project标签传给ticket。对execution状态命令，If-Match统一使用所属ticket当前ETag，响应返回更新后的ticket ETag；execution详情有自己的ETag，仅其独立字段编辑使用。
-
-除登录/登出外，所有POST/PATCH业务写入要求Idempotency-Key（UUID），包括owner表单。认证与当前项目授权先检查，再查幂等结果，然后检查If-Match和业务状态。同一actor+完整规范路径+key和同一body哈希返回原状态码/原业务结果，meta可注明replayed；同key不同body返回409 IDEMPOTENCY_KEY_REUSED。第一期不自动清除幂等记录，expires_at为null；token轮换不改变actor身份。旧agent可在仍有项目读取授权时查看自己先前成功响应，不能因此重新取得执行权。
-
-token签发是一次显示秘密的特例：幂等记录只保存token ID及非秘密元数据，重放不返回明文，响应token_secret=null与secret_reissue_required=true；首次响应丢失时owner撤销该token并重新签发，不能从服务端找回。auth/login和logout不缓存含会话凭据的幂等响应。
-
-人工指派统一用assignee:{kind:owner|agent,id:UUID}或null，handoff用new_assignee，同一模型同时支持owner自己执行和agent执行。
-
-列表cursor为不透明keyset游标，排序为(created_at,id)或明示(position,id)。活动cursor为项目内单调sequence，不用时间戳当唯一游标。读变更接口只返回授权范围，授权变化需要重新取完整列表。
+所有UUID解析均检查本机workspace/project归属与授予范围。无权对象404，已知项目越权403。列表以(created_at,id)或(position,id)稳定分页；事件使用项目内提交顺序sequence，授权后才处理条件缓存。session事件使用持久本地sequence并保留provider_event_id去重；未知旧cursor返回409 CURSOR_EXPIRED并要求读取历史。
 
 ## 2. 路由目录
 
 | 方法和路径 | 身份 | 语义 |
 |---|---|---|
-| GET /auth/csrf | 无 | 获取登录用匿名CSRF nonce及同源cookie，不返回身份信息 |
-| POST /auth/login | 未登录 | 登录，创建cookie session；也要求登录CSRF/Origin保护 |
-| POST /auth/logout | owner | 撤销当前session |
-| GET /auth/session | owner | 当前身份与CSRF令牌 |
-| GET /projects | owner/agent | agent仅见有grant项目 |
+| GET /auth/csrf | 本机配对/无 | 本机未配对启动CSRF nonce；不创建云账号 |
+| POST /auth/logout | owner | 撤销本机owner cookie会话 |
+| GET /auth/session | owner | 当前本机owner会话与CSRF |
+| GET /projects | owner/授权agent | agent仅见有grant项目 |
 | POST /projects | owner | 创建项目 |
-| GET /projects/{project_id} | owner/agent | 项目、仓库与设置摘要 |
+| GET /projects/{project_id} | owner/授权agent | 项目、仓库与设置摘要 |
 | PATCH /projects/{project_id} | owner | 修改名称、设置或归档 |
-| GET /projects/{project_id}/tree | owner/agent | 树、节点聚合数，带tree_version |
+| GET /projects/{project_id}/tree | owner/授权agent | 树、节点聚合数，带tree_version |
+| GET /projects/{project_id}/nodes | owner/授权agent | 分类树稳定分页；默认排除归档祖先，可显式查归档历史 |
+| GET /projects/{project_id}/progress | owner/授权agent | 有效叶子进度；node_id 与 parent_ticket_id 互斥；空范围 ratio=null |
 | POST /projects/{project_id}/nodes | owner | 创建Node |
 | PATCH /nodes/{node_id} | owner | 改名/移动/排序/归档，验证子树约束 |
-| GET /projects/{project_id}/tickets | owner/agent | node_id、include_descendants、state、q等过滤 |
-| POST /projects/{project_id}/tickets | owner | 创建ticket |
-| GET /tickets/{ticket_id} | owner/agent | 当前任务与状态、ETag |
-| PATCH /tickets/{ticket_id} | owner | 修改定义、node、排序或人工指派；不能改active归属 |
-| GET /tickets/{ticket_id}/context | owner/agent | 构建不可变context，分别返回context ETag与ticket写标签 |
-| POST /tickets/{ticket_id}/start | 当前人工assignee | start事务，返回execution和ticket |
+| GET /projects/{project_id}/tickets | owner/授权agent | node_id、include_descendants、state、q等过滤 |
+| POST /projects/{project_id}/tickets | owner/授权agent | owner或plan:write agent创建任务 |
+| GET /tickets/{ticket_id} | owner/授权agent | 当前任务与状态、ETag |
+| PATCH /tickets/{ticket_id} | owner/授权agent | 修改定义、node、排序或人工指派；不能改active归属 |
+| GET /tickets/{ticket_id}/context/changes | owner/授权agent | 比较本票已授权快照与当前权威内容的变更区段 |
+| GET /tickets/{ticket_id}/context | owner/授权agent | 构建不可变context，返回ticket ETag |
+| POST /tickets/{ticket_id}/start | owner/授权agent | 当前owner指派或获grant认领的执行者start |
 | POST /tickets/{ticket_id}/transition | owner | prepare、block_before_start、unblock_before_start、cancel、reopen；不提供任意state覆盖 |
-| POST /executions/{execution_id}/progress | 当前执行者/owner | 追加进展；无需If-Match，校验归属和epoch |
-| POST /executions/{execution_id}/ack | 当前执行者 | 确认新snapshot与本地核对，要求ticket If-Match |
-| POST /executions/{execution_id}/block | 当前执行者/owner | 阻塞，要求ticket If-Match |
-| POST /executions/{execution_id}/resume | 当前执行者/owner | 恢复同execution，要求ticket If-Match及当前context |
-| POST /executions/{execution_id}/handoff | owner | 结束旧execution并指派新assignee/principal，回todo |
-| POST /executions/{execution_id}/stop | owner | 停止旧execution并回todo，保留指派或清空 |
-| POST /executions/{execution_id}/complete | 当前执行者/owner | 完成事务，要求ticket If-Match |
-| GET /tickets/{ticket_id}/executions | owner/agent | 执行、交接与结果，分页 |
-| POST /executions/{execution_id}/delivery-reports | 当前执行者或该执行历史作者/owner | 追加已合并/已部署自报，不能写confirmed |
+| GET /executions/{execution_id}/progress | owner/授权agent | 不可变进展历史，服务端时间及来源，分页 |
+| POST /executions/{execution_id}/progress | owner/授权agent | 追加进展；无需If-Match，校验归属和epoch |
+| GET /executions/{execution_id}/acknowledgements | owner/授权agent | 每次显式环境声明的不可变记录，分页 |
+| POST /executions/{execution_id}/ack | owner/授权agent | 确认新snapshot与本地核对，要求ticket If-Match |
+| POST /executions/{execution_id}/block | owner/授权agent | 阻塞，要求ticket If-Match |
+| POST /executions/{execution_id}/resume | owner/授权agent | 恢复同execution，要求ticket If-Match及当前context |
+| POST /executions/{execution_id}/handoff | owner/当前执行session | 结束旧execution并指派新agent，回todo |
+| POST /executions/{execution_id}/stop | owner/当前执行session | 停止旧execution并回todo，保留指派或清空 |
+| POST /executions/{execution_id}/complete | owner/授权agent | 完成事务，要求ticket If-Match |
+| GET /tickets/{ticket_id}/executions | owner/授权agent | 执行、交接与结果，分页 |
 | POST /tickets/{ticket_id}/confirmations | owner | 追加review/integration/deployment确认，可绑定active execution或completion |
-| GET /projects/{project_id}/specs | owner/agent | Spec元数据列表 |
-| POST /projects/{project_id}/specs | owner | 新Spec |
-| GET /specs/{spec_id} | owner/agent | owner可view=draft取得草稿和ETag；agent只读发布版本 |
-| PATCH /specs/{spec_id} | owner | 草稿、标题或归档 |
-| POST /specs/{spec_id}/publish | owner | 新不可变修订 |
-| GET /specs/{spec_id}/revisions/{revision_no} | owner/agent | 指定发布正文与hash |
-| GET /projects/{project_id}/instruction | owner/agent | agent仅见已发布正文；owner可选draft |
+| GET /projects/{project_id}/specs | owner/授权agent | Spec元数据列表 |
+| POST /projects/{project_id}/specs | owner/授权agent | 新Spec |
+| GET /specs/{spec_id} | owner/授权agent | owner可view=draft取得草稿和ETag；agent只读发布版本 |
+| PATCH /specs/{spec_id} | owner/授权agent | 草稿、标题或归档 |
+| POST /specs/{spec_id}/publish | owner/获规划授权session | 新不可变修订 |
+| GET /specs/{spec_id}/revisions/{revision_no} | owner/授权agent | 指定发布正文与hash |
+| GET /projects/{project_id}/instruction | owner/授权agent | agent仅见已发布正文；owner可选draft |
+| GET /projects/{project_id}/instruction/revisions/{revision_no} | owner/授权agent | 读取不可变历史Instructions正文与hash |
 | PATCH /projects/{project_id}/instruction | owner | 更新草稿 |
 | POST /projects/{project_id}/instruction/publish | owner | 发布并使active context过期 |
-| GET /projects/{project_id}/activity | owner/agent | 按after_cursor增量查询，可按object筛选 |
+| GET /projects/{project_id}/activity | owner/授权agent | 按after_cursor增量查询，可按object筛选 |
 | GET /projects/{project_id}/export | owner | 完整单项目JSON或Markdown，不带凭据 |
 | GET /workspace/export | owner | 完整逻辑JSON，含schema_version |
 | POST /workspace/import/preview | owner | 预检受限JSON，返回内容hash和影响，不写业务对象 |
 | POST /workspace/import/apply | owner | 仅空workspace，携预检hash，事务恢复 |
 | GET /agents | owner | 身份列表 |
-| GET /agents/{agent_id} | owner | 读取身份与当前ETag |
-| PATCH /agents/{agent_id} | owner | 改名或启用/停用，立即影响请求授权并审计 |
 | POST /agents | owner | 创建agent |
+| GET /agents/{agent_id}/tokens | owner | 分页读取token非秘密元数据和当前项目grant，不返回明文 |
 | POST /agents/{agent_id}/tokens | owner | 创建/轮换，明文一次显示 |
 | POST /tokens/{token_id}/revoke | owner | 立即撤销 |
-| GET /health/live | 无 | 进程存活，无版本和配置细节 |
-| GET /health/ready | 内网运维 | DB与迁移就绪，不泄露连接信息 |
-
-tree返回每个Node的row_version和etag，供owner更新；GET instruction?view=draft仅owner可用，返回草稿ETag，默认读取发布正文。列表中的对象etag不能拿其他对象的etag替代。
-
-仓库登记通过owner PATCH project的repository字段创建/修改，活跃执行存在时禁止变更主仓库身份或integration_branch。publish的If-Match指向Spec/Instruction草稿对象；返回修订及新ETag。所有跨项目引用拒绝。
-
-GET context的ETag用于context签名缓存；所属ticket的写入版本通过X-Ticket-ETag响应头及data.ticket.etag返回。客户端start/ack/complete必须使用ticket标签，不能把context ETag传到If-Match。
-
-GET context允许产生内部不可变快照缓存，不改变业务状态、不产生「开始执行」事件；相同内容签名复用快照，不允许每次读取无限制造大正文。
+| GET /health/live | 本机配对/无 | 进程存活，无版本和配置细节 |
+| GET /health/ready | owner/授权agent | 回环存储与迁移就绪；不泄露配置 |
+| POST /executions/{execution_id}/delivery-reports | owner/授权agent | 追加本execution成果合并/部署自报，不能写confirmed |
+| GET /agents/{agent_id} | owner | 读取agent与当前ETag |
+| PATCH /agents/{agent_id} | owner | 启用、停用或改名agent，不自动停止外部执行 |
+| GET /local/app | owner | 本地生命周期、安装与能力发现 |
+| POST /local/bootstrap | 本机配对/无 | 安装器一次性回环配对建立 owner cookie |
+| GET /local/codex/auth | owner | 读取独立受管Codex认证观察，不启动provider |
+| POST /local/codex/login | owner | 明确启动原生设备登录，认证材料留在受保护本机存储 |
+| POST /local/codex/login/cancel | owner | 精确取消当前登录，不注销已有认证 |
+| POST /local/lifecycle | owner | 显式安全关闭或重启 |
+| POST /local/directories/pick | owner | 原生选择目录并产生受限授权 |
+| GET /projects/{project_id}/sessions | owner | 项目会话与绑定能力 |
+| POST /projects/{project_id}/sessions | owner | 创建管理会话或登记外部导入 |
+| GET /sessions/{session_id}/credentials | owner | 分页读取session凭据非秘密元数据 |
+| POST /sessions/{session_id}/credentials | owner | 一次性签发与父token、项目及session绑定的独立session凭据；父token撤销立即失效 |
+| POST /session-credentials/{credential_id}/revoke | owner | 单独撤销session凭据 |
+| GET /sessions/{session_id} | owner/授权agent | 会话绑定与可信运行状态 |
+| PATCH /sessions/{session_id}/binding | owner | 验证目录及单写者后绑定 |
+| GET /sessions/{session_id}/capabilities | owner/授权agent | 适配器分别报告能力 |
+| GET /sessions/{session_id}/history | owner | 分页读取绑定 thread 对话 |
+| GET /sessions/{session_id}/events | owner | 持久事件 cursor 回放 |
+| POST /sessions/{session_id}/history/sync | owner | 显式核对原生历史，每批最多1000条；不发模型消息 |
+| POST /sessions/{session_id}/resume | owner | 恢复原 thread 连接而不自动发起轮次 |
+| POST /sessions/{session_id}/send | owner | 显式 start 或 expected turn steer |
+| GET /deliveries/{delivery_id} | owner | 读取持久送达状态 |
+| POST /deliveries/{delivery_id}/reconcile | owner | 不确定结果先与 provider 对账 |
+| GET /sessions/{session_id}/requests | owner | 待处理 provider 请求 |
+| POST /sessions/{session_id}/requests/{request_id}/reply | owner | 精确 request 与 turn 的审批或回答 |
+| GET /tickets/{ticket_id}/decision-context | owner | 读取当前任务与已发布上下文、原 thread/目录/问题/轮次的绑定摘要；仅本地读取，不调用 provider |
+| GET /tickets/{ticket_id}/decisions | owner | 独立任务决定历史 |
+| POST /tickets/{ticket_id}/decisions | owner | 仅保存决定；发送由独立显式命令 |
+| GET /tickets/{ticket_id}/children | owner/授权agent | 子看板三列投影 |
+| POST /tickets/{ticket_id}/claim | owner/授权agent | 获项目执行授权 session 原子认领叶子 |
+| POST /tickets/{ticket_id}/release | owner/授权agent | 无活跃执行时释放本人认领 |
+| POST /tickets/{ticket_id}/closure | owner/授权agent | owner或获execution:complete授权session验收父卡收口 |
+| GET /projects/{project_id}/tools/revisions/{revision_no} | owner/授权agent | 固定工具清单不可变历史 |
+| GET /projects/{project_id}/tools | owner/授权agent | 项目版本化 Skills 与 MCP 清单 |
+| PATCH /projects/{project_id}/tools | owner | 发布锁定版本工具清单 |
+| GET /projects/{project_id}/tools/readiness | owner/本session授权agent | 对照期望与已报告环境，不执行安装或认证 |
+| POST /sessions/{session_id}/tool-reports | owner/本session授权agent | 来源明确的环境报告，版本/hash/可用性/认证分别记录 |
+| GET /sessions/{session_id}/tool-reports | owner/本session授权agent | 读取不可变环境报告历史 |
+| POST /projects/{project_id}/tools/sync-grants | owner | 授权当前清单的指定entry同步；不扩大路径或凭据权限 |
+| GET /projects/{project_id}/tools/sync-grants | owner | 读取同步授权与撤销状态 |
+| POST /tool-sync-grants/{token_id}/revoke | owner | 条件撤销同步授权，立即阻止后续授权使用 |
+| POST /projects/{project_id}/tools/readiness | owner | 显式检查工具和独立认证就绪 |
+| GET /projects/{project_id}/references | owner/授权agent | 项目 References 资源入口 |
+| POST /projects/{project_id}/references | owner | 登记来源与读取条件 |
+| POST /references/{reference_id}/check-source | owner | 显式检查授权本地来源，时间戳不保证持续可用 |
+| GET /references/{reference_id} | owner/授权agent | 读取参考来源元数据 |
+| PATCH /references/{reference_id} | owner | 更新参考元数据，不提升为指令 |
+| POST /projects/{project_id}/attachments | owner | 限定图片本机附件上传 |
+| GET /attachments/{attachment_id} | owner | 受授权读取本机图片 |
+| GET /projects/{project_id}/retrospectives | owner/授权agent | 任务或根看板范围复盘 |
+| POST /projects/{project_id}/retrospectives | owner/授权agent | 用户显式发起的复盘，可零产出 |
+| PATCH /retrospectives/{retro_id} | owner/授权agent | 记录复盘正文与状态 |
+| POST /retrospectives/{retro_id}/actions | owner | 去重 action 创建待办，不自动执行 |
+| GET /projects/{project_id}/documents | owner/授权agent | 根层文档索引及原任务定位 |
+| GET /projects/{project_id}/instruction/acks | owner/授权agent | 读取显式逐session确认记录；与当前revision/hash比较新旧，不因读取自动确认 |
+| POST /projects/{project_id}/instruction/acks | owner/授权agent | 显式确认确切发布版本与哈希 |
+| POST /projects/{project_id}/specs/import | owner | 导入外部 Spec 为草稿并保留来源 |
+| POST /projects/{project_id}/tools/sync | owner | 按授权可信源同步锁定工具版本并记录结果 |
+| GET /tool-syncs/{sync_id} | owner | 读取工具同步安装认证分离结果 |
+| PATCH /local/preferences | owner | 持久保存界面语言，不改写输入正文 |
+| POST /tickets/{ticket_id}/split | owner/授权agent | 显式确认后单事务停止活跃叶子并创建子卡 |
 
 ## 3. 创建与准备任务
 
@@ -110,7 +154,7 @@ GET context允许产生内部不可变快照缓存，不改变业务状态、不
 }
 ```
 
-新票初始backlog。owner通过transition action=prepare变todo，另用PATCH assignee指派；可以在同一owner编辑操作准备时返回缺失项，避免创建后静默进入可执行状态。active票的assignee变更返回409 ACTIVE_EXECUTION，要求handoff。
+新票初始backlog。owner通过transition action=prepare变todo，由owner指派或获grant的session原子claim；可以在同一owner编辑操作准备时返回缺失项，避免创建后静默进入可执行状态。active票的assignee变更返回409 ACTIVE_EXECUTION，要求handoff。
 
 ## 4. context
 
@@ -216,14 +260,92 @@ complete可用review_requested=true将审核标记pending，否则not_requested�
 
 owner通过GET /agents/{agent_id}取得ETag，再以PATCH {name?,disabled?:boolean}更新，要求If-Match和幂等键。disabled立即使其全部token请求返回403 AGENT_DISABLED，启用不恢复已撤销/过期token。停用不终止外部AI、不结束active execution、不释放workspace_claim；owner须先实际停止工具，再用stop/handoff处理执行。恢复导入的agent默认disabled，owner核对后显式启用并重新签发受限token。
 
-## 10. 0.10 新增范围的契约缺口
 
-本章与OpenAPI的50项操作覆盖0.9任务执行基线，尚未覆盖FR-070至FR-077。现有instruction发布不等于完整知识审批与复盘接口，也不自动给agent新增权限。
+## 12. 本地会话、决策与工具命令
 
-DEV-19先补MVP知识候选/审批/分类/变更、原件落实及context选择/签名/失效、权限、幂等、审计和恢复契约；专用复盘及action到Ticket创建的FR-075至FR-077契约留后续。无有用知识候选无需提交。路径、字段和scope未定；任何后续实现须先同步本章、OpenAPI、示例及验收，再宣称接口覆盖新增范围。
+POST /local/bootstrap只接受本机原生入口一次性pairing_code；调用前/auth/csrf，nonce绑定cookie及严格Origin。成功消耗配对码并旋转cookie/CSRF；无密码注册或秘密幂等重放。/local/app返回实际installer/development及逐项能力，不把安装规格写成已安装。
 
-## 11. 公开服务的契约缺口
+SessionCreate managed创建受bridge管理thread；external_import只导入元数据/可读历史，未验证单写者前不得send；link_only禁用history/send等未支持能力。binding用session ETag校验真实thread与授权目录，单写者实际由bridge证明，不信任single_writer_confirmed客户端布尔。history/messages与events按本机持久cursor分页；session runtime与last_trusted_event_at只来自可信观察，断线显示unknown。resume仅恢复thread，不能暗发新轮。
 
-FR-080至FR-087由DEV-20补齐。所有直接按UUID或key访问、agent管理、scope、context/条件读取、事件cursor和幂等均须绑定服务端验证的个人空间；/workspace表示当前获授权空间，不是全站数据。
+DecisionCreate用ticket ETag/epoch保存本地决定，不改变归属或状态。SendRequest携ticket/decision/current snapshot、expected thread/turn/epoch，If-Match用session ETag；服务端再核对ticket当前owner绑定。mode=start要求idle；steer要求running且非空expected_turn_id匹配。busy不能无条件resume；等待空闲只保存决定，后续用户显式send。Delivery状态saved→sending→accepted/failed/unknown；accepted只证明provider接收。unknown先GET并reconcile，禁止换key盲重试；reconcile不发送新输入。provider_reply匹配requestID/thread/turn，approval仅approve_once/reject，user_input仅answer且完整问题ID，无长期权限扩大。已答/过期/错turn返回409，无普通prompt替代审批。
 
-注册/验证/恢复/账号关闭、首次空间创建、空间路由与同名key、服务运维身份、用户导入的历史ID映射及防跨空间恢复均待定。严格请求/响应、错误、权限和示例需同步OpenAPI；现有接口数量不代表公开范围完整。
+GET/PATCH project tools读写manifest及ETag；同步仅POST tools/sync在明确可信源、当前manifest revision和已有授权范围执行，锁定version/checksum不追latest。同步结果分别记录download/install/auth/readiness；失败不覆盖旧manifest，MCP认证独立人类授权。readiness当前revision才有效，required失败阻止相关start/complete；manifest改变使context/readiness过期。instruction/acks必须是显式session+已发布revision+sha256，send/read/304不自动确认。
+
+References只登记来源、语言及访问条件；Spec import生成草稿保留source_reference_id，发布仍走修订流程。attachments上传二进制、GET二进制，限真实JPG/PNG/WebP ≤10MiB；无通用路径或远程URL读取。background随Project ETag原子更新，local_photo asset必须属于本项目，solid需color，照片需有效asset，shade0–65，Cancel不请求写入。
+
+RetroCreate须已有用户显式复盘授权；agent retro:write只能指定project/ticket范围，不能自动发起模型。board scope ticket_id=null、ticket scope必须同项目ID；文档索引回指工作，不移动三列。action_key在retro内唯一；重复相同内容返回原票，不同内容409；只建todo待办不start。父closure重算后代签名与验收，变化会同事务令祖先失效。
+
+ExportBundle schema_version=2的全部集合必填（可空数组）。manifest按集合名、count与该集合规范JSON SHA-256验证；attachment_blobs含受限base64，计入10MiB整体导入上限，超限走本机一致性备份。idempotency_history只保存非秘密对象结果引用，不导出token明文或cookie；导入生成本地恢复报告且不恢复有效凭据/写者。preview/apply不能自动激活历史session或重发delivery。
+
+本机locale用PATCH /local/preferences及local/app ETag持久化，只影响UI标签，不翻译覆写用户正文。agent创建/写复盘须携authorization_decision_id指向本项目owner显式发起的决定；owner直接操作即该次授权。GET /local/app仍须已配对owner，未配对页面使用静态启动界面与/auth/csrf。
+
+## 13. 原子拆分与授权父卡收口
+
+FR-094 / AT-058：POST /tickets/{ticket_id}/split使用SplitRequest→SplitResultResponse。必填confirm_stop_and_split=true、expected_execution_id、expected_assignment_epoch、当前snapshot_id、session_id（owner可null）、reason、handoff_text和1–50个SplitChildDefinition。If-Match为父ticket当前ETag，Idempotency-Key为该次完整命令的UUID。owner可明确执行；agent必须是该active execution当前作者/绑定session，且同时持有本项目plan:write及execution:report grants，不能用正文session_id冒充身份。
+
+服务端在同一SQLite BEGIN IMMEDIATE事务中验证父为未归档active叶子、execution ID/epoch/当前actor/context、所有子定义同项目/依赖无环/层级上限及验收完整性；记录handoff，停止旧execution、释放workspace claim、递增parent epoch并清除parent执行归属/session、父回todo聚合状态，创建子卡（初始backlog且无assignee/session），使祖先context/closure失效，写审计与幂等结果。子卡parent/project/node由服务端继承，载荷不得自选parent或跨项目；响应包含parent、children及ended_execution与新ticket ETag。任何子卡或校验失败整体回滚，旧execution/epoch/claims保持原状，不允许先独立提交stop后逐个创建；成功同key重放返回原全部结果。普通TicketCreate遇active parent直接409 ACTIVE_EXECUTION，只能用split转换。平台业务stop仍不替代真实工具已停止写入的核对。
+
+MVP-FR-23：POST /tickets/{ticket_id}/closure接受owner，或经过身份核验且持有本项目execution:complete grant的session；ClosureRequest携session_id（owner可null）、最新snapshot_id、expected_descendant_signature、summary及验收证据，使用父ticket ETag和幂等键。服务端同事务重算全部有效叶子完成记录、依赖、验收、当前Instructions/Spec/祖先context与后代签名；证据缺失、active后代、过期签名或context均拒绝。无需也禁止创建父execution；成功追加Closure并使父done。授权session不得自批Instructions、修改grant、绕过叶子完成门槛或代替owner确认merged；任何后代变化仍令祖先收口失效。
+
+本地session认证：工具token可读其grant范围；业务写入另需owner签发的独立session bearer凭据。凭据在服务端绑定父token、agent、project、session，不能用请求正文session_id冒充另一对话。父token到期/撤销或agent停用即时阻止其全部派生凭据；同token的三个session各持独立秘密。TokenCreate明确列出read、plan:write、claim、execution:start/report/complete、retro:write，授权不代表对应业务能力已经接通。
+
+规划session创建/修改任务或Spec草稿必须带 `X-Planning-Reason`，值为percent-encoded UTF-8（例如encodeURIComponent），解码后最多2000字节。服务端记录理由、真实agent/session、来源If-Match及目标版本；发布与重开可使用已有change_note/reason。Agent读取Spec和Instructions只返回已发布数据，不暴露草稿正文或未发布标题；写响应也不回传此前私有草稿。Agent读取的响应缓存ETag按发布视图区分，条件写仍使用data.etag。历史Spec在升级时缺少已发布标题时，以Spec作为保守占位，直到下一次明确发布，不将当前私有标题回填为已发布内容。
+
+工具环境来源：session_reported表示已认证session自报，owner_confirmed表示用户显式核对；unobserved不等于已安装。服务端比较固定版本和内容hash，单独处理MCP认证。required_ready只表示适用于本session的必需项满足其已报告要求；可选/不适用条目不伪造全局阻塞，也不代表provider已连接。原生同步能力不足时保留unsupported与具体download/install缺口，不把清单或授权记录当成安装/OAuth成功。
+
+DEV-09契约补齐：progress evidence返回ArtifactRef对象，保留client_reported_at并明确owner_confirmed/session_reported与session_id；服务端created_at为主。handoff new_assignee可null表示释放，agent只能释放自己的归属，owner指派Agent时必须给出同项目new_session_id。执行历史保留handoff包。
+
+execution_ack_reports追加保存start/ack的完整workspace_report及来源；同snapshot的再次明确核对也不覆盖旧声明。旧execution_acks仅作已确认snapshot成员索引，不用当前报告倒填旧声明。
+
+DEV-10补齐只读入口：
+
+| 路由 | 权限 | 用途 |
+|---|---|---|
+| GET /tickets/{ticket_id}/completions | owner/授权agent | 不可变逐项验收与成果，分页 |
+| GET /tickets/{ticket_id}/closures | owner/授权agent | 显式父卡收口与当前有效性，分页 |
+| GET /tickets/{ticket_id}/closure-preview | owner/授权agent | 有效叶子、缺口与服务端后代签名 |
+
+DependencyContent与DependencyCheck分别引用completion_id或closure_id（仅一个非空），不把父卡收口伪装成叶子execution/completion。schema_version仍为2，现有叶子completion引用保持有效。complete的来源明确，code commit由报告定位，不自动抓取或验证仓库。当前confirmations仅支持owner对活跃代码execution的精确commit作integration confirmed_merged/revoked声明，其余维度由DEV11接入。
+
+DEV-10合并确认绑定：integration声明必须携当前snapshot_id，服务端校验当前签名并保存repository_id、repository_configuration_revision及integration_branch。目标变化后旧声明保留历史但不能满足新的merged门槛；模态框打开后目标再变化也返回CONTEXT_STALE，不把旧目标声明静默应用到新目标。
+
+DEV-11来源历史：
+
+| 路由 | 权限 | 用途 |
+|---|---|---|
+| GET /executions/{execution_id}/delivery-reports | owner/授权agent | 不可变自报来源，分页 |
+| GET /tickets/{ticket_id}/confirmations | owner/授权agent | 不可变人工声明/撤销/拒绝依据，分页 |
+
+confirmations要求ticket If-Match；review必须指向具体completion，rejected须reopen_reason且当前Done成果同事务重开。撤销必须reason，不删历史。已结束execution作者可补交自身历史自报，不能借另一个session身份；错误commit/旧target记录不改变当前徽标。owner确认优先于同成果自报，撤销后显示对应自报或默认状态。独立delivery_sources明确来源，is_current区分当前与历史成果，原始completion及hash不因来源状态变化重写。
+
+完成后的integration确认可用Project只读repository_configuration_revision与repository_id/integration_branch明确目标，不依赖当前任务依赖是否仍就绪；目标不匹配返回CONTEXT_STALE。开工中的integration确认仍须当前snapshot。自报integration可指定同票历史snapshot，默认该execution最后确认版本；保留原目标，不能静默改为新目标。deployment仅保存有来源观察，不调用发布流水线或提供deployed完成门槛。
+
+DEV-11视图版本同时覆盖is_current及轻量分页签名；重开使旧cursor过期。Execution列表的只读integration_target来自该execution已确认的不可变snapshot，供表单准确显示历史目标；自报表单显式携该snapshot_id，不随其他窗口ACK自动改绑。合并确认草稿保存目标版本，目标变化会清除勾选并要求重新核对。
+
+| GET /projects/{project_id}/attention | owner | 本地派生关注匹配、去重计数与当前直接卡祖先承载提示；不调用provider或读取文件正文 |
+| GET /projects/{project_id}/ticket-index | owner/授权agent | 轻量摘要与完整正文检索，不返回完整定义 |
+| GET /projects/{project_id}/ticket-order | owner/授权agent | 同父级、分类、状态及列的完整顺序和集合ETag |
+| POST /projects/{project_id}/ticket-order | owner | If-Match条件整体排序，幂等且不改变业务状态 |
+
+| GET /specs/{spec_id}/source | owner | 不可变粘贴导入原件、确切hash和来源时间；Agent不可读原始未发布来源 |
+
+DEV24增量：SessionBind.thread_id=null明确创建新的应用管理thread；非null只允许本机managed registry原thread，不接受任意桌面ID。实际原生lease是写权限依据，single_writer_confirmed布尔不授予写权。ProviderRequest增加can_approve及approval_unavailable_reason；缺少实际操作原件或请求持续grant时只能拒绝，不扩大为长期审批。
+
+空thread恢复补充：recover_empty=true携previous_thread_id与当前session ETag，仅在服务端确认没有已发送/待定/正在发送输入及交互观察时明确建立替代空thread；旧绑定进入不可变历史。已出现输入的thread仍只能对账或恢复原thread，不自动重建。
+
+
+### DEV-25 本地决定与可靠投递实现（2026-12-03）
+
+决定记录不可变；每任务 `version` 连续递增，旧版读视图为 superseded，只有最新版可交回。保存捕获 epoch/task version、完整上下文 snapshot/hash、原 thread/目录和 pending questions 摘要哈希。DecisionCreate 可带 snapshot_id，前端保留编辑起点版本并在变化后要求明确读取新上下文。未绑定 session 的决定仅可保存与复制。仅保存不建立 provider effect，也不改 ticket owner/execution/epoch/state；needs_attention 和 delivery_status 是独立读视图。
+
+发送在 SQLite 提交意图后才调用原生通道，并在帧前再次校验最新决定及全部绑定。稳定 handback_id 和 command_sha256 只用于关联，不构成 provider 幂等保证。发送前已知失败可持原 key/body、当前 session If-Match 和 `Prefer: retry-unsent` 显式重试；saved/sending/unknown 均不能直接重试。重启把 abandoned saved 变 failed、sending 变 unknown；attempt UUID 比较阻止旧 worker 发帧或覆盖结果。
+
+GET delivery 只读本地状态。reconcile 仅访问原 managed thread 的原生历史，最多10页×100项；start 须匹配 clientId 与完整原消息，steer 须匹配完整消息中的 handback_id、command_sha256 和上下文。空历史、局部历史或文本相似均不证明未发送。原生 receipt 可恢复本地 accepted；accepted 只证明接收，不代表理解、遵守或 Done。对账本地回执按原 key 持久化，重复请求不再次访问 provider。登录、目录隔离、busy/steer、原始 approval/input 的能力门槛保持 DEV-24 的边界；决定不替代原问题回答。
+
+
+DEV-25 审查修订：带 session 的 DecisionCreate 必须携 `GET decision-context?session_id=...` 返回的 binding_sha256；它把当前 thread、完整目录授权、pending questions 与 expected turn 连同上下文/epoch 绑定到编辑起点。保存前变化返回409并保留原文；保存后 steer 仍只能指向决定保存时的原 turn。摘要不是认证凭据。各原生浏览器 page 取得独立决定草稿槽与租约，原 key/pending 操作不会被另一窗口覆盖；重启保留多个实例，可显式恢复未被其他窗口占用的实例。普通轮询不替换正在读取的旧决定页。对账先校验幂等键，再访问原生历史；匹配完整单一文本内容和正确预期轮次。
+
+
+### 2026-12-03 合并前关注与原生轮次修订
+
+steer 在持久化意图与发帧前均验证 conversation_turns 的原 ticket_id 和 assignment_epoch，不允许同session的另一张卡把输入送进当前卡的轮次。AttentionMatch 每页最多展开50条原因，reason_count 与 reasons_has_more 明确完整数量/未展开部分；分页签名包含全部共享来源集合，未展示来源变化仍使旧游标失效。来源集合不在全项目上展开为每后代×每来源对象；只在请求页物化有界原因。Spec关联来源仅包含同项目、已发布且本身/分类路径未归档的Spec。权威范围失效（归档、取消、不可访问）清除旧处理入口，离线和过期游标仍按各自语义保留可读内容。手机直达操作采用点击时的当前筛选和状态，分别定位原问题、连接恢复、决定或上下文区域。

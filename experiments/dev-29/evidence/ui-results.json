@@ -1,0 +1,35 @@
+{
+  "date": "2026-12-03",
+  "results": [
+    {
+      "scenario": "grandchild multiple problems produce one attention match and one ancestor carrier",
+      "observed": "direct-column count1, actual attention count1, two reasons, no descendant flattening",
+      "status": "pass"
+    },
+    {
+      "scenario": "390px explicit native radio status switching changes only view and preserves scope filters",
+      "observed": "one visible column, independent attention total; no task transition request",
+      "status": "pass"
+    },
+    {
+      "scenario": "actual mobile direct grandchild conversation and explicit return preserve filter, scroll and native draft",
+      "observed": "safe same-project return URL, no layer-by-layer search, no task mutation or model send",
+      "status": "pass"
+    },
+    {
+      "scenario": "actual bounded older attention page survives ordinary polling with deduplicated ancestor counts",
+      "observed": "33 actual problem IDs, RootA carries32, page2 not replaced by latest",
+      "status": "pass"
+    },
+    {
+      "scenario": "390px nested triage remains readable without horizontal overflow or browser errors",
+      "observed": "all read-only attention polling stays local; no login or model invocation",
+      "status": "pass"
+    },
+    {
+      "scenario": "live provider approval execution and real remote mobile device",
+      "status": "not_run",
+      "observed": "Local actual Edge390px navigation and durable drafts are verified; no live provider or LAN exposure is inferred."
+    }
+  ]
+}

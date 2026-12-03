@@ -1,0 +1,35 @@
+{
+  "date": "2026-12-02",
+  "results": [
+    {
+      "scenario": "explicit owner UI claim and start bind one session and current snapshot",
+      "observed": "business state active; external provider remains unknown",
+      "status": "pass"
+    },
+    {
+      "scenario": "actual UI requires explicit mandatory acceptance before general Done",
+      "observed": "default not_run fails; independently reviewable body is retained",
+      "status": "pass"
+    },
+    {
+      "scenario": "explicit parent closure creates no execution and child reopen invalidates it",
+      "observed": "old acceptance remains readable; last child completion never auto-closes parent",
+      "status": "pass"
+    },
+    {
+      "scenario": "controlled real Git commits and dependency ancestry exist independently of API claims",
+      "observed": "baseline/A/B retained in verified bundles; dependency context references actual completion ID",
+      "status": "pass"
+    },
+    {
+      "scenario": "actual owner UI confirms exact local main commit and completes code with test evidence",
+      "observed": "source remains human confirmation; no remote verification or deployment claim",
+      "status": "pass"
+    },
+    {
+      "scenario": "accepted result and source history survive actual service/browser restart",
+      "observed": "390px layout readable; retained bundles permit independent commit verification",
+      "status": "pass"
+    }
+  ]
+}

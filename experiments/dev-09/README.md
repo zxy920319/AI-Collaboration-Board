@@ -1,0 +1,7 @@
+# DEV-09 evidence
+
+Run `node experiments/dev-09/verify-ui.mjs` after `npm run build`, with native Windows/browser access. [11 real browser/HTTP scenarios](evidence/ui-results.json) cover explicit source/time progress, future client time, native draft and service/browser restart, stale-context progress, block/ack/resume, complete handoff package and ended-writer rejection, explicit new start/stop,390px layout and ordinary10-second polling across clients. Fifty prior real executions place the active execution beyond the default history page to exercise conflict recovery.
+
+`apps/api/test/lifecycle.test.ts` has six scenarios covering append-only history, server time, optional client time, evidence objects, same execution/lock through block/resume, actor/session isolation, owner recovery of disabled Agent work, and immutable workspace-report history for repeated confirmation of the same snapshot. Migrations14/15 add immutable progress and full acknowledgement declarations. `npm run check` validates types, tests, build and109 contract operations.
+
+External runtime observation remains unknown without trusted adapter events. No polling, block, resume, stop or handoff calls a model or sends native termination signals. Directory claims never expire based on inactivity. The owner must handle actual tool writes before ending ownership. Completion remains DEV10 work; idle/turn completion does not mark business Done.

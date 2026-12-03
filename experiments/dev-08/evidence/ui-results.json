@@ -1,0 +1,35 @@
+{
+  "date": "2026-12-01",
+  "results": [
+    {
+      "scenario": "explicit owner UI claim and start bind one session and current snapshot",
+      "observed": "business state active; external provider remains unknown",
+      "status": "pass"
+    },
+    {
+      "scenario": "actual HTTP rejects a second execution for the same project/host/directory",
+      "observed": "task remains todo and no fake execution",
+      "status": "pass"
+    },
+    {
+      "scenario": "twenty actual HTTP starts produce exactly one execution and replay returns it",
+      "observed": "other directory can run in parallel",
+      "status": "pass"
+    },
+    {
+      "scenario": "active execution and directory exclusion survive actual service/browser restart",
+      "observed": "no timeout or startup releases ownership",
+      "status": "pass"
+    },
+    {
+      "scenario": "explicit split creates children, ends old execution and releases its directory atomically",
+      "observed": "aggregate parent cannot execute; external stop remains human confirmed",
+      "status": "pass"
+    },
+    {
+      "scenario": "390px execution history and split board remain readable",
+      "observed": "no horizontal page overflow",
+      "status": "pass"
+    }
+  ]
+}

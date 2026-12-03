@@ -1,0 +1,12 @@
+[
+  {
+    "scenario": "install for UI",
+    "status": "pass",
+    "observed": 0
+  },
+  {
+    "scenario": "automatic protected workbench rendered",
+    "status": "fail",
+    "observed": "2026-12-01T10:03:12.9114189Z service-started pid=15572 port=36786\r\n2026-12-01T10:03:13.0346376Z document-loaded-without-workbench\r\n"
+  }
+]

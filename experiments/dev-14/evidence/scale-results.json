@@ -1,0 +1,805 @@
+{
+  "metrics": {
+    "date": "2026-12-02",
+    "fixture": {
+      "projects": 10,
+      "tickets_per_project": 10000,
+      "nodes_per_project": 2000,
+      "authorized_agents": 5,
+      "browser_windows": 2,
+      "synthetic": true,
+      "events": 120040,
+      "tickets": 100000,
+      "nodes": 20000
+    },
+    "host": {
+      "logical_cpus": 32,
+      "cpu_model": "13th Gen Intel(R) Core(TM) i9-13900K",
+      "total_memory_gib": 128,
+      "node": "v26.13.1"
+    },
+    "targets": {
+      "reference_hardware": "4vCPU /8GiB /SSD",
+      "read_p95_ms": 500,
+      "write_p95_ms": 800,
+      "first_screen_ms": 2500
+    },
+    "reference_hardware_validation": "not_run",
+    "observed_samples": [
+      {
+        "phase": "interleaved",
+        "kind": "write",
+        "ms": 12.125
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "project",
+        "ms": 35.811
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "summary100",
+        "ms": 42.803
+      },
+      {
+        "phase": "interleaved",
+        "kind": "write",
+        "ms": 3.759
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "chinese_search",
+        "ms": 277.722
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "activity50",
+        "ms": 2.129
+      },
+      {
+        "phase": "interleaved",
+        "kind": "write",
+        "ms": 3.138
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "context",
+        "ms": 9.067
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "project",
+        "ms": 33.476
+      },
+      {
+        "phase": "interleaved",
+        "kind": "write",
+        "ms": 3.921
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "summary100",
+        "ms": 40.57
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "chinese_search",
+        "ms": 255.09
+      },
+      {
+        "phase": "interleaved",
+        "kind": "write",
+        "ms": 4.253
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "activity50",
+        "ms": 2.882
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "context",
+        "ms": 1.751
+      },
+      {
+        "phase": "interleaved",
+        "kind": "write",
+        "ms": 9.023
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "project",
+        "ms": 34.172
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "summary100",
+        "ms": 45.861
+      },
+      {
+        "phase": "interleaved",
+        "kind": "write",
+        "ms": 4.192
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "chinese_search",
+        "ms": 271.675
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "activity50",
+        "ms": 2.216
+      },
+      {
+        "phase": "interleaved",
+        "kind": "write",
+        "ms": 3.388
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "context",
+        "ms": 1.389
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "project",
+        "ms": 33.047
+      },
+      {
+        "phase": "interleaved",
+        "kind": "write",
+        "ms": 3.524
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "summary100",
+        "ms": 41.892
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "chinese_search",
+        "ms": 248.314
+      },
+      {
+        "phase": "interleaved",
+        "kind": "write",
+        "ms": 3.51
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "activity50",
+        "ms": 1.661
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "context",
+        "ms": 1.211
+      },
+      {
+        "phase": "interleaved",
+        "kind": "write",
+        "ms": 2.673
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "project",
+        "ms": 33.242
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "summary100",
+        "ms": 43.595
+      },
+      {
+        "phase": "interleaved",
+        "kind": "write",
+        "ms": 3.934
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "chinese_search",
+        "ms": 279.179
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "activity50",
+        "ms": 2.319
+      },
+      {
+        "phase": "interleaved",
+        "kind": "write",
+        "ms": 3.708
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "context",
+        "ms": 1.386
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "project",
+        "ms": 33.725
+      },
+      {
+        "phase": "interleaved",
+        "kind": "write",
+        "ms": 3.385
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "summary100",
+        "ms": 41.719
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "chinese_search",
+        "ms": 245.107
+      },
+      {
+        "phase": "interleaved",
+        "kind": "write",
+        "ms": 3.45
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "activity50",
+        "ms": 1.738
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "context",
+        "ms": 1.334
+      },
+      {
+        "phase": "interleaved",
+        "kind": "write",
+        "ms": 2.676
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "project",
+        "ms": 32.684
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "summary100",
+        "ms": 41.652
+      },
+      {
+        "phase": "interleaved",
+        "kind": "write",
+        "ms": 3.398
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "chinese_search",
+        "ms": 280.563
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "activity50",
+        "ms": 2.28
+      },
+      {
+        "phase": "interleaved",
+        "kind": "write",
+        "ms": 3.628
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "context",
+        "ms": 1.379
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "project",
+        "ms": 33.822
+      },
+      {
+        "phase": "interleaved",
+        "kind": "write",
+        "ms": 3.537
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "summary100",
+        "ms": 41.509
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "chinese_search",
+        "ms": 249.603
+      },
+      {
+        "phase": "interleaved",
+        "kind": "write",
+        "ms": 3.394
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "activity50",
+        "ms": 1.638
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "context",
+        "ms": 1.352
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "project",
+        "ms": 33.875
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "summary100",
+        "ms": 75.555
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "chinese_search",
+        "ms": 324.432
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "activity50",
+        "ms": 325.374
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "context",
+        "ms": 326.172
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "summary100",
+        "ms": 296.424
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "chinese_search",
+        "ms": 255.536
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "activity50",
+        "ms": 7.535
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "context",
+        "ms": 7.196
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "project",
+        "ms": 39.158
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "write",
+        "ms": 367.03
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "chinese_search",
+        "ms": 315.471
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "activity50",
+        "ms": 315.878
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "context",
+        "ms": 315.724
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "project",
+        "ms": 348.815
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "summary100",
+        "ms": 328.35
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "activity50",
+        "ms": 49.301
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "context",
+        "ms": 48.734
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "project",
+        "ms": 81.089
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "summary100",
+        "ms": 52.032
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "chinese_search",
+        "ms": 40.497
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "write",
+        "ms": 368.534
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "context",
+        "ms": 43.426
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "project",
+        "ms": 76.218
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "summary100",
+        "ms": 83.825
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "chinese_search",
+        "ms": 327.537
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "activity50",
+        "ms": 328.044
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "project",
+        "ms": 358.536
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "summary100",
+        "ms": 329.59
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "chinese_search",
+        "ms": 289.994
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "activity50",
+        "ms": 42.632
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "context",
+        "ms": 42.186
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "write",
+        "ms": 370.853
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "summary100",
+        "ms": 58.118
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "chinese_search",
+        "ms": 300.34
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "activity50",
+        "ms": 300.291
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "context",
+        "ms": 300.072
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "project",
+        "ms": 332.822
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "chinese_search",
+        "ms": 283.415
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "activity50",
+        "ms": 37.643
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "context",
+        "ms": 37.343
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "project",
+        "ms": 70.253
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "summary100",
+        "ms": 41.237
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "write",
+        "ms": 373.451
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "activity50",
+        "ms": 42.452
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "context",
+        "ms": 42.081
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "project",
+        "ms": 74.066
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "summary100",
+        "ms": 81.612
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "chinese_search",
+        "ms": 321.155
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "context",
+        "ms": 319.994
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "project",
+        "ms": 354.053
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "summary100",
+        "ms": 326.354
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "chinese_search",
+        "ms": 285.661
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "activity50",
+        "ms": 42.732
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "write",
+        "ms": 364.043
+      }
+    ],
+    "seed_ms": 13665,
+    "native_home_first_screen_ms": 2083,
+    "project_first_screen_ms": 1873,
+    "project_first_screen_response_body_bytes": 16853455,
+    "rendered_card_rows": 100,
+    "rendered_node_rows": 120,
+    "second_window_first_screen_ms": 1806,
+    "concurrent_reads": {
+      "samples": 50,
+      "min_ms": 7,
+      "p50_ms": 84,
+      "p95_ms": 349,
+      "max_ms": 359
+    },
+    "concurrent_writes": {
+      "samples": 5,
+      "min_ms": 364,
+      "p50_ms": 369,
+      "p95_ms": 373,
+      "max_ms": 373
+    },
+    "reads": {
+      "samples": 40,
+      "min_ms": 1,
+      "p50_ms": 33,
+      "p95_ms": 278,
+      "max_ms": 281
+    },
+    "writes": {
+      "samples": 20,
+      "min_ms": 3,
+      "p50_ms": 4,
+      "p95_ms": 9,
+      "max_ms": 12
+    },
+    "by_endpoint": {
+      "project": {
+        "samples": 8,
+        "min_ms": 33,
+        "p50_ms": 33,
+        "p95_ms": 36,
+        "max_ms": 36
+      },
+      "summary100": {
+        "samples": 8,
+        "min_ms": 41,
+        "p50_ms": 42,
+        "p95_ms": 46,
+        "max_ms": 46
+      },
+      "chinese_search": {
+        "samples": 8,
+        "min_ms": 245,
+        "p50_ms": 255,
+        "p95_ms": 281,
+        "max_ms": 281
+      },
+      "activity50": {
+        "samples": 8,
+        "min_ms": 2,
+        "p50_ms": 2,
+        "p95_ms": 3,
+        "max_ms": 3
+      },
+      "context": {
+        "samples": 8,
+        "min_ms": 1,
+        "p50_ms": 1,
+        "p95_ms": 9,
+        "max_ms": 9
+      }
+    },
+    "observed_targets": {
+      "read_p95_met": true,
+      "write_p95_met": true,
+      "project_first_screen_met": true,
+      "concurrent_read_p95_met": true,
+      "concurrent_write_p95_met": true,
+      "reference_hardware": "not_run; actual host differs and no constrained-hardware result is inferred"
+    },
+    "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+    "api_process_working_set_bytes": 521310208,
+    "database_bytes": 653283328,
+    "provider_invoked": false,
+    "fixture_states": "Synthetic complete definitions in todo; no fabricated execution, completion or deployment"
+  },
+  "results": [
+    {
+      "scenario": "target-shape persistent dataset with five real granted Agents and two sandboxed browser windows",
+      "status": "pass",
+      "observed": "100000 tickets /20000nodes /120040 committed metadata events; counters/queries/DOM bounds verified"
+    },
+    {
+      "scenario": "observed host latency and bytes",
+      "status": "pass",
+      "observed": {
+        "read_p95_met": true,
+        "write_p95_met": true,
+        "project_first_screen_met": true,
+        "concurrent_read_p95_met": true,
+        "concurrent_write_p95_met": true,
+        "reference_hardware": "not_run; actual host differs and no constrained-hardware result is inferred"
+      }
+    },
+    {
+      "scenario": "4vCPU /8GiB /SSD reference hardware conformance",
+      "status": "not_run",
+      "observed": "Observed physical host recorded separately; no reference-hardware equivalence claimed"
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "date": "2026-12-01",
+  "results": [
+    {
+      "scenario": "fixed tool requirement does not imply installation",
+      "observed": "unobserved required item stays unknown; literal escaped name",
+      "status": "pass"
+    },
+    {
+      "scenario": "owner comparison uses actual reported values and distinct provenance",
+      "observed": "actual version is not prefilled from requirements",
+      "status": "pass"
+    },
+    {
+      "scenario": "authenticated session reports checksum of a controlled real file",
+      "observed": "readiness derived from version/hash; labelled session report, not machine verified",
+      "status": "pass"
+    },
+    {
+      "scenario": "explicit project sync permission can be revoked in the owner UI",
+      "observed": "revocation remains visible after refresh",
+      "status": "pass"
+    },
+    {
+      "scenario": "native draft, manifest history and environment report history survive service/browser restart",
+      "observed": "new manifest revision invalidates prior readiness",
+      "status": "pass"
+    },
+    {
+      "scenario": "authorization and native capability have distinct results",
+      "observed": "unsupported sync leaves required readiness unknown",
+      "status": "pass"
+    },
+    {
+      "scenario": "390px tool requirements and reports remain readable",
+      "observed": "no horizontal page overflow",
+      "status": "pass"
+    },
+    {
+      "scenario": "native synchronizer success / MCP OAuth flow",
+      "status": "not_run",
+      "observed": "No connected native synchronizer; no fake install or authentication."
+    }
+  ]
+}

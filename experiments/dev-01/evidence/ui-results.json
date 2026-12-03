@@ -1,0 +1,100 @@
+{
+  "date": "2026-12-01",
+  "results": [
+    {
+      "scenario": "first launch empty and already paired",
+      "status": "pass",
+      "observed": "no signup/payment/seed tasks"
+    },
+    {
+      "scenario": "create stays on Projects home",
+      "status": "pass",
+      "observed": "real project POST; explicit card navigation"
+    },
+    {
+      "scenario": "refresh retains real project",
+      "status": "pass",
+      "observed": "家庭 AI 资料库"
+    },
+    {
+      "scenario": "project card and stable deep link open empty three-column board",
+      "status": "pass",
+      "observed": "/projects/f3cfab1d-bafa-405d-8dcc-a109d8cbc770"
+    },
+    {
+      "scenario": "project drafts and saved color are isolated",
+      "status": "pass",
+      "observed": "first draft restored; second unchanged"
+    },
+    {
+      "scenario": "duplicate key retains entered form and stays open",
+      "status": "pass",
+      "observed": "409 shown, no fake success"
+    },
+    {
+      "scenario": "archive and restore preserve projects",
+      "status": "pass",
+      "observed": "no deletion or example reload"
+    },
+    {
+      "scenario": "real service and browser restart retain projects and drafts",
+      "status": "pass",
+      "observed": "same isolated SQLite and private browser profile"
+    },
+    {
+      "scenario": "concurrent edit rejects stale ETag and retains draft",
+      "status": "pass",
+      "observed": "412; latest values shown; no automatic overwrite"
+    },
+    {
+      "scenario": "accepted request with lost response retries original UUID without duplicate",
+      "status": "pass",
+      "observed": "real server request completed then transport aborted; replay returns same project"
+    },
+    {
+      "scenario": "user-authored markup remains text",
+      "status": "pass",
+      "observed": "no injected element or script execution"
+    },
+    {
+      "scenario": "keyboard Escape closes dialog without losing draft",
+      "status": "pass",
+      "observed": "native dialog focus and named inputs"
+    },
+    {
+      "scenario": "mutation waits for durable native draft acknowledgement",
+      "status": "pass",
+      "observed": "native failure => zero POSTs; retry after recovery succeeds"
+    },
+    {
+      "scenario": "failed logout preserves private drafts",
+      "status": "pass",
+      "observed": "no draft purge before server acknowledgement"
+    },
+    {
+      "scenario": "mobile viewport remains usable",
+      "status": "pass",
+      "observed": "390x844, no horizontal overflow"
+    },
+    {
+      "scenario": "no page errors or pairing secret in URL",
+      "status": "pass",
+      "observed": "native request-only pairing; HttpOnly session"
+    },
+    {
+      "scenario": "modern browser renderer sandbox remains enabled",
+      "status": "pass",
+      "observed": "no --no-sandbox; private debugging pipe"
+    },
+    {
+      "scenario": "foreign loopback origin blocked before cookie transmission",
+      "status": "pass",
+      "observed": "different-port listener receives zero requests"
+    },
+    {
+      "scenario": "unexpected service exit closes native browser authority",
+      "status": "pass",
+      "observed": "browser context closed after child termination"
+    }
+  ]
+}

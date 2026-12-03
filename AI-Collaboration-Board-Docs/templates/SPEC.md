@@ -39,3 +39,7 @@
 ## 修订和关联tickets
 
 <发布时间、修改原因、影响的活跃任务、对应票链接>
+
+## 本地交付和会话能力（涉及则填写）
+
+<安装/升级/数据目录；会话history/start/steer/审批能力；送达unknown对账；工具manifest版本/checksum/readiness；zh/en及输入原语言；恢复后session停用；真实验证证据与未支持能力>

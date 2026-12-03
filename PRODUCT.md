@@ -6,11 +6,13 @@ web
 
 ## Stack
 
-当前交付为静态 HTML / CSS / JavaScript 交互原型，从已审阅的 low-fi v0.3 演进。无需依赖安装或构建；真实服务的既定 TypeScript / PostgreSQL 基线与 API 契约不由原型替代。
+当前开发应用为 Windows 本地入口、Node.js24/26 + Fastify API、SQLite 持久化和原生 HTML/CSS/JavaScript 工作台。静态交互原型保留在 prototypes 中，作为设计参考；历史 PostgreSQL/托管服务配置不再是本地产品的运行前提。
+
+安装实验、业务持久化/迁移、任务树与执行归属、版本化文档、References、决定保存/outbox、内嵌 Codex 的本地边界已经实现并取得分阶段证据。真实 provider 登录后的完整闭环、正式安装包、备份/恢复、完整国际化/复盘等门槛尚未全部通过。参见 [当前开发快照](docs/2026-12-03-development-snapshot.md)、[本地运行与 session 设计](docs/2026-12-01-local-session-design.md)及 [0.14 开发规格](AI-Collaboration-Board-Docs/README.md)。
 
 ## Users
 
-同时指导多个外部 AI session 的个人用户。首批场景是个人开发者，参考资源也可涉及模型、图片、书籍等工作材料；首版只有一位人类 owner，支持中文与英文 UI。
+同时指导多个外部 AI session 的个人用户。首批场景是个人开发者，参考资源也可涉及模型、图片、书籍等工作材料；首版只有一位人类 owner；中文与英文完整覆盖仍是待验收目标。
 
 ## Product Purpose
 
@@ -31,7 +33,7 @@ web
 
 ## Constraints
 
-平台不调度、唤醒或调用模型。原型中同步、认证、运行事件、完成与发布只改变内存；没有真实 API、账户、凭据、安装或文件托管。刷新会重置数据。对外部 session 的即时状态、安装能力及是否已读取，不能以页面上的模拟动作宣称真实接通。
+核心不自主调度模型。2026-12-01 新增的计划能力允许用户显式打开绑定 AI 对话、提交决定，并通过支持的本地适配器让原 session 继续；“交回”保持原负责人，不等于换人交接。链接打开、读取历史和发送输入按适配器能力分别呈现。保留的设计原型仍只改变内存；真实开发工作台通过本地 API 和 SQLite 持久化业务数据与原生草稿，二者的证据不得混用。对外部 session 的即时状态、安装能力及是否已读取，不能以页面上的模拟动作宣称真实接通。
 
 ## Evidence on Hand
 

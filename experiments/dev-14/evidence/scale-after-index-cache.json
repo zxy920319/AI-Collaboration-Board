@@ -1,0 +1,121 @@
+{
+  "metrics": {
+    "date": "2026-12-02",
+    "fixture": {
+      "projects": 10,
+      "tickets_per_project": 10000,
+      "nodes_per_project": 2000,
+      "authorized_agents": 5,
+      "browser_windows": 2,
+      "synthetic": true,
+      "events": 120040,
+      "tickets": 100000,
+      "nodes": 20000
+    },
+    "host": {
+      "logical_cpus": 32,
+      "cpu_model": "13th Gen Intel(R) Core(TM) i9-13900K",
+      "total_memory_gib": 128,
+      "node": "v26.13.1"
+    },
+    "targets": {
+      "reference_hardware": "4vCPU /8GiB /SSD",
+      "read_p95_ms": 500,
+      "write_p95_ms": 800,
+      "first_screen_ms": 2500
+    },
+    "reference_hardware_validation": "not_run",
+    "observed_samples": [],
+    "seed_ms": 14264,
+    "native_home_first_screen_ms": 2177,
+    "project_first_screen_ms": 1935,
+    "project_first_screen_response_body_bytes": 16802250,
+    "rendered_card_rows": 100,
+    "rendered_node_rows": 120,
+    "second_window_first_screen_ms": 1800,
+    "reads": {
+      "samples": 40,
+      "min_ms": 2,
+      "p50_ms": 40,
+      "p95_ms": 280,
+      "max_ms": 293
+    },
+    "writes": {
+      "samples": 20,
+      "min_ms": 208,
+      "p50_ms": 217,
+      "p95_ms": 250,
+      "max_ms": 253
+    },
+    "by_endpoint": {
+      "project": {
+        "samples": 8,
+        "min_ms": 35,
+        "p50_ms": 40,
+        "p95_ms": 47,
+        "max_ms": 82
+      },
+      "summary100": {
+        "samples": 8,
+        "min_ms": 43,
+        "p50_ms": 46,
+        "p95_ms": 50,
+        "max_ms": 52
+      },
+      "chinese_search": {
+        "samples": 8,
+        "min_ms": 244,
+        "p50_ms": 259,
+        "p95_ms": 281,
+        "max_ms": 293
+      },
+      "activity50": {
+        "samples": 8,
+        "min_ms": 2,
+        "p50_ms": 3,
+        "p95_ms": 3,
+        "max_ms": 4
+      },
+      "context": {
+        "samples": 8,
+        "min_ms": 2,
+        "p50_ms": 2,
+        "p95_ms": 12,
+        "max_ms": 32
+      }
+    },
+    "observed_targets": {
+      "read_p95_met": true,
+      "write_p95_met": true,
+      "project_first_screen_met": true,
+      "reference_hardware": "not_run; actual host differs and no constrained-hardware result is inferred"
+    },
+    "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+    "api_process_working_set_bytes": 595410944,
+    "database_bytes": 653250560,
+    "provider_invoked": false,
+    "fixture_states": "Synthetic complete definitions in todo; no fabricated execution, completion or deployment"
+  },
+  "results": [
+    {
+      "scenario": "target-shape persistent dataset with five real granted Agents and two sandboxed browser windows",
+      "status": "pass",
+      "observed": "100000 tickets /20000nodes /120040 committed metadata events; counters/queries/DOM bounds verified"
+    },
+    {
+      "scenario": "observed host latency and bytes",
+      "status": "pass",
+      "observed": {
+        "read_p95_met": true,
+        "write_p95_met": true,
+        "project_first_screen_met": true,
+        "reference_hardware": "not_run; actual host differs and no constrained-hardware result is inferred"
+      }
+    },
+    {
+      "scenario": "4vCPU /8GiB /SSD reference hardware conformance",
+      "status": "not_run",
+      "observed": "Observed physical host recorded separately; no reference-hardware equivalence claimed"
+    }
+  ]
+}

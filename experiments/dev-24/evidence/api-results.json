@@ -1,0 +1,34 @@
+{
+  "date": "2026-12-03",
+  "results": [
+    {
+      "scenario": "real owner API creates an isolated managed native thread with unavailable authenticated-send capability",
+      "observed": {
+        "thread_id": "01a23b0b-e455-7e50-be11-e5d70b8bf678",
+        "provider": "codex-cli0.172.0",
+        "provider_auth": "auth_required"
+      },
+      "status": "pass"
+    },
+    {
+      "scenario": "actual replay cannot create a second managed thread",
+      "observed": "one registry row and identical original thread",
+      "status": "pass"
+    },
+    {
+      "scenario": "actual product broker holds the native single-writer lease",
+      "observed": "second independent PowerShell/FileStream process denied",
+      "status": "pass"
+    },
+    {
+      "scenario": "actual application restart retains binding and marks disconnected runtime unknown without waking provider",
+      "observed": "no turn or automatic resume dispatched",
+      "status": "pass"
+    },
+    {
+      "scenario": "live model turn, correct approval/input and native picker user interaction",
+      "status": "not_run",
+      "observed": "Requires independent explicit product authentication and user-native dialog. No desktop credentials copied, no model prompt sent, no mock provider substituted."
+    }
+  ]
+}

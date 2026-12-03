@@ -1,42 +1,43 @@
-# DEV-10 完成证据、原子Done与重开
+# DEV-10 成果完成、父卡显式收口与重开
 
-**0.13适用边界：** 本票保留为0.9实施草案，不是当前MVP可直接执行票。AI规划写权限/session认领、嵌套卡/父收口、四栏/Retro及手动复盘须由DEV-19/20按[当前产品原件](../15-collaboration-mvp.md)补齐严格契约并重排；以下旧人工指派/状态/权限描述不能覆盖新产品要求。
+状态：planned。类型：code。基线：0.14。完成门槛：本票成果及强制验收有证据，不代表产品或发布整体完成。
 
-状态：draft，等待新项目确认后标ready-for-agent。类型：code。完成门槛：work_completed；整合与部署另记。
+依赖：DEV-09
+需求：FR-026、FR-034、FR-035、FR-036、FR-095、FR-097
+验收：AT-012、AT-017、AT-018、AT-059、AT-061
 
-## 目标和范围
+## 目的和边界
 
-实现当前context与AC逐项验证、code/general证据、结果commit、原子完成和保留历史的reopen。
+完成仅以可核验成果和验收为依据，父卡不随子卡自动 Done。
 
-负责模块：executions-completion / artifacts / tickets。
+不使用 provider turn/completed 代替业务验收，不伪造父卡 execution。
 
-## 输入、输出和依赖
+## 输入、输出与开始条件
 
-输入：active Execution、ContextService和AC定义。输出：CompletionResult、Artifacts、done Ticket；逻辑恢复可读取完整历史。
+输入：[当前 PRD](../01-prd.md)、[验收矩阵](../08-acceptance.md)、[API 契约](../05-api-contract.md)和前置票已接收成果。涉及复盘/权威指令时同时遵守 [ADR-0006](../adr/0006-scoped-retrospective-documents.md) 与 [ADR-0007](../adr/0007-platform-project-instruction-authority.md)。
+前置票：[DEV-09](dev-09.md)。
 
-前置：[DEV-09](dev-09.md)。
+输出：原子 complete、成果/逐项 AC 记录、父级验收命令、收口失效与历史保留。
 
-需求：FR-026, FR-034, FR-035, FR-036。全局权限、ETag、幂等、epoch、context、归档和恢复规则始终适用，不以此处简写为豁免。
+ready 表示范围明确、所需前置证据已接收，可以开始但尚未完成；本轮仅 DEV-21/23 两张独立有界实验标为 ready。planned 表示有明确范围但仍须取得依赖成果、关闭具体契约差异。文档门槛只接受文档证据，软件验收须由实施票独立执行。现有健康检查、静态页面、模拟按钮和文档校验均不证明本票业务已实现。
 
-## 执行步骤
+## 强制验收与验证场景
 
-1. 读取本票及相关Spec/契约，核对获授权的新项目目录和分支，保留其他任务成果。
-2. 先模拟提交中崩溃、响应丢失；验证全有全无及同key同结果；missing/fail/unknown AC与code无commit拒绝。
-3. 运行本票领域测试、真实数据库集成或HTTP/页面检查；具体命令采用DEV-01建立的测试入口，不能声称不存在的命令已运行。
-4. 检查与最新集成分支的兼容，提交可定位commit、接口变化和测试证据，确认当前验收版本后更新任务。
+- [ ] 代码票缺仓库/base/result commit 或强制 AC fail/not_run 拒绝；general 票接受独立可验收正文。
+- [ ] 保存证据后模拟崩溃，票/事件/成果/幂等记录全有或全无；超时重试不重复完成。
+- [ ] 子卡全完成仍待父验收；缺任一条件拒绝收口；子卡重开/新增/恢复使祖先退出 Done，旧证据可读。
+- [ ] `POST /tickets/{ticket_id}/closure` 接受 owner 或经核验持本项目 `execution:complete` grant 的 session；缺权限、错 session、过期 context/后代签名均拒绝，不能伪造父 execution 或代替 owner 确认 merged。
 
-## 验收
+逐项承担 AT-012、AT-017、AT-018、AT-059、AT-061；按验收矩阵保留输入、预期、观察、pass/fail/not_run 和证据位置，不因与其他票共有 AT 而省略本票责任。
 
-- [ ] AT-012：按[验收矩阵](../08-acceptance.md)记录实际输入、预期与证据。
-- [ ] AT-017：按[验收矩阵](../08-acceptance.md)记录实际输入、预期与证据。
-- [ ] AT-018：按[验收矩阵](../08-acceptance.md)记录实际输入、预期与证据。
+## 验证入口与完成证据
 
-## 边界和失败处理
+在仓库根执行 `npm run typecheck`、`npm test`、`npm run build`；增加本票对应真实业务/故障场景后记录测试文件和运行命令。已有健康检查测试通过不覆盖本票；UI、安装和 provider 场景另按上文执行并记录截图或脱敏日志。
 
-不以Done冒充已合并或部署；不从硬盘猜测成果。
+交付可定位 commit/文档修订、changed paths、接口和迁移说明、每项命令与结果、验收证据、未验证项及下游取得成果的方法。涉及本地数据需有迁移失败/回退结果；涉及 provider 需记版本和请求关联且去除秘密。不能把未跑或失败写为通过。
 
-测试失败保留复现输入，不能降低强制验收来标Done。共享contracts/迁移/状态服务发生并行修改时先比较与协调，不覆盖旧版本。遇部署或外部系统操作需求，按该环境单独授权和保护规则处理。
+失败时保留用户输入和复现材料；依赖失败则停止受影响写入并记录阻断原因。不覆盖其他任务成果，不为通过验收降低原需求。只有证据接收后才更新完成状态；本计划当前未宣称任何软件票完成。
 
-## 交付与交接
+## 2026-12-02 阶段实证
 
-交付源码commit、changed_paths、接口/迁移说明、每项测试命令与观察结果、未验证项、未合并/未部署状态和后续依赖者取得成果的方式。回退优先修正本票代码，不以旧全局快照覆盖其他任务或外部数据。
+已实现原子complete、逐AC依据、通用正文/代码commit成果、真实依赖结果引用、parent closure预检/显式验收与历史失效。9项API场景及6项真实HTTP/浏览器/Git场景通过，包含叶子与父卡保存证据后的故障回滚、session授权、全取消无假100%、重开保留记录。真实Git baseline/A/B及祖先关系保留在可复查bundle中。合并声明必须绑定当前context和仓库配置/整合目标；分支变化不再复用旧确认。证据见仓库 `experiments/dev-10/README.md` 及 `evidence`。provider观察仍unknown，部署及其他人工确认维度由DEV11接入，不将本阶段视为完整生产适配器或发布验收。

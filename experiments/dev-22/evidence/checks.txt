@@ -1,0 +1,146 @@
+2026-12-01 final verification; Windows ordinary user; clean-machine not_run/user skipped.
+
+> ai-collaboration-board@0.1.0 typecheck
+> tsc --noEmit -p apps/api/tsconfig.json && tsc --noEmit -p packages/contracts/tsconfig.json
+
+
+> ai-collaboration-board@0.1.0 test
+> npm run test -w @collaboration/api
+
+
+> @collaboration/api@0.1.0 test
+> node --experimental-strip-types --test test/*.test.ts
+
+✔ liveness does not depend on database readiness (88.4549ms)
+✔ missing database configuration is not ready (2.1874ms)
+✔ successful persistence probe is ready (1.8171ms)
+✔ database failure is unavailable and does not expose credentials (2.0776ms)
+✔ foundation does not expose draft business endpoints (1.6142ms)
+✔ configuration binds to loopback by default (0.6492ms)
+✔ invalid ports are rejected before listening (0.1227ms)
+✔ external database configuration is explicitly rejected by local SQLite startup (0.0764ms)
+✔ one-use bootstrap requires origin and cookie-bound CSRF; returns only owner capability envelope (129.7655ms)
+✔ rejects forged Host, remote IP, foreign or missing write Origin and expired pairing (16.6194ms)
+✔ sessions survive app restart, expire after seven idle days and revoke before conditional read (25.566ms)
+✔ local app conditional reads authenticate first and etag tracks locale changes (12.8109ms)
+✔ logout revokes the actual owner cookie across app restart (22.2249ms)
+✔ native directory grants reject traversal, symlink escape, oversized files and revoked grants (890.3148ms)
+✔ Windows native store encrypts provider secret for CurrentUser and rejects path keys (765.7552ms)
+✔ real projects persist, remain isolated, enforce immutable unique keys, concurrency and durable idempotency (196.5855ms)
+✔ SQLite persists a single owner and workspace across restarts without external database (22.0581ms)
+✔ migration failure rolls back DDL and data and can retry without losing existing content (0.6004ms)
+✔ older application refuses a future database schema (0.1169ms)
+✔ schema version is rechecked after acquiring the migration write lock (0.1109ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1004.7157
+
+> ai-collaboration-board@0.1.0 build
+> npm run build --workspaces --if-present
+
+
+> @collaboration/api@0.1.0 build
+> tsc -p tsconfig.build.json
+
+
+> @collaboration/web@0.1.0 build
+> node scripts/build.mjs
+
+Built reference prototype with original scripts and assets.
+
+> @collaboration/contracts@0.1.0 build
+> tsc -p tsconfig.json
+
+
+> ai-collaboration-board@0.1.0 docs:check
+> python AI-Collaboration-Board-Docs/tools/build_docs.py --check && python AI-Collaboration-Board-Docs/tools/validate_docs.py
+
+{"status": "passed", "stale": []}
+{
+  "status": "passed",
+  "markdown_files": 66,
+  "requirements": 84,
+  "acceptance_cases": 80,
+  "implementation_tickets": 32,
+  "api_operations": 91,
+  "errors": [],
+  "scope": "Documentation structure and references only; not application or full OpenAPI validation"
+}
+[
+  {
+    "scenario": "native startup metadata contains no pairing secret",
+    "status": "pass",
+    "observed": {
+      "host": "127.0.0.1",
+      "port": 20016
+    }
+  },
+  {
+    "scenario": "unauthenticated native business read refused",
+    "status": "pass",
+    "observed": "401"
+  },
+  {
+    "scenario": "native owner pairing",
+    "status": "pass",
+    "observed": "201"
+  },
+  {
+    "scenario": "real native project creation",
+    "status": "pass",
+    "observed": {
+      "projectId": "7330f981-2745-4f7f-bde3-861c5556ce43"
+    }
+  },
+  {
+    "scenario": "native pipe closure cleanly shuts down",
+    "status": "pass",
+    "observed": {
+      "exitCode": 0
+    }
+  },
+  {
+    "scenario": "native startup metadata contains no pairing secret",
+    "status": "pass",
+    "observed": {
+      "host": "127.0.0.1",
+      "port": 20047
+    }
+  },
+  {
+    "scenario": "owner session persisted across real process restart",
+    "status": "pass",
+    "observed": {
+      "status": 200
+    }
+  },
+  {
+    "scenario": "project persisted across real process restart",
+    "status": "pass",
+    "observed": {
+      "status": 200,
+      "projectId": "7330f981-2745-4f7f-bde3-861c5556ce43"
+    }
+  },
+  {
+    "scenario": "durable idempotency across process restart",
+    "status": "pass",
+    "observed": {
+      "status": 201,
+      "replayed": true,
+      "ownerId": "bb8c907b-3657-4d93-b5a2-84535b85e951"
+    }
+  },
+  {
+    "scenario": "native pipe closure cleanly shuts down",
+    "status": "pass",
+    "observed": {
+      "exitCode": 0
+    }
+  }
+]

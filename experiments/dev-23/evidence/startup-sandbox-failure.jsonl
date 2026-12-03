@@ -1,0 +1,4 @@
+{"at": 1796118472.6773746, "direction": "client", "message": {"id": 1, "method": "initialize", "params": {"clientInfo": {"name": "acb_dev23_spike", "version": "0.1.0"}, "capabilities": {"experimentalApi": true}}}}
+{"at": 1796118472.6889522, "direction": "stderr", "message": {"diagnostic": "WARNING: failed to clean up stale arg0 temp dirs: Access is denied. (os error 5)"}}
+{"at": 1796118472.689167, "direction": "stderr", "message": {"diagnostic": "WARNING: proceeding, even though we could not create PATH aliases: Access is denied. (os error 5) at path \"<USER>\\\\.codex\\\\tmp\\\\arg0-windows\\\\codex-arg0wksUcl\""}}
+{"at": 1796118472.7090118, "direction": "stderr", "message": {"diagnostic": "Error: failed to initialize sqlite state runtime under <USER>\\.codex: failed to initialize state runtime at <USER>\\.codex"}}
