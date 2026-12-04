@@ -1,0 +1,54 @@
+{
+  "date": "2026-12-04",
+  "evidence_kind": "actual isolated native windows/API/SQLite; controlled held responses and decode/persistence delays; no model calls",
+  "results": [
+    {
+      "scenario": "saved local image really decodes on board, reopened preview and home cover after native restart",
+      "status": "pass"
+    },
+    {
+      "scenario": "second window cannot delete or replace another window committed-but-unconfirmed original",
+      "status": "pass"
+    },
+    {
+      "scenario": "page closes during committed upload; restored original survives pre-write freshness failure",
+      "status": "pass"
+    },
+    {
+      "scenario": "Back invalidates the old project modal and pending asynchronous image work",
+      "status": "pass"
+    },
+    {
+      "scenario": "file replacement preparation and invalid replacement block Apply instead of sending previous file",
+      "status": "pass"
+    },
+    {
+      "scenario": "Cancel invalidates a delayed decode before asynchronous native deletion and cannot resurrect the draft",
+      "status": "pass"
+    },
+    {
+      "scenario": "locking clears private photograph from the sign-in screen",
+      "status": "pass"
+    },
+    {
+      "scenario": "zero and65percent preview have one shade layer and solids have none",
+      "status": "pass"
+    },
+    {
+      "scenario": "keyboard radio choice retains focus and opaque metadata/pagination surfaces remain readable",
+      "status": "pass"
+    },
+    {
+      "scenario": "same photo concurrent shade conflict explicitly shows both latest and draft shade",
+      "status": "pass"
+    },
+    {
+      "scenario": "animated WebP is refused before moving preview or attachment upload",
+      "status": "pass"
+    },
+    {
+      "scenario": "definitively rejected first upload permits a new selection while restored originals remain protected",
+      "status": "pass"
+    }
+  ]
+}

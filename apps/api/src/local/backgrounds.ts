@@ -38,6 +38,7 @@ export function normalizeBackground(store:Store,projectId:string|undefined,input
   const attachment=projectId?store.db.prepare('SELECT record FROM attachments WHERE id=? AND project_id=?').get(input.asset_id as string,projectId):undefined;
   if(!attachment)throw new CommandError(404,'NOT_FOUND');
   const metadata=JSON.parse(String(attachment.record));if(!['image/jpeg','image/png','image/webp'].includes(metadata.media_type))throw new CommandError(422,'INVALID_IMAGE');
+  if(metadata.frames!==1)throw new CommandError(422,'IMAGE_ANIMATION_UNSUPPORTED');
   return {kind:'local_photo',asset_id:input.asset_id as string,color:null,shade_percent:Number(shade),photographer:null,source_url:null};
  }
  return invalid('kind');

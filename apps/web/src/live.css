@@ -169,10 +169,18 @@ body.chat-only .conversation-messages[data-empty="true"]{height:auto;min-height:
 .background-dialog legend{font-weight:600;margin-block:12px}
 .background-dialog .live-field{margin-block:16px}
 .background-preview{position:relative;block-size:180px;border-radius:10px;overflow:hidden;background:#f5f2eb;border:1px solid #dcdfe4}
+.background-dialog .background-preview::after{content:none}
 .background-preview img,.background-preview [data-background-shade]{position:absolute;inset:0;inline-size:100%;block-size:100%;object-fit:cover}
 .background-preview [data-background-shade]{background:#000;pointer-events:none}
 .background-credit{font-size:12px;min-block-size:24px;overflow-wrap:anywhere}
 .background-options{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.background-choice{display:block;position:relative;min-inline-size:0;min-block-size:48px;overflow:hidden;border:2px solid transparent;border-radius:6px;background:#f5f2eb;color:#172b4d;cursor:pointer;text-align:center}
+.background-choice input[type=radio]{position:absolute;inset:0;inline-size:100%;block-size:100%;min-block-size:0;margin:0;opacity:0;cursor:pointer}
+.background-choice img{display:block;inline-size:100%;block-size:64px;object-fit:cover}
+.background-choice span{display:block;font-size:12px;padding:8px 2px}
+.solid-choice span{padding:12px}
+.background-choice:has(input:checked){border-color:#535acb}
+.background-choice:has(input:focus-visible){outline:2px solid #535acb;outline-offset:3px}
 .background-options button{display:block;position:relative;min-inline-size:0;padding:0;overflow:hidden;border:2px solid transparent;background:#f5f2eb;color:#172b4d}
 .background-options button img{inline-size:100%;block-size:64px;object-fit:cover;display:block}
 .background-options button span{display:block;font-size:12px;padding:8px 2px}
@@ -185,4 +193,5 @@ body.chat-only .conversation-messages[data-empty="true"]{height:auto;min-height:
 #main.photographic-background .board-head,#main.photographic-background>.project-navigation,#main.photographic-background>.board-breadcrumb,#main.photographic-background>.open-conversation,#main.photographic-background>.scope-progress{background:#f5f2eb;border-radius:10px;padding:16px;color:#172b4d}
 #main.photographic-background .hierarchy-panel{background:#fff}
 #main.photographic-background .activity-panel p{min-inline-size:0;overflow-wrap:anywhere}
+#main.photographic-background .board-filters,#main.photographic-background .board-surface>p,#main.photographic-background [data-board-matches],#main.photographic-background .board-pages{background:#f5f2eb;color:#172b4d;padding:12px;border-radius:10px;overflow-wrap:anywhere}
 @media(max-width:600px){.background-preview{block-size:148px}.background-options{grid-template-columns:repeat(3,minmax(0,1fr))}.background-dialog{padding:18px}.background-actions{inset-block-end:-18px}}

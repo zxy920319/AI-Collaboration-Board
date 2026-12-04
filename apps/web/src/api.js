@@ -12,7 +12,8 @@ export function createApi(fetcher=globalThis.fetch.bind(globalThis)) {
     try {body=await response.json();} catch {throw new ApiError(response.status,mutation?'DELIVERY_UNKNOWN':'INVALID_RESPONSE');}
     if(!response.ok) {
       if(response.status===401) csrf=undefined;
-      throw new ApiError(response.status,response.status>=500&&mutation?'DELIVERY_UNKNOWN':body?.error?.code??'SERVICE_UNAVAILABLE',body?.error?.details);
+      const error=new ApiError(response.status,response.status>=500&&mutation?'DELIVERY_UNKNOWN':body?.error?.code??'SERVICE_UNAVAILABLE',body?.error?.details);
+      error.mutationResponse=mutation;throw error;
     }
     if(!body||typeof body!=='object'||Array.isArray(body)||!Object.hasOwn(body,'data')) throw new ApiError(response.status,mutation?'DELIVERY_UNKNOWN':'INVALID_RESPONSE');
     return body;

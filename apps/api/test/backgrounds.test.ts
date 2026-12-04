@@ -57,6 +57,12 @@ test('local photos reference validated immutable attachments in exactly the same
  assert.deepEqual((await f.read('/projects/'+other.id)).json().data.background,solid);assert.deepEqual((await f.read(f.path)).json().data.background,background);
 });
 
+test('ordinary animated attachments remain supported but moving images cannot become a background',async t=>{
+ const f=await fixture(t),first=await sharp({create:{width:3,height:2,channels:3,background:'blue'}}).png().toBuffer(),second=await sharp({create:{width:3,height:2,channels:3,background:'red'}}).png().toBuffer(),bytes=await sharp([first,second],{join:{animated:true}}).webp().toBuffer();
+ const upload=await f.app.inject({method:'POST',url:'/api/v1'+f.path+'/attachments',headers:{...f.headers,'content-type':'image/webp','idempotency-key':randomUUID()},payload:bytes});assert.equal(upload.statusCode,201,upload.body);assert.ok(upload.json().data.frames>1);
+ const result=await f.write('PATCH',f.path,{background:{kind:'local_photo',asset_id:upload.json().data.id,color:null,shade_percent:22,photographer:null,source_url:null}},f.p.etag);assert.equal(result.statusCode,422,result.body);assert.equal(result.json().error.code,'IMAGE_ANIMATION_UNSUPPORTED');assert.deepEqual((await f.read(f.path)).json().data.background,solid);
+});
+
 test('cosmetic photographic Apply never changes canonical task context, progress or provider effects',async t=>{
  const f=await fixture(t);let i=(await f.read(f.path+'/instruction')).json().data;i=(await f.write('PATCH',f.path+'/instruction',{body:'Current requirements'},i.etag)).json().data;await f.write('POST',f.path+'/instruction/publish',{change_note:'v1'},i.etag);
  const task=(await f.write('POST',f.path+'/tickets',{title:'Original work',type:'general',definition:{description:'Work',scope:[],out_of_scope:[],acceptance:[{id:'AC',text:'Proof',required:true}],spec_ids:[],depends_on_ids:[],resource_scopes:[]},completion_gate:'work_completed',priority:'P2'})).json().data;

@@ -7,6 +7,7 @@ import {once} from 'node:events';
 import {chromium} from 'playwright-core';
 import {secureDataDirectory} from '../api/dist/local/secrets.js';
 import {createDraftFile} from './drafts.mjs';
+import {createBackgroundClaims} from './background-claims.mjs';
 
 const repository=resolve(import.meta.dirname,'../..');
 export function browserExecutable() {
@@ -75,6 +76,8 @@ export async function openWorkbench(runtime,{dataDirectory,headless=false,profil
       const proof=response.headers()['x-local-proof'];
       if(!alive()||response.status()!==200||typeof proof!=='string'||proof.length!==expected.length||!timingSafeEqual(Buffer.from(proof),Buffer.from(expected)))throw new Error('DRAFT_SESSION_EXPIRED');
     }
+    const backgroundClaims=createBackgroundClaims();
+    await context.exposeBinding('__acbClaimBackgroundDraft',async(source,scope,preferred)=>{await requireOwner(source);return backgroundClaims.claim(source.page,scope,drafts.read(),preferred);});
     const decisionClaims=new Map(),pageDecisionScopes=new WeakMap();
     await context.exposeBinding('__acbClaimDecisionDraft',async(source,scope,preferred)=>{
       await requireOwner(source);if(typeof scope!=='string'||!/^acb:draft:v1:conversation:[a-f0-9-]{36}:[a-f0-9-]{36}:(?:none|[a-f0-9-]{36}):decision$/.test(scope))throw Error('INVALID_DRAFT');
@@ -87,6 +90,7 @@ export async function openWorkbench(runtime,{dataDirectory,headless=false,profil
     await context.exposeBinding('__acbReadDrafts' ,async source=>{await requireOwner(source);return {owner,drafts:drafts.read()};});
     await context.exposeBinding('__acbPersistDraft',async(source,key,value)=>{
       await requireOwner(source);
+      backgroundClaims.assertWrite(source.page,key);
       if(/:decision:[a-f0-9-]{36}$/.test(key)&&decisionClaims.get(key)!==source.page)throw Error('DRAFT_IN_USE');
       drafts.set(key,value);
     });

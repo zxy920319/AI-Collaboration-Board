@@ -1,7 +1,7 @@
 import {attachmentBytes} from './reference-model.js';
-import {backgroundImage,backgroundMatches} from './background-model.js';
+import {backgroundImage,backgroundMatches,stillBackground} from './background-model.js';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const key=id=>'acb:draft:v1:background-state:'+id+':root';
+const scope=id=>'acb:draft:v1:background-state:'+id+':';
 export function paintBackground(node,background,projectId,{cover=false}={}){
  const image=backgroundImage(background,projectId,cover?480:1600),shade=Number.isInteger(background?.shade_percent)?Math.max(0,Math.min(65,background.shade_percent))/100:0;
  node.classList.toggle('photographic-background',!!image);node.style.removeProperty('background-image');node.style.removeProperty('background-color');
@@ -11,9 +11,11 @@ export function paintBackground(node,background,projectId,{cover=false}={}){
 export function coverImage(background,projectId){const src=backgroundImage(background,projectId,480);return src?`<img class="background-cover-image" src="${src}" alt="" loading="lazy">`:'';}
 export function createBackgroundUI({api,drafts,onSaved,announce,message,onUnauthorized}){
  const dialog=document.querySelector('#background-dialog');let state=null,opening=0;
+ const active=s=>state===s&&!s.closing;
  function revoke(s){if(s?.previewURL){URL.revokeObjectURL(s.previewURL);s.previewURL=null;}}
- function save(s){return drafts.set(key(s.id),JSON.stringify({etag:s.etag,choice:s.choice,pending:s.pending,uncertain:!!s.uncertain}));}
- function status(text){const node=dialog.querySelector('[data-background-status]');if(node)node.textContent=text;}
+ function save(s){return drafts.set(s.draftKey,JSON.stringify({etag:s.etag,choice:s.choice,pending:s.pending,uncertain:!!s.uncertain}));}
+ function status(text,s=state){if(!s||!active(s))return;const node=dialog.querySelector('[data-background-status]');if(node)node.textContent=text;}
+ function describe(background,s){const name=background.kind==='solid'?s.options.colors.find(c=>c.color===background.color)?.name??background.color:background.kind==='bundled_photo'?s.options.photos.find(p=>p.id===background.asset_id)?.name??background.asset_id:'本机图片 '+(background.asset_id?.slice(0,8)??'待选择');return name+' · 遮罩 '+background.shade_percent+'%';}
  function preview(s){
   const node=dialog.querySelector('[data-background-preview]');if(!node)return;node.replaceChildren();node.style.removeProperty('background-color');
   const src=s.previewURL??backgroundImage(s.choice,s.id);if(src){const img=document.createElement('img');img.src=src;img.alt='所选背景预览';node.append(img);const shade=document.createElement('span');shade.dataset.backgroundShade='';shade.style.opacity=String(s.choice.shade_percent/100);node.append(shade);}
@@ -22,64 +24,89 @@ export function createBackgroundUI({api,drafts,onSaved,announce,message,onUnauth
   if(s.choice.kind==='bundled_photo'){const photo=s.options.photos.find(p=>p.id===s.choice.asset_id);if(photo){const a=document.createElement('a');a.textContent='摄影：'+photo.photographer+' · Unsplash';a.href=photo.source_url;a.target='_blank';a.rel='noopener noreferrer';credit.append(a);}}
   else credit.textContent=s.choice.kind==='local_photo'?'本机图片 · 保存在此项目中':'纯色背景';
  }
- function render(s){
-  const pending=!!s.pending,binary=!!s.pending?.binary;
-  dialog.innerHTML=`<div class="dialog-top"><h2 id="background-title">项目背景</h2><button type="button" data-background-close aria-label="关闭背景选择">×</button></div><p>先预览，应用后保存在这个项目。封面使用原图。</p><div class="background-preview" data-background-preview></div><p class="background-credit" data-background-credit></p><fieldset ${pending?'disabled':''}><legend>选择照片</legend><div class="background-options">${s.options.photos.map(p=>`<button type="button" data-background-photo="${esc(p.id)}" aria-label="${esc(p.name)}" aria-pressed="${s.choice.kind==='bundled_photo'&&s.choice.asset_id===p.id}"><img src="${esc(p.thumbnail_url)}" alt=""><span>${esc(p.name)}</span></button>`).join('')}</div><legend>纯色</legend><div class="background-colors">${s.options.colors.map(c=>`<button type="button" data-background-color="${esc(c.id)}" aria-pressed="${s.choice.kind==='solid'&&s.choice.color===c.color}">${esc(c.name)}</button>`).join('')}</div></fieldset><div class="live-field"><label for="background-file">选择本机图片</label><input id="background-file" type="file" accept="image/jpeg,image/png,image/webp" ${pending&&!binary?'disabled':''}><small>JPG、PNG 或 WebP，最大10 MiB。应用时才上传。${binary?'请重新选择同一份图片，原请求保持不变。':''}</small></div><div class="live-field"><label for="background-shade">遮罩深度</label><input id="background-shade" type="range" min="0" max="65" step="1" value="${s.choice.shade_percent}" ${pending?'disabled':''}><output for="background-shade">${s.choice.shade_percent}%</output></div><p class="form-error" data-background-status role="status" tabindex="-1">${esc(s.error??'')}</p>${pending?'<p class="form-note">这次应用尚未确认。重试保留原图片、内容和请求；暂时关闭不会撤回已发送的应用。</p>':''}${s.conflict?`<section class="conflict"><h3>项目已更新</h3><p>最新项目：${esc(s.conflict.name)} · 背景 ${esc(s.conflict.background.kind==='solid'?s.conflict.background.color:s.conflict.background.asset_id)}</p><p>你的背景草稿已保留，请核对后继续。</p><button type="button" data-background-review>已核对最新项目，保留背景草稿</button></section>`:''}<div class="live-actions background-actions"><button type="button" data-background-close autofocus>${pending?'暂时关闭':'取消'}</button><button type="button" class="primary" data-background-apply ${s.conflict?'disabled':''}>${pending?'使用原请求重试':'应用背景'}</button></div>`;
-  preview(s);if(s.busy)dialog.querySelectorAll('button,input,fieldset').forEach(e=>e.disabled=true);
+ function controls(s){
+  dialog.querySelectorAll('button,input,select,fieldset').forEach(e=>e.disabled=!!s.busy||!!s.closing);
+  if(s.busy||s.closing)return;
+  dialog.querySelector('fieldset').disabled=!!s.pending;
+  dialog.querySelector('#background-file').disabled=!!s.pending&&!s.pending.binary;
+  dialog.querySelector('#background-shade').disabled=!!s.pending;
+  dialog.querySelector('[data-background-apply]').disabled=!!s.conflict||!!s.preparing||!!s.invalidFile;
  }
- async function close(){const s=state;if(!s)return;if(s.busy){status('正在应用背景，请等待结果。');return;}try{if(s.pending)await save(s);else await drafts.set(key(s.id),null);await drafts.flush(key(s.id));}catch{status('草稿尚未存到本机，请重试后再关闭。');return;}revoke(s);state=null;opening++;dialog.close();}
- async function open(id){
-  const version=++opening;try{const [project,options]=await Promise.all([api.read('/projects/'+id),api.read('/projects/'+id+'/background-options')]);if(version!==opening)return;
-   let saved;try{saved=JSON.parse(drafts.get(key(id))??'null');}catch{}
-   const s={id,options:options.data,etag:saved?.etag??project.data.etag,choice:saved?.choice??project.data.background,pending:saved?.pending??null,uncertain:saved?.uncertain??false,project:project.data,file:null,fileVersion:0};
+ function render(s,focusChoice){
+  const pending=!!s.pending,binary=!!s.pending?.binary;
+  const photoChoice=p=>`<label class="background-choice"><input type="radio" name="background-choice" value="photo:${esc(p.id)}" data-background-photo="${esc(p.id)}" aria-label="${esc(p.name)}" ${s.choice.kind==='bundled_photo'&&s.choice.asset_id===p.id?'checked':''}><img src="${esc(p.thumbnail_url)}" alt=""><span>${esc(p.name)}</span></label>`;
+  dialog.innerHTML=`<div class="dialog-top"><h2 id="background-title">项目背景</h2><button type="button" data-background-close aria-label="关闭背景选择">×</button></div><p>先预览，应用后保存在这个项目。封面使用原图。</p><div class="background-preview" data-background-preview></div><p class="background-credit" data-background-credit></p><fieldset><legend>选择背景</legend><div class="background-options">${s.options.photos.map(photoChoice).join('')}</div><p>纯色</p><div class="background-colors">${s.options.colors.map(c=>`<label class="background-choice solid-choice"><input type="radio" name="background-choice" value="color:${esc(c.id)}" data-background-color="${esc(c.id)}" aria-label="${esc(c.name)}" ${s.choice.kind==='solid'&&s.choice.color===c.color?'checked':''}><span>${esc(c.name)}</span></label>`).join('')}</div></fieldset><div class="live-field"><label for="background-file">选择本机图片</label><input id="background-file" type="file" accept="image/jpeg,image/png,image/webp"><small>静态 JPG、PNG 或 WebP，最大10 MiB。应用时才上传。${binary?'请重新选择同一份图片，原请求保持不变。':''}</small></div><div class="live-field"><label for="background-shade">遮罩深度</label><input id="background-shade" type="range" min="0" max="65" step="1" value="${s.choice.shade_percent}"><output for="background-shade">${s.choice.shade_percent}%</output></div><p class="form-error" data-background-status role="status" tabindex="-1">${esc(s.error??'')}</p>${pending?'<p class="form-note">这次应用尚未确认。重试保留原图片、内容和请求；暂时关闭不会撤回已发送的应用。</p>':''}${s.conflict?`<section class="conflict"><h3>项目已更新</h3><p>最新项目：${esc(s.conflict.name)}</p><p>最新背景：${esc(describe(s.conflict.background,s))}</p><p>草稿背景：${esc(describe(s.choice,s))}</p><p>草稿已保留，请核对后继续。</p><button type="button" data-background-review>已核对最新项目，保留背景草稿</button></section>`:''}${s.alternatives?.some(a=>a.available)?`<label class="live-field">恢复另一份本机背景草稿<select id="background-recovery"><option value="">选择未占用的草稿</option>${s.alternatives.filter(a=>a.available).map(a=>`<option value="${esc(a.key)}">草稿 ${esc(a.key.slice(-8))}</option>`).join('')}</select></label>`:''}<div class="live-actions background-actions"><button type="button" data-background-close autofocus>${pending?'暂时关闭':'取消'}</button><button type="button" class="primary" data-background-apply>${pending?'使用原请求重试':'应用背景'}</button></div>`;
+  preview(s);controls(s);if(focusChoice)dialog.querySelector('input[value="'+CSS.escape(focusChoice)+'"]')?.focus();
+ }
+ async function close(){
+  const s=state;if(!s||s.closing)return;if(s.busy){status('正在应用背景，请等待结果。',s);return;}
+  s.closing=true;s.fileVersion++;s.preparing=false;controls(s);revoke(s);
+  try{if(s.pending)await save(s);else await drafts.set(s.draftKey,null);await drafts.flush(s.draftKey);}
+  catch{if(state===s){s.closing=false;s.invalidFile=s.choice.kind==='local_photo'&&!s.choice.asset_id;status('草稿尚未存到本机，请重试后再关闭。',s);controls(s);}return;}
+  if(state!==s)return;state=null;opening++;dialog.close();
+ }
+ async function open(id,preferred){
+  const version=++opening;try{
+   if(state){if(state.busy||state.closing)return;const previous=state;previous.closing=true;previous.fileVersion++;await save(previous);revoke(previous);state=null;dialog.close();}
+   const [project,options,claim]=await Promise.all([api.read('/projects/'+id),api.read('/projects/'+id+'/background-options'),window.__acbClaimBackgroundDraft(scope(id),preferred)]);if(version!==opening)return;
+   let saved;try{saved=JSON.parse(claim.raw??'null');}catch{}
+   const s={id,draftKey:claim.key,alternatives:claim.alternatives,options:options.data,etag:saved?.etag??project.data.etag,choice:saved?.choice??project.data.background,pending:saved?.pending??null,uncertain:!!saved?.pending,project:project.data,file:null,fileVersion:0};
    if(saved?.etag&&saved.etag!==project.data.etag&&!s.pending)s.conflict=project.data;
    state=s;render(s);dialog.showModal();
-  }catch(error){if(error.status===401)onUnauthorized();else announce(message(error));}
+  }catch(error){if(version!==opening)return;if(error.status===401)onUnauthorized();else announce(error.message==='DRAFT_IN_USE'?'这份草稿正在另一窗口中使用。':message(error));}
  }
  async function selectFile(file){
-  const s=state;if(!s||s.busy||!file)return;const version=++s.fileVersion;let url;
-  try{const prepared=await attachmentBytes(file);if(state!==s||version!==s.fileVersion)return;
-   if(s.pending?.binary&&(prepared.descriptor.sha256!==s.pending.descriptor.sha256||prepared.descriptor.size!==s.pending.descriptor.size||prepared.descriptor.media_type!==s.pending.descriptor.media_type))throw Error('FILE_CONTENT_CHANGED');
-   url=URL.createObjectURL(file);const img=new Image();img.src=url;await img.decode();if(state!==s||version!==s.fileVersion){URL.revokeObjectURL(url);return;}
-   revoke(s);s.previewURL=url;s.file=file;s.descriptor=prepared.descriptor;
-   if(!s.pending)s.choice={kind:'local_photo',asset_id:null,color:null,shade_percent:s.choice.kind==='solid'?s.options.default_shade_percent:s.choice.shade_percent,photographer:null,source_url:null};
-   s.error='';await save(s);if(state===s)render(s);
-  }catch(error){if(url)URL.revokeObjectURL(url);if(state===s&&version===s.fileVersion)status(error.message==='FILE_CONTENT_CHANGED'?'图片与原请求不一致，请选择原来那份图片。':error.message==='PAYLOAD_TOO_LARGE'?'图片超过10 MiB，请选择较小图片。':'无法读取这张图片，请选择完整的 JPG、PNG 或 WebP。');}
- }
- async function apply(){
-  const s=state;if(!s||s.busy||s.conflict)return;s.fileVersion++;
-  if(s.choice.kind==='local_photo'&&!s.choice.asset_id&&!s.file){status('请重新选择本机图片，再应用背景。');return;}
-  if(s.pending?.binary&&!s.file){status('请重新选择原来那份图片，才能安全重试。');return;}
-  if(!s.pending)s.pending=s.choice.kind==='local_photo'&&!s.choice.asset_id?api.binaryOperation('/projects/'+s.id+'/attachments',s.descriptor):api.operation('PATCH','/projects/'+s.id,{background:s.choice},s.etag);
-  s.busy=true;s.error='正在应用背景…';render(s);
+  const s=state;if(!s||s.busy||s.closing||!file)return;const version=++s.fileVersion;let url;
+  s.preparing=true;s.invalidFile=true;s.file=null;s.descriptor=null;revoke(s);status('正在校验所选图片…',s);controls(s);
   try{
-   await save(s);await drafts.flush(key(s.id));
-   if(s.pending.binary){const uploaded=await api.upload(s.pending,s.file);s.choice={...s.choice,asset_id:uploaded.data.id};s.pending=api.operation('PATCH','/projects/'+s.id,{background:s.choice},s.etag);s.uncertain=false;await save(s);await drafts.flush(key(s.id));}
-   const result=await api.send(s.pending);
-   if(result.data.id!==s.id||!backgroundMatches(result.data.background,JSON.parse(s.pending.body).background)){const error=Error('DELIVERY_UNKNOWN');error.code='DELIVERY_UNKNOWN';throw error;}
-   await drafts.set(key(s.id),null);await drafts.flush(key(s.id));revoke(s);state=null;opening++;dialog.close();announce('项目背景已保存。');await onSaved(result.data);
+   const prepared=await attachmentBytes(file);if(!active(s)||version!==s.fileVersion)return;
+   if(!stillBackground(prepared.bytes))throw Error('IMAGE_ANIMATION_UNSUPPORTED');
+   if(s.pending?.binary&&(prepared.descriptor.sha256!==s.pending.descriptor.sha256||prepared.descriptor.size!==s.pending.descriptor.size||prepared.descriptor.media_type!==s.pending.descriptor.media_type))throw Error('FILE_CONTENT_CHANGED');
+   url=URL.createObjectURL(file);const img=new Image();img.src=url;await img.decode();if(!active(s)||version!==s.fileVersion){URL.revokeObjectURL(url);return;}
+   s.previewURL=url;s.file=file;s.descriptor=prepared.descriptor;
+   if(!s.pending)s.choice={kind:'local_photo',asset_id:null,color:null,shade_percent:s.choice.kind==='solid'?s.options.default_shade_percent:s.choice.shade_percent,photographer:null,source_url:null};
+   s.error='';s.preparing=false;s.invalidFile=false;await save(s);if(active(s)&&version===s.fileVersion)render(s);
   }catch(error){
-   if(state!==s)return;s.busy=false;s.error=error.code?message(error):'草稿尚未存到本机，请保留当前窗口并重试。';
-   if(error.code==='DELIVERY_UNKNOWN')s.uncertain=true;
-   // The server checks its durable replay receipt before If-Match. A definitive
-   // stale-version response to the original key therefore confirms no saved Apply.
-   if(error.status===412&&error.code==='VERSION_MISMATCH'){s.uncertain=false;s.pending=null;}
-   if(error.code&&error.code!=='DELIVERY_UNKNOWN'&&!s.uncertain&&error.status!==401)s.pending=null;
-   if(error.status===412&&!s.uncertain){try{s.conflict=(await api.read('/projects/'+s.id)).data;}catch{}}
-   try{await save(s);}catch{s.error+=' 草稿仍未存好，请保留当前窗口。';}
-   if(error.status===401){onUnauthorized();return;}render(s);dialog.querySelector('[data-background-status]').focus();
+   if(url)URL.revokeObjectURL(url);if(!active(s)||version!==s.fileVersion)return;s.preparing=false;s.invalidFile=true;
+   status(error.message==='FILE_CONTENT_CHANGED'?'图片与原请求不一致，请选择原来那份图片。':error.message==='PAYLOAD_TOO_LARGE'?'图片超过10 MiB，请选择较小图片。':error.message==='IMAGE_ANIMATION_UNSUPPORTED'?'背景仅支持静态图片，请选择不含动画的图片。':'无法读取这张图片，请选择完整的 JPG、PNG 或 WebP。',s);controls(s);
   }
  }
- dialog.addEventListener('click',event=>{const target=event.target.closest('button');const s=state;if(!s||!target||s.busy)return;
-  if(target.hasAttribute('data-background-close')){void close();return;}
-  if(target.hasAttribute('data-background-apply')){void apply();return;}
-  if(target.hasAttribute('data-background-review')){s.etag=s.conflict.etag;s.conflict=null;s.error='';void save(s).catch(()=>status('草稿尚未存好。'));render(s);return;}
-  if(s.pending)return;const photo=s.options.photos.find(p=>p.id===target.dataset.backgroundPhoto),color=s.options.colors.find(c=>c.id===target.dataset.backgroundColor);if(!photo&&!color)return;
-  s.fileVersion++;revoke(s);s.file=null;s.descriptor=null;s.choice=photo?{kind:'bundled_photo',asset_id:photo.id,color:null,shade_percent:s.choice.kind==='solid'?s.options.default_shade_percent:s.choice.shade_percent,photographer:photo.photographer,source_url:photo.source_url}:{kind:'solid',asset_id:null,color:color.color,shade_percent:0,photographer:null,source_url:null};s.error='';void save(s).catch(()=>status('草稿尚未存好。'));render(s);
+ async function apply(){
+  const s=state;if(!s||s.busy||s.closing||s.conflict||s.preparing||s.invalidFile)return;
+  if(s.choice.kind==='local_photo'&&!s.choice.asset_id&&!s.file){status('请重新选择本机图片，再应用背景。',s);return;}
+  if(s.pending?.binary&&!s.file){status('请重新选择原来那份图片，才能安全重试。',s);return;}
+  const recovering=!!s.pending&&s.uncertain;
+  if(!s.pending)s.pending=s.choice.kind==='local_photo'&&!s.choice.asset_id?api.binaryOperation('/projects/'+s.id+'/attachments',s.descriptor):api.operation('PATCH','/projects/'+s.id,{background:s.choice},s.etag);
+  // Persist possible dispatch before any await that can reach the service.
+  s.uncertain=true;s.busy=true;s.error='正在应用背景…';render(s);
+  try{
+   await save(s);await drafts.flush(s.draftKey);if(!active(s))return;
+   if(s.pending.binary){const uploaded=await api.upload(s.pending,s.file);s.choice={...s.choice,asset_id:uploaded.data.id};s.pending=api.operation('PATCH','/projects/'+s.id,{background:s.choice},s.etag);await save(s);await drafts.flush(s.draftKey);if(!active(s))return;}
+   const result=await api.send(s.pending);
+   if(result.data.id!==s.id||!backgroundMatches(result.data.background,JSON.parse(s.pending.body).background)){const error=Error('DELIVERY_UNKNOWN');error.code='DELIVERY_UNKNOWN';throw error;}
+   await drafts.set(s.draftKey,null);await drafts.flush(s.draftKey);revoke(s);if(!active(s))return;state=null;opening++;dialog.close();announce('项目背景已保存。');await onSaved(result.data);
+  }catch(error){
+   // Preserve the original even when navigation superseded its modal.
+   s.busy=false;s.error=error.code?message(error):'草稿尚未存到本机，请保留当前窗口并重试。';
+   if(!recovering&&error.mutationResponse&&[400,413,422].includes(error.status)){s.invalidFile=!!s.pending?.binary;s.pending=null;s.uncertain=false;}
+   if(error.status===412&&error.code==='VERSION_MISMATCH'){s.uncertain=false;s.pending=null;try{s.conflict=(await api.read('/projects/'+s.id)).data;}catch{}}
+   try{await save(s);}catch{s.error+=' 草稿仍未存好，请保留当前窗口。';}
+   if(!active(s))return;if(error.status===401){onUnauthorized();return;}render(s);dialog.querySelector('[data-background-status]').focus();
+  }
+ }
+ function choose(target){
+  const s=state;if(!s||s.pending||s.busy||s.closing)return;const photo=s.options.photos.find(p=>p.id===target.dataset.backgroundPhoto),color=s.options.colors.find(c=>c.id===target.dataset.backgroundColor);if(!photo&&!color)return;
+  s.fileVersion++;s.preparing=false;s.invalidFile=false;revoke(s);s.file=null;s.descriptor=null;s.choice=photo?{kind:'bundled_photo',asset_id:photo.id,color:null,shade_percent:s.choice.kind==='solid'?s.options.default_shade_percent:s.choice.shade_percent,photographer:photo.photographer,source_url:photo.source_url}:{kind:'solid',asset_id:null,color:color.color,shade_percent:0,photographer:null,source_url:null};s.error='';void save(s).catch(()=>status('草稿尚未存好。',s));render(s,target.value);
+ }
+ dialog.addEventListener('click',event=>{const target=event.target.closest('button'),s=state;if(!s||!target||s.busy||s.closing)return;
+  if(target.hasAttribute('data-background-close'))void close();
+  if(target.hasAttribute('data-background-apply'))void apply();
+  if(target.hasAttribute('data-background-review')){s.etag=s.conflict.etag;s.conflict=null;s.error='';void save(s).catch(()=>status('草稿尚未存好。',s));render(s);}
  });
- dialog.addEventListener('input',event=>{const s=state;if(!s||s.busy||s.pending||event.target.id!=='background-shade')return;s.choice={...s.choice,shade_percent:Number(event.target.value)};dialog.querySelector('output').textContent=s.choice.shade_percent+'%';preview(s);void save(s).catch(()=>status('草稿尚未存好。'));});
- dialog.addEventListener('change',event=>{if(event.target.id==='background-file')void selectFile(event.target.files[0]);});
+ dialog.addEventListener('input',event=>{const s=state;if(!s||s.busy||s.closing||s.pending||event.target.id!=='background-shade')return;s.choice={...s.choice,shade_percent:Number(event.target.value)};dialog.querySelector('output').textContent=s.choice.shade_percent+'%';preview(s);void save(s).catch(()=>status('草稿尚未存好。',s));});
+ dialog.addEventListener('change',event=>{const target=event.target;if(target.id==='background-file')void selectFile(target.files[0]);else if(target.name==='background-choice')choose(target);else if(target.id==='background-recovery'&&target.value&&state)void open(state.id,target.value);});
  dialog.addEventListener('cancel',event=>{event.preventDefault();void close();});
- document.addEventListener('workspace-locked',()=>{opening++;revoke(state);state=null;if(dialog.open)dialog.close();});
- return {open,interacting:()=>dialog.open,invalidate:()=>{opening++;}};
+ function invalidate(){opening++;const s=state;if(!s)return;s.closing=true;s.fileVersion++;revoke(s);state=null;if(dialog.open)dialog.close();}
+ document.addEventListener('workspace-locked',invalidate);
+ return {open,interacting:()=>dialog.open,invalidate};
 }

@@ -31,15 +31,28 @@ node --experimental-strip-types --test apps/api/test/backgrounds.test.ts apps/ap
 node --test apps/web/test/backgrounds.test.mjs apps/desktop/test/drafts.test.mjs
 npm run check
 node experiments/dev-31/verify-ui.mjs
+node experiments/dev-31/verify-review.mjs
 ```
 
 The complete pre-review check passed 220 API / 43 web / 6 desktop tests, typecheck, production build and docs validation (137 operations). Tests run on owned temporary projects and native profiles, never the real user's projects or credentials. Windows link-isolation tests require permission to create their temporary links; a restricted run's EPERM is not an application pass. An initial test also exposed cwd-dependent scratch creation; it now uses an owned temporary directory independent of npm workspace cwd.
 
 ## Persistence and failure behavior
 
-Backgrounds use the current project JSON/ETag/idempotency transaction and existing validated immutable attachments, with no migration or new dependency. Agents may read only their granted catalogue; owner project mutation protection remains. Local images resolve only to same-project attachment URLs; remote source URLs never become image/CSS URLs. The CSP adds only `blob:` to `img-src` for temporary preview. Binary bytes/base64 are never written into native drafts.
+Backgrounds use the current project JSON/ETag/idempotency transaction and existing validated immutable attachments, with no migration or new dependency. Agents may read only their granted catalogue; owner project mutation protection remains. Only validated same-project asset IDs can be saved; local images use the existing protected `/api/v1/attachments/{id}` read route. Remote source URLs never become image/CSS URLs. The CSP adds only `blob:` to `img-src` for temporary preview. Binary bytes/base64 are never written into native drafts.
 
 Apply persists the original operation before sending. Upload and project PATCH use separate original keys; an uploaded attachment is reused for PATCH recovery. Unknown uploads after restart require reselecting identical bytes; differing bytes cannot replace the original request. Before Apply, Cancel/Escape discards only preview. While busy, Escape preserves the modal and announces the running operation. After an unknown result, temporary close preserves the original and does not promise to undo an applied write. A definitive 412 to the original key is safe to review because the server checks durable idempotency receipts before project If-Match.
+
+## Independent review and single fix pass
+
+The one fresh reviewer of `ff368cc..744cb2c` identified 3 Critical and9 Important findings. All entered the single material fix pass, with observed RED→GREEN tests; no second review was requested. The initial local-photo test checked CSS/metadata rather than the rendered image, and its recovery case waited for a known network error. Those assertions did not prove real image load or abrupt-close recovery. The added `verify-review.mjs` now tests those exact gaps.
+
+`evidence/review-results.json` records12 passing actual Edge cases: real local-image decode on all three surfaces after native restart; native ownership preventing another window replacing/deleting a committed original; abrupt page close followed by failed freshness check retaining the original key; Back invalidating the old picker; file replacement preparation and invalid replacement blocking Apply; Cancel immediately freezing inputs before delayed native deletion; locking clearing private photos; exactly one zero/65% shade layer; native radio focus and opaque metadata/page controls; both latest/draft shade in conflict review; animated WebP refused before preview/upload; and a definitively rejected first upload permitting a different selection while restored unknown originals stay protected. Existing11 UI cases also pass after the fixes. Animation remains supported for ordinary validated attachments but is refused for a workspace background.
+
+Final complete check after the material fix pass:221 API /43 web /7 desktop tests, typecheck, production build and docs137operations passed (`tmp/dev31-review-final-check.log`). The twelve added review cases and eleven original scenarios passed separately. Test fixtures deliberately hold/abort responses and delay decode/native persistence; they do not simulate successful image rendering in place of actual decode. No second reviewer or re-review was used.
+
+Native background slots are leased per browser page. New and recovered slots keep their exact original request; writes and deletion require that page's native lease. Unclaimed originals survive window close and can be explicitly selected when multiple saved slots exist. Potential dispatch is persisted before sending and every recovered pending operation is treated as potentially sent. Freshness failures cannot clear it. Only a response to a fresh first upload that definitively rejects validation can release that new attempt; the API records that the error came from the mutation response, distinguishing it from pre-write read failures.
+
+Deferred Minor findings: an already-open home window refreshes covers on navigation/reload rather than automatically regaining visibility; the credited Unsplash source link opens a destination blocked by the desktop's local-origin navigation policy. Neither is counted as a passing cross-window live-cover or external-link acceptance case.
 
 ## Remaining separate gates
 

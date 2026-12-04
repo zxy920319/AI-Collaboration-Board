@@ -34,4 +34,4 @@
 - [x] Read native-dialog/forms guidance (done at phase start); RED actual browser cases normal preview/Cancel/Escape/focus, credited photo apply/default shade/range/cover/restart, local image validation/no outbound, separate projects and pending/conflict recovery.
 - [x] Port confirmed photo visual/interaction into persistent app; copy existing assets/notices, constrain objectURL/CSP and apply only canonical local images. No synthetic image success substitutes for actual decode.
 - [x] Actual390px/desktop, reduced motion/no blur/readability and native draft regression PASS.
-- [ ] One independent phase review, one material RED→GREEN fix pass, full npm run check; ledger accepted local gates and explicit limits. Continue next dependency-ready work.
+- [x] One independent phase review, one material RED→GREEN fix pass, full npm run check; ledger accepted local gates and explicit limits. Continue next dependency-ready work.

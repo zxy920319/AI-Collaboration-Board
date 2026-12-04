@@ -4,7 +4,7 @@ import {backgroundImage,backgroundMatches} from '../src/background-model.js';
 const id='338e78c6-40ea-4fc6-9d0d-b867850cd074';
 test('background image resolution accepts only fixed bundle IDs or scoped attachment UUIDs',()=>{
  assert.equal(backgroundImage({kind:'bundled_photo',asset_id:'tekapo'},id),'/assets/backgrounds/tekapo-1600.webp');
- assert.equal(backgroundImage({kind:'local_photo',asset_id:id},id),'/api/v1/projects/'+id+'/attachments/'+id);
+ assert.equal(backgroundImage({kind:'local_photo',asset_id:id},id),'/api/v1/attachments/'+id);
  for(const asset_id of ['../outside','https://outside.invalid/x','tekapo\";url(x)'])assert.equal(backgroundImage({kind:'bundled_photo',asset_id},id),null);
  assert.equal(backgroundImage({kind:'local_photo',asset_id:id},'../other'),null);
 });

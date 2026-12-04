@@ -41,6 +41,7 @@ function storeDraft(){
 function announce(text){const toast=document.querySelector('#toast');clearTimeout(toastTimer);toast.textContent=text;toast.hidden=false;toastTimer=setTimeout(()=>{toast.hidden=true;},5000);}
 function lock(){
   navigation++;main.inert=false;main.removeAttribute('aria-busy');
+  paintBackground(main,null,null);
   current=null;activity.activate(null);projects=[];document.querySelector('#logout').hidden=true;
   if(dialog.open)dialog.close();formContent.replaceChildren();document.dispatchEvent(new Event('workspace-locked'));formState=null;
   main.innerHTML='<section class="live-empty"><div class="live-empty-art" aria-hidden="true">⌂</div><h1>打开你的本机工作空间</h1><p>请从本机启动入口打开。无需注册账号或支付，项目保存在你的电脑上。</p><button type="button" data-action="reload">重新连接</button></section>';
@@ -48,6 +49,7 @@ function lock(){
 }
 function failure(error){
   if(error.status===401){lock();return;}
+  paintBackground(main,null,null);
   main.innerHTML=`<section class="live-empty"><h1>暂时无法打开工作空间</h1><p>${esc(message(error))}</p><button type="button" data-action="reload">重新连接</button></section>`;
 }
 function paintColors(){
