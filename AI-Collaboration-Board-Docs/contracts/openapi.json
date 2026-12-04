@@ -29236,7 +29236,22 @@
               "tool_syncs",
               "retro_actions",
               "idempotency_history",
-              "attachment_blobs"
+              "attachment_blobs",
+              "knowledge_candidates",
+              "candidate_revisions",
+              "retrospective_revisions",
+              "spec_import_sources",
+              "tool_manifest_revisions",
+              "tool_environment_reports",
+              "execution_ack_reports",
+              "turn_bindings",
+              "history_observations",
+              "binding_history",
+              "hierarchy_events",
+              "identity_events",
+              "provider_effects",
+              "activity_boundaries",
+              "tool_sync_authorizations"
             ]
           },
           "count": {
@@ -29262,234 +29277,378 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Project"
-            }
+            },
+            "maxItems": 100000
           },
           "nodes": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Node"
-            }
+            },
+            "maxItems": 100000
           },
           "tickets": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Ticket"
-            }
+            },
+            "maxItems": 100000
           },
           "specs": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/SpecDocument"
-            }
+            },
+            "maxItems": 100000
           },
           "spec_revisions": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Revision"
-            }
+            },
+            "maxItems": 100000
           },
           "instructions": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/InstructionDocument"
-            }
+            },
+            "maxItems": 100000
           },
           "instruction_revisions": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Revision"
-            }
+            },
+            "maxItems": 100000
           },
           "sessions": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/CollaborationSession"
-            }
+            },
+            "maxItems": 100000
           },
           "decisions": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Decision"
-            }
+            },
+            "maxItems": 100000
           },
           "deliveries": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Delivery"
-            }
+            },
+            "maxItems": 100000
           },
           "session_events": {
             "type": "array",
+            "maxItems": 100000,
             "items": {
-              "$ref": "#/components/schemas/SessionEvent"
+              "$ref": "#/components/schemas/ExportSessionEvent"
             }
           },
           "provider_requests": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ProviderRequest"
-            }
+            },
+            "maxItems": 100000
           },
           "tool_manifests": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ToolManifest"
-            }
+            },
+            "maxItems": 100000
           },
           "tool_readiness": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ToolReadiness"
-            }
+            },
+            "maxItems": 100000
           },
           "references": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Reference"
-            }
+            },
+            "maxItems": 100000
           },
           "attachments": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Attachment"
-            }
+            },
+            "maxItems": 100000
           },
           "retrospectives": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Retrospective"
-            }
+            },
+            "maxItems": 100000
           },
           "closures": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Closure"
-            }
+            },
+            "maxItems": 100000
           },
           "instruction_acks": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/InstructionAck"
-            }
+            },
+            "maxItems": 100000
           },
           "agents": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Agent"
-            }
+            },
+            "maxItems": 100000
           },
           "executions": {
             "type": "array",
+            "maxItems": 100000,
             "items": {
-              "$ref": "#/components/schemas/Execution"
+              "$ref": "#/components/schemas/ExportExecution"
             }
           },
           "contexts": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ContextSnapshot"
-            }
+            },
+            "maxItems": 100000
           },
           "progress": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ProgressEntry"
-            }
+            },
+            "maxItems": 100000
           },
           "delivery_reports": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/DeliveryReport"
-            }
+            },
+            "maxItems": 100000
           },
           "confirmations": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Confirmation"
-            }
+            },
+            "maxItems": 100000
           },
           "events": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ActivityEvent"
-            }
+            },
+            "maxItems": 100000
           },
           "workspaces": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/WorkspaceRecord"
-            }
+            },
+            "maxItems": 100000
           },
           "principals": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PrincipalRecord"
-            }
+            },
+            "maxItems": 100000
           },
           "repositories": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Repository"
-            }
+            },
+            "maxItems": 100000
           },
           "dependencies": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/DependencyRecord"
-            }
+            },
+            "maxItems": 100000
           },
           "assignment_history": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/AssignmentRecord"
-            }
+            },
+            "maxItems": 100000
           },
           "completions": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/CompletionRecord"
-            }
+            },
+            "maxItems": 100000
           },
           "artifacts": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ArtifactRef"
-            }
+            },
+            "maxItems": 100000
           },
           "execution_acks": {
             "type": "array",
+            "maxItems": 100000,
             "items": {
-              "$ref": "#/components/schemas/ExecutionAckRecord"
+              "$ref": "#/components/schemas/ExportExecutionAck"
             }
           },
           "messages": {
             "type": "array",
+            "maxItems": 100000,
             "items": {
-              "$ref": "#/components/schemas/Message"
+              "$ref": "#/components/schemas/ExportMessageObservation"
             }
           },
           "tool_syncs": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ToolSync"
-            }
+            },
+            "maxItems": 100000
           },
           "retro_actions": {
             "type": "array",
+            "maxItems": 100000,
             "items": {
-              "$ref": "#/components/schemas/RetroActionRecord"
+              "$ref": "#/components/schemas/ExportRetrospectiveAction"
             }
           },
           "idempotency_history": {
             "type": "array",
+            "maxItems": 100000,
             "items": {
-              "$ref": "#/components/schemas/IdempotencyRecord"
+              "$ref": "#/components/schemas/ExportIdempotencyRecord"
             }
           },
           "attachment_blobs": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/AttachmentBlob"
+            },
+            "maxItems": 100000
+          },
+          "knowledge_candidates": {
+            "type": "array",
+            "maxItems": 100000,
+            "items": {
+              "$ref": "#/components/schemas/KnowledgeCandidate"
+            }
+          },
+          "candidate_revisions": {
+            "type": "array",
+            "maxItems": 100000,
+            "items": {
+              "$ref": "#/components/schemas/CandidateRevision"
+            }
+          },
+          "retrospective_revisions": {
+            "type": "array",
+            "maxItems": 100000,
+            "items": {
+              "$ref": "#/components/schemas/RetrospectiveRevision"
+            }
+          },
+          "spec_import_sources": {
+            "type": "array",
+            "maxItems": 100000,
+            "items": {
+              "$ref": "#/components/schemas/SpecImportSource"
+            }
+          },
+          "tool_manifest_revisions": {
+            "type": "array",
+            "maxItems": 100000,
+            "items": {
+              "$ref": "#/components/schemas/ExportToolManifestRevision"
+            }
+          },
+          "tool_environment_reports": {
+            "type": "array",
+            "maxItems": 100000,
+            "items": {
+              "$ref": "#/components/schemas/ToolEnvironmentReport"
+            }
+          },
+          "execution_ack_reports": {
+            "type": "array",
+            "maxItems": 100000,
+            "items": {
+              "$ref": "#/components/schemas/ExportExecutionAcknowledgement"
+            }
+          },
+          "turn_bindings": {
+            "type": "array",
+            "maxItems": 100000,
+            "items": {
+              "$ref": "#/components/schemas/ExportTurnBinding"
+            }
+          },
+          "history_observations": {
+            "type": "array",
+            "maxItems": 100000,
+            "items": {
+              "$ref": "#/components/schemas/ExportHistoryObservation"
+            }
+          },
+          "binding_history": {
+            "type": "array",
+            "maxItems": 100000,
+            "items": {
+              "$ref": "#/components/schemas/ExportBindingHistory"
+            }
+          },
+          "hierarchy_events": {
+            "type": "array",
+            "maxItems": 100000,
+            "items": {
+              "$ref": "#/components/schemas/ExportHierarchyEvent"
+            }
+          },
+          "identity_events": {
+            "type": "array",
+            "maxItems": 100000,
+            "items": {
+              "$ref": "#/components/schemas/ExportIdentityEvent"
+            }
+          },
+          "provider_effects": {
+            "type": "array",
+            "maxItems": 100000,
+            "items": {
+              "$ref": "#/components/schemas/ExportProviderEffect"
+            }
+          },
+          "activity_boundaries": {
+            "type": "array",
+            "maxItems": 100000,
+            "items": {
+              "$ref": "#/components/schemas/ExportActivityBoundary"
+            }
+          },
+          "tool_sync_authorizations": {
+            "type": "array",
+            "maxItems": 100000,
+            "items": {
+              "$ref": "#/components/schemas/ExportToolAuthorization"
             }
           }
         },
@@ -29532,7 +29691,22 @@
           "tool_syncs",
           "retro_actions",
           "idempotency_history",
-          "attachment_blobs"
+          "attachment_blobs",
+          "knowledge_candidates",
+          "candidate_revisions",
+          "retrospective_revisions",
+          "spec_import_sources",
+          "tool_manifest_revisions",
+          "tool_environment_reports",
+          "execution_ack_reports",
+          "turn_bindings",
+          "history_observations",
+          "binding_history",
+          "hierarchy_events",
+          "identity_events",
+          "provider_effects",
+          "activity_boundaries",
+          "tool_sync_authorizations"
         ],
         "additionalProperties": false
       },
@@ -29550,7 +29724,9 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/BundleManifestEntry"
-            }
+            },
+            "minItems": 54,
+            "maxItems": 54
           },
           "payload": {
             "$ref": "#/components/schemas/ExportPayload"
@@ -30280,6 +30456,12 @@
           "next_event_sequence": {
             "type": "integer",
             "minimum": 0
+          },
+          "locale": {
+            "enum": [
+              "en",
+              "zh-CN"
+            ]
           }
         },
         "required": [
@@ -30287,7 +30469,8 @@
           "name",
           "timezone",
           "owner_principal_id",
-          "next_event_sequence"
+          "next_event_sequence",
+          "locale"
         ],
         "additionalProperties": false
       },
@@ -34495,6 +34678,1612 @@
         "required": [
           "data",
           "meta"
+        ]
+      },
+      "ExportMessageObservation": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "session_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sequence": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "complete": {
+            "type": "boolean"
+          },
+          "record": {
+            "$ref": "#/components/schemas/Message"
+          }
+        },
+        "required": [
+          "session_id",
+          "sequence",
+          "complete",
+          "record"
+        ]
+      },
+      "ExportSessionEvent": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "session_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "record": {
+            "$ref": "#/components/schemas/SessionEvent"
+          }
+        },
+        "required": [
+          "session_id",
+          "record"
+        ]
+      },
+      "ExportExecutionAck": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "execution_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "snapshot_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "acknowledged_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "actor_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "execution_id",
+          "snapshot_id",
+          "acknowledged_at",
+          "actor_id"
+        ]
+      },
+      "ExportToolManifestRevision": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "entries": {
+            "type": "array",
+            "maxItems": 1000,
+            "items": {
+              "$ref": "#/components/schemas/ToolEntry"
+            }
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "actor_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "project_id",
+          "revision",
+          "sha256",
+          "entries",
+          "created_at",
+          "actor_id"
+        ]
+      },
+      "ExportTurnBinding": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "session_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "turn_id": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "ticket_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "assignment_epoch": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "snapshot_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "session_id",
+          "turn_id",
+          "ticket_id",
+          "assignment_epoch",
+          "snapshot_id"
+        ]
+      },
+      "ExportHistoryObservation": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "session_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "complete": {
+            "type": "boolean"
+          },
+          "observed_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "session_id",
+          "complete",
+          "observed_at"
+        ]
+      },
+      "ExportBindingHistory": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "session_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "thread_id": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "directory_grant_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "previous_thread_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 500
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "session_id",
+          "thread_id",
+          "directory_grant_id",
+          "previous_thread_id",
+          "reason",
+          "created_at"
+        ]
+      },
+      "ExportActivityBoundary": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sequence": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "project_id",
+          "sequence",
+          "started_at"
+        ]
+      },
+      "ExportToolAuthorization": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "manifest_revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "entry_ids": {
+            "type": "array",
+            "maxItems": 1000,
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "actor_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "original_revoked": {
+            "type": "boolean"
+          },
+          "row_version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "historical_only": {
+            "const": true
+          }
+        },
+        "required": [
+          "id",
+          "project_id",
+          "manifest_revision",
+          "entry_ids",
+          "created_at",
+          "actor_id",
+          "original_revoked",
+          "row_version",
+          "historical_only"
+        ]
+      },
+      "ExportRetrospectiveAction": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "etag": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "retro_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "candidate_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "candidate_revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "action_key": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "input_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "ticket_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "parent_ticket_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "node_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "actor_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "etag",
+          "project_id",
+          "retro_id",
+          "candidate_id",
+          "candidate_revision",
+          "action_key",
+          "input_sha256",
+          "ticket_id",
+          "parent_ticket_id",
+          "node_id",
+          "actor_id",
+          "created_at"
+        ]
+      },
+      "ExportIdempotencyRecord": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "principal_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "session_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "source_workspace_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "method": {
+            "enum": [
+              "POST",
+              "PATCH"
+            ]
+          },
+          "route": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "key": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "body_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "response_status": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 100,
+            "maximum": 599
+          },
+          "resource_kind": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "resource_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "created_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "principal_id",
+          "session_id",
+          "source_workspace_id",
+          "method",
+          "route",
+          "key",
+          "body_sha256",
+          "response_status",
+          "resource_kind",
+          "resource_id",
+          "created_at"
+        ]
+      },
+      "ExportHierarchyEvent": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "sequence": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "object_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "action": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "actor_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "payload": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "parent_id": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "uuid"
+              },
+              "before_parent": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "uuid"
+              },
+              "parent_ticket_id": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "uuid"
+              },
+              "node_id": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "uuid"
+              },
+              "session_id": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "uuid"
+              },
+              "execution_id": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "uuid"
+              },
+              "snapshot_id": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "uuid"
+              },
+              "completion_id": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "uuid"
+              },
+              "closure_id": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "uuid"
+              },
+              "dependency_id": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "uuid"
+              },
+              "descendant_id": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "uuid"
+              },
+              "progress_id": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "uuid"
+              },
+              "report_id": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "uuid"
+              },
+              "confirmation_id": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "uuid"
+              },
+              "new_session_id": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "uuid"
+              },
+              "task_version": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "previous_task_version": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "assignment_epoch": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "reason": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 20000
+              },
+              "unblock_condition": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 20000
+              },
+              "next_step": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 20000
+              },
+              "handoff_text": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 20000
+              },
+              "handoff": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "summary": {
+                        "type": "string"
+                      },
+                      "source_refs": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "dirty_handling": {
+                        "type": "string"
+                      },
+                      "tests": {
+                        "type": "string"
+                      },
+                      "remaining": {
+                        "type": "string"
+                      },
+                      "external_actions": {
+                        "type": "string"
+                      },
+                      "next_step": {
+                        "type": "string"
+                      }
+                    },
+                    "additionalProperties": false,
+                    "required": [
+                      "summary",
+                      "source_refs",
+                      "dirty_handling",
+                      "tests",
+                      "remaining",
+                      "external_actions",
+                      "next_step"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "planning_reason": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 20000
+              },
+              "etag": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "source_etag": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "descendant_signature": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "action": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "from": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "to": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "dimension": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "state": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "actor_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "source": {
+                "enum": [
+                  "owner",
+                  "session"
+                ]
+              },
+              "archived": {
+                "type": "boolean"
+              },
+              "context_stale": {
+                "type": "boolean"
+              },
+              "clear_assignee": {
+                "type": "boolean"
+              },
+              "children": {
+                "type": "array",
+                "maxItems": 10000,
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "new_assignee": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/PrincipalAssignment"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": []
+          }
+        },
+        "required": [
+          "sequence",
+          "project_id",
+          "object_id",
+          "action",
+          "actor_id",
+          "created_at",
+          "payload"
+        ]
+      },
+      "ExportIdentityEvent": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "sequence": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "object_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "action": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "actor_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "payload": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "disabled": {
+                "type": "boolean"
+              },
+              "agent_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "project_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "session_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "token_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "project_ids": {
+                "type": "array",
+                "maxItems": 10000,
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "reason": {
+                "type": "string",
+                "maxLength": 20000
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "manifest_revision": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "source": {
+                "enum": [
+                  "owner_confirmed",
+                  "session_reported"
+                ]
+              },
+              "entry_ids": {
+                "type": "array",
+                "maxItems": 1000,
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "authorization": {
+                "type": "string",
+                "maxLength": 200
+              }
+            },
+            "required": []
+          }
+        },
+        "required": [
+          "sequence",
+          "object_id",
+          "action",
+          "actor_id",
+          "created_at",
+          "payload"
+        ]
+      },
+      "ExportProviderEffect": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "session_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "status": {
+                "enum": [
+                  "saved",
+                  "sending",
+                  "accepted",
+                  "failed",
+                  "unknown"
+                ]
+              },
+              "request_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "actor_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "idempotency_key": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "input_sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "created_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "updated_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "error_code": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 100
+              },
+              "error_status": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 100,
+                "maximum": 599
+              },
+              "kind": {
+                "const": "binding"
+              },
+              "reply_request_id": {
+                "type": "null"
+              },
+              "payload": {
+                "$ref": "#/components/schemas/ExportBindingPayload"
+              },
+              "response": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/CollaborationSession"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "session_id",
+              "status",
+              "request_id",
+              "actor_id",
+              "idempotency_key",
+              "input_sha256",
+              "created_at",
+              "updated_at",
+              "error_code",
+              "error_status",
+              "kind",
+              "reply_request_id",
+              "payload",
+              "response"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "session_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "status": {
+                "enum": [
+                  "saved",
+                  "sending",
+                  "accepted",
+                  "failed",
+                  "unknown"
+                ]
+              },
+              "request_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "actor_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "idempotency_key": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "input_sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "created_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "updated_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "error_code": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 100
+              },
+              "error_status": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 100,
+                "maximum": 599
+              },
+              "kind": {
+                "const": "resume"
+              },
+              "reply_request_id": {
+                "type": "null"
+              },
+              "payload": {
+                "$ref": "#/components/schemas/SessionResume"
+              },
+              "response": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/CollaborationSession"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "session_id",
+              "status",
+              "request_id",
+              "actor_id",
+              "idempotency_key",
+              "input_sha256",
+              "created_at",
+              "updated_at",
+              "error_code",
+              "error_status",
+              "kind",
+              "reply_request_id",
+              "payload",
+              "response"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "session_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "status": {
+                "enum": [
+                  "saved",
+                  "sending",
+                  "accepted",
+                  "failed",
+                  "unknown"
+                ]
+              },
+              "request_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "actor_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "idempotency_key": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "input_sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "created_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "updated_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "error_code": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 100
+              },
+              "error_status": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 100,
+                "maximum": 599
+              },
+              "kind": {
+                "const": "send"
+              },
+              "reply_request_id": {
+                "type": "null"
+              },
+              "payload": {
+                "$ref": "#/components/schemas/SendRequest"
+              },
+              "response": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Delivery"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "session_id",
+              "status",
+              "request_id",
+              "actor_id",
+              "idempotency_key",
+              "input_sha256",
+              "created_at",
+              "updated_at",
+              "error_code",
+              "error_status",
+              "kind",
+              "reply_request_id",
+              "payload",
+              "response"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "session_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "status": {
+                "enum": [
+                  "saved",
+                  "sending",
+                  "accepted",
+                  "failed",
+                  "unknown"
+                ]
+              },
+              "request_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "actor_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "idempotency_key": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "input_sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "created_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "updated_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "error_code": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 100
+              },
+              "error_status": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 100,
+                "maximum": 599
+              },
+              "kind": {
+                "const": "reply"
+              },
+              "reply_request_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "payload": {
+                "$ref": "#/components/schemas/ProviderReply"
+              },
+              "response": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Delivery"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "session_id",
+              "status",
+              "request_id",
+              "actor_id",
+              "idempotency_key",
+              "input_sha256",
+              "created_at",
+              "updated_at",
+              "error_code",
+              "error_status",
+              "kind",
+              "reply_request_id",
+              "payload",
+              "response"
+            ]
+          }
+        ]
+      },
+      "ExportBindingPayload": {
+        "type": "object",
+        "properties": {
+          "thread_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "null creates a new application-managed thread; non-null must match its existing managed registry, never an arbitrary Desktop thread."
+          },
+          "directory_grant_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "managed",
+              "external_import"
+            ]
+          },
+          "single_writer_confirmed": {
+            "type": "boolean"
+          },
+          "recover_empty": {
+            "type": "boolean",
+            "description": "Explicit replacement only when no prompt was dispatched or left uncertain and no interaction was observed; previous binding remains immutable history."
+          },
+          "previous_thread_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "thread_id",
+          "directory_grant_id",
+          "mode",
+          "single_writer_confirmed"
+        ],
+        "additionalProperties": false
+      },
+      "ExportWorkspaceReport": {
+        "type": "object",
+        "properties": {
+          "host_label": {
+            "type": "string"
+          },
+          "workspace_label": {
+            "type": "string"
+          },
+          "workspace_mode": {
+            "enum": [
+              "filesystem",
+              "logical"
+            ]
+          },
+          "repository_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "repository_identity_match": {
+            "type": "boolean"
+          },
+          "branch": {
+            "type": "string"
+          },
+          "base_commit": {
+            "type": "string",
+            "pattern": "^(?:[a-fA-F0-9]{40}|[a-fA-F0-9]{64})$"
+          },
+          "dirty": {
+            "type": "boolean"
+          },
+          "dirty_handling": {
+            "type": "string"
+          },
+          "dependency_checks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DependencyCheck"
+            }
+          },
+          "checks_summary": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "host_label",
+          "workspace_label",
+          "checks_summary"
+        ]
+      },
+      "ExportExecution": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "etag": {
+            "type": "string"
+          },
+          "ticket_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "actor_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "assignment_epoch": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "active",
+              "completed",
+              "handed_off",
+              "stopped",
+              "cancelled"
+            ]
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "ended_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "acked_snapshot_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "base_snapshot_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "workspace_report": {
+            "$ref": "#/components/schemas/ExportWorkspaceReport"
+          },
+          "last_report_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "handoff": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "summary": {
+                    "type": "string"
+                  },
+                  "source_refs": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "dirty_handling": {
+                    "type": "string"
+                  },
+                  "tests": {
+                    "type": "string"
+                  },
+                  "remaining": {
+                    "type": "string"
+                  },
+                  "external_actions": {
+                    "type": "string"
+                  },
+                  "next_step": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "summary",
+                  "source_refs",
+                  "dirty_handling",
+                  "tests",
+                  "remaining",
+                  "external_actions",
+                  "next_step"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "blockage": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "reason",
+              "unblock_condition",
+              "next_step",
+              "blocked_at",
+              "resolved_at"
+            ],
+            "properties": {
+              "reason": {
+                "type": "string"
+              },
+              "unblock_condition": {
+                "type": "string"
+              },
+              "next_step": {
+                "type": "string"
+              },
+              "blocked_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "resolved_at": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time"
+              }
+            }
+          },
+          "integration_target": {
+            "readOnly": true,
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "snapshot_id",
+                  "repository_id",
+                  "repository_configuration_revision",
+                  "integration_branch"
+                ],
+                "properties": {
+                  "snapshot_id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "repository_id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "repository_configuration_revision": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "integration_branch": {
+                    "type": "string"
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "etag",
+          "ticket_id",
+          "actor_id",
+          "assignment_epoch",
+          "state",
+          "started_at",
+          "ended_at",
+          "acked_snapshot_id",
+          "base_snapshot_id",
+          "workspace_report",
+          "last_report_at"
+        ],
+        "additionalProperties": false
+      },
+      "ExportExecutionAcknowledgement": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "etag": {
+            "type": "string"
+          },
+          "execution_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "snapshot_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "workspace_report": {
+            "$ref": "#/components/schemas/ExportWorkspaceReport"
+          },
+          "acknowledged_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "actor_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "source": {
+            "enum": [
+              "owner_confirmed",
+              "session_reported"
+            ]
+          },
+          "session_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "id",
+          "etag",
+          "execution_id",
+          "snapshot_id",
+          "workspace_report",
+          "acknowledged_at",
+          "actor_id",
+          "source",
+          "session_id"
         ]
       }
     }

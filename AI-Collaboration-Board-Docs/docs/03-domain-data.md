@@ -128,6 +128,8 @@ required条目缺失/版本或checksum不符/auth_required时阻止相关start/c
 
 逻辑包schema_version=2，精确ExportBundle/ExportPayload见OpenAPI；导出包括所有当前业务集合、不可变修订、完成/ack/归属历史和附件manifest，逻辑包内attachment_blobs为受限base64；大包以一致性备份目录提供，校验hash且不允许路径逃逸。manifest按collection、count、SHA-256记录；包hash是完整性校验而非签名。无密码、cookie、API/provider/MCP token、secret校验值、OS凭据、目录授权真实路径或可激活写者lease。导入空workspace并重验preview_hash，所有sessions强制unbound/inactive/writer_state=none且thread仅历史；provider请求过期、未决delivery=unknown不可自动重放。旧active execution stopped、相关票blocked待核对、清assignee/session并增epoch，释放目录claim，历史作者不改署，agent disabled并重签token。恢复从不自动接管聊天。
 
+DEV15实施前补齐schema2的54个必填集合：除当前对象外，明确候选及其不可变修订、复盘修订、Spec导入原件、工具清单修订/环境报告、执行ack报告、turn关联、历史观察/绑定、层级/身份审计、provider effect历史、活动边界和历史工具授权。messages/session_events携session身份，不以thread猜测来源；retro_actions保留确切候选/行动键/输入hash。历史effect只包含严格输入及公开结果，不含原生receipt/connection/attempt能力；历史授权不恢复有效权利。历史幂等记录不复制原始响应，源库未存的时间/HTTP状态允许明确null，不捏造事实。workspace保留locale。导出专用历史结构去除请求default，验证不得改变原输入及其hash。格式/清单与表字段覆盖检查不是导出/恢复软件已通过的证据；真实往返及失败回退由DEV15独立验收。
+
 ## 13. 活跃叶子拆分与父级收口授权
 
 FR-094 / AT-058以POST /tickets/{ticket_id}/split为唯一活跃叶子转父卡命令。SplitRequest必须显式confirm_stop_and_split，绑定旧execution_id、epoch、当前snapshot、当前session、handoff_text和1–50个严格子定义；owner或当前执行作者session（同时持project plan:write及execution:report）才可提交。ticket ETag与幂等键覆盖整个原子命令；一个SQLite写事务验证并停止旧执行、释放claim、增epoch、清parent归属、父回todo、创建继承project/node的无归属backlog子卡及审计。任一子定义失败整笔回滚。普通TicketCreate拒绝active parent，不能绕过原子拆分；不可先提交独立stop。

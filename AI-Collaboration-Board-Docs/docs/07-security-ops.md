@@ -26,6 +26,8 @@ bridge仅固定provider适配器与受授权工具同步能力；无任意shell�
 
 preview/apply只接受空workspace（已初始化owner可存在），JSON≤10MiB；验证版本、必填、枚举、对象总量、所有引用、同项目约束、层级/依赖无环、hash、ID碰撞及附件路径。apply携完整同包及preview_hash再校验，在单事务恢复。大数据集使用本机数据库+附件一致性备份，不把受限逻辑API当无限灾备。旧schema1不静默套用schema2，需显式迁移并生成报告。
 
+schema2当前严格规定54个必填逻辑集合，逐集合manifest完整列出且不自动补缺。旧39集合草案尚未有本机导出实现，不作为可接受包静默转换。表/列覆盖清单必须声明业务投影、派生重建或排除；新增表/列使覆盖回归失败。身份/层级审计及provider effect采用有界字段的严格历史结构，不允许原始record/receipt任意JSON透传。秘密验证值、cookie、真实目录路径、连接能力和原始重放响应必须排除；历史输入校验不注入默认值。历史工具授权仅供追溯，不能因此恢复当前同步权限。
+
 恢复保留历史作者principal historical_only，不导入登录秘密；本地owner为当前身份。active execution→stopped，关联票→blocked/resume_to=todo，未完成票清assignee/session、增epoch/row_version并使context过期，释放claims。所有agent disabled、sessions unbound/inactive/writer_state=none且不恢复有效目录授权；历史thread只供追溯。未决provider请求expired，未决发送unknown/reconcile_first，恢复不自动重发、唤醒或接管聊天。必须人工核对真实代码/provider状态后重新授权、绑定和start。
 
 ## 5. 本机灾备、升级与故障

@@ -11,8 +11,8 @@
   "files": [
     {
       "file": "FULL-SPEC.md",
-      "bytes": 368286,
-      "sha256": "bf46c4c71852039bdf084abeb30858c2ae41f25a9956c55df293865e22e729cf"
+      "bytes": 369837,
+      "sha256": "626b23cbb0d5306e3f4275feb3a932f24393f84ca4ed6402317790fd28e5f6a2"
     },
     {
       "file": "GLOSSARY.md",
@@ -46,8 +46,8 @@
     },
     {
       "file": "contracts/openapi.json",
-      "bytes": 916145,
-      "sha256": "fa26cd87807b2d1f08be2a9881be060de299e7e95f023a2a4da320ba9d180279"
+      "bytes": 963530,
+      "sha256": "724276718007af9073595c51e570857c51bb03d93ccf00260d6d0d574cbf788b"
     },
     {
       "file": "docs/00-product-brief.md",
@@ -66,8 +66,8 @@
     },
     {
       "file": "docs/03-domain-data.md",
-      "bytes": 17973,
-      "sha256": "666dd1a6766b62e3aab42bc7d09541f76613cfb1c3de0e8c1b850537d8ddebec"
+      "bytes": 18897,
+      "sha256": "584e25fbdd187ef2846f7fdf9a6129665305768ccae516f11bb9161a73e45d40"
     },
     {
       "file": "docs/04-ai-protocol.md",
@@ -86,8 +86,8 @@
     },
     {
       "file": "docs/07-security-ops.md",
-      "bytes": 6007,
-      "sha256": "10023ac8f024c1b293047ae413b490106aeaf32d58cc54449b1dbe012fd96320"
+      "bytes": 6634,
+      "sha256": "f830f7d370a6d63818109bf16d0797d2238afb6102aae28e3221863a9ecf5b96"
     },
     {
       "file": "docs/08-acceptance.md",
