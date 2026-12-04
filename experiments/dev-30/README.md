@@ -45,3 +45,21 @@ Evidence before the independent phase review:
 One fresh independent review and its single material fix pass are still pending for this candidate/action phase. The preceding record-layer review is not reused as a candidate-phase sign-off.
 
 Candidate-phase pre-review whole gate: `npm run check` PASS208API/39web/5desktop, typecheck, production build and docs136operations. Final actual browser regressions PASS6 candidate closure +3 bounded picker/type +5 preceding record cases. New whole-phase review is next; no review result or full DEV30/release acceptance is inferred yet.
+
+## Candidate-phase independent review correction, 2026-12-04
+
+The one independent review of a0479b2..f898d0b completed after an interrupted original turn; no subsequent fixes were re-reviewed. It found0Critical,7Important and2Minor issues. The single correction pass reproduced and fixed all findings:
+
+1. Require both current read and plan:write for scoped history writes/candidate proposals, even with known IDs and owner cookies.
+2. Reject a changed logical action_key after linkage, rather than acknowledging an unreserved alias; new HTTP-key retries retain the original logical key.
+3. Logical replay and explicit rejection remain possible after predecessor versions change; approval/application still check exact prior versions.
+4. Receipt validation checks the submitted decision/proof; a returned task must match the candidate's actual link before the original pending command clears.
+5. New-scope action confirmations bind parent/version/node and require fresh confirmation after a scope change. Existing pending operations retain their original bytes.
+6. Unsupported repository replacements fail during review rather than becoming impossible approved work.
+7. Candidate detail/history display exact publication revision/excerpt/receipt, repository report or accepted-result identity and source links.
+8. The retrospective entry scopes its linked candidate list; project-wide replacement selection remains separately bounded.
+9. Retired predecessors preserve their historical implementation receipt; optional superseded_by links to the replacing proof, retaining4000-character receipts without an over-limit prefix.
+
+Observed RED logs are local scratch dev30-review-boundaries-red, review-replacement-red, review-receipt-limit-red, review-client-receipt-red and review-ui-red. GREEN proof includes all212API/41web/5desktop tests, typecheck, production build and docs136operations (`npm run check`), plus4 actual browser review regressions in `evidence/review-results.json`. Final actual browser regressions on2026-12-04 also passed6 candidate-closure,3 picker/type and5 record cases. Total actual browser checks in this local phase:18. Evidence timestamps describe actual local runs; no live provider, remote device, reference hardware or external repository verification is inferred.
+
+The local candidate/action phase is accepted after this single fix pass. Full release and the independently listed provider/clean-machine/external-original gates remain open. No automatic main merge or remote push is part of this continuation.

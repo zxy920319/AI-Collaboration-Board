@@ -32,6 +32,14 @@ test('confirmed improvement creates one ordinary backlog ticket and a separate i
  assert.equal(f.store.db.prepare('SELECT count(*) n FROM tickets').get()!.n,2);assert.equal(f.store.db.prepare('SELECT count(*) n FROM provider_effects').get()!.n,0);assert.equal(f.store.db.prepare('SELECT count(*) n FROM executions').get()!.n,0);
  assert.throws(()=>f.store.db.prepare('DELETE FROM retrospective_action_links WHERE ticket_id=?').run(ticket.id));
 });
+
+test('a different logical action key cannot report success without reserving that key for the acknowledged action',async t=>{
+ const f=await fixture(t),first=await f.write('POST',f.path,f.input,f.candidate.etag);assert.equal(first.statusCode,201,first.body);
+ const substitute=await f.write('POST',f.path,{...f.input,action_key:'unbound-substitute'},f.candidate.etag);
+ assert.equal(substitute.statusCode,409,substitute.body);assert.equal(substitute.json().error.code,'ACTION_KEY_CHANGED');
+ assert.equal(f.store.db.prepare('SELECT count(*) n FROM retrospective_action_links').get()!.n,1);
+ assert.equal(f.store.db.prepare('SELECT count(*) n FROM tickets').get()!.n,2);
+});
 test('out-of-scope and active work cannot bypass ordinary creation or leave partial links',async t=>{
  const f=await fixture(t),unrelated=(await f.write('POST',f.base+'/tickets',{title:'Outside selected work',type:'general',definition,completion_gate:'work_completed',priority:'P2'})).json().data;
  const outside=await f.write('POST',f.path,{...f.input,parent_ticket_id:unrelated.id},f.candidate.etag);assert.equal(outside.statusCode,422,outside.body);

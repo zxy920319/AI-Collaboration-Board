@@ -46,9 +46,10 @@ const implementation=object({status:implementationStatus,target:nullable(target)
  ticket_id:nullableUUID,completion_id:nullableUUID,closure_id:nullableUUID,
  repository_report:nullable(object({commit:{type:'string',pattern:'^[a-f0-9]{40,64}$'},path:text(2000,1),evidence:text(4000,1)}))});
 const approval=nullable(object({classification:nullable(classification),decision:{enum:['approve','reject']},target:nullable(target),receipt:text(4000,1),actor_id:uuid,created_at:{type:'string',format:'date-time'}}));
-const candidate=object({id:uuid,etag:text(200,1),project_id:uuid,proposal_key:input.proposal_key,title:input.title,body:input.body,future_use:input.future_use,applicability,evidence:input.evidence,assumptions:input.assumptions,
+const candidate=object({id:uuid,etag:text(200,1),project_id:uuid,proposal_key:input.proposal_key,title:input.title,body:input.body,future_use:input.future_use,applicability,evidence:input.evidence,assumptions:input.assumptions,superseded_by:nullableUUID,
  suggested_classification:classification,change_type:input.change_type,replaces,source,provenance,state:{enum:['proposed','approved','rejected','implemented','retired']},approval,implementation,
  revision:{type:'integer',minimum:1},created_at:{type:'string',format:'date-time'},updated_at:{type:'string',format:'date-time'}});
+candidate.required=candidate.required.filter(field=>field!=='superseded_by');
 export const candidateSchemas:Record<string,object>={
  CandidateActionCreate:object({candidate_id:uuid,action_key:{type:'string',pattern:'^[a-zA-Z0-9._-]{1,128}$'},parent_ticket_id:nullableUUID,node_id:nullableUUID,title:text(200,1),type:{enum:['code','general']},definition:{$ref:'TicketDefinition#'},priority:{enum:['P0','P1','P2','P3']},completion_gate:{enum:['work_completed','merged']},tags:{type:'array',maxItems:20,uniqueItems:true,items:text(50,1)}},['candidate_id','action_key','parent_ticket_id','node_id','title','type','definition','priority','completion_gate']),
  CandidateCreate:object(input),KnowledgeCandidate:candidate,

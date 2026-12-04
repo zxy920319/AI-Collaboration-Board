@@ -15437,7 +15437,7 @@
             }
           }
         },
-        "description": "If-Match is the approved candidate ETag. New HTTP-key retries of the same confirmed action return its linked ticket before stale candidate-version checks. The action link is immutable and separate from the closed retrospective original."
+        "description": "If-Match is the approved candidate ETag. New HTTP-key retries of the same confirmed action return its linked ticket before stale candidate-version checks. The action link is immutable and separate from the closed retrospective original. Logical action_key is immutable: a substitute key for an already linked candidate is rejected with ACTION_KEY_CHANGED; only a new HTTP idempotency key may replay the same logical action."
       }
     },
     "/projects/{project_id}/documents": {
@@ -33274,6 +33274,13 @@
               "minLength": 1,
               "maxLength": 2000
             }
+          },
+          "superseded_by": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
           },
           "suggested_classification": {
             "enum": [

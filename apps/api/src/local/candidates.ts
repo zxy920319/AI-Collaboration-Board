@@ -19,6 +19,7 @@ type Proof={kind:'publication'|'repository_report'|'completion';revision?:number
 type Implementation={status:string;target:Target|null;baseline_revision:number|null;baseline_sha256:string|null;revision:number|null;sha256:string|null;excerpt:string|null;receipt:string;
  actor_id:string|null;recorded_at:string|null;ticket_id:string|null;completion_id:string|null;closure_id:string|null;repository_report:{commit:string;path:string;evidence:string}|null};
 export type Candidate=Omit<Input,'retro_id'|'retro_revision'>&{id:string;etag:string;project_id:string;source:{retro_id:string;revision:number;sha256:string};provenance:Provenance;
+ superseded_by?:string|null;
  state:'proposed'|'approved'|'rejected'|'implemented'|'retired';approval:(Review&{actor_id:string;created_at:string})|null;implementation:Implementation;revision:number;created_at:string;updated_at:string};
 const params={type:'object',additionalProperties:false,required:['id'],properties:{id:{type:'string',format:'uuid'}}};
 const listQuery={...pageQuery,properties:{...pageQuery.properties,include_retired:{enum:['true','false'],type:'string'},retro_id:{type:'string',format:'uuid'}}};
@@ -85,9 +86,9 @@ export function registerCandidates(app:FastifyInstance,store:Store,clock:()=>num
   for(const field of ['title','body','future_use'] as const)nonempty(input[field],field);for(const field of Object.keys(input.applicability) as (keyof Input['applicability'])[])nonempty(input.applicability[field],'applicability.'+field);
   for(const field of ['evidence','assumptions'] as const)for(const text of input[field])nonempty(text,field);
   if(input.change_type==='add'?input.replaces.length!==0:input.replaces.length===0)throw new CommandError(422,'VALIDATION_FAILED',{field:'replaces'});
-  replacements(p,input.replaces);
   const hash=contentHash(input),prior=db.prepare('SELECT id,input_hash FROM knowledge_candidates WHERE retro_id=? AND proposal_key=?').get(input.retro_id,input.proposal_key);
   if(prior){if(prior.input_hash!==hash)throw new CommandError(409,'PROPOSAL_KEY_REUSED');return find(String(prior.id));}
+  replacements(p,input.replaces);
   const {proposal_key:_,...meaning}=input,fingerprint=contentHash(meaning),duplicate=db.prepare("SELECT id FROM knowledge_candidates WHERE project_id=? AND fingerprint=? AND state IN ('proposed','approved','implemented')").get(p,fingerprint);
   if(duplicate)throw new CommandError(409,'CANDIDATE_DUPLICATE',{object_id:String(duplicate.id)});
   if(Number(db.prepare('SELECT count(*) n FROM knowledge_candidates WHERE project_id=?').get(p)!.n)>=10000)throw new CommandError(422,'LIMIT_EXCEEDED');
@@ -97,13 +98,14 @@ export function registerCandidates(app:FastifyInstance,store:Store,clock:()=>num
  }));
  app.post<{Params:{id:string};Body:Review}>('/knowledge-candidates/:id/review',{schema:{params,body:{$ref:'CandidateReview#'},response:{200:{$ref:'CandidateResponse#'}}}},async(request,reply)=>command(store,request,reply,200,()=>{
   owner(request);const c=find(request.params.id),input=request.body;project(c.project_id,true);match(request,c.etag);nonempty(input.receipt,'receipt');if(c.state!=='proposed')throw new CommandError(409,'CANDIDATE_REVIEWED');
-  const prior=replacements(c.project_id,c.replaces);
   if(input.decision==='reject'){if(input.classification!==null||input.target!==null)throw new CommandError(422,'VALIDATION_FAILED');c.state='rejected';}
   else{
+   const prior=replacements(c.project_id,c.replaces);
    if(!input.classification)throw new CommandError(422,'VALIDATION_FAILED',{field:'classification'});
    if(input.classification==='improvement'){if(input.target||c.change_type!=='add')throw new CommandError(422,'VALIDATION_FAILED',{field:'target'});c.implementation={...emptyImplementation(),status:'pending'};}
    else{
     if(!input.target)throw new CommandError(422,'VALIDATION_FAILED',{field:'target'});
+    if(input.target.kind==='repository'&&c.replaces.length)throw new CommandError(422,'REPOSITORY_REPLACEMENT_UNSUPPORTED');
     const baseline=publication(c.project_id,input.target);
     if(input.classification==='execution_rule'&&input.target.kind!=='instruction')throw new CommandError(422,'RULE_REQUIRES_INSTRUCTION');
     for(const old of prior)if(old.approval?.classification==='improvement'||old.approval?.target&&!sameJSON(old.approval.target,input.target))throw new CommandError(422,'REPLACEMENT_TARGET_MISMATCH');
@@ -133,7 +135,7 @@ export function registerCandidates(app:FastifyInstance,store:Store,clock:()=>num
   else if(!input.excerpt?.trim()||!current.body.includes(input.excerpt))throw new CommandError(409,'ORIGINAL_NOT_IMPLEMENTED');
   for(const old of prior){const excerpt=old.implementation.excerpt;if(excerpt&&current.body.includes(excerpt))throw new CommandError(409,'OBSOLETE_ORIGINAL_REMAINS');}
   c.state='implemented';c.implementation={...c.implementation,status:c.change_type==='retire'?'retired_original':'applied_to_revision',revision:current.revision,sha256:current.sha256,excerpt:input.excerpt??null,receipt:input.receipt,actor_id:identity.owner_id,recorded_at:now()};
-  for(const old of prior){old.state='retired';old.implementation={...old.implementation,receipt:'Superseded by '+c.id+' after owner verified published original: '+input.receipt,actor_id:identity.owner_id,recorded_at:now()};save(old);}
+  for(const old of prior){old.state='retired';old.superseded_by=c.id;save(old);}
   return save(c);
  }));
  return {find,save,owner,project};

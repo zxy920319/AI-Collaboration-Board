@@ -1,0 +1,22 @@
+{
+  "date": "2026-12-04",
+  "evidence_kind": "actual local API/SQLite/native drafts/Edge390px; one deliberately false HTTP success fixture; no model/provider calls",
+  "results": [
+    {
+      "scenario": "unrelated action success cannot clear the original pending operation without its linked candidate identity",
+      "status": "pass"
+    },
+    {
+      "scenario": "saved action confirmation is invalidated when the same parent moves to another classification",
+      "status": "pass"
+    },
+    {
+      "scenario": "retrospective entry lists only proposals linked to that exact source",
+      "status": "pass"
+    },
+    {
+      "scenario": "current detail and immutable history expose the exact recorded publication excerpt and owner receipt",
+      "status": "pass"
+    }
+  ]
+}

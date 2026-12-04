@@ -23,20 +23,20 @@
 ### Task 1: Source-linked proposals and owner-only publication proof
 **Files:** local/candidates.ts, candidate-schema.ts, store/activity/agents/app schema registration; test/candidates.test.ts; strict OpenAPI/prose.
 **Interface:** GET/POST /projects/:id/knowledge-candidates; GET /knowledge-candidates/:id; GET .../revisions; POST .../review and .../implementation. Existing retro revision is the immutable source; owner-only classification/proof.
-- [ ] RED tests proposal source/key/dedup/current grants, agent self-approval denial, approval still pending/no context change, new current original proof, stale/archived/cross-project refusal, source/replacement revision binding, retirement proof/history, migration26 rollback1–25.
-- [ ] Implement bounded strict schemas, forward-only tables and activity; platform current publication proof, source-labelled repository report pending verification; no speculative model calls.
-- [ ] Focused API/typecheck PASS; ledger task done.
+- [x] RED tests proposal source/key/dedup/current grants, agent self-approval denial, approval still pending/no context change, new current original proof, stale/archived/cross-project refusal, source/replacement revision binding, retirement proof/history, migration26 rollback1–25.
+- [x] Implement bounded strict schemas, forward-only tables and activity; platform current publication proof, source-labelled repository report pending verification; no speculative model calls.
+- [x] Focused API/typecheck PASS; ledger task done.
 
 ### Task 2: Ordinary confirmed improvement tickets
 **Files:** hierarchy.ts shared create helper; candidates.ts action endpoints; retrospective action projections; candidate/action regressions and strict contracts.
 **Interface:** POST /retrospectives/:id/actions with approved candidate_id, action_key, explicit in-scope parent/node and normal Ticket definition. Uses same hierarchy creation semantics inside one command transaction; links immutable source and ordinary ticket.
-- [ ] RED duplicate/new-key/body conflict, agent unconfirmed denial, invalid/active/outside scope, rollback and ancestor closure invalidation; current accepted artifact required for completion evidence.
-- [ ] Refactor creator without behavioral change, implement exact action-link dedup, projected report action ETag and separate immutable audit.
-- [ ] Focused hierarchy/candidate/API regressions PASS; ledger done.
+- [x] RED duplicate/new-key/body conflict, agent unconfirmed denial, invalid/active/outside scope, rollback and ancestor closure invalidation; current accepted artifact required for completion evidence.
+- [x] Refactor creator without behavioral change, implement exact action-link dedup, projected report action ETag and separate immutable audit.
+- [x] Focused hierarchy/candidate/API regressions PASS; ledger done.
 
 ### Task 3: Owner mobile workflow and actual evidence
 **Files:** web/src/candidates.js, retrospective detail integration/project navigation, native draft key allowlist, experiments/dev-30/verify-candidates.mjs/README/evidence.
 **Interface:** explicit proposal/classification/review/original proof and ordinary-ticket confirmation; immutable source links, bounded list/history, native exact pending recovery.
-- [ ] Consult web guidance and write actual UI acceptance before implementation.
-- [ ] Actual390px tests user can find source/assumptions/status/next step; owner approval leaves pending, unpublished/stale proof rejected, new instruction publication changes context, action creation normal backlog and retry dedup; replacement/removal exits current context only through published original.
-- [ ] One independent whole-phase review, one material RED→GREEN fix pass, full npm run check and actual evidence; ledger acceptance and explicit remaining external limits.
+- [x] Consult web guidance and write actual UI acceptance before implementation.
+- [x] Actual390px tests user can find source/assumptions/status/next step; owner approval leaves pending, unpublished/stale proof rejected, new instruction publication changes context, action creation normal backlog and retry dedup; replacement/removal exits current context only through published original.
+- [x] One independent whole-phase review, one material RED→GREEN fix pass, full npm run check and actual evidence; ledger acceptance and explicit remaining external limits.

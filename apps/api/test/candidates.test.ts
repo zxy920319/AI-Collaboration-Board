@@ -59,8 +59,11 @@ test('revision and retirement retire prior guidance only after the actual curren
  assert.equal((await f.write('POST',endpoint,{kind:'publication',revision:still.revision,sha256:still.sha256,excerpt:null,receipt:'Attempt retirement'},approved.etag)).statusCode,409);
  assert.equal((await f.read('/knowledge-candidates/'+old.id)).json().data.state,'implemented');
  const removed=await f.publish('Current owner instruction; outdated requirement removed');
- const result=await f.write('POST',endpoint,{kind:'publication',revision:removed.revision,sha256:removed.sha256,excerpt:null,receipt:'Owner verified obsolete text absent'},approved.etag);assert.equal(result.statusCode,200,result.body);
+ const receipt='x'.repeat(4000);
+ const result=await f.write('POST',endpoint,{kind:'publication',revision:removed.revision,sha256:removed.sha256,excerpt:null,receipt},approved.etag);assert.equal(result.statusCode,200,result.body);
  const retired=(await f.read('/knowledge-candidates/'+old.id)).json().data;assert.equal(retired.state,'retired');
+ assert.ok(retired.implementation.receipt.length<=4000);assert.equal(retired.superseded_by,approved.id);
+ assert.equal((await f.read('/knowledge-candidates/'+approved.id)).json().data.implementation.receipt,receipt,'retirement receipt belongs to the superseding proof; the prior implementation proof is preserved');
  const history=(await f.read('/knowledge-candidates/'+old.id+'/revisions')).json().data;assert.ok(history.some((revision:any)=>revision.record.state==='implemented'));
  assert.throws(()=>f.store.db.prepare('DELETE FROM knowledge_candidate_revisions WHERE candidate_id=?').run(old.id));
  assert.ok(!(await f.read(f.path)).json().data.some((c:any)=>c.id===old.id));
@@ -76,6 +79,23 @@ test('foreign report/target/replacement and stale replacement ETags fail atomica
  assert.equal((await f.read('/knowledge-candidates/'+c.id)).json().data.state,'proposed');
 });
 
+test('stale predecessor versions cannot prevent logical replay or owner rejection of an existing proposal',async t=>{
+ const f=await fixture(t),old=await f.propose(),input={...f.input,proposal_key:'replacement-before-review',body:'A refined change',change_type:'revise',replaces:[{id:old.id,etag:old.etag}]};
+ const created=await f.write('POST',f.path,input);assert.equal(created.statusCode,201,created.body);const replacement=created.json().data;
+ await f.approve(old);
+ const replay=await f.write('POST',f.path,input);assert.equal(replay.statusCode,201,replay.body);assert.equal(replay.json().data.id,replacement.id);
+ const reject=await f.write('POST','/knowledge-candidates/'+replacement.id+'/review',{decision:'reject',classification:null,target:null,receipt:'Predecessor changed; close this obsolete proposal'},replacement.etag);assert.equal(reject.statusCode,200,reject.body);assert.equal(reject.json().data.state,'rejected');
+});
+
+test('unsupported repository replacement is rejected before approval and remains rejectable',async t=>{
+ const f=await fixture(t);let p=(await f.read('/projects/'+f.project.id)).json().data;p=(await f.write('PATCH','/projects/'+p.id,{repository:{canonical_url:'https://example.invalid/repository',integration_branch:'main'}},p.etag)).json().data;
+ const target={kind:'repository',document_id:p.repository.id},old=await f.approve(await f.propose({suggested_classification:'recommendation'}),{classification:'recommendation',target});
+ const replacement=await f.propose({proposal_key:'repository-replacement',body:'Refine repository guidance',change_type:'revise',replaces:[{id:old.id,etag:old.etag}]});
+ const blocked=await f.write('POST','/knowledge-candidates/'+replacement.id+'/review',{decision:'approve',classification:'recommendation',target,receipt:'Unsupported combination'},replacement.etag);assert.equal(blocked.statusCode,422,blocked.body);assert.equal(blocked.json().error.code,'REPOSITORY_REPLACEMENT_UNSUPPORTED');
+ assert.equal((await f.read('/knowledge-candidates/'+replacement.id)).json().data.state,'proposed');
+ assert.equal((await f.write('POST','/knowledge-candidates/'+replacement.id+'/review',{decision:'reject',classification:null,target:null,receipt:'Decline unsupported implementation path'},replacement.etag)).statusCode,200);
+});
+
 test('session can propose within current grants but owner cookie never permits self-approval or publication proof',async t=>{
  const f=await fixture(t),agent=(await f.write('POST','/agents',{name:'Proposer'})).json().data;
  const token=(await f.write('POST','/agents/'+agent.id+'/tokens',{project_grants:[{project_id:f.project.id,scopes:['read','plan:write']}]})).json().data;
@@ -87,6 +107,23 @@ test('session can propose within current grants but owner cookie never permits s
  const approved=await f.approve(candidate);
  assert.equal((await send('/knowledge-candidates/'+candidate.id+'/implementation',{kind:'publication',revision:1,sha256:'a'.repeat(64),excerpt:f.input.body,receipt:'Self apply'},approved.etag)).statusCode,403);
  assert.equal((await f.read('/knowledge-candidates/'+candidate.id)).json().data.state,'approved');
+});
+
+test('proposal requires combined current read and plan:write grants even when source IDs and an owner cookie are known',async t=>{
+ const f=await fixture(t),agent=(await f.write('POST','/agents',{name:'Scoped proposer'})).json().data;
+ for(const scopes of [['plan:write'],['read'],['read','plan:write']]){
+  const token=(await f.write('POST','/agents/'+agent.id+'/tokens',{project_grants:[{project_id:f.project.id,scopes}]})).json().data;
+  const session=(await f.write('POST','/projects/'+f.project.id+'/sessions',{agent_id:agent.id,provider:'codex',binding_mode:'managed',directory_grant_id:null})).json().data;
+  const credential=(await f.write('POST','/sessions/'+session.id+'/credentials',{token_id:token.id})).json().data;
+  const send=(extra:object={})=>f.app.inject({method:'POST',url:'/api/v1'+f.path,headers:{...f.headers,authorization:'Bearer '+credential.token_secret,'x-planning-reason':encodeURIComponent('Explicit requested proposal'),'idempotency-key':randomUUID()},payload:{...f.input,...extra}});
+  const result=await send();assert.equal(result.statusCode,scopes.length===2?201:403,result.body);
+  const retro=await f.app.inject({method:'POST',url:'/api/v1/projects/'+f.project.id+'/retrospectives',headers:{...f.headers,authorization:'Bearer '+credential.token_secret,'x-planning-reason':encodeURIComponent('Explicit user requested a board review'),'idempotency-key':randomUUID()},payload:{scope:'board',ticket_id:null,title:'Root review',body:'Explicit findings',source_ids:[],user_instruction:'Explicit current request'}});
+  assert.equal(retro.statusCode,scopes.length===2?201:403,retro.body);
+  if(scopes.length===2){f.store.db.prepare('UPDATE token_grants SET scopes=? WHERE token_id=? AND project_id=?').run(JSON.stringify(['plan:write']),token.id,f.project.id);
+   const removed=await send({proposal_key:'after-read-removal',body:'Different useful change'});assert.equal(removed.statusCode,403,removed.body);
+  }
+ }
+ assert.equal(f.store.db.prepare('SELECT count(*) n FROM knowledge_candidates').get()!.n,1);
 });
 
 test('facts and suggestions retain owner-selected classification and never automatically become execution rules',async t=>{

@@ -74,6 +74,18 @@ export function createApi(fetcher=globalThis.fetch.bind(globalThis)) {
         if(/^\/(?:projects\/[a-f0-9-]{36}\/knowledge-candidates|knowledge-candidates\/[a-f0-9-]{36}\/(?:review|implementation))$/.test(operation.path)){
           const uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i,parts=operation.path.split('/'),input=JSON.parse(operation.body);
           if(!data||!uuid.test(data.id)||!uuid.test(data.project_id)||typeof data.etag!=='string'||!Number.isSafeInteger(data.revision)||data.revision<1||!['proposed','approved','rejected','implemented','retired'].includes(data.state)||!uuid.test(data.source?.retro_id)||!Number.isSafeInteger(data.source?.revision)||data.source.revision<1||!/^[a-f0-9]{64}$/.test(data.source?.sha256)||!['not_approved','pending','applied_to_revision','retired_original','pending_external_verification','ticket_created','applied_to_completion'].includes(data.implementation?.status)||parts[1]==='projects'&&data.project_id!==parts[2]||parts[1]==='knowledge-candidates'&&data.id!==parts[2]||typeof input.body==='string'&&data.body!==input.body)throw new ApiError(200,'DELIVERY_UNKNOWN');
+          const unknown=()=>{throw new ApiError(200,'DELIVERY_UNKNOWN');};
+          if(parts[1]==='projects'&&((input.retro_id!==undefined&&data.source.retro_id!==input.retro_id)||(input.retro_revision!==undefined&&data.source.revision!==input.retro_revision)||(input.proposal_key!==undefined&&data.proposal_key!==input.proposal_key)))unknown();
+          if(parts[3]==='review'){
+            const approval=data.approval,targetMatches=input.target===null?approval?.target===null:approval?.target?.kind===input.target?.kind&&approval?.target?.document_id===input.target?.document_id;
+            if(data.state!==(input.decision==='approve'?'approved':'rejected')||approval?.decision!==input.decision||approval?.classification!==input.classification||approval?.receipt!==input.receipt||!targetMatches)unknown();
+          }
+          if(parts[3]==='implementation'){
+            const proof=data.implementation;if(proof.receipt!==input.receipt)unknown();
+            if(input.kind==='publication'&&(data.state!=='implemented'||proof.status!==(input.excerpt===null?'retired_original':'applied_to_revision')||proof.revision!==input.revision||proof.sha256!==input.sha256||proof.excerpt!==input.excerpt))unknown();
+            if(input.kind==='repository_report'&&(data.state!=='approved'||proof.status!=='pending_external_verification'||proof.repository_report?.commit!==input.commit||proof.repository_report?.path!==input.path||proof.repository_report?.evidence!==input.evidence))unknown();
+            if(input.kind==='completion'&&(data.state!=='implemented'||proof.status!=='applied_to_completion'||proof.ticket_id!==input.ticket_id||proof.completion_id!==input.completion_id||proof.closure_id!==input.closure_id))unknown();
+          }
           return result;
         }
         if(/^\/(?:projects\/[a-f0-9-]{36}\/retrospectives|retrospectives\/[a-f0-9-]{36})$/.test(operation.path)){

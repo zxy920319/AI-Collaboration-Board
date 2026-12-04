@@ -8,7 +8,7 @@ web
 
 当前开发应用为 Windows 本地入口、Node.js24/26 + Fastify API、SQLite 持久化和原生 HTML/CSS/JavaScript 工作台。静态交互原型保留在 prototypes 中，作为设计参考；历史 PostgreSQL/托管服务配置不再是本地产品的运行前提。
 
-安装实验、业务持久化/迁移、任务树与执行归属、版本化文档、References、决定保存/outbox、内嵌 Codex 的本地边界已经实现并取得分阶段证据。真实 provider 登录后的完整闭环、正式安装包、备份/恢复、完整国际化/复盘等门槛尚未全部通过。参见 [当前开发快照](docs/2026-12-03-development-snapshot.md)、[本地运行与 session 设计](docs/2026-12-01-local-session-design.md)及 [0.14 开发规格](AI-Collaboration-Board-Docs/README.md)。
+安装实验、业务持久化/迁移、任务树与执行归属、版本化文档、References、决定保存/outbox、内嵌 Codex 的本地边界已经实现并取得分阶段证据。真实 provider 登录后的完整闭环、正式安装包、备份/恢复、完整国际化及外部仓库落实核对等门槛尚未全部通过。本地关联复盘、候选分类审批、平台原件落实与普通改进票闭环已有独立阶段审查和真实界面证据。参见 [当前开发快照](docs/2026-12-03-development-snapshot.md)、[本地运行与 session 设计](docs/2026-12-01-local-session-design.md)及 [0.14 开发规格](AI-Collaboration-Board-Docs/README.md)。
 
 ## Users
 

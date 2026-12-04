@@ -50,6 +50,8 @@ export function agentAuthority(store:Store,pepper:string,clock:()=>number){
     if(path.endsWith('/tools/readiness')&&!write&&actor.sessionId!==new URLSearchParams(request.url.split('?')[1]??'').get('session_id'))throw new CommandError(403,'FORBIDDEN');
     const grant=grants.find(g=>g.id===projectId);
     if(!projectId||!grant)throw new CommandError(404,'NOT_FOUND');
+    const historyWrite=write&&(/^\/projects\/[a-f0-9-]{36}\/(?:knowledge-candidates|retrospectives)$/.test(path)||/^\/retrospectives\/[a-f0-9-]{36}$/.test(path));
+    if(historyWrite&&!grant.scopes.includes('read'))throw new CommandError(403,'FORBIDDEN');
     let scope='read';
     if(write){
       const plan=request.method==='POST'&&(/^\/projects\/[a-f0-9-]{36}\/(?:knowledge-candidates|retrospectives|tickets|specs)$/.test(path)||/^\/(?:specs\/[a-f0-9-]{36}\/publish|tickets\/[a-f0-9-]{36}\/transition)$/.test(path))||request.method==='PATCH'&&/^\/(?:retrospectives|tickets|specs)\/[a-f0-9-]{36}$/.test(path);

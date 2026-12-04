@@ -15,8 +15,8 @@ export function registerRetrospectiveActions(app:FastifyInstance,store:Store,clo
   const input=request.body,c=candidates.find(input.candidate_id),row=db.prepare('SELECT record,project_id FROM retrospectives WHERE id=?').get(request.params.id);
   if(!row||row.project_id!==c.project_id||c.source.retro_id!==request.params.id)throw new CommandError(404,'NOT_FOUND');candidates.project(c.project_id,true);
   const source=JSON.parse(String(row.record)),{action_key:_,...meaning}=input,inputHash=contentHash(meaning);
-  const previous=db.prepare('SELECT input_hash,ticket_id FROM retrospective_action_links WHERE (retro_id=? AND action_key=?) OR candidate_id=?').all(source.id,input.action_key,c.id);
-  if(previous.length){if(previous.some(p=>p.input_hash!==inputHash))throw new CommandError(409,'ACTION_KEY_REUSED');return h.cardById(String(previous[0]!.ticket_id));}
+  const previous=db.prepare('SELECT action_key,input_hash,ticket_id FROM retrospective_action_links WHERE (retro_id=? AND action_key=?) OR candidate_id=?').all(source.id,input.action_key,c.id);
+  if(previous.length){if(previous.some(p=>p.input_hash!==inputHash))throw new CommandError(409,'ACTION_KEY_REUSED');if(previous.some(p=>p.action_key!==input.action_key))throw new CommandError(409,'ACTION_KEY_CHANGED',{object_id:String(previous[0]!.ticket_id)});return h.cardById(String(previous[0]!.ticket_id));}
   match(request,c.etag);if(c.state!=='approved'||c.approval?.classification!=='improvement')throw new CommandError(409,'CANDIDATE_NOT_APPROVED');
   const all=h.cards(c.project_id),nodes=h.nodes(c.project_id),parent=input.parent_ticket_id?all.get(input.parent_ticket_id):null;
   if(input.parent_ticket_id&&!parent)throw new CommandError(404,'NOT_FOUND');
