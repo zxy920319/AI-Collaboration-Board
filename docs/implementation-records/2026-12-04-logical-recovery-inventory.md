@@ -1,12 +1,12 @@
 # DEV-15 logical recovery inventory — investigation in progress
 
-Base `744cb2c`, 2026-12-04. This is a read-only implementation inventory for the next dependency after DEV31 review, not a completed export/restore feature or accepted DEV15 gate. The existing export/import routes are documented but absent from the local service; backup capability remains disabled.
+Investigation base `744cb2c`, 2026-12-04. This inventory began before DEV31 review closure; its findings fed DEV15 implementation. At that point export/import routes were absent. Task1 now has a committed54collection contract; Task2 read exports are under verification. Import preview/Apply/UI and the DEV15 recovery gate remain incomplete; backup capability remains disabled.
 
 Binding inputs: DEV15, FR062/063/103/114, domain data section12 and security/ops section4. Export schema2 is a logical object format, distinct from SQLite migration version26. Preview/apply are owner-only, authenticated, CSRF protected mutations with a10MiB body exception; ordinary routes keep their current limit. Empty initialized local workspace only; no merge or destructive replacement of existing projects. Failed apply must roll back all changes and preserve existing identity/login. Unknown schema/version and oversized bundles refuse explicitly.
 
 ## Contract gaps to close before implementing recovery
 
-Current ExportPayload has39 required collections with strict additionalProperties=false. It cannot yet represent all current persisted business history:
+At investigation start ExportPayload had39 required collections with strict additionalProperties=false and could not represent all persisted business history. The following gaps were inputs to the54collection contract:
 
 | Current persisted data | Existing logical field | Required resolution |
 | --- | --- | --- |

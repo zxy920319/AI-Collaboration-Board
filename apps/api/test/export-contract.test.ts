@@ -25,6 +25,12 @@ test('logical inventory excludes authentication secrets, effective grants, nativ
  assert.ok(exportTableInventory.attachments!.collections.includes('attachment_blobs'));
 });
 
+test('restorable records explicitly carry accepted-result pointers, source counters and immutable change notes',async()=>{
+ const {exportSchemas:schemas}=await import('../src/local/export-schema.ts'),s=schemas as Record<string,any>,refs=s.ExportPayload.properties;
+ const metadata={projects:['next_ticket_number'],tickets:['active_execution_id','current_completion_id','current_closure_id'],executions:['session_id'],specs:['published_title','row_version'],instructions:['row_version'],references:['row_version'],agents:['workspace_id','row_version'],spec_revisions:['change_note'],instruction_revisions:['change_note'],contexts:['id','ticket_id','sha256','content','created_at']};
+ for(const [collection,keys]of Object.entries(metadata)){const model=s[String(refs[collection].items.$ref).slice(0,-1)];for(const key of keys)assert.ok(model.properties[key]&&model.required.includes(key),collection+'.'+key+' must not be inferred from etags or latest history');}
+});
+
 test('complete logical payload and manifest cover every typed table policy and use closed immutable-history schemas',async t=>{
  const documented=JSON.parse(readFileSync(new URL('../../../AI-Collaboration-Board-Docs/contracts/openapi.json',import.meta.url),'utf8')).components.schemas;
  const payload=documented.ExportPayload,collections=Object.keys(payload.properties),used=[...new Set(Object.values(exportTableInventory).flatMap(p=>p.collections))];

@@ -1,0 +1,55 @@
+{
+  "date": "2026-12-04",
+  "source_base": "3e7d1e8",
+  "evidence_kind": "owned local API/SQLite read exports; explicitly controlled protocol projection/effect data fixture, no real provider/model call",
+  "runtime": {
+    "node": "v26.13.1",
+    "platform": "win32",
+    "arch": "x64"
+  },
+  "complete_check": {
+    "api": 232,
+    "web": 43,
+    "desktop": 7,
+    "typecheck": "pass",
+    "build": "pass",
+    "docs_operations": 137
+  },
+  "cases": [
+    {
+      "scenario": "complete owner export preserves exact source graph, revisions, accepted action and original photo bytes without credentials",
+      "status": "pass"
+    },
+    {
+      "scenario": "project-only export includes its complete graph and supports explicit readable Markdown without another project",
+      "status": "pass"
+    },
+    {
+      "scenario": "exports are owner-only even with owner cookie and agent bearer, and corruption never yields a silently partial package",
+      "status": "pass"
+    },
+    {
+      "scenario": "completed work, explicit parent closure, immutable acknowledgements and reported tool history remain independently verifiable",
+      "status": "pass"
+    },
+    {
+      "scenario": "unchanged export honors its own authenticated ETag while oversized source refuses without truncation",
+      "status": "pass"
+    },
+    {
+      "scenario": "owned protocol fixture exports complete observed history and unknown original commands while excluding every live native capability",
+      "status": "pass"
+    },
+    {
+      "scenario": "Markdown keeps hostile source syntax literal and remains bounded with many backtick runs",
+      "status": "pass"
+    }
+  ],
+  "not_run": [
+    "import preview/Apply/transactional rollback/inactive restore",
+    "native recovery UI",
+    "physical WAL backup/upgrade",
+    "clean Windows machine",
+    "real provider authentication/send/steer/handback"
+  ]
+}

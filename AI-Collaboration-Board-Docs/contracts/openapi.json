@@ -6921,6 +6921,18 @@
           },
           {
             "$ref": "#/components/parameters/IfNoneMatch"
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "json",
+                "markdown"
+              ],
+              "default": "json"
+            }
           }
         ],
         "responses": {
@@ -6944,6 +6956,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ExportBundleResponse"
+                }
+              },
+              "text/markdown": {
+                "schema": {
+                  "type": "string",
+                  "maxLength": 10485760
                 }
               }
             }
@@ -29276,7 +29294,7 @@
           "projects": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/Project"
+              "$ref": "#/components/schemas/ExportProject"
             },
             "maxItems": 100000
           },
@@ -29290,35 +29308,35 @@
           "tickets": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/Ticket"
+              "$ref": "#/components/schemas/ExportTicket"
             },
             "maxItems": 100000
           },
           "specs": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/SpecDocument"
+              "$ref": "#/components/schemas/ExportSpecDocument"
             },
             "maxItems": 100000
           },
           "spec_revisions": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/Revision"
+              "$ref": "#/components/schemas/ExportRevision"
             },
             "maxItems": 100000
           },
           "instructions": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/InstructionDocument"
+              "$ref": "#/components/schemas/ExportInstructionDocument"
             },
             "maxItems": 100000
           },
           "instruction_revisions": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/Revision"
+              "$ref": "#/components/schemas/ExportRevision"
             },
             "maxItems": 100000
           },
@@ -29332,7 +29350,7 @@
           "decisions": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/Decision"
+              "$ref": "#/components/schemas/ExportDecision"
             },
             "maxItems": 100000
           },
@@ -29374,7 +29392,7 @@
           "references": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/Reference"
+              "$ref": "#/components/schemas/ExportReference"
             },
             "maxItems": 100000
           },
@@ -29395,7 +29413,7 @@
           "closures": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/Closure"
+              "$ref": "#/components/schemas/ExportClosure"
             },
             "maxItems": 100000
           },
@@ -29409,7 +29427,7 @@
           "agents": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/Agent"
+              "$ref": "#/components/schemas/ExportAgent"
             },
             "maxItems": 100000
           },
@@ -29423,7 +29441,7 @@
           "contexts": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/ContextSnapshot"
+              "$ref": "#/components/schemas/ExportContextSnapshot"
             },
             "maxItems": 100000
           },
@@ -29444,14 +29462,14 @@
           "confirmations": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/Confirmation"
+              "$ref": "#/components/schemas/ExportConfirmation"
             },
             "maxItems": 100000
           },
           "events": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/ActivityEvent"
+              "$ref": "#/components/schemas/ExportActivityEvent"
             },
             "maxItems": 100000
           },
@@ -29493,7 +29511,7 @@
           "completions": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/CompletionRecord"
+              "$ref": "#/components/schemas/ExportCompletion"
             },
             "maxItems": 100000
           },
@@ -35363,7 +35381,10 @@
                 "maxLength": 200
               },
               "source_etag": {
-                "type": "string",
+                "type": [
+                  "string",
+                  "null"
+                ],
                 "maxLength": 200
               },
               "descendant_signature": {
@@ -35426,6 +35447,33 @@
                     "type": "null"
                   }
                 ]
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "instruction_revision": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "change_note": {
+                "type": "string",
+                "maxLength": 4000
+              },
+              "spec_id": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "uuid"
+              },
+              "body_sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
               }
             },
             "required": []
@@ -36212,6 +36260,13 @@
                 "type": "null"
               }
             ]
+          },
+          "session_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
           }
         },
         "required": [
@@ -36226,7 +36281,8 @@
           "acked_snapshot_id",
           "base_snapshot_id",
           "workspace_report",
-          "last_report_at"
+          "last_report_at",
+          "session_id"
         ],
         "additionalProperties": false
       },
@@ -36285,6 +36341,1443 @@
           "source",
           "session_id"
         ]
+      },
+      "ExportProject": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "etag": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "workspace_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "default_ticket_type": {
+            "type": "string",
+            "enum": [
+              "code",
+              "general"
+            ]
+          },
+          "directory_grant_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "archived": {
+            "type": "boolean"
+          },
+          "background": {
+            "$ref": "#/components/schemas/Background"
+          },
+          "row_version": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "counts": {
+            "type": "object",
+            "properties": {
+              "todo": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "in_progress": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "done": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "todo",
+              "in_progress",
+              "done"
+            ],
+            "additionalProperties": false
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "repository": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Repository"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "repository_configuration_revision": {
+            "type": "integer",
+            "minimum": 0,
+            "readOnly": true
+          },
+          "work_summary": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "effective_leaves": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "done_leaves": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "blocked_leaves": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "last_report_at": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time"
+              }
+            },
+            "required": [
+              "effective_leaves",
+              "done_leaves",
+              "blocked_leaves",
+              "last_report_at"
+            ],
+            "readOnly": true
+          },
+          "next_ticket_number": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "id",
+          "etag",
+          "key",
+          "name",
+          "description",
+          "workspace_id",
+          "default_ticket_type",
+          "directory_grant_id",
+          "archived",
+          "background",
+          "row_version",
+          "counts",
+          "created_at",
+          "next_ticket_number"
+        ],
+        "additionalProperties": false
+      },
+      "ExportTicket": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "etag": {
+            "type": "string"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "parent_ticket_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "node_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "key": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "code",
+              "general"
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "backlog",
+              "todo",
+              "in_progress",
+              "blocked",
+              "done",
+              "cancelled"
+            ]
+          },
+          "board_column": {
+            "type": "string",
+            "enum": [
+              "todo",
+              "in_progress",
+              "done"
+            ]
+          },
+          "definition": {
+            "$ref": "#/components/schemas/TicketDefinition"
+          },
+          "task_version": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "row_version": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "assignment_epoch": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "assignee": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PrincipalAssignment"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "session_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "completion_gate": {
+            "type": "string",
+            "enum": [
+              "work_completed",
+              "merged"
+            ]
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "P0",
+              "P1",
+              "P2",
+              "P3"
+            ]
+          },
+          "position": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "archived": {
+            "type": "boolean"
+          },
+          "attention": {
+            "$ref": "#/components/schemas/Attention"
+          },
+          "closure_valid": {
+            "type": "boolean"
+          },
+          "has_children": {
+            "type": "boolean",
+            "readOnly": true
+          },
+          "tags": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 50
+            }
+          },
+          "blockage": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/TicketBlockage"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "readOnly": true
+          },
+          "active_execution_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "current_completion_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "current_closure_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "id",
+          "etag",
+          "project_id",
+          "parent_ticket_id",
+          "node_id",
+          "key",
+          "title",
+          "type",
+          "state",
+          "board_column",
+          "definition",
+          "task_version",
+          "row_version",
+          "assignment_epoch",
+          "assignee",
+          "session_id",
+          "completion_gate",
+          "priority",
+          "position",
+          "archived",
+          "attention",
+          "closure_valid",
+          "active_execution_id",
+          "current_completion_id",
+          "current_closure_id"
+        ],
+        "additionalProperties": false
+      },
+      "ExportSpecDocument": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "etag": {
+            "type": "string"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "draft_body": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "published_revision": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "archived": {
+            "type": "boolean"
+          },
+          "source_reference_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "language": {
+            "type": "string"
+          },
+          "node_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "import_source": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/SpecImportSourceMeta"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "readOnly": true
+          },
+          "published_title": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 200
+          },
+          "row_version": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "id",
+          "etag",
+          "project_id",
+          "title",
+          "draft_body",
+          "published_revision",
+          "archived",
+          "source_reference_id",
+          "language",
+          "node_id",
+          "published_title",
+          "row_version"
+        ],
+        "additionalProperties": false
+      },
+      "ExportInstructionDocument": {
+        "type": "object",
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "etag": {
+            "type": "string"
+          },
+          "draft_body": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "published": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Revision"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "row_version": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "project_id",
+          "etag",
+          "draft_body",
+          "published",
+          "row_version"
+        ],
+        "additionalProperties": false
+      },
+      "ExportReference": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "etag": {
+            "type": "string"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "url",
+              "file",
+              "model",
+              "image",
+              "book",
+              "document"
+            ]
+          },
+          "locator": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "attachment_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "access_condition": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "provenance": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "language": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "archived": {
+            "type": "boolean"
+          },
+          "ticket_ids": {
+            "type": "array",
+            "maxItems": 50,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "spec_ids": {
+            "type": "array",
+            "maxItems": 50,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "local_source": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": false,
+            "required": [
+              "directory_grant_id",
+              "relative_path"
+            ],
+            "properties": {
+              "directory_grant_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "relative_path": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4000
+              }
+            }
+          },
+          "availability": {
+            "enum": [
+              "reference_only",
+              "available",
+              "missing",
+              "denied",
+              "unavailable"
+            ]
+          },
+          "checked_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "source_byte_length": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "source_modified_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "row_version": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "id",
+          "etag",
+          "project_id",
+          "title",
+          "kind",
+          "locator",
+          "attachment_id",
+          "access_condition",
+          "provenance",
+          "language",
+          "archived",
+          "ticket_ids",
+          "spec_ids",
+          "local_source",
+          "availability",
+          "checked_at",
+          "source_byte_length",
+          "source_modified_at",
+          "row_version"
+        ],
+        "additionalProperties": false
+      },
+      "ExportAgent": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "etag": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "disabled": {
+            "type": "boolean"
+          },
+          "historical_only": {
+            "type": "boolean"
+          },
+          "workspace_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "row_version": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "id",
+          "etag",
+          "name",
+          "disabled",
+          "historical_only",
+          "workspace_id",
+          "row_version"
+        ],
+        "additionalProperties": false
+      },
+      "ExportRevision": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "document_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "body": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "published_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "actor_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "document_kind": {
+            "enum": [
+              "instruction",
+              "spec"
+            ]
+          },
+          "import_source_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "readOnly": true
+          },
+          "change_note": {
+            "type": "string",
+            "maxLength": 4000
+          }
+        },
+        "required": [
+          "id",
+          "document_id",
+          "revision",
+          "body",
+          "sha256",
+          "published_at",
+          "actor_id",
+          "document_kind",
+          "change_note"
+        ],
+        "additionalProperties": false
+      },
+      "ExportContextSnapshot": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ticket_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "content": {
+            "$ref": "#/components/schemas/ContextContent"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "ticket_id",
+          "sha256",
+          "content",
+          "created_at"
+        ]
+      },
+      "ExportDecision": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "etag": {
+            "type": "string"
+          },
+          "ticket_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "session_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "body": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "saved",
+              "superseded"
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "actor_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "assignment_epoch": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "task_version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "snapshot_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "snapshot_sha256": {
+            "type": "string"
+          },
+          "thread_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "directory_grant_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "questions_sha256": {
+            "type": "string"
+          },
+          "expected_turn_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "required": [
+          "id",
+          "etag",
+          "ticket_id",
+          "session_id",
+          "body",
+          "status",
+          "created_at",
+          "actor_id",
+          "version",
+          "assignment_epoch",
+          "task_version",
+          "snapshot_id",
+          "snapshot_sha256",
+          "thread_id",
+          "directory_grant_id",
+          "questions_sha256",
+          "expected_turn_id",
+          "source_sha256"
+        ],
+        "additionalProperties": false
+      },
+      "ExportCompletion": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "etag": {
+            "type": "string"
+          },
+          "ticket_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "execution_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "snapshot_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "assignment_epoch": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "task_version": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "summary": {
+            "type": "string"
+          },
+          "acceptance_results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AcceptanceResult"
+            }
+          },
+          "result": {
+            "$ref": "#/components/schemas/Result"
+          },
+          "source": {
+            "enum": [
+              "owner_confirmed",
+              "session_reported"
+            ]
+          },
+          "actor_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "session_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "review_state": {
+            "enum": [
+              "not_requested",
+              "pending",
+              "accepted",
+              "rejected"
+            ]
+          },
+          "integration_state": {
+            "enum": [
+              "not_applicable",
+              "not_merged",
+              "reported_merged",
+              "confirmed_merged"
+            ]
+          },
+          "deployment_state": {
+            "enum": [
+              "not_applicable",
+              "not_deployed",
+              "reported_deployed",
+              "confirmed_deployed"
+            ]
+          },
+          "source_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "required": [
+          "id",
+          "etag",
+          "ticket_id",
+          "execution_id",
+          "snapshot_id",
+          "assignment_epoch",
+          "task_version",
+          "summary",
+          "acceptance_results",
+          "result",
+          "source",
+          "actor_id",
+          "session_id",
+          "created_at",
+          "review_state",
+          "integration_state",
+          "deployment_state",
+          "source_sha256"
+        ]
+      },
+      "ExportClosure": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "etag": {
+            "type": "string"
+          },
+          "ticket_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "descendant_signature": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "valid": {
+            "type": "boolean"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "snapshot_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "acceptance_results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AcceptanceResult"
+            }
+          },
+          "source": {
+            "enum": [
+              "owner_confirmed",
+              "session_reported"
+            ]
+          },
+          "actor_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "session_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "source_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "required": [
+          "id",
+          "etag",
+          "ticket_id",
+          "descendant_signature",
+          "valid",
+          "summary",
+          "created_at",
+          "snapshot_id",
+          "acceptance_results",
+          "source",
+          "actor_id",
+          "session_id",
+          "source_sha256"
+        ],
+        "additionalProperties": false
+      },
+      "ExportConfirmation": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "etag": {
+            "type": "string"
+          },
+          "ticket_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "execution_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "completion_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "dimension": {
+            "type": "string",
+            "enum": [
+              "review",
+              "integration",
+              "deployment"
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "accepted",
+              "rejected",
+              "confirmed_merged",
+              "confirmed_deployed",
+              "revoked"
+            ]
+          },
+          "result_commit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "evidence": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "snapshot_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "repository_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "repository_configuration_revision": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "integration_branch": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source": {
+            "enum": [
+              "owner_confirmed"
+            ]
+          },
+          "actor_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "session_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reopen_reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "required": [
+          "id",
+          "etag",
+          "ticket_id",
+          "execution_id",
+          "completion_id",
+          "dimension",
+          "state",
+          "result_commit",
+          "evidence",
+          "created_at",
+          "source_sha256"
+        ],
+        "additionalProperties": false
+      },
+      "ExportActivityEvent": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sequence": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "object_type": {
+            "type": "string"
+          },
+          "object_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "before_version": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "after_version": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "actor_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "project_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "payload": {
+            "type": "object",
+            "properties": {
+              "reason": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "snapshot_id": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "uuid"
+              },
+              "assignment_epoch": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "session_id": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "uuid"
+              },
+              "decision_id": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "uuid"
+              },
+              "delivery_id": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "uuid"
+              },
+              "closure_id": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "uuid"
+              },
+              "revision_id": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "uuid"
+              },
+              "completion_id": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "uuid"
+              },
+              "result_commit": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "affected_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "ticket_id": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "uuid"
+              },
+              "spec_id": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "uuid"
+              },
+              "execution_id": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "uuid"
+              },
+              "import_source_id": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "uuid"
+              },
+              "acknowledged_revision": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "manifest_revision": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "report_source": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "dimension": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "state": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "retro_id": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "uuid"
+              },
+              "candidate_id": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "uuid"
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          },
+          "request_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "owner",
+              "session",
+              "local_database"
+            ]
+          },
+          "operation": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "sequence",
+          "object_type",
+          "object_id",
+          "kind",
+          "before_version",
+          "after_version",
+          "created_at",
+          "actor_id",
+          "project_id",
+          "payload",
+          "request_id",
+          "source",
+          "operation"
+        ],
+        "additionalProperties": false
       }
     }
   }

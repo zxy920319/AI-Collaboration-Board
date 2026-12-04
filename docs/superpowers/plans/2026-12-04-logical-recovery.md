@@ -31,8 +31,8 @@
 ### Task 2: Complete snapshot JSON and project Markdown exports
 **Files:** local/export-read.ts/export-project.ts/exports.ts; tests/exports.test.ts; API registration.
 **Interface:** GET /workspace/export and GET /projects/:id/export use explicit pure DTO mapping, full graph, exact current/archive/history content and original validated image bytes with deterministic count/hash manifests; project Markdown readable but not a restore substitute.
-- [ ] RED rich real SQLite fixture covers every table policy, history/candidates/proofs/image/context/session/decisions/tools, secret sentinels, selected-project isolation and authorized no-store reads.
-- [ ] Implement synchronous read snapshot and bounded serialization; no internal HTTP or filesystem/URL reads. Missing/corrupt source refuses without truncating. Type/API/docs PASS.
+- [x] RED rich real SQLite fixture covers every table policy, history/candidates/proofs/image/context/session/decisions/tools, secret sentinels, selected-project isolation and authorized no-store reads.
+- [x] Implement synchronous read snapshot and bounded serialization; no internal HTTP or filesystem/URL reads. Missing/corrupt source refuses without truncating. Type/API/docs PASS.
 
 ### Task 3: Pure preflight and inactive transactional restore
 **Files:** local/import-validate.ts/import-graph.ts/import-apply.ts; tests/imports.test.ts; forward migration and historical provenance storage as needed.

@@ -114,7 +114,7 @@ export const exportSchemas:Record<string,object>={
       "projects": {
         "type": "array",
         "items": {
-          "$ref": "Project#"
+          "$ref": "ExportProject#"
         },
         "maxItems": 100000
       },
@@ -128,35 +128,35 @@ export const exportSchemas:Record<string,object>={
       "tickets": {
         "type": "array",
         "items": {
-          "$ref": "Ticket#"
+          "$ref": "ExportTicket#"
         },
         "maxItems": 100000
       },
       "specs": {
         "type": "array",
         "items": {
-          "$ref": "SpecDocument#"
+          "$ref": "ExportSpecDocument#"
         },
         "maxItems": 100000
       },
       "spec_revisions": {
         "type": "array",
         "items": {
-          "$ref": "Revision#"
+          "$ref": "ExportRevision#"
         },
         "maxItems": 100000
       },
       "instructions": {
         "type": "array",
         "items": {
-          "$ref": "InstructionDocument#"
+          "$ref": "ExportInstructionDocument#"
         },
         "maxItems": 100000
       },
       "instruction_revisions": {
         "type": "array",
         "items": {
-          "$ref": "Revision#"
+          "$ref": "ExportRevision#"
         },
         "maxItems": 100000
       },
@@ -170,7 +170,7 @@ export const exportSchemas:Record<string,object>={
       "decisions": {
         "type": "array",
         "items": {
-          "$ref": "Decision#"
+          "$ref": "ExportDecision#"
         },
         "maxItems": 100000
       },
@@ -212,7 +212,7 @@ export const exportSchemas:Record<string,object>={
       "references": {
         "type": "array",
         "items": {
-          "$ref": "Reference#"
+          "$ref": "ExportReference#"
         },
         "maxItems": 100000
       },
@@ -233,7 +233,7 @@ export const exportSchemas:Record<string,object>={
       "closures": {
         "type": "array",
         "items": {
-          "$ref": "Closure#"
+          "$ref": "ExportClosure#"
         },
         "maxItems": 100000
       },
@@ -247,7 +247,7 @@ export const exportSchemas:Record<string,object>={
       "agents": {
         "type": "array",
         "items": {
-          "$ref": "Agent#"
+          "$ref": "ExportAgent#"
         },
         "maxItems": 100000
       },
@@ -261,7 +261,7 @@ export const exportSchemas:Record<string,object>={
       "contexts": {
         "type": "array",
         "items": {
-          "$ref": "ContextSnapshot#"
+          "$ref": "ExportContextSnapshot#"
         },
         "maxItems": 100000
       },
@@ -282,14 +282,14 @@ export const exportSchemas:Record<string,object>={
       "confirmations": {
         "type": "array",
         "items": {
-          "$ref": "Confirmation#"
+          "$ref": "ExportConfirmation#"
         },
         "maxItems": 100000
       },
       "events": {
         "type": "array",
         "items": {
-          "$ref": "ActivityEvent#"
+          "$ref": "ExportActivityEvent#"
         },
         "maxItems": 100000
       },
@@ -331,7 +331,7 @@ export const exportSchemas:Record<string,object>={
       "completions": {
         "type": "array",
         "items": {
-          "$ref": "CompletionRecord#"
+          "$ref": "ExportCompletion#"
         },
         "maxItems": 100000
       },
@@ -548,7 +548,7 @@ export const exportSchemas:Record<string,object>={
     ],
     "additionalProperties": false
   },
-  "Project": {
+  "ExportProject": {
     "type": "object",
     "properties": {
       "id": {
@@ -668,6 +668,10 @@ export const exportSchemas:Record<string,object>={
           "last_report_at"
         ],
         "readOnly": true
+      },
+      "next_ticket_number": {
+        "type": "integer",
+        "minimum": 1
       }
     },
     "required": [
@@ -683,7 +687,8 @@ export const exportSchemas:Record<string,object>={
       "background",
       "row_version",
       "counts",
-      "created_at"
+      "created_at",
+      "next_ticket_number"
     ],
     "additionalProperties": false
   },
@@ -819,7 +824,7 @@ export const exportSchemas:Record<string,object>={
     ],
     "additionalProperties": false
   },
-  "Ticket": {
+  "ExportTicket": {
     "type": "object",
     "properties": {
       "id": {
@@ -963,6 +968,27 @@ export const exportSchemas:Record<string,object>={
           }
         ],
         "readOnly": true
+      },
+      "active_execution_id": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "uuid"
+      },
+      "current_completion_id": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "uuid"
+      },
+      "current_closure_id": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "uuid"
       }
     },
     "required": [
@@ -987,7 +1013,10 @@ export const exportSchemas:Record<string,object>={
       "position",
       "archived",
       "attention",
-      "closure_valid"
+      "closure_valid",
+      "active_execution_id",
+      "current_completion_id",
+      "current_closure_id"
     ],
     "additionalProperties": false
   },
@@ -1137,7 +1166,7 @@ export const exportSchemas:Record<string,object>={
       "next_step"
     ]
   },
-  "SpecDocument": {
+  "ExportSpecDocument": {
     "type": "object",
     "properties": {
       "id": {
@@ -1196,6 +1225,17 @@ export const exportSchemas:Record<string,object>={
           }
         ],
         "readOnly": true
+      },
+      "published_title": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 200
+      },
+      "row_version": {
+        "type": "integer",
+        "minimum": 1
       }
     },
     "required": [
@@ -1208,7 +1248,9 @@ export const exportSchemas:Record<string,object>={
       "archived",
       "source_reference_id",
       "language",
-      "node_id"
+      "node_id",
+      "published_title",
+      "row_version"
     ],
     "additionalProperties": false
   },
@@ -1328,6 +1370,108 @@ export const exportSchemas:Record<string,object>={
       "language"
     ]
   },
+  "ExportRevision": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "document_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "revision": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "body": {
+        "type": "string"
+      },
+      "sha256": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{64}$"
+      },
+      "published_at": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "actor_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "document_kind": {
+        "enum": [
+          "instruction",
+          "spec"
+        ]
+      },
+      "import_source_id": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "uuid",
+        "readOnly": true
+      },
+      "change_note": {
+        "type": "string",
+        "maxLength": 4000
+      }
+    },
+    "required": [
+      "id",
+      "document_id",
+      "revision",
+      "body",
+      "sha256",
+      "published_at",
+      "actor_id",
+      "document_kind",
+      "change_note"
+    ],
+    "additionalProperties": false
+  },
+  "ExportInstructionDocument": {
+    "type": "object",
+    "properties": {
+      "project_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "etag": {
+        "type": "string"
+      },
+      "draft_body": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "published": {
+        "oneOf": [
+          {
+            "$ref": "Revision#"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "row_version": {
+        "type": "integer",
+        "minimum": 1
+      }
+    },
+    "required": [
+      "project_id",
+      "etag",
+      "draft_body",
+      "published",
+      "row_version"
+    ],
+    "additionalProperties": false
+  },
   "Revision": {
     "type": "object",
     "properties": {
@@ -1382,41 +1526,6 @@ export const exportSchemas:Record<string,object>={
       "published_at",
       "actor_id",
       "document_kind"
-    ],
-    "additionalProperties": false
-  },
-  "InstructionDocument": {
-    "type": "object",
-    "properties": {
-      "project_id": {
-        "type": "string",
-        "format": "uuid"
-      },
-      "etag": {
-        "type": "string"
-      },
-      "draft_body": {
-        "type": [
-          "string",
-          "null"
-        ]
-      },
-      "published": {
-        "oneOf": [
-          {
-            "$ref": "Revision#"
-          },
-          {
-            "type": "null"
-          }
-        ]
-      }
-    },
-    "required": [
-      "project_id",
-      "etag",
-      "draft_body",
-      "published"
     ],
     "additionalProperties": false
   },
@@ -1581,7 +1690,7 @@ export const exportSchemas:Record<string,object>={
     ],
     "additionalProperties": false
   },
-  "Decision": {
+  "ExportDecision": {
     "type": "object",
     "properties": {
       "id": {
@@ -1655,30 +1764,15 @@ export const exportSchemas:Record<string,object>={
       "questions_sha256": {
         "type": "string"
       },
-      "delivery_id": {
-        "type": [
-          "string",
-          "null"
-        ],
-        "format": "uuid"
-      },
-      "delivery_status": {
-        "enum": [
-          "saved",
-          "sending",
-          "accepted",
-          "failed",
-          "unknown"
-        ]
-      },
-      "needs_attention": {
-        "type": "boolean"
-      },
       "expected_turn_id": {
         "type": [
           "string",
           "null"
         ]
+      },
+      "source_sha256": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{64}$"
       }
     },
     "required": [
@@ -1698,10 +1792,8 @@ export const exportSchemas:Record<string,object>={
       "thread_id",
       "directory_grant_id",
       "questions_sha256",
-      "delivery_id",
-      "delivery_status",
-      "needs_attention",
-      "expected_turn_id"
+      "expected_turn_id",
+      "source_sha256"
     ],
     "additionalProperties": false
   },
@@ -2317,7 +2409,7 @@ export const exportSchemas:Record<string,object>={
     ],
     "additionalProperties": false
   },
-  "Reference": {
+  "ExportReference": {
     "type": "object",
     "properties": {
       "id": {
@@ -2446,6 +2538,10 @@ export const exportSchemas:Record<string,object>={
           "null"
         ],
         "format": "date-time"
+      },
+      "row_version": {
+        "type": "integer",
+        "minimum": 1
       }
     },
     "required": [
@@ -2466,7 +2562,8 @@ export const exportSchemas:Record<string,object>={
       "availability",
       "checked_at",
       "source_byte_length",
-      "source_modified_at"
+      "source_modified_at",
+      "row_version"
     ],
     "additionalProperties": false
   },
@@ -2727,7 +2824,7 @@ export const exportSchemas:Record<string,object>={
       "updated_at"
     ]
   },
-  "Closure": {
+  "ExportClosure": {
     "type": "object",
     "properties": {
       "id": {
@@ -2781,6 +2878,10 @@ export const exportSchemas:Record<string,object>={
           "null"
         ],
         "format": "uuid"
+      },
+      "source_sha256": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{64}$"
       }
     },
     "required": [
@@ -2795,7 +2896,8 @@ export const exportSchemas:Record<string,object>={
       "acceptance_results",
       "source",
       "actor_id",
-      "session_id"
+      "session_id",
+      "source_sha256"
     ],
     "additionalProperties": false
   },
@@ -2856,7 +2958,7 @@ export const exportSchemas:Record<string,object>={
     ],
     "additionalProperties": false
   },
-  "Agent": {
+  "ExportAgent": {
     "type": "object",
     "properties": {
       "id": {
@@ -2874,6 +2976,14 @@ export const exportSchemas:Record<string,object>={
       },
       "historical_only": {
         "type": "boolean"
+      },
+      "workspace_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "row_version": {
+        "type": "integer",
+        "minimum": 1
       }
     },
     "required": [
@@ -2881,7 +2991,9 @@ export const exportSchemas:Record<string,object>={
       "etag",
       "name",
       "disabled",
-      "historical_only"
+      "historical_only",
+      "workspace_id",
+      "row_version"
     ],
     "additionalProperties": false
   },
@@ -3059,6 +3171,13 @@ export const exportSchemas:Record<string,object>={
             "type": "null"
           }
         ]
+      },
+      "session_id": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "uuid"
       }
     },
     "required": [
@@ -3073,7 +3192,8 @@ export const exportSchemas:Record<string,object>={
       "acked_snapshot_id",
       "base_snapshot_id",
       "workspace_report",
-      "last_report_at"
+      "last_report_at",
+      "session_id"
     ],
     "additionalProperties": false
   },
@@ -3196,50 +3316,37 @@ export const exportSchemas:Record<string,object>={
       }
     ]
   },
-  "ContextSnapshot": {
+  "ExportContextSnapshot": {
     "type": "object",
+    "additionalProperties": false,
     "properties": {
-      "snapshot_id": {
+      "id": {
         "type": "string",
         "format": "uuid"
       },
-      "snapshot_sha256": {
+      "ticket_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "sha256": {
         "type": "string",
         "pattern": "^[a-f0-9]{64}$"
-      },
-      "created_at": {
-        "type": "string",
-        "format": "date-time"
       },
       "content": {
         "$ref": "ContextContent#"
       },
-      "ticket": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "etag": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "etag"
-        ],
-        "additionalProperties": false
+      "created_at": {
+        "type": "string",
+        "format": "date-time"
       }
     },
     "required": [
-      "snapshot_id",
-      "snapshot_sha256",
-      "created_at",
+      "id",
+      "ticket_id",
+      "sha256",
       "content",
-      "ticket"
-    ],
-    "additionalProperties": false
+      "created_at"
+    ]
   },
   "ContextContent": {
     "type": "object",
@@ -3722,7 +3829,7 @@ export const exportSchemas:Record<string,object>={
     ],
     "additionalProperties": false
   },
-  "Confirmation": {
+  "ExportConfirmation": {
     "type": "object",
     "properties": {
       "id": {
@@ -3835,6 +3942,10 @@ export const exportSchemas:Record<string,object>={
           "string",
           "null"
         ]
+      },
+      "source_sha256": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{64}$"
       }
     },
     "required": [
@@ -3847,11 +3958,12 @@ export const exportSchemas:Record<string,object>={
       "state",
       "result_commit",
       "evidence",
-      "created_at"
+      "created_at",
+      "source_sha256"
     ],
     "additionalProperties": false
   },
-  "ActivityEvent": {
+  "ExportActivityEvent": {
     "type": "object",
     "properties": {
       "id": {
@@ -4039,6 +4151,20 @@ export const exportSchemas:Record<string,object>={
               "string",
               "null"
             ]
+          },
+          "retro_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "candidate_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
           }
         },
         "required": [],
@@ -4219,10 +4345,18 @@ export const exportSchemas:Record<string,object>={
     ],
     "additionalProperties": false
   },
-  "CompletionRecord": {
+  "ExportCompletion": {
     "type": "object",
+    "additionalProperties": false,
     "properties": {
       "id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "etag": {
+        "type": "string"
+      },
+      "ticket_id": {
         "type": "string",
         "format": "uuid"
       },
@@ -4230,13 +4364,20 @@ export const exportSchemas:Record<string,object>={
         "type": "string",
         "format": "uuid"
       },
-      "ticket_id": {
-        "type": "string",
-        "format": "uuid"
-      },
       "snapshot_id": {
         "type": "string",
         "format": "uuid"
+      },
+      "assignment_epoch": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "task_version": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "summary": {
+        "type": "string"
       },
       "acceptance_results": {
         "type": "array",
@@ -4247,29 +4388,76 @@ export const exportSchemas:Record<string,object>={
       "result": {
         "$ref": "Result#"
       },
-      "summary": {
-        "type": "string"
+      "source": {
+        "enum": [
+          "owner_confirmed",
+          "session_reported"
+        ]
       },
-      "completed_at": {
+      "actor_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "session_id": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "uuid"
+      },
+      "created_at": {
         "type": "string",
         "format": "date-time"
       },
-      "review_requested": {
-        "type": "boolean"
+      "review_state": {
+        "enum": [
+          "not_requested",
+          "pending",
+          "accepted",
+          "rejected"
+        ]
+      },
+      "integration_state": {
+        "enum": [
+          "not_applicable",
+          "not_merged",
+          "reported_merged",
+          "confirmed_merged"
+        ]
+      },
+      "deployment_state": {
+        "enum": [
+          "not_applicable",
+          "not_deployed",
+          "reported_deployed",
+          "confirmed_deployed"
+        ]
+      },
+      "source_sha256": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{64}$"
       }
     },
     "required": [
       "id",
-      "execution_id",
+      "etag",
       "ticket_id",
+      "execution_id",
       "snapshot_id",
+      "assignment_epoch",
+      "task_version",
+      "summary",
       "acceptance_results",
       "result",
-      "summary",
-      "completed_at",
-      "review_requested"
-    ],
-    "additionalProperties": false
+      "source",
+      "actor_id",
+      "session_id",
+      "created_at",
+      "review_state",
+      "integration_state",
+      "deployment_state",
+      "source_sha256"
+    ]
   },
   "Result": {
     "type": "object",
@@ -6036,7 +6224,10 @@ export const exportSchemas:Record<string,object>={
             "maxLength": 200
           },
           "source_etag": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "maxLength": 200
           },
           "descendant_signature": {
@@ -6099,6 +6290,33 @@ export const exportSchemas:Record<string,object>={
                 "type": "null"
               }
             ]
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "instruction_revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "change_note": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "spec_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "body_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
           }
         },
         "required": []

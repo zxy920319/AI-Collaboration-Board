@@ -1,4 +1,5 @@
 import {registerBackgrounds} from './backgrounds.ts';
+import {registerExports} from './exports.ts';
 import {registerRetrospectiveActions} from './retrospective-actions.ts';
 import {registerCandidates} from './candidates.ts';
 import {registerRetrospectives} from './retrospectives.ts';
@@ -156,6 +157,7 @@ export function buildLocalApp(options:LocalOptions) {
   registerLifecycle(app,store,clock,hierarchy,context,execution);
   const completions=registerCompletions(app,store,clock,hierarchy,context,execution);
   registerDelivery(app,store,clock,hierarchy,context,completions);
+  registerExports(app,store,clock);
   },{prefix:'/api/v1'});
   return root;
 }
