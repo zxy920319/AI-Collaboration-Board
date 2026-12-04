@@ -1,4 +1,5 @@
 import {attachmentBytes} from './reference-model.js';
+import {matchRecoveryFile,validRecoveryReport,validRecoveryPreview} from './recovery-model.js';
 export class ApiError extends Error {
   constructor(status,code,details) {super(code);this.status=status;this.code=code;this.details=details;}
 }
@@ -20,6 +21,19 @@ export function createApi(fetcher=globalThis.fetch.bind(globalThis)) {
   }
   return {
     read:path=>request(path),
+    async exportFile(path){
+      if(!/^\/(?:workspace|projects\/[a-f0-9-]{36})\/export(?:\?format=(?:json|markdown))?$/.test(path))throw Error('INVALID_OPERATION');
+      let response;try{response=await fetcher('/api/v1'+path,{credentials:'same-origin',cache:'no-store'});}catch{throw new ApiError(0,'SERVICE_UNAVAILABLE');}
+      if(!response.ok){let error;try{error=(await response.json()).error;}catch{}throw new ApiError(response.status,error?.code??'SERVICE_UNAVAILABLE');}
+      if(path.endsWith('format=markdown'))return {blob:new Blob([await response.text()],{type:'text/markdown;charset=utf-8'}),extension:'md'};
+      let body;try{body=await response.json();}catch{throw new ApiError(200,'INVALID_RESPONSE');}if(body?.data?.schema_version!==2||!Array.isArray(body.data.manifest)||!body.data.payload)throw new ApiError(200,'INVALID_RESPONSE');return {blob:new Blob([JSON.stringify(body.data)],{type:'application/json'}),extension:'json'};
+    },
+    async applyRecovery(operation,file){
+      const prepared=await matchRecoveryFile(operation,file);await beforeMutation?.(operation);
+      try{csrf??=(await request('/auth/csrf')).data?.csrf_token;if(typeof csrf!=='string')throw Error('INVALID_CSRF');}catch(error){if(error.status===401)throw error;throw new ApiError(error.status??0,'DELIVERY_UNKNOWN');}
+      const result=await request(operation.path,{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':csrf,'Idempotency-Key':operation.key},body:JSON.stringify({preview_hash:operation.preview_hash,import_bundle:prepared.bundle})},true);
+      if(!validRecoveryReport(result.data))throw new ApiError(200,'DELIVERY_UNKNOWN');return result;
+    },
     setBeforeMutation:callback=>{beforeMutation=callback;},
     operation(method,path,body,etag) {
       if(!['POST','PATCH'].includes(method)||!/^\/[a-z][a-z0-9/-]*$/i.test(path)) throw new Error('INVALID_OPERATION');
@@ -43,6 +57,7 @@ export function createApi(fetcher=globalThis.fetch.bind(globalThis)) {
       const result=await request(operation.path,{method:operation.method,headers,body:operation.body},true);
       {
         const data=result.data;
+        if(operation.path==='/workspace/import/preview'){if(!validRecoveryPreview(data))throw new ApiError(200,'INVALID_RESPONSE');return result;}
         const uuid=value=>typeof value==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(value);
         if(operation.path==='/local/directories/pick'){if(!data||!uuid(data.id)||typeof data.display_label!=='string'||!['read','read_write'].includes(data.access)||typeof data.revoked!=='boolean')throw new ApiError(200,'DELIVERY_UNKNOWN');return result;}
         if(operation.path==='/local/codex/login/cancel'){if(!data||typeof data.cancelled!=='boolean')throw new ApiError(200,'DELIVERY_UNKNOWN');return result;}

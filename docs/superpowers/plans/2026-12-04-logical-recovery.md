@@ -44,6 +44,6 @@
 ### Task 4: Native export/recovery review and actual acceptance evidence
 **Files:** web/src/recovery.js/recovery-model.js, app/index/css/build/static manifest, narrow draft schema/tests; experiments/dev-15/verify-ui.mjs/README/evidence.
 **Interface:** explicit download and empty-target bounded JSON file chooser, pure preflight, transformation review, original staged Apply/reselect recovery; no auto-send/provider work.
-- [ ] Read current native file/form guidance; RED actual download/file/preview/Cancel/Apply/invalid/nonempty/response-loss/native-restart/mobile cases.
-- [ ] Implement native review/status/focus and exact original recovery; no large binary native JSON or broad CSP grant.
+- [x] Read current native file/form guidance; RED actual download/file/preview/Cancel/Apply/invalid/nonempty/response-loss/native-restart/mobile cases.
+- [x] Implement native review/status/focus and exact original recovery; no large binary native JSON or broad CSP grant.
 - [ ] Full check and actual round-trip UI PASS; one fresh independent phase review, one material RED→GREEN fix pass, archive ledger/local evidence and explicit separate gates.

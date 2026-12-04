@@ -1,8 +1,10 @@
 import {randomUUID} from 'node:crypto';
 /** Native page leases protect both replacement and deletion of staged originals. */
-export function createBackgroundClaims(){
+export function createBackgroundClaims(kind='background'){
+ if(!['background','recovery'].includes(kind))throw Error('INVALID_DRAFT');
+ const prefix='acb:draft:v1:'+kind+'-state:';
  const owners=new Map(),pages=new WeakMap();
- const scopePattern=/^acb:draft:v1:background-state:[a-f0-9-]{36}:$/;
+ const scopePattern=new RegExp('^'+prefix+'[a-f0-9-]{36}:$');
  const suffix=/^(?:root|[a-f0-9-]{36})$/;
  return {
   claim(page,scope,saved,preferred){
@@ -13,6 +15,6 @@ export function createBackgroundClaims(){
    key??=matches.find(k=>!owners.has(k))??scope+randomUUID();owners.set(key,page);scopes.set(scope,key);
    return {key,raw:saved[key]??null,alternatives:matches.filter(k=>k!==key).map(k=>({key:k,available:!owners.has(k)}))};
   },
-  assertWrite(page,key){if(key.startsWith('acb:draft:v1:background-state:')&&owners.get(key)!==page)throw Error('DRAFT_IN_USE');},
+  assertWrite(page,key){if(key.startsWith(prefix)&&owners.get(key)!==page)throw Error('DRAFT_IN_USE');},
  };
 }

@@ -4,6 +4,11 @@ import {mkdtempSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {createDraftFile} from '../drafts.mjs';
+import {recoveryOperation} from '../../web/src/recovery-model.js';
+
+test('native recovery draft persists only a bounded exact-file descriptor and original key, never package bytes or arbitrary fields',t=>{
+ const root=mkdtempSync(join(tmpdir(),'acb-recovery-draft-'));t.after(()=>{assert.ok(root.startsWith(join(tmpdir(),'acb-recovery-draft-')));rmSync(root,{recursive:true,force:true});});const file=join(root,'drafts.json'),store=createDraftFile(file,'owner'),id='338e78c6-40ea-4fc6-9d0d-b867850cd074',key='acb:draft:v1:recovery-state:'+id+':'+id,hash='a'.repeat(64),state={version:1,phase:'unknown',operation:recoveryOperation({name:'original.json',size:1024,sha256:hash,bundle_hash:hash},hash),preview:{schema_version:2,preview_hash:hash,object_count:1,warnings:['No automatic replay'],can_apply:true},report:null};store.set(key,JSON.stringify(state));assert.equal(createDraftFile(file,'owner').read()[key],JSON.stringify(state));for(const bad of [{...state,body:'forbidden'},{...state,operation:{...state.operation,body:'forbidden'}},{...state,operation:{...state.operation,descriptor:{...state.operation.descriptor,bytes:'forbidden'}}}])assert.throws(()=>store.set(key,JSON.stringify(bad)),/INVALID_DRAFT/);assert.equal(store.read()[key],JSON.stringify(state));store.set(key,null);assert.equal(store.read()[key],undefined);
+});
 
 test('bounded project background stages persist their original upload and PATCH keys across native reopen',t=>{
  const root=mkdtempSync(join(tmpdir(),'acb-background-draft-'));t.after(()=>{assert.ok(root.startsWith(join(tmpdir(),'acb-background-draft-')));rmSync(root,{recursive:true,force:true});});

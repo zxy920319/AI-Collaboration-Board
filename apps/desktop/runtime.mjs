@@ -8,6 +8,7 @@ import {chromium} from 'playwright-core';
 import {secureDataDirectory} from '../api/dist/local/secrets.js';
 import {createDraftFile} from './drafts.mjs';
 import {createBackgroundClaims} from './background-claims.mjs';
+import {saveNativeExport} from './export-file.mjs';
 
 const repository=resolve(import.meta.dirname,'../..');
 export function browserExecutable() {
@@ -38,7 +39,7 @@ export async function startRuntime({dataDirectory,codexBinary}) {
   }catch(error){child.kill();throw error;}
   finally {clearTimeout(timer);lines.close();}
 }
-export async function openWorkbench(runtime,{dataDirectory,headless=false,profileDirectory,viewport={width:1440,height:1000}}={}) {
+export async function openWorkbench(runtime,{dataDirectory,headless=false,profileDirectory,viewport={width:1440,height:1000},chooseExportFile}={}) {
   const id=createHash('sha256').update(resolve(dataDirectory)).digest('hex').slice(0,16);
   const profile=profileDirectory??join(dirname(resolve(dataDirectory)),'browser-'+id);
   secureDataDirectory(profile);
@@ -76,7 +77,13 @@ export async function openWorkbench(runtime,{dataDirectory,headless=false,profil
       const proof=response.headers()['x-local-proof'];
       if(!alive()||response.status()!==200||typeof proof!=='string'||proof.length!==expected.length||!timingSafeEqual(Buffer.from(proof),Buffer.from(expected)))throw new Error('DRAFT_SESSION_EXPIRED');
     }
-    const backgroundClaims=createBackgroundClaims();
+    const backgroundClaims=createBackgroundClaims(),recoveryClaims=createBackgroundClaims('recovery');
+    let exporting=false;
+    await context.exposeBinding('__acbExportFile',async(source,path)=>{
+      await requireOwner(source);if(typeof path!=='string'||!/^\/(?:workspace\/export|projects\/[a-f0-9-]{36}\/export(?:\?format=markdown)?)$/.test(path))throw Error('INVALID_OPERATION');if(exporting)throw Error('EXPORT_IN_PROGRESS');exporting=true;
+      try{const response=await context.request.get(runtime.origin+'/api/v1'+path,{maxRedirects:0});if(response.status()!==200)throw Error('EXPORT_UNAVAILABLE');const raw=await response.body();if(raw.length>10*1024*1024)throw Error('PAYLOAD_TOO_LARGE');const markdown=path.endsWith('format=markdown');let bytes=raw;if(!markdown){const result=JSON.parse(raw.toString('utf8'));if(result?.data?.schema_version!==2||!Array.isArray(result.data.manifest)||!result.data.payload)throw Error('INVALID_RESPONSE');bytes=Buffer.from(JSON.stringify(result.data));}await requireOwner(source);const name='collaboration-'+(path.startsWith('/workspace/')?'workspace':'project')+'-'+new Date().toISOString().slice(0,10)+(markdown?'.md':'.json');return await saveNativeExport(bytes,name,chooseExportFile,()=>requireOwner(source));}finally{exporting=false;}
+    });
+    await context.exposeBinding('__acbClaimRecoveryDraft',async(source,scope,preferred)=>{await requireOwner(source);return recoveryClaims.claim(source.page,scope,drafts.read(),preferred);});
     await context.exposeBinding('__acbClaimBackgroundDraft',async(source,scope,preferred)=>{await requireOwner(source);return backgroundClaims.claim(source.page,scope,drafts.read(),preferred);});
     const decisionClaims=new Map(),pageDecisionScopes=new WeakMap();
     await context.exposeBinding('__acbClaimDecisionDraft',async(source,scope,preferred)=>{
@@ -90,7 +97,7 @@ export async function openWorkbench(runtime,{dataDirectory,headless=false,profil
     await context.exposeBinding('__acbReadDrafts' ,async source=>{await requireOwner(source);return {owner,drafts:drafts.read()};});
     await context.exposeBinding('__acbPersistDraft',async(source,key,value)=>{
       await requireOwner(source);
-      backgroundClaims.assertWrite(source.page,key);
+      backgroundClaims.assertWrite(source.page,key);recoveryClaims.assertWrite(source.page,key);
       if(/:decision:[a-f0-9-]{36}$/.test(key)&&decisionClaims.get(key)!==source.page)throw Error('DRAFT_IN_USE');
       drafts.set(key,value);
     });
