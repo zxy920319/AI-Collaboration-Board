@@ -11,13 +11,13 @@ export function registerWeb(app:FastifyInstance,directory:string,testPort?:numbe
       const disk=join(path,entry.name);if(lstatSync(disk).isSymbolicLink()) throw new Error('UNSAFE_WEB_ASSET');
       const key=prefix+'/'+entry.name;
       if(entry.isDirectory()) {if(key==='/assets'||key.startsWith('/assets/')) collect(disk,key);}
-      else if(types[extname(entry.name)]&&(prefix.startsWith('/assets')||['/index.html','/app.js','/api.js','/drafts.js','/hierarchy.js','/card-editor.js','/references.js','/candidates.js','/retrospectives.js','/reference-model.js','/document-model.js','/document-pages.js','/agent-protocol.txt','/attention.js','/attention-model.js','/board-scope.js','/board-view.js','/specs.js','/identities.js','/context.js','/tools.js','/executions.js','/lifecycle.js','/polling.js','/activity.js','/conversation-model.js','/conversations.js','/decisions.js','/completions.js','/delivery.js','/styles.css','/live.css'].includes(key)))
+      else if(types[extname(entry.name)]&&(prefix.startsWith('/assets')||['/index.html','/app.js','/backgrounds.js','/background-model.js','/api.js','/drafts.js','/hierarchy.js','/card-editor.js','/references.js','/candidates.js','/retrospectives.js','/reference-model.js','/document-model.js','/document-pages.js','/agent-protocol.txt','/attention.js','/attention-model.js','/board-scope.js','/board-view.js','/specs.js','/identities.js','/context.js','/tools.js','/executions.js','/lifecycle.js','/polling.js','/activity.js','/conversation-model.js','/conversations.js','/decisions.js','/completions.js','/delivery.js','/styles.css','/live.css'].includes(key)))
         files.set(key,{body:readFileSync(disk),type:types[extname(entry.name)]!});
     }
   }
   collect(directory);
   if(!files.has('/index.html')) throw new Error('WEB_BUILD_MISSING');
-  const csp="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'";
+  const csp="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'";
   const serve=(url:string)=>{
     if(url==='/docs/agent-protocol')return files.get('/agent-protocol.txt');
     const key=url==='/'||/^\/projects\/[0-9a-f-]{36}(?:\/tickets\/[0-9a-f-]{36})?$/.test(url)?'/index.html':url;

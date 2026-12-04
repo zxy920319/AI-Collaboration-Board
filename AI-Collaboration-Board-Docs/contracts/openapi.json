@@ -22723,6 +22723,159 @@
           }
         }
       }
+    },
+    "/projects/{project_id}/background-options": {
+      "get": {
+        "operationId": "get_projects_project_id_background_options",
+        "summary": "固定本机摄影背景与底色目录",
+        "security": [
+          {
+            "ownerSession": []
+          },
+          {
+            "agentBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/IfNoneMatch"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success: BackgroundOptionsResponse",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BackgroundOptionsResponse"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Catalogue unchanged"
+          },
+          "400": {
+            "description": "See error semantics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "See error semantics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "See error semantics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "See error semantics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "See error semantics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "See error semantics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "See error semantics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "See error semantics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "See error semantics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "See error semantics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "See error semantics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -34201,6 +34354,139 @@
         "properties": {
           "data": {
             "$ref": "#/components/schemas/CandidateActionResult"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "BackgroundPhoto": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "enum": [
+              "tekapo",
+              "basong",
+              "valley",
+              "coast",
+              "abstract"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "photographer": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "source_url": {
+            "type": "string",
+            "format": "uri",
+            "maxLength": 200
+          },
+          "thumbnail_url": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "image_url": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "large_url": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "photographer",
+          "source_url",
+          "thumbnail_url",
+          "image_url",
+          "large_url"
+        ]
+      },
+      "BackgroundColor": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "color": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "color"
+        ]
+      },
+      "BackgroundOptions": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "etag": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "default_shade_percent": {
+            "type": "integer",
+            "const": 22
+          },
+          "photos": {
+            "type": "array",
+            "minItems": 5,
+            "maxItems": 5,
+            "items": {
+              "$ref": "#/components/schemas/BackgroundPhoto"
+            }
+          },
+          "colors": {
+            "type": "array",
+            "minItems": 4,
+            "maxItems": 4,
+            "items": {
+              "$ref": "#/components/schemas/BackgroundColor"
+            }
+          }
+        },
+        "required": [
+          "etag",
+          "default_shade_percent",
+          "photos",
+          "colors"
+        ]
+      },
+      "BackgroundOptionsResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/BackgroundOptions"
           },
           "meta": {
             "$ref": "#/components/schemas/Meta"

@@ -134,6 +134,7 @@
 | GET /knowledge-candidates/{candidate_id}/action-result | owner/授权agent | 只读核对已关联改进票的当前有效验收成果 |
 | POST /knowledge-candidates/{candidate_id}/review | owner | 明确分类审批或拒绝；批准仍待落实 |
 | POST /knowledge-candidates/{candidate_id}/implementation | owner | 核对当前已发布原件；仓库自报仍待外部验证 |
+| GET /projects/{project_id}/background-options | owner/授权agent | 固定五张已署名本机照片、四种底色与照片默认遮罩22；不读取外部网址或文件 |
 | GET /projects/{project_id}/documents | owner/授权agent | 根层文档索引及原任务定位 |
 | GET /projects/{project_id}/instruction/acks | owner/授权agent | 读取显式逐session确认记录；与当前revision/hash比较新旧，不因读取自动确认 |
 | POST /projects/{project_id}/instruction/acks | owner/授权agent | 显式确认确切发布版本与哈希 |
@@ -381,3 +382,7 @@ POST /retrospectives/{retro_id}/actions requires the approved improvement candid
 2026-12-04 review correction: project-scoped retrospective writes and candidate proposals require BOTH current read and plan:write grants. A known source UUID and owner cookie do not supply a missing grant. Logical proposal replay and owner rejection do not require predecessor versions to remain current; predecessor version checks still gate new proposals, approval and implementation. Unsupported repository replacements are refused during approval, leaving the proposal rejectable. Logical action_key cannot be replaced after a candidate is linked: new HTTP-key retries use the original action_key, while a substitute returns ACTION_KEY_CHANGED without acknowledging an unbound alias.
 
 Owner-command success receipts must identify the exact submitted classification/decision or implementation proof. Action recovery also verifies that the candidate links the returned ticket before discarding the original request. Saved action confirmation is bound to the reviewed parent/task version/node scope and is invalidated on a newly read scope change. Detail and immutable history expose exact publication revisions/excerpts/receipts, repository reports, or accepted-work identities. Historical implementation proof on a retired predecessor is preserved unchanged; optional superseded_by links to the replacing candidate, whose receipt retains the exact owner text within the4000-character limit. Opening a retrospective filters its linked candidate list; project-wide replacement selection remains separately bounded.
+
+### Persistent background catalogue
+
+GET /projects/{project_id}/background-options returns a bounded fixed local catalogue with its own conditional ETag. Project background updates use the existing project If-Match and idempotency key. Bundled IDs and photographer/source credits must match the catalogue exactly; local_photo accepts only an already validated attachment owned by this project, with null color/credits/source. Solid requires a six-digit hex color and null asset/credits/source. Shade is an integer from 0 to 65. Existing project defaults remain unchanged; 22 is the picker default when first selecting a photo. Agents may read only their granted project catalogue and cannot change project backgrounds. Archived projects refuse background edits. Cosmetic changes never modify task context, progress or provider effects.

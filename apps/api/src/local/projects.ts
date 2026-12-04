@@ -9,6 +9,7 @@ import type { Store } from './store.ts';
 import { contractSchemas } from './schemas.ts';
 import {retrospectiveSchemas} from './retrospective-schema.ts';
 import {candidateSchemas} from './candidate-schema.ts';
+import {backgroundSchemas,normalizeBackground} from './backgrounds.ts';
 import { projectCounts,projectSummary } from './counts.ts';
 
 type Row=Record<string,string|number|bigint|Uint8Array|null>;
@@ -23,6 +24,7 @@ export function registerProjects(app:FastifyInstance,store:Store,clock:()=>numbe
   for(const schema of Object.values(contractSchemas)) app.addSchema(schema);
   for(const [name,schema] of Object.entries(retrospectiveSchemas)) app.addSchema({...schema,$id:name});
   for(const [name,schema] of Object.entries(candidateSchemas)) app.addSchema({...schema,$id:name});
+  for(const [name,schema] of Object.entries(backgroundSchemas)) app.addSchema({...schema,$id:name});
   const {db,identity}=store;
   const wrap=(request:FastifyRequest,data:unknown,replayed?:boolean)=>({data,meta:{request_id:request.id,...(replayed?{replayed:true}:{})}});
   const fail=(request:FastifyRequest,reply:FastifyReply,status:number,code:string)=>reply.code(status).send({error:{code,message:code,retryable:status===503},meta:{request_id:request.id}});
@@ -32,12 +34,11 @@ export function registerProjects(app:FastifyInstance,store:Store,clock:()=>numbe
   const find=(id:string)=>db.prepare('SELECT * FROM projects WHERE id=? AND workspace_id=?').get(id,identity.workspace_id);
   const visible=(request:FastifyRequest)=>{const a=agentActor(request);return a?{sql:' AND id IN ('+(a.projects.map(()=>'?').join(',')||'NULL')+')',values:a.projects}:{sql:'',values:[] as string[]};};
   const revision=(request:FastifyRequest)=>{const filter=visible(request);return digest(JSON.stringify(db.prepare('SELECT id,row_version FROM projects WHERE workspace_id=?'+filter.sql+' ORDER BY id').all(identity.workspace_id,...filter.values)));};
-  function validate(input:Input) {
+  function validate(input:Input,projectId?:string) {
     if(input.repository)validateRepository(input.repository as Parameters<typeof validateRepository>[0]);
     if(input.name!==undefined&&(!input.name.trim()||input.name.length>200)) throw new DomainError(422,'VALIDATION_FAILED');
     if(input.directory_grant_id&&!db.prepare('SELECT id FROM directory_grants WHERE id=? AND revoked=0').get(input.directory_grant_id)) throw new DomainError(403,'DIRECTORY_DENIED');
-    if(input.background&&(input.background.kind!=='solid'||input.background.asset_id!==null)) throw new DomainError(409,'CAPABILITY_UNAVAILABLE');
-    if(input.background&&!/^#[0-9a-f]{6}$/i.test(String(input.background.color))) throw new DomainError(422,'VALIDATION_FAILED');
+    if(input.background)input.background=normalizeBackground(store,projectId,input.background);
   }
   function write(request:FastifyRequest,reply:FastifyReply,status:number,operation:()=>Row) {
     const key=request.headers['idempotency-key'];
@@ -115,7 +116,7 @@ export function registerProjects(app:FastifyInstance,store:Store,clock:()=>numbe
     const row=find(request.params.id);if(!row) throw new DomainError(404,'NOT_FOUND');
     if(!request.headers['if-match']) throw new DomainError(428,'PRECONDITION_REQUIRED');
     if(request.headers['if-match']!==etag(row)) throw new DomainError(412,'VERSION_MISMATCH');
-    const input=request.body;validate(input);
+    const input=request.body;validate(input,String(row.id));
     if(row.archived&&Object.keys(input).some(k=>k!=='archived')) throw new DomainError(409,'ARCHIVED');
     if(input.archived===true&&db.prepare("SELECT id FROM tickets WHERE project_id=? AND (active_execution_id IS NOT NULL OR json_extract(record,'$.state')='in_progress') LIMIT 1").get(String(row.id)))throw new DomainError(409,'ACTIVE_EXECUTION');
     const oldRepository=row.repository?JSON.parse(String(row.repository)):null;

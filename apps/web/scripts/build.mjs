@@ -11,4 +11,6 @@ await cp(new URL('styles.css',reference),new URL('styles.css',output));
 await mkdir(new URL('assets/',output),{recursive:true});
 await cp(new URL('assets/fonts/',reference),new URL('assets/fonts/',output),{recursive:true});
 await cp(new URL('assets/favicon.svg',reference),new URL('assets/favicon.svg',output));
+for(const path of ['backgrounds.js','background-model.js'])await cp(new URL(path,source),new URL(path,output));
+await cp(new URL('assets/backgrounds/',reference),new URL('assets/backgrounds/',output),{recursive:true});
 console.log('Built production Projects UI with the approved visual system.');

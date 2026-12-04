@@ -38,7 +38,7 @@ export function agentAuthority(store:Store,pepper:string,clock:()=>number){
     if(!write&&(/^\/projects\/[a-f0-9-]{36}\/sessions$/.test(path)||path.startsWith('/sessions/')&&!/^\/sessions\/[a-f0-9-]{36}\/(?:tool-reports|capabilities)$/.test(path)))throw new CommandError(403,'FORBIDDEN');
     let projectId:string|undefined;
     const executionPath=/^\/executions\/([a-f0-9-]{36})\/(?:progress|ack|block|resume|stop|handoff|acknowledgements|complete|delivery-reports)$/.exec(path);
-    const projectPath=/^\/projects\/([a-f0-9-]{36})(?:\/(?:knowledge-candidates|retrospectives|references|nodes|tickets|ticket-index|ticket-order|activity|progress|specs|sessions|instruction|tools)(?:\/(?:publish|acks|readiness|revisions\/[0-9]+))?)?$/.exec(path);
+    const projectPath=/^\/projects\/([a-f0-9-]{36})(?:\/(?:background-options|knowledge-candidates|retrospectives|references|nodes|tickets|ticket-index|ticket-order|activity|progress|specs|sessions|instruction|tools)(?:\/(?:publish|acks|readiness|revisions\/[0-9]+))?)?$/.exec(path);
     if(executionPath){const row=db.prepare('SELECT t.project_id FROM executions e JOIN tickets t ON t.id=e.ticket_id WHERE e.id=?').get(executionPath[1]!);projectId=row?String(row.project_id):undefined;}else if(projectPath)projectId=projectPath[1];
     else{
       const object=/^\/(knowledge-candidates|retrospectives|references|tickets|specs|sessions)\/([a-f0-9-]{36})(?:\/(?:action-result|review|implementation|revisions|children|claim|start|split|executions|completions|closures|closure-preview|closure|confirmations|tool-reports|capabilities|context(?:\/changes)?|publish|transition|revisions\/[1-9][0-9]*))?$/.exec(path);

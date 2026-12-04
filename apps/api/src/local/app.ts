@@ -1,3 +1,4 @@
+import {registerBackgrounds} from './backgrounds.ts';
 import {registerRetrospectiveActions} from './retrospective-actions.ts';
 import {registerCandidates} from './candidates.ts';
 import {registerRetrospectives} from './retrospectives.ts';
@@ -136,6 +137,7 @@ export function buildLocalApp(options:LocalOptions) {
     return wrap(request,{...data,etag});
   });
   registerProjects(app,store,clock);
+  registerBackgrounds(app,store);
   const hierarchy=registerHierarchy(app,store,clock);
   registerRetrospectives(app,store,clock,hierarchy);
   const candidates=registerCandidates(app,store,clock);

@@ -1,0 +1,50 @@
+{
+  "date": "2026-12-04",
+  "evidence_kind": "actual local API/SQLite/native drafts/Edge390px; no model calls",
+  "results": [
+    {
+      "scenario": "native modal previews credited actual photo and Cancel/Escape restores focus without writes",
+      "status": "pass"
+    },
+    {
+      "scenario": "Apply persists photo/shade across native restart, cover has no shade and rename preserves photo",
+      "status": "pass"
+    },
+    {
+      "scenario": "local image preview Cancel uploads nothing; Apply validates original image and paints only this project",
+      "status": "pass"
+    },
+    {
+      "scenario": "lost upload response survives native restart with exact key, requires same bytes and never duplicates upload",
+      "status": "pass"
+    },
+    {
+      "scenario": "lost project response retains exact PATCH key/body through reload and ignores later choice edits",
+      "status": "pass"
+    },
+    {
+      "scenario": "concurrent project edit preserves background draft and requires explicit latest-version review",
+      "status": "pass"
+    },
+    {
+      "scenario": "invalid image rejected, closed decode cannot replace next choice and modal stays bounded at mobile/desktop without blur",
+      "status": "pass"
+    },
+    {
+      "scenario": "late local image decode cannot overwrite a later photo or a reopened picker",
+      "status": "pass"
+    },
+    {
+      "scenario": "unsupported and over-limit local images refuse explicitly without upload or outbound requests",
+      "status": "pass"
+    },
+    {
+      "scenario": "unknown request later confirmed as stale permits explicit review rather than trapping the original forever",
+      "status": "pass"
+    },
+    {
+      "scenario": "mountain coast rain and user photo retain opaque task cards, visible keyboard focus and readable reduced-motion layout",
+      "status": "pass"
+    }
+  ]
+}

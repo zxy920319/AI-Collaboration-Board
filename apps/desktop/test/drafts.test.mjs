@@ -5,6 +5,13 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {createDraftFile} from '../drafts.mjs';
 
+test('bounded project background stages persist their original upload and PATCH keys across native reopen',t=>{
+ const root=mkdtempSync(join(tmpdir(),'acb-background-draft-'));t.after(()=>{assert.ok(root.startsWith(join(tmpdir(),'acb-background-draft-')));rmSync(root,{recursive:true,force:true});});
+ const file=join(root,'drafts.json'),store=createDraftFile(file,'owner'),id='338e78c6-40ea-4fc6-9d0d-b867850cd074',key='acb:draft:v1:background-state:'+id+':root';
+ const raw=JSON.stringify({etag:'"v1"',pending:{binary:true,key:id,descriptor:{name:'image.png',size:128,media_type:'image/png',sha256:'a'.repeat(64)}}});store.set(key,raw);
+ assert.equal(createDraftFile(file,'owner').read()[key],raw);assert.throws(()=>store.set(key,'x'.repeat(32769)),/INVALID_DRAFT/);assert.throws(()=>store.set('acb:draft:v1:background:arbitrary',raw),/INVALID_DRAFT/);
+});
+
 test('rejected native draft update never poisons committed map or later writes',t=>{
   const root=mkdtempSync(join(tmpdir(),'acb-draft-'));t.after(()=>{assert.ok(root.startsWith(join(tmpdir(),'acb-draft-')));rmSync(root,{recursive:true,force:true});});
   const store=createDraftFile(join(root,'drafts.json'),'owner');const key='acb:draft:v1:new-project';
