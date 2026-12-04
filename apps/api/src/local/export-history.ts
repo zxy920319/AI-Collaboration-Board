@@ -8,6 +8,11 @@ const uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]
 export function readExportHistory(store:Store,payload:ExportPayload,selection:Selection,add:(collection:string,value:any)=>any){
  const {db,identity}=store,{projectIds,sessionIds,agentIds,projectOnly}=selection,sessions=JSON.stringify([...sessionIds]);
  const ids=new Set<string>([...projectIds,...sessionIds,...agentIds]);for(const rows of Object.values(payload))for(const row of rows)if(typeof row.id==='string')ids.add(row.id);
+ for(const row of db.prepare('SELECT collection,record FROM recovery_history ORDER BY collection,item_key').iterate()){
+  const collection=String(row.collection),record=JSON.parse(String(row.record));
+  const included=collection==='tool_sync_authorizations'?projectIds.has(record.project_id):collection==='idempotency_history'?!projectOnly||record.route.split('/').some((id:string)=>ids.has(id))||ids.has(record.resource_id):sessionIds.has(record.session_id);
+  if(included){add(collection,record);if(record.id)ids.add(record.id);}
+ }
  for(const row of db.prepare('SELECT id,session_id,kind,status,key,input_hash,record FROM provider_effects WHERE session_id IN (SELECT value FROM json_each(?)) ORDER BY id').iterate(sessions)){
   const r=JSON.parse(String(row.record));if(contentHash(r.payload)!==row.input_hash)throw new CommandError(422,'CHECKSUM_MISMATCH');
   const kind=String(row.kind).startsWith('reply:')?'reply':row.kind,value={id:row.id,session_id:row.session_id,kind,status:row.status,request_id:r.request_id,actor_id:r.actor_id,idempotency_key:row.key,input_sha256:row.input_hash,created_at:r.created_at,updated_at:r.updated_at,error_code:r.error_code,error_status:r.error_status,reply_request_id:kind==='reply'?String(row.kind).slice('reply:'.length):null,payload:r.payload,response:r.response};
@@ -37,7 +42,7 @@ export function readExportHistory(store:Store,payload:ExportPayload,selection:Se
   if(event.action==='execution.handed_off'){assignee=p.new_assignee;sessionId=p.new_session_id;}
   else if(event.action==='execution.stopped'&&p.clear_assignee)assignee=null;
   else if(event.action==='ticket.claimed'){const session=boundSessions.get(p.session_id);if(!session)throw new CommandError(422,'CHECKSUM_MISMATCH');assignee={kind:'agent',id:session.agent_id};sessionId=session.id;}
-  else if(event.action==='execution.started'){const e=executions.get(p.execution_id);if(!e)throw new CommandError(422,'CHECKSUM_MISMATCH');assignee={kind:e.actor_id===identity.owner_id?'owner':'agent',id:e.actor_id};sessionId=e.session_id;}
+  else if(event.action==='execution.started'){const e=executions.get(p.execution_id);if(!e)throw new CommandError(422,'CHECKSUM_MISMATCH');const historical=db.prepare('SELECT record FROM historical_principals WHERE id=?').get(e.actor_id);assignee={kind:e.actor_id===identity.owner_id?'owner':historical?JSON.parse(String(historical.record)).kind:'agent',id:e.actor_id};sessionId=e.session_id;}
   else continue;
   const hash=contentHash({project_id:event.project_id,sequence:event.sequence}),id=hash.slice(0,8)+'-'+hash.slice(8,12)+'-8'+hash.slice(13,16)+'-a'+hash.slice(17,20)+'-'+hash.slice(20,32);
   add('assignment_history',{id,ticket_id:event.object_id,assignee,session_id:sessionId,assignment_epoch:p.assignment_epoch,reason:p.reason??'Source event: '+event.action,created_at:event.created_at});

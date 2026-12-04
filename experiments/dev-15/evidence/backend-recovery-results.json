@@ -1,0 +1,42 @@
+{
+  "date": "2026-12-04",
+  "source_base": "3e8a0e4",
+  "scope": "Owned API/SQLite recovery, controlled native history fixtures only; no real provider or user data",
+  "complete_check": {
+    "api": 248,
+    "web": 43,
+    "desktop": 7,
+    "typecheck": "pass",
+    "build": "pass",
+    "docs_operations": 137
+  },
+  "recovery_cases": 13,
+  "migration_cases": 2,
+  "contract_cases": 4,
+  "read_export_cases": 8,
+  "claims": [
+    "pure preflight no writes",
+    "complete count/hash and source graph validation",
+    "forward27 old26 checksums frozen and failed upgrade rollback",
+    "owner/session preserved",
+    "single transaction halfway rollback and retry",
+    "same-key concurrent replay once; changed input rejected",
+    "empty-target only",
+    "exact original immutable histories and attachment bytes",
+    "40 unchanged collection hashes across two restores",
+    "active execution stopped, ticket blocked, assignment epoch advanced",
+    "pending question expired, historical agents cannot gain rights",
+    "native effects and old replay receipts only in read-only history",
+    "historical messages/events/deliveries readable, reconciliation refused",
+    "old context stale; deliberate fresh owner execution allowed",
+    "owned file close/reopen with integrity and foreign-key checks"
+  ],
+  "not_run": [
+    "native export/recovery UI",
+    "exact original file reselect after response loss/restart",
+    "whole-phase independent review",
+    "real provider authentication/conversation/continuity",
+    "clean non-development Windows machine",
+    "physical backup and distribution upgrade/rollback"
+  ]
+}

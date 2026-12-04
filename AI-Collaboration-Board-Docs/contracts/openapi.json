@@ -29371,7 +29371,7 @@
           "provider_requests": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/ProviderRequest"
+              "$ref": "#/components/schemas/ExportProviderRequest"
             },
             "maxItems": 100000
           },
@@ -35577,6 +35577,32 @@
               "authorization": {
                 "type": "string",
                 "maxLength": 200
+              },
+              "import_schema_version": {
+                "const": 2
+              },
+              "source_workspace_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "target_workspace_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "restored_objects": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100000
+              },
+              "sessions_unbound": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100000
+              },
+              "executions_stopped": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100000
               }
             },
             "required": []
@@ -37776,6 +37802,118 @@
           "request_id",
           "source",
           "operation"
+        ],
+        "additionalProperties": false
+      },
+      "ExportProviderRequest": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "etag": {
+            "type": "string"
+          },
+          "session_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "provider_request_id": {
+            "type": "string"
+          },
+          "thread_id": {
+            "type": "string"
+          },
+          "turn_id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "command_approval",
+              "file_approval",
+              "user_input"
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "answered",
+              "expired"
+            ]
+          },
+          "summary": {
+            "type": "string"
+          },
+          "questions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "prompt": {
+                  "type": "string"
+                },
+                "options": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "prompt",
+                "options"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "operation_display": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 200000
+          },
+          "can_approve": {
+            "type": "boolean"
+          },
+          "approval_unavailable_reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "item_id": {
+            "type": "string",
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "id",
+          "etag",
+          "session_id",
+          "provider_request_id",
+          "thread_id",
+          "turn_id",
+          "kind",
+          "state",
+          "summary",
+          "questions",
+          "created_at",
+          "operation_display",
+          "can_approve",
+          "approval_unavailable_reason",
+          "item_id"
         ],
         "additionalProperties": false
       }

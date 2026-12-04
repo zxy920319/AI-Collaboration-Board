@@ -1,6 +1,9 @@
 /** Frozen logical-export coverage. New tables/columns require an explicit policy and DTO. */
 export type ExportTablePolicy={collections:readonly string[];columns:Record<string,'typed'|'exclude'|'derived'>;reason:string};
 export const exportTableInventory:Record<string,ExportTablePolicy>={
+ "historical_principals":{"collections":["principals"],"columns":{"id":"typed","record":"typed"},"reason":"Historical authorship only; never authentication."},
+ "historical_workspaces":{"collections":["workspaces"],"columns":{"id":"typed","record":"typed"},"reason":"Historical workspace provenance without effective permissions."},
+ "recovery_history":{"collections":["binding_history","provider_effects","deliveries","history_observations","tool_sync_authorizations","idempotency_history"],"columns":{"collection":"typed","item_key":"derived","record":"typed"},"reason":"Validated read-only historical projections, excluded from operational effect and replay runners."},
  "activity_cursors":{"collections":[],"columns":{"token":"exclude","project_id":"exclude","principal":"exclude","object_id":"exclude","last_sequence":"exclude","upper_sequence":"exclude","kind":"exclude","expires_at":"exclude"},"reason":"Ephemeral authenticated paging state."},
  "agent_tokens":{"collections":[],"columns":{"id":"exclude","agent_id":"exclude","verifier":"exclude","prefix":"exclude","expires_at":"exclude","revoked":"exclude","row_version":"exclude"},"reason":"Authentication verifier/prefix and effective authorization never exported."},
  "agents":{"collections":["agents"],"columns":{"id":"typed","workspace_id":"typed","name":"typed","disabled":"typed","historical_only":"typed","row_version":"typed"},"reason":"Explicit typed DTO projection; JSON record columns are never generic passthrough."},

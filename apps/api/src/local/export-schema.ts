@@ -191,7 +191,7 @@ export const exportSchemas:Record<string,object>={
       "provider_requests": {
         "type": "array",
         "items": {
-          "$ref": "ProviderRequest#"
+          "$ref": "ExportProviderRequest#"
         },
         "maxItems": 100000
       },
@@ -2087,7 +2087,7 @@ export const exportSchemas:Record<string,object>={
     ],
     "additionalProperties": false
   },
-  "ProviderRequest": {
+  "ExportProviderRequest": {
     "type": "object",
     "properties": {
       "id": {
@@ -2174,6 +2174,10 @@ export const exportSchemas:Record<string,object>={
           "string",
           "null"
         ]
+      },
+      "item_id": {
+        "type": "string",
+        "maxLength": 2000
       }
     },
     "required": [
@@ -2190,7 +2194,8 @@ export const exportSchemas:Record<string,object>={
       "created_at",
       "operation_display",
       "can_approve",
-      "approval_unavailable_reason"
+      "approval_unavailable_reason",
+      "item_id"
     ],
     "additionalProperties": false
   },
@@ -6420,6 +6425,32 @@ export const exportSchemas:Record<string,object>={
           "authorization": {
             "type": "string",
             "maxLength": 200
+          },
+          "import_schema_version": {
+            "const": 2
+          },
+          "source_workspace_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "target_workspace_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "restored_objects": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000
+          },
+          "sessions_unbound": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000
+          },
+          "executions_stopped": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000
           }
         },
         "required": []

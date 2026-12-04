@@ -37,9 +37,9 @@
 ### Task 3: Pure preflight and inactive transactional restore
 **Files:** local/import-validate.ts/import-graph.ts/import-apply.ts; tests/imports.test.ts; forward migration and historical provenance storage as needed.
 **Interface:** preview(bundle) returns canonical hash/count/warnings/can_apply; Apply({preview_hash,import_bundle}) revalidates in one command transaction against empty target, returns report/count transformations with original-key replay.
-- [ ] RED schema/count/hash/reference/scope/cycle/ID/attachment corruption/size/version/nonempty tests and rich round-trip all logical collections.
-- [ ] RED mid-insert rollback and owner preservation; historical identity permissions, epochs, blocked/stopped execution, inactive sessions/expired requests/unknown deliveries/no claims/no provider effects.
-- [ ] Implement strict validators and topologically ordered inserts with constraints active; add forward-only schema if required; preserve exact historical authors/proofs. Full backend/type/docs tests PASS.
+- [x] RED schema/count/hash/reference/scope/cycle/ID/attachment corruption/size/version/nonempty tests and rich round-trip all logical collections.
+- [x] RED mid-insert rollback and owner preservation; historical identity permissions, epochs, blocked/stopped execution, inactive sessions/expired requests/unknown deliveries/no claims/no provider effects.
+- [x] Implement strict validators and topologically ordered inserts with constraints active; add forward-only schema if required; preserve exact historical authors/proofs. Full backend/type/docs tests PASS.
 
 ### Task 4: Native export/recovery review and actual acceptance evidence
 **Files:** web/src/recovery.js/recovery-model.js, app/index/css/build/static manifest, narrow draft schema/tests; experiments/dev-15/verify-ui.mjs/README/evidence.

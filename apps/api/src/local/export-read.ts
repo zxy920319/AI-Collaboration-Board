@@ -6,8 +6,9 @@ import {repositoryView} from './repository.ts';
 import {exportSchemas} from './export-schema.ts';
 import {validateImage} from './image.ts';
 import {readExportHistory} from './export-history.ts';
+import {logicalBundleMaximumBytes} from './recovery-limits.ts';
 import {createHash} from 'node:crypto';
-const maximumBytes=10*1024*1024,maximumObjects=100000;
+const maximumBytes=logicalBundleMaximumBytes,maximumObjects=100000;
 type Row=Record<string,any>;
 export type ExportPayload=Record<string,any[]>;
 function parse(value:unknown){try{return JSON.parse(String(value));}catch{throw new CommandError(422,'CHECKSUM_MISMATCH');}}
@@ -60,7 +61,7 @@ export function readExportSnapshot(store:Store,projectId?:string){
   for(const r of rows('SELECT project_id,session_id,revision,sha256,acknowledged_at FROM instruction_acks WHERE project_id IN (SELECT value FROM json_each(?)) ORDER BY session_id,revision',ids))add('instruction_acks',r);
   for(const r of rows('SELECT session_id,sequence,record,complete,sort_order FROM conversation_messages WHERE session_id IN (SELECT value FROM json_each(?)) ORDER BY session_id,sort_order',sessions))add('messages',{session_id:r.session_id,sequence:r.sequence,complete:!!r.complete,record:{...parse(r.record),sort_order:r.sort_order}});
   for(const r of rows('SELECT session_id,record FROM conversation_events WHERE session_id IN (SELECT value FROM json_each(?)) ORDER BY session_id,sequence',sessions))add('session_events',{session_id:r.session_id,record:parse(r.record)});
-  for(const r of rows('SELECT record FROM provider_requests WHERE session_id IN (SELECT value FROM json_each(?)) ORDER BY id',sessions)){const {connection_id:_,reject_decision:__,...record}=parse(r.record);add('provider_requests',record);}
+  for(const r of rows('SELECT record,item_id FROM provider_requests WHERE session_id IN (SELECT value FROM json_each(?)) ORDER BY id',sessions)){const {connection_id:_,reject_decision:__,...record}=parse(r.record);add('provider_requests',{...record,item_id:r.item_id});}
   for(const r of rows('SELECT session_id,turn_id,ticket_id,assignment_epoch,snapshot_id FROM conversation_turns WHERE session_id IN (SELECT value FROM json_each(?)) ORDER BY session_id,turn_id',sessions))add('turn_bindings',r);
   for(const r of rows('SELECT session_id,complete,observed_at FROM conversation_history_sync WHERE session_id IN (SELECT value FROM json_each(?)) ORDER BY session_id',sessions))add('history_observations',{...r,complete:!!r.complete});
   for(const r of rows('SELECT id,session_id,thread_id,directory_grant_id,previous_thread_id,reason,created_at FROM managed_bindings WHERE session_id IN (SELECT value FROM json_each(?)) ORDER BY created_at,id',sessions))add('binding_history',r);
@@ -72,6 +73,11 @@ export function readExportSnapshot(store:Store,projectId?:string){
   const local=db.prepare('SELECT locale FROM local_identity WHERE singleton=1').get()!;
   add('workspaces',{id:identity.workspace_id,name:'Personal workspace',timezone:'UTC',owner_principal_id:identity.owner_id,next_event_sequence:payload.activity_boundaries!.reduce((max,v)=>Math.max(max,v.sequence),0)+1,locale:local.locale});
   add('principals',{id:identity.owner_id,kind:'owner',display_name:'Owner',historical_only:true});for(const a of payload.agents!)add('principals',{id:a.id,kind:'agent',display_name:a.name,historical_only:true});
+  const authorIds=new Set<string>(),workspaceIds=new Set(payload.idempotency_history!.map(h=>h.source_workspace_id));for(const event of payload.identity_events!)for(const key of ['source_workspace_id','target_workspace_id'])if(event.payload[key])workspaceIds.add(event.payload[key]);
+  const authors=(value:any):void=>{if(Array.isArray(value)){for(const item of value)authors(item);}else if(value&&typeof value==='object')for(const [key,item]of Object.entries(value)){if((key==='actor_id'||key==='principal_id')&&typeof item==='string')authorIds.add(item);else if(key==='assignee'&&item&&typeof item==='object')authorIds.add((item as any).id);else if(item&&typeof item==='object')authors(item);}};
+  for(const list of Object.values(payload))authors(list);
+  for(const row of rows('SELECT id,record FROM historical_workspaces ORDER BY id'))if((!projectId||workspaceIds.has(row.id))&&!payload.workspaces!.some(w=>w.id===row.id)){const record=parse(row.record);add('workspaces',record);authorIds.add(record.owner_principal_id);}
+  for(const row of rows('SELECT id,record FROM historical_principals ORDER BY id'))if((!projectId||authorIds.has(row.id))&&!payload.principals!.some(principal=>principal.id===row.id))add('principals',parse(row.record));
   db.exec('COMMIT');return {payload,images};
  }catch(error){db.exec('ROLLBACK');throw error;}
 }

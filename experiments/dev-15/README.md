@@ -1,6 +1,6 @@
 # DEV-15 logical export and isolated recovery — in progress
 
-2026-12-04. Contract checkpoint `3e7d1e8`, following DEV31 local acceptance `a4a7865`. This is not a completed recovery gate. Preview, transactional Apply, inactive restoration and actual UI recovery remain pending.
+2026-12-04. Contract checkpoint `3e7d1e8`, following DEV31 local acceptance `a4a7865`. Backend preview and inactive transactional recovery are implemented and verified below. Native file review, response-loss/restart recovery UI and the whole-phase review remain pending; DEV15 is not complete.
 
 ## Task2 read export evidence
 
@@ -28,4 +28,14 @@ npm run docs:build
 npm run docs:check
 ```
 
-No migration has changed. No provider, external URL, authorized local source file or actual user workspace is accessed by these tests. Physical WAL backup, upgrade/rollback, clean Windows installation and real provider continuity remain separate gates. The package's structural hashes are integrity checks, not signatures. Round-trip graph validation, stopped actors, historical identities without rights, transactional rollback, exact original Apply recovery and actual native UI acceptance are still required before DEV15 completion.
+## Task3 backend recovery evidence
+
+Forward migration27 preserves all26 preceding checksums and existing work, with failed-upgrade rollback. Historical principals/workspaces and typed read-only effects, authorization and replay metadata have separate immutable storage; operational provider effects and old replay receipts remain empty. Activity writers pause only during synchronous restoration on one connection and reset even on failure.
+
+Thirteen API/SQLite recovery cases now pass, covering pure preflight, fresh-manifest source/graph/image corruption, scopes/cycles/version/size/unique sequence/boundary checks, owner authority, original-hash Apply, initialized owner preservation, original-key replay and concurrency, nonempty refusal and halfway rollback. Full completed/native fixtures recover and re-export into a second empty workspace;40 unchanged source collections are compared by exact content hashes. Original candidate creation input/fingerprint semantics are verified against actual source storage. Historical delivery reads remain available and reconciliation explicitly refuses without contacting a provider.
+
+Active executions stop; related tickets become blocked before start, unfinished assignments are cleared and epochs advance. Pending native questions expire. After explicit owner unblock/reassignment, the original context is stale and only a new context permits a fresh execution. Closing and reopening an owned file database preserves this inactive state and passes integrity/foreign-key checks. Report facts are typed in identity history, with original package hash and source/target workspaces. Logical packages reserve1KiB under the10MiB request limit so the identical file fits its Apply envelope.
+
+Final backend check:248 API /43 web /7 desktop tests, typecheck, production build and docs137operations PASS (`tmp/dev15-task3-final-check.log`). The added exact-collection and fresh-start assertions also pass (`tmp/dev15-exact-collections.log`, `tmp/dev15-deliberate-restart.log`). See `evidence/backend-recovery-results.json`.
+
+No provider, external URL, authorized local source file or actual user workspace is accessed by these tests. Protocol/native data are explicitly controlled fixtures, not a real provider acceptance. Physical WAL backup, distribution upgrade/rollback, clean Windows installation and real provider continuity remain separate gates. The package hashes are integrity checks, not signatures. Native file/preview/Apply UI and exact-file response-loss/restart handling remain Task4, not_run.

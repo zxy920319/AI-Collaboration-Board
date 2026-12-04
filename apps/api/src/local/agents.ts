@@ -100,14 +100,14 @@ export function agentAuthority(store:Store,pepper:string,clock:()=>number){
     });
     app.get<{Params:{id:string}}>('/agents/:id',{schema:{params,response:{200:{$ref:'AgentResponse#'}}}},async(request,reply)=>{try{const data=agent(request.params.id);reply.header('ETag',data.etag);return {data,meta:{request_id:request.id}};}catch(error){if(error instanceof CommandError)return reject(reply,error.status,error.message);throw error;}});
     app.patch<{Params:{id:string};Body:{name?:string;disabled?:boolean}}>('/agents/:id',{schema:{params,body:{$ref:'AgentPatch#'},response:{200:{$ref:'AgentResponse#'}}}},async(request,reply)=>command(store,request,reply,200,()=>{
-      const old=agent(request.params.id);match(request,old.etag);if(request.body.name!==undefined)name(request.body.name);
+      const old=agent(request.params.id);match(request,old.etag);if(old.historical_only&&request.body.disabled===false)throw new CommandError(403,'HISTORICAL_PRINCIPAL');if(request.body.name!==undefined)name(request.body.name);
       db.prepare('UPDATE agents SET name=?,disabled=?,row_version=row_version+1 WHERE id=?').run(request.body.name??old.name,Number(request.body.disabled??old.disabled),old.id);audit(old.id,'agent.updated',{disabled:request.body.disabled??old.disabled});return agent(old.id);
     }));
     app.get<{Params:{id:string}}>('/agents/:id/tokens',{schema:{params,querystring:pageQuery,response:{200:{$ref:'TokenListResponse#'}}}},async(request,reply)=>{
       try{agent(request.params.id);const items=db.prepare('SELECT id FROM agent_tokens WHERE agent_id=? ORDER BY id').all(request.params.id).map(row=>token(String(row.id)));return stablePage(store,clock,request,'owner:agent-tokens:'+request.params.id,items);}catch(error){if(error instanceof CommandError)return reject(reply,error.status,error.message);throw error;}
     });
     app.post<{Params:{id:string};Body:{project_grants:{project_id:string;scopes:string[]}[];expires_at?:string;rotate_token_id?:string}}>('/agents/:id/tokens',{schema:{params,body:{$ref:'TokenCreate#'},response:{201:{$ref:'TokenResponse#'}}}},async(request,reply)=>command(store,request,reply,201,()=>{
-      const a=agent(request.params.id);if(a.disabled)throw new CommandError(403,'AGENT_DISABLED');
+      const a=agent(request.params.id);if(a.historical_only)throw new CommandError(403,'HISTORICAL_PRINCIPAL');if(a.disabled)throw new CommandError(403,'AGENT_DISABLED');
       const input=request.body,expires=input.expires_at?Date.parse(input.expires_at):clock()+90*DAY;
       if(!Number.isFinite(expires)||expires<=clock()||expires>clock()+90*DAY)throw new CommandError(422,'VALIDATION_FAILED',{field:'expires_at'});
       if(!input.project_grants.length||new Set(input.project_grants.map(grant=>grant.project_id)).size!==input.project_grants.length)throw new CommandError(422,'VALIDATION_FAILED');
