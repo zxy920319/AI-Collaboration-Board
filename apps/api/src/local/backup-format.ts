@@ -7,16 +7,17 @@ import {pipeline} from 'node:stream/promises';
 import type {validateSnapshotFile} from './backup-validate.ts';
 import {exportTableInventory} from './export-inventory.ts';
 type DatabaseDescriptor=Awaited<ReturnType<typeof validateSnapshotFile>>;
-const magic=Buffer.from('ACBPAY01'),maxBytes=64*1024*1024*1024,maxDraftBytes=2*1024*1024,maxHeaderBytes=65536;
+const magic=Buffer.from('ACBPAY01'),maxBytes=64*1024*1024*1024,maxDraftBytes=8*1024*1024,maxHeaderBytes=65536;
 const fields=(value:any,names:string[])=>value&&typeof value==='object'&&!Array.isArray(value)&&Object.keys(value).length===names.length&&names.every(k=>Object.hasOwn(value,k));
 const sha=(v:any)=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v),uuid=(v:any)=>typeof v==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(v),integer=(v:any,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(v)&&v>=0&&v<=max;
 const hash=(bytes:Buffer)=>createHash('sha256').update(bytes).digest('hex');
 const policy={runtime:'inactive_on_restore',external_secrets:'excluded',provider_profiles:'excluded',capture:'separate_database_and_draft_snapshots'} as const;
 export function validateBackupDrafts(bytes:Buffer){
  if(bytes.length<1||bytes.length>maxDraftBytes)throw Error('INVALID_BACKUP_DRAFTS');let input:any;try{input=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));}catch{throw Error('INVALID_BACKUP_DRAFTS');}
- if(!fields(input,['owner','drafts'])||!uuid(input.owner)||!input.drafts||typeof input.drafts!=='object'||Array.isArray(input.drafts)||Object.keys(input.drafts).length>1000)throw Error('INVALID_BACKUP_DRAFTS');
- for(const [key,value]of Object.entries(input.drafts)){if(key.length>256||!/^acb:draft:v1:[a-z0-9:-]+$/.test(key)||typeof value!=='string'||value.length>1500000)throw Error('INVALID_BACKUP_DRAFTS');let record;try{record=JSON.parse(value);}catch{throw Error('INVALID_BACKUP_DRAFTS');}if(!record||typeof record!=='object'||Array.isArray(record))throw Error('INVALID_BACKUP_DRAFTS');}
- return {owner_id:input.owner as string,byte_length:bytes.length,sha256:hash(bytes),records:Object.keys(input.drafts).length};
+ function snapshot(value:any){if(!fields(value,['owner','drafts'])||!uuid(value.owner)||!value.drafts||typeof value.drafts!=='object'||Array.isArray(value.drafts))throw Error('INVALID_BACKUP_DRAFTS');
+  for(const [key,raw]of Object.entries(value.drafts)){if(key.length>256||!/^acb:draft:v1:[a-z0-9:-]+$/.test(key)||typeof raw!=='string'||raw.length>1500000)throw Error('INVALID_BACKUP_DRAFTS');let record;try{record=JSON.parse(raw);}catch{throw Error('INVALID_BACKUP_DRAFTS');}if(!record||typeof record!=='object'||Array.isArray(record))throw Error('INVALID_BACKUP_DRAFTS');}return Object.keys(value.drafts).length;}
+ if(!fields(input,['owner','drafts'])&&!fields(input,['owner','drafts','history']))throw Error('INVALID_BACKUP_DRAFTS');const history=input.history??[];if(!Array.isArray(history)||history.length>100)throw Error('INVALID_BACKUP_DRAFTS');let count=snapshot({owner:input.owner,drafts:input.drafts});for(const prior of history)count+=snapshot(prior);if(count>1000)throw Error('INVALID_BACKUP_DRAFTS');
+ return {owner_id:input.owner as string,byte_length:bytes.length,sha256:hash(bytes),records:count};
 }
 function validateManifest(m:any){
  if(!fields(m,['format_version','backup_id','created_at','database','drafts','policy'])||m.format_version!==1||!uuid(m.backup_id)||typeof m.created_at!=='string'||!Number.isFinite(Date.parse(m.created_at))||!fields(m.policy,Object.keys(policy))||Object.entries(policy).some(([key,value])=>m.policy[key]!==value))throw Error('INVALID_BACKUP_MANIFEST');

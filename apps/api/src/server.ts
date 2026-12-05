@@ -11,6 +11,8 @@ import { SecretVault,secureDataDirectory } from './local/secrets.ts';
 import { registerWeb } from './local/web.ts';
 import {prepareStartupUpgrade} from './local/upgrade.ts';
 import {createBackupControl} from './local/backup-control.ts';
+import {loadStartupTokenPepper} from './local/startup-secrets.ts';
+import {cleanupInterruptedBackups} from './local/backup-staging.ts';
 
 /** Native launcher supplies exactly one pairing message on a private pipe. */
 async function pairingFromLauncher():Promise<string> {
@@ -30,12 +32,15 @@ async function pairingFromLauncher():Promise<string> {
 try {
   const config=readConfig(process.env);
   const pairingCode=await pairingFromLauncher();
+  if(process.connected)process.send?.({channel:'acb-startup',phase:'preflight'});
   secureDataDirectory(config.dataDirectory);
+  await cleanupInterruptedBackups(config.dataDirectory);
   const vault=new SecretVault(config.dataDirectory);const pepperPath=join(config.dataDirectory,'secrets','token-pepper.dpapi');
   let tokenPepper:string|undefined;
-  await prepareStartupUpgrade(config.dataDirectory,{assertOriginalSecrets:needs=>{if(needs){if(!existsSync(pepperPath))throw new Error('TOKEN_PEPPER_MISSING');tokenPepper=vault.get('token-pepper');}},backupKey:()=>vault.getOrCreate('upgrade-backup-key',()=>randomBytes(32).toString('hex'))});
+  await prepareStartupUpgrade(config.dataDirectory,{assertOriginalSecrets:needs=>{tokenPepper=loadStartupTokenPepper(vault,existsSync(pepperPath),needs);},backupKey:()=>vault.getOrCreate('upgrade-backup-key',()=>randomBytes(32).toString('hex'))});
+  if(process.connected)process.send?.({channel:'acb-startup',phase:'ready'});
   const store=openStore(join(config.dataDirectory,'board.sqlite'));
-  tokenPepper??=vault.getOrCreate('token-pepper',()=>randomBytes(32).toString('hex'));
+  if(!tokenPepper)throw Error('INVALID_TOKEN_PEPPER');
   const app=buildLocalApp({store,pairingCode,tokenPepper,nativeBackup:process.connected===true,native:{dataDirectory:config.dataDirectory,binary:codexExecutable(config.dataDirectory,process.env.ACB_CODEX_BINARY),pickDirectory:pickNativeDirectory}});
   const backupControl=createBackupControl(store,config.dataDirectory);
   const onNativeMessage=(message:any)=>{if(!message||message.channel!=='acb-backup'||typeof message.id!=='string'||!/^[a-f0-9-]{36}$/.test(message.id))return;void backupControl(message.input,()=>{const hash=message.owner_session_hash;if(typeof hash!=='string'||!/^[a-f0-9]{64}$/.test(hash))throw Error('DRAFT_SESSION_EXPIRED');const live=store.db.prepare('SELECT * FROM owner_sessions WHERE token_hash=?').get(hash),day=86400000;if(!live||live.revoked||Number(live.created_at)+30*day<=Date.now()||Number(live.last_seen_at)+7*day<=Date.now())throw Error('DRAFT_SESSION_EXPIRED');}).then(data=>{if(process.connected)process.send?.({channel:'acb-backup',id:message.id,data});},error=>{const code=error instanceof Error&&/^[A-Z_]{1,80}$/.test(error.message)?error.message:'BACKUP_UNAVAILABLE';if(process.connected)process.send?.({channel:'acb-backup',id:message.id,error:code});});};
@@ -53,7 +58,7 @@ try {
     process.stdin.resume();
   } catch(error) {await app.close();throw error;}
 } catch(error) {
-  const code=error instanceof Error&&/^(?:TOKEN_PEPPER_MISSING|OS_SECRET_STORE_UNAVAILABLE|UNSUPPORTED_SCHEMA|BACKUP_[A-Z_]+|UPGRADE_[A-Z_]+|MIGRATION_[A-Z_]+)$/.test(error.message)?error.message:'STARTUP_FAILED';
+  const code=error instanceof Error&&/^(?:TOKEN_PEPPER_MISSING|INVALID_TOKEN_PEPPER|OS_SECRET_STORE_UNAVAILABLE|UNSUPPORTED_SCHEMA|BACKUP_[A-Z_]+|UPGRADE_[A-Z_]+|MIGRATION_[A-Z_]+)$/.test(error.message)?error.message:'STARTUP_FAILED';
   process.stderr.write('Local application startup failed: '+code+'. Check native launch, private data directory and schema compatibility.\n');
   process.exitCode=1;
 }

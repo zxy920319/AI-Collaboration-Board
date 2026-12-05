@@ -18,18 +18,21 @@ export function browserExecutable() {
     if(existsSync(path))return path;
   throw new Error('SUPPORTED_BROWSER_REQUIRED');
 }
-export async function startRuntime({dataDirectory,codexBinary}) {
+export async function startRuntime({dataDirectory,codexBinary,serverEntry,startupTimeoutMs=15000,upgradeTimeoutMs=300000}) {
   const pairingCode=randomBytes(32).toString('hex');
   const env={...process.env,ACB_DATA_DIR:resolve(dataDirectory),HOST:'127.0.0.1',PORT:'0'};delete env.DATABASE_URL;if(codexBinary)env.ACB_CODEX_BINARY=resolve(codexBinary);
-  const child=spawn(process.execPath,[join(repository,'apps/api/dist/server.js')],{cwd:repository,env,stdio:['pipe','pipe','pipe','ipc'],windowsHide:true});
+  const child=spawn(process.execPath,[serverEntry??join(repository,'apps/api/dist/server.js')],{cwd:repository,env,stdio:['pipe','pipe','pipe','ipc'],windowsHide:true});
   const backup=createBackupChannel(child);
-  const exited=once(child,'exit');let errors='';child.stderr.on('data',data=>{errors+=data;});
+  const exited=once(child,'exit');let errors='';child.stderr.on('data',data=>{errors=(errors+data).slice(-8192);});
+  const startupError=()=>{const code=errors.match(/Local application startup failed: ([A-Z_]{1,80})\./)?.[1];return Error(code??'LOCAL_STARTUP_FAILED');};
   const lines=createInterface({input:child.stdout});
-  let timer;
+  let timer,upgradeTimer,onProgress;
   try {
+    if(!Number.isSafeInteger(startupTimeoutMs)||startupTimeoutMs<10||startupTimeoutMs>3600000||!Number.isSafeInteger(upgradeTimeoutMs)||upgradeTimeoutMs<startupTimeoutMs||upgradeTimeoutMs>3600000)throw Error('INVALID_STARTUP_TIMEOUT');
+    const deadline=new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('LOCAL_STARTUP_TIMEOUT')),startupTimeoutMs);onProgress=message=>{if(message?.channel!=='acb-startup'||!['preflight','upgrade','ready'].includes(message.phase)||upgradeTimer)return;clearTimeout(timer);upgradeTimer=setTimeout(()=>reject(Error('LOCAL_UPGRADE_TIMEOUT')),upgradeTimeoutMs);};child.on('message',onProgress);});
     const listening=once(lines,'line');
     child.stdin.write(JSON.stringify({pairing_code:pairingCode})+'\n');
-    const [line]=await Promise.race([listening,exited.then(()=>{throw new Error('LOCAL_STARTUP_FAILED');}),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('LOCAL_STARTUP_TIMEOUT')),15000);})]);
+    const [line]=await Promise.race([listening,exited.then(()=>{throw startupError();}),deadline]);
     const info=JSON.parse(line);
     if(info.host!=='127.0.0.1'||!Number.isInteger(info.port)||info.port<1||info.port>65535)throw new Error('INVALID_LISTENER');
     const origin=`http://127.0.0.1:${info.port}`;
@@ -40,7 +43,7 @@ export async function startRuntime({dataDirectory,codexBinary}) {
       finally {clearTimeout(shutdown);if(child.exitCode===null&&child.signalCode===null)child.kill();}
     }};
   }catch(error){child.kill();throw error;}
-  finally {clearTimeout(timer);lines.close();}
+  finally {clearTimeout(timer);clearTimeout(upgradeTimer);if(onProgress)child.removeListener('message',onProgress);lines.close();}
 }
 export async function openWorkbench(runtime,{dataDirectory,headless=false,profileDirectory,viewport={width:1440,height:1000},chooseExportFile,chooseBackupFile}={}) {
   const id=createHash('sha256').update(resolve(dataDirectory)).digest('hex').slice(0,16);

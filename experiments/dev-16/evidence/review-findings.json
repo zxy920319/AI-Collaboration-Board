@@ -1,0 +1,108 @@
+{
+  "range": "3aa4355..76665ca",
+  "reviewer": "review_consistent_backup",
+  "findings": [
+    {
+      "id": "C1",
+      "severity": "critical",
+      "summary": "Literal reserved SQLite prefix must reject hidden custom schema",
+      "status": "fixed",
+      "red": "tmp/dev16-review-schema-claims-budget-red.log",
+      "green": "tmp/dev16-review-schema-claims-relations-budget-green.log"
+    },
+    {
+      "id": "I1",
+      "severity": "important",
+      "summary": "Clear stopped filesystem workspace claims",
+      "status": "fixed",
+      "red": "tmp/dev16-review-schema-claims-budget-red.log",
+      "green": "tmp/dev16-review-final-authority-green.log"
+    },
+    {
+      "id": "I2",
+      "severity": "important",
+      "summary": "Progress-aware startup wait and public failure reasons",
+      "status": "fixed",
+      "red": "tmp/dev16-review-startup-wait-red.log",
+      "green": "tmp/dev16-review-startup-wait-green.log"
+    },
+    {
+      "id": "I3",
+      "severity": "important",
+      "summary": "Validate all required startup secrets before migration commit",
+      "status": "fixed",
+      "red": "tmp/dev16-review-startup-secrets-red.log",
+      "green": "tmp/dev16-review-startup-secrets-green.log"
+    },
+    {
+      "id": "I4",
+      "severity": "important",
+      "summary": "Validate physical effect/response/historical delivery correlation",
+      "status": "fixed",
+      "red": "tmp/dev16-review-deliveries-red.log",
+      "green": "tmp/dev16-review-deliveries-green.log"
+    },
+    {
+      "id": "I5",
+      "severity": "important",
+      "summary": "Validate non-FK photo/proof/descendant dependency relationships",
+      "status": "fixed",
+      "red": "tmp/dev16-review-relations-red.log",
+      "green": "tmp/dev16-review-schema-claims-relations-budget-green.log"
+    },
+    {
+      "id": "I6",
+      "severity": "important",
+      "summary": "Recover only verified abandoned temporary backup operations after crash",
+      "status": "fixed",
+      "red": "tmp/dev16-review-interrupted-staging-red.log",
+      "green": "tmp/dev16-review-interrupted-staging-green.log"
+    },
+    {
+      "id": "I7",
+      "severity": "important",
+      "summary": "Preserve readonly historical drafts across rebackup/restore",
+      "status": "fixed",
+      "red": "tmp/dev16-review-historical-drafts-red.log",
+      "green": "tmp/dev16-review-historical-drafts-green.log"
+    },
+    {
+      "id": "I8",
+      "severity": "important",
+      "summary": "Recheck authority at the final ready marker",
+      "status": "fixed",
+      "red": "tmp/dev16-review-final-authority-red.log",
+      "green": "tmp/dev16-review-final-authority-green.log"
+    },
+    {
+      "id": "I9",
+      "severity": "important",
+      "summary": "Bound graph memory and stop at first integrity error",
+      "status": "fixed",
+      "red": "tmp/dev16-review-schema-claims-budget-red.log",
+      "green": "tmp/dev16-review-schema-claims-relations-budget-green.log"
+    }
+  ],
+  "deferred_minors": [
+    "M1: reopened dialog can retain disabled controls until reopened again",
+    "M2: unsupported hard-link target volume has only generic failure (exFAT not tested)",
+    "M3: database/draft snapshots have hashes and separate-policy but no individual time intervals"
+  ],
+  "full_gate": {
+    "api": 323,
+    "web": 45,
+    "desktop": 14,
+    "type_build_docs": "pass",
+    "log": "tmp/dev16-review-final-full-check.log"
+  },
+  "actual_ui": {
+    "passed": 9,
+    "log": "tmp/dev16-review-final-ui.log"
+  },
+  "actual_process": {
+    "passed": 5,
+    "log": "tmp/dev16-review-upgrade-process-green.log"
+  },
+  "review_passes": 1,
+  "material_fix_passes": 1
+}

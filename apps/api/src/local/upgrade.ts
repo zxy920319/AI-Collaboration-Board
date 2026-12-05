@@ -7,6 +7,7 @@ import {migrations,migrateInTransaction,type Store} from './store.ts';
 import {registerMutationFunctions} from './mutation-audit.ts';
 import {secureDataDirectory} from './secrets.ts';
 import {captureSqlite} from './backup-capture.ts';
+import {createBackupStage} from './backup-staging.ts';
 import {validateSnapshotFile,validateSnapshotSchema} from './backup-validate.ts';
 import {sealBackupFile} from './backup-crypto.ts';
 
@@ -19,14 +20,14 @@ async function area(root:string){const folder=join(root,'upgrade-points');try{aw
 /** Runs before the server opens/migrates its Store. No original secret is generated as a replacement. */
 export async function prepareStartupUpgrade(dataDirectory:string,options:Options){
  const root=resolve(dataDirectory);await verifyRoot(root);const filename=join(root,'board.sqlite'),latest=migrations.at(-1)!.version;let file;
- try{file=await lstat(filename);}catch(error){if((error as NodeJS.ErrnoException).code==='ENOENT')return {status:'created' as const,from_version:0,to_version:latest,recovery_point:null};throw error;}
+ try{file=await lstat(filename);}catch(error){if((error as NodeJS.ErrnoException).code==='ENOENT'){options.assertOriginalSecrets(false);return {status:'created' as const,from_version:0,to_version:latest,recovery_point:null};}throw error;}
  if(!file.isFile()||file.isSymbolicLink())throw Error('UNSAFE_DATA_DIRECTORY');const guard=new DatabaseSync(filename,{allowExtension:false});registerMutationFunctions(guard);guard.function('acb_fold',{deterministic:true},v=>String(v??'').normalize('NFKC').toLowerCase());guard.exec('PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000');let stage:string|undefined,reader:DatabaseSync|undefined;
  try{
   guard.exec('BEGIN IMMEDIATE');const version=Number(guard.prepare('PRAGMA user_version').get()!.user_version);if(version>latest||version<1)throw Error('UNSUPPORTED_SCHEMA');
   validateSnapshotSchema(guard,version);const needsToken=version>=7&&Number(guard.prepare('SELECT count(*) n FROM agent_tokens').get()!.n)>0;options.assertOriginalSecrets(needsToken);
   if(version===latest){guard.exec('COMMIT');return {status:'current' as const,from_version:version,to_version:latest,recovery_point:null};}
-  const identity=guard.prepare('SELECT owner_id,workspace_id FROM local_identity WHERE singleton=1').get();if(!identity)throw Error('UPGRADE_IDENTITY_REQUIRED');const directory=await area(root);stage=await mkdtemp(join(root,'upgrade-stage-'));secureDataDirectory(stage);const raw=join(stage,'before.sqlite');reader=new DatabaseSync(filename,{readOnly:true,allowExtension:false});
-  const source:Store={db:reader,identity:{owner_id:String(identity.owner_id),workspace_id:String(identity.workspace_id)},close:()=>{}};await captureSqlite(source,raw,options.availableBytes?{availableBytes:options.availableBytes}:{});reader.close();reader=undefined;const database=await validateSnapshotFile(raw,{schemaVersion:version}),id=randomUUID(),name='upgrade-'+id+'.acb',sealed=join(directory,name);
+  const identity=guard.prepare('SELECT owner_id,workspace_id FROM local_identity WHERE singleton=1').get();if(!identity)throw Error('UPGRADE_IDENTITY_REQUIRED');const directory=await area(root),id=randomUUID();stage=await createBackupStage(root,'upgrade',{pointId:id});const raw=join(stage,'before.sqlite');reader=new DatabaseSync(filename,{readOnly:true,allowExtension:false});
+  const source:Store={db:reader,identity:{owner_id:String(identity.owner_id),workspace_id:String(identity.workspace_id)},close:()=>{}};await captureSqlite(source,raw,options.availableBytes?{availableBytes:options.availableBytes}:{});reader.close();reader=undefined;const database=await validateSnapshotFile(raw,{schemaVersion:version}),name='upgrade-'+id+'.acb',sealed=join(directory,name);
   // The key stays OS-protected outside the DB; this is a private recovery point, not a portable export.
   await sealBackupFile(raw,sealed,await options.backupKey());const point:Point={file:'upgrade-points/'+name,source_owner_id:String(identity.owner_id),source_workspace_id:String(identity.workspace_id),from_version:version,to_version:latest,database,ciphertext_sha256:await digest(sealed),ciphertext_byte_length:(await lstat(sealed)).size};const report=join(directory,'upgrade-'+id+'.json');try{await writeFile(report,JSON.stringify({kind:'private-pre-upgrade',...point}),{flag:'wx',mode:0o600});const fd=await open(report,'r+');try{await fd.sync();}finally{await fd.close();}}catch(error){await unlink(sealed);throw error;}
   options.beforeMigrate?.(guard);migrateInTransaction(guard,migrations);validateSnapshotSchema(guard);const after=guard.prepare('SELECT owner_id,workspace_id FROM local_identity WHERE singleton=1').get();if(after?.owner_id!==identity.owner_id||after?.workspace_id!==identity.workspace_id)throw Error('UPGRADE_IDENTITY_CHANGED');guard.exec('COMMIT');return {status:'upgraded' as const,from_version:version,to_version:latest,recovery_point:point};

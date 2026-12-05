@@ -14,7 +14,7 @@
 
 主要余量：DEV15共享升级验收收尾；DEV16一致性备份/恢复/升级回滚；DEV24/25真实Codex联合验收；DEV28完整中英与无障碍；DEV17/18/32整体安全、用户试跑、分发安装及发布交接。DEV19/20独立契约差异接收也需要正式关闭。
 
-最近已通过的完整代码检查为314 API、45 web、13 desktop测试及构建/文档检查；DEV15的一次独立审查及一轮修复已关闭全部10项实质问题，9组实际窗口场景通过。本地逻辑恢复成果已接收，共享升级验收和外部真实环境仍独立待完成。
+最近已通过的完整代码检查为323 API、45 web、14 desktop测试及构建/文档检查；DEV15的一次独立审查及一轮修复已关闭全部10项实质问题，9组实际窗口场景通过。本地逻辑恢复成果已接收，共享升级验收和外部真实环境仍独立待完成。
 
 ## 每票实际状态
 
@@ -35,7 +35,7 @@
 | [DEV-13](tickets/dev-13.md) | in_progress | Instructions、Spec 页面与接入说明已实现 | 票据验收汇总待关闭 | `docs/implementation-records/2026-12-02-authority-document-pages.md` |
 | [DEV-14](tickets/dev-14.md) | in_progress | 搜索、活动记录与游标同步已实现 | 参考硬件性能、真实运行观察联合验收与汇总待关闭 | `experiments/dev-14/README.md` |
 | [DEV-15](tickets/dev-15.md) | in_progress | 导出与逻辑恢复已完成独立审查修复和本地阶段验证 | 共享 AT078 的分发升级部分待 DEV16/发布验收；真实 provider、干净机和人工保存对话框仍独立未验证 | `experiments/dev-15/README.md` |
-| [DEV-16](tickets/dev-16.md) | in_progress | 桌面加密备份、隔离恢复、升级保护已有29项后端专项、9项实际窗口及4项进程验证通过 | 整个阶段独立审查尚未完成；安装包替换升级和干净机验收尚未实测 | `experiments/dev-16/README.md` |
+| [DEV-16](tickets/dev-16.md) | in_progress | 本机备份、隔离恢复、升级保护及审查修复已有38项专项、9项窗口和5项进程验证通过 | 安装包替换/卸载、干净机及生产级灾备验收仍未实测；3项次要问题保留 | `experiments/dev-16/README.md` |
 | [DEV-17](tickets/dev-17.md) | planned | 各模块已有局部安全测试，正式整体验收票尚未执行完成 | 跨模块安全、并发与端到端验收未完成 | `AI-Collaboration-Board-Docs/docs/tickets/dev-17.md` |
 | [DEV-18](tickets/dev-18.md) | planned | 安装用户试跑与发布交接尚未执行完成 | 依赖整体验收、安装包和用户试跑 | `AI-Collaboration-Board-Docs/docs/tickets/dev-18.md` |
 | [DEV-19](tickets/dev-19.md) | planned | 已有文档基线与复盘实现，独立契约差异接收未正式关闭 | 独立文档语义走查及差异接收记录待补齐 | `AI-Collaboration-Board-Docs/docs/tickets/dev-19.md` |

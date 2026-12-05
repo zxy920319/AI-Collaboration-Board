@@ -14,6 +14,11 @@
       "original_identity_and_work": true
     },
     {
+      "case": "actual-next-start-cleans-confirmed-dead-owned-plaintext",
+      "status": "pass",
+      "source_work_preserved": true
+    },
+    {
       "case": "actual-owned-os-secret-private-point",
       "status": "pass",
       "source_schema": 26,

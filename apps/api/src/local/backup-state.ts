@@ -38,8 +38,8 @@ export function inactivateBackup(store:Store){
   for(const row of db.prepare('SELECT id,record FROM project_references ORDER BY rowid').iterate()){const r=JSON.parse(String(row.record));if(r.local_source){r.availability='unavailable';r.checked_at=null;r.source_byte_length=null;r.source_modified_at=null;db.prepare('UPDATE project_references SET record=? WHERE id=?').run(JSON.stringify(r),String(row.id));}}
   // The clone's exact immutable guard is restored in the same transaction, before validation/publication.
   const guard=String(db.prepare("SELECT sql FROM sqlite_schema WHERE name='managed_bindings_no_delete'").get()!.sql);db.exec('DROP TRIGGER managed_bindings_no_delete; DELETE FROM managed_bindings;');db.exec(guard);
-  for(const table of ['managed_threads','provider_effects','conversation_history_sync','session_credentials','token_grants','agent_tokens','tool_sync_grants','owner_sessions','directory_grants','idempotency','activity_cursors','conversation_cursors','hierarchy_cursors','project_cursors'])db.exec('DELETE FROM '+table);
-  if(db.prepare('PRAGMA foreign_key_check').all().length)throw Error('BACKUP_DATABASE_INVALID');
+  for(const table of ['workspace_claims','managed_threads','provider_effects','conversation_history_sync','session_credentials','token_grants','agent_tokens','tool_sync_grants','owner_sessions','directory_grants','idempotency','activity_cursors','conversation_cursors','hierarchy_cursors','project_cursors'])db.exec('DELETE FROM '+table);
+  if(db.prepare('PRAGMA foreign_key_check').get())throw Error('BACKUP_DATABASE_INVALID');
  });db.exec('COMMIT');return {runtime:'inactive' as const,sessions_unbound:sessions,executions_stopped:stopped,requires_reauthentication:true as const,drafts_auto_replayed:false as const};
  }catch(error){db.exec('ROLLBACK');throw error;}
 }

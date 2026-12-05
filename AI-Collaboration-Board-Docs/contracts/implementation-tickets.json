@@ -679,12 +679,12 @@
       "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start",
       "implementation_progress": {
         "updated_at": "2026-12-05",
-        "phase": "desktop_backup_restore_verified_pending_review",
-        "summary": "桌面加密备份、隔离恢复、升级保护已有29项后端专项、9项实际窗口及4项进程验证通过",
+        "phase": "local_backup_restore_upgrade_reviewed",
+        "summary": "本机备份、隔离恢复、升级保护及审查修复已有38项专项、9项窗口和5项进程验证通过",
         "evidence_locations": [
           "experiments/dev-16/README.md"
         ],
-        "remaining": "整个阶段独立审查尚未完成；安装包替换升级和干净机验收尚未实测",
+        "remaining": "安装包替换/卸载、干净机及生产级灾备验收仍未实测；3项次要问题保留",
         "ticket_acceptance": "not_closed"
       }
     },
