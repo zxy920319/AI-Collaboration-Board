@@ -11,8 +11,8 @@
   "files": [
     {
       "file": "FULL-SPEC.md",
-      "bytes": 393428,
-      "sha256": "8593a1f18e67383f12919489d6d3f90b43f674164bccda318903941a61950427"
+      "bytes": 394081,
+      "sha256": "a49e719ea6cbb6bd0cd772caab5755b63a02b1c093f277b0e33980fa7897b8c6"
     },
     {
       "file": "GLOSSARY.md",
@@ -41,8 +41,8 @@
     },
     {
       "file": "contracts/implementation-tickets.json",
-      "bytes": 42354,
-      "sha256": "f0543d96d92d4709b46bd9ad4337cb9acb195f8bc8f4a0132dad368e3d3cbf5d"
+      "bytes": 42396,
+      "sha256": "90485f2ea0f18186a2305c46455396ec08010b792ca2592f268e634d2f4e5343"
     },
     {
       "file": "contracts/openapi.json",
@@ -86,8 +86,8 @@
     },
     {
       "file": "docs/07-security-ops.md",
-      "bytes": 6634,
-      "sha256": "f830f7d370a6d63818109bf16d0797d2238afb6102aae28e3221863a9ecf5b96"
+      "bytes": 6977,
+      "sha256": "a1e276729351a22000f0e5e1ec137ab2042390e2c95e9ba47a68fb3888c6e04a"
     },
     {
       "file": "docs/08-acceptance.md",
@@ -131,8 +131,8 @@
     },
     {
       "file": "docs/15-implementation-progress.md",
-      "bytes": 8782,
-      "sha256": "2472d44ce4bbd8f5f8952ba294fd129c9f50d2d4d139b131f14ca39be77f9d6f"
+      "bytes": 8799,
+      "sha256": "8efbb32de66f64d3b742a16805ca61ac8312a71d0d485c9b349ce4e47de9bd89"
     },
     {
       "file": "docs/adr/0001-knowledge-authority.md",
@@ -246,8 +246,8 @@
     },
     {
       "file": "docs/tickets/dev-15.md",
-      "bytes": 3504,
-      "sha256": "ddecfd869e1d3bf28e29fb319c2975843138e77d1186f829e052716e5756ddaa"
+      "bytes": 3797,
+      "sha256": "d8c371bd28e44e30bcf20f657585a360337872002cbce3cc91e402ea7b9502e2"
     },
     {
       "file": "docs/tickets/dev-16.md",

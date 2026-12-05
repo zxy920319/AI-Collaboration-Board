@@ -38,6 +38,10 @@
     {
       "scenario": "another window previews a nonempty target without replacing its existing work or enabling Apply",
       "status": "pass"
+    },
+    {
+      "scenario": "restart surfaces the uncertain original among several saved drafts and a definitive original-key nonempty refusal can be dismissed",
+      "status": "pass"
     }
   ]
 }

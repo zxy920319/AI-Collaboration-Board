@@ -1137,6 +1137,8 @@ schema2当前严格规定54个必填逻辑集合，逐集合manifest完整列出
 
 恢复保留历史作者principal historical_only，不导入登录秘密；本地owner为当前身份。active execution→stopped，关联票→blocked/resume_to=todo，未完成票清assignee/session、增epoch/row_version并使context过期，释放claims。所有agent disabled、sessions unbound/inactive/writer_state=none且不恢复有效目录授权；历史thread只供追溯。未决provider请求expired，未决发送unknown/reconcile_first，恢复不自动重发、唤醒或接管聊天。必须人工核对真实代码/provider状态后重新授权、绑定和start。
 
+原生命令审批的导出展示仅保留明确分离的命令字段，不带provider的cwd目录元数据；用户自行写入命令/正文的文字不做猜测性改写。旧审批若只有无法区分目录前缀与用户原文的拼接展示，以EXPORT_SOURCE_REVIEW_REQUIRED拒绝完整导出并保留原记录，不能静默删改。
+
 ### 5. 本机灾备、升级与故障
 
 交付经实际执行的SQLite一致性备份/恢复脚本，包含数据库与附件，secret另经安全机制备份。建议每日保留14份加每周4份，可由本机owner选择私有目标；目标RPO≤24小时/RTO≤4小时须演练，不是已达承诺。不得在WAL活跃时只复制主db文件宣称完整；使用受支持一致性备份或安全停机快照。恢复副本验证修订hash、数量、关系、附件、完成证据及上述停用转换，不连接外部provider/部署环境。
@@ -1824,9 +1826,9 @@ M0：0.14规格/严格契约/票与支持矩阵一致；M1：双击安装启动�
 
 以当前范围内可可靠交付的完整本机产品为口径，工程估计约完成60%–70%，剩余30%–40%。这不是逐票工时加权或实测剩余工期；安装/provider/灾备验收的不确定性较大，应随真实验收结果修正，不能将票数或测试数当作百分比。
 
-主要余量：DEV15独立审查修复与收尾；DEV16一致性备份/恢复/升级回滚；DEV24/25真实Codex联合验收；DEV28完整中英与无障碍；DEV17/18/32整体安全、用户试跑、分发安装及发布交接。DEV19/20独立契约差异接收也需要正式关闭。
+主要余量：DEV15共享升级验收收尾；DEV16一致性备份/恢复/升级回滚；DEV24/25真实Codex联合验收；DEV28完整中英与无障碍；DEV17/18/32整体安全、用户试跑、分发安装及发布交接。DEV19/20独立契约差异接收也需要正式关闭。
 
-最近已通过的完整代码检查基线为248 API、45 web、9 desktop测试及构建/文档检查；DEV15当前修复仍在进行，这不是对未提交修改的全量通过声明。独立审查提出1项严重、9项重要问题；复现/修复记录持续保存，未关闭前不宣称DEV15完成。
+最近已通过的完整代码检查为285 API、45 web、10 desktop测试及构建/文档检查；DEV15的一次独立审查及一轮修复已关闭全部10项实质问题，9组实际窗口场景通过。本地逻辑恢复成果已接收，共享升级验收和外部真实环境仍独立待完成。
 
 ### 每票实际状态
 
@@ -1846,7 +1848,7 @@ M0：0.14规格/严格契约/票与支持矩阵一致；M1：双击安装启动�
 | [DEV-12](docs/tickets/dev-12.md) | in_progress | 嵌套三栏、详情、冲突与手机流程主体已实现 | 完整无障碍、中英与最终端到端验收未完成 | `docs/implementation-records/2026-12-02-board-scope-order.md` |
 | [DEV-13](docs/tickets/dev-13.md) | in_progress | Instructions、Spec 页面与接入说明已实现 | 票据验收汇总待关闭 | `docs/implementation-records/2026-12-02-authority-document-pages.md` |
 | [DEV-14](docs/tickets/dev-14.md) | in_progress | 搜索、活动记录与游标同步已实现 | 参考硬件性能、真实运行观察联合验收与汇总待关闭 | `experiments/dev-14/README.md` |
-| [DEV-15](docs/tickets/dev-15.md) | in_progress | 导出、预检、事务恢复及界面已实现，正在修复独立审查问题 | 1 项严重及 9 项重要审查问题的一轮修复、全量回归和票据验收未关闭 | `experiments/dev-15/README.md` |
+| [DEV-15](docs/tickets/dev-15.md) | in_progress | 导出与逻辑恢复已完成独立审查修复和本地阶段验证 | 共享 AT078 的分发升级部分待 DEV16/发布验收；真实 provider、干净机和人工保存对话框仍独立未验证 | `experiments/dev-15/README.md` |
 | [DEV-16](docs/tickets/dev-16.md) | planned | 一致性备份和升级回滚尚未完整实施 | 等待 DEV15 成果；含 WAL 备份、隔离恢复、故障与升级回滚须实测 | `AI-Collaboration-Board-Docs/docs/tickets/dev-16.md` |
 | [DEV-17](docs/tickets/dev-17.md) | planned | 各模块已有局部安全测试，正式整体验收票尚未执行完成 | 跨模块安全、并发与端到端验收未完成 | `AI-Collaboration-Board-Docs/docs/tickets/dev-17.md` |
 | [DEV-18](docs/tickets/dev-18.md) | planned | 安装用户试跑与发布交接尚未执行完成 | 依赖整体验收、安装包和用户试跑 | `AI-Collaboration-Board-Docs/docs/tickets/dev-18.md` |
@@ -2939,9 +2941,9 @@ ready 表示依赖成果已接收、可开始；in_progress 表示已经实施�
 
 ### 实际实施进度（2026-12-05）
 
-导出、预检、事务恢复及界面已实现，正在修复独立审查问题。
+导出与逻辑恢复已完成独立审查修复和本地阶段验证。
 
-未关闭：1 项严重及 9 项重要审查问题的一轮修复、全量回归和票据验收未关闭。
+未关闭：共享 AT078 的分发升级部分待 DEV16/发布验收；真实 provider、干净机和人工保存对话框仍独立未验证。
 
 证据位置（相对于项目仓库根目录）：`experiments/dev-15/README.md`。完整口径见[实施进度](docs/15-implementation-progress.md)。实施证据不自动勾选下方整票验收。
 
@@ -2962,9 +2964,9 @@ ready 表示依赖成果已接收、可开始；in_progress 表示已经实施�
 
 ### 强制验收与验证场景
 
-- [ ] 项目/父子卡/收口/文档/经验/工具清单/session 绑定/决定交付及背景附件全部可核对。
-- [ ] 篡改 hash、环、丢失附件、跨项目引用、非空目标拒绝；失败不污染既有数据。
-- [ ] 恢复停用活跃执行并递增 epoch，历史身份不获新权限；不带秘密、不自动重放 pending handback 或启动 AI。
+- [x] 项目/父子卡/收口/文档/经验/工具清单/session 绑定/决定交付及背景附件全部可核对。
+- [x] 篡改 hash、环、丢失附件、跨项目引用、非空目标拒绝；失败不污染既有数据。
+- [x] 恢复停用活跃执行并递增 epoch，历史身份不获新权限；不带秘密、不自动重放 pending handback 或启动 AI。
 
 逐项承担 AT-032、AT-048、AT-067、AT-078；按验收矩阵保留输入、预期、观察、pass/fail/not_run 和证据位置，不因与其他票共有 AT 而省略本票责任。
 
@@ -2975,6 +2977,8 @@ ready 表示依赖成果已接收、可开始；in_progress 表示已经实施�
 交付可定位 commit/文档修订、changed paths、接口和迁移说明、每项命令与结果、验收证据、未验证项及下游取得成果的方法。涉及本地数据需有迁移失败/回退结果；涉及 provider 需记版本和请求关联且去除秘密。不能把未跑或失败写为通过。
 
 失败时保留用户输入和复现材料；依赖失败则停止受影响写入并记录阻断原因。不覆盖其他任务成果，不为通过验收降低原需求。只有证据接收后才更新完成状态；本计划当前未宣称任何软件票完成。
+
+本地逻辑恢复阶段证据已接收（2026-12-05）：285 API /45 web /10 desktop完整检查与9组实际窗口场景通过。共享AT078的升级部分仍为not_run，保留整票in_progress；不把本地验证当作真实provider、干净机或发布通过。
 
 ## DEV-16 SQLite 一致性备份、恢复与升级回滚
 

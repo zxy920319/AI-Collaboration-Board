@@ -46,4 +46,4 @@
 **Interface:** explicit download and empty-target bounded JSON file chooser, pure preflight, transformation review, original staged Apply/reselect recovery; no auto-send/provider work.
 - [x] Read current native file/form guidance; RED actual download/file/preview/Cancel/Apply/invalid/nonempty/response-loss/native-restart/mobile cases.
 - [x] Implement native review/status/focus and exact original recovery; no large binary native JSON or broad CSP grant.
-- [ ] Full check and actual round-trip UI PASS; one fresh independent phase review, one material RED→GREEN fix pass, archive ledger/local evidence and explicit separate gates.
+- [x] Full check and actual round-trip UI PASS; one fresh independent phase review, one material RED→GREEN fix pass, archive ledger/local evidence and explicit separate gates.

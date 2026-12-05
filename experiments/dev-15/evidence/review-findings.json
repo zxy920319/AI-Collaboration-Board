@@ -1,0 +1,109 @@
+{
+  "date": "2026-12-05",
+  "reviewer": "/root/review_logical_recovery",
+  "range": "a4a7865..deab208",
+  "verdict": "all material findings fixed in one verified pass; separate gates remain not_run",
+  "findings": [
+    {
+      "id": 1,
+      "severity": "critical",
+      "finding": "Confirmation and source timeline precedence is lost through UUID ordering",
+      "status": "fixed",
+      "red_evidence": "tmp/dev15-review-confirmation-order-red.log",
+      "green_evidence": "tmp/dev15-review-order-isolation-turn-attention-green.log"
+    },
+    {
+      "id": 2,
+      "severity": "important",
+      "finding": "Shared-agent project export leaks foreign session audit",
+      "status": "fixed",
+      "red_evidence": "tmp/dev15-review-project-isolation-red.log",
+      "green_evidence": "tmp/dev15-review-order-isolation-turn-attention-green.log"
+    },
+    {
+      "id": 3,
+      "severity": "important",
+      "finding": "Native approval display exports provider cwd",
+      "status": "fixed",
+      "red_evidence": "tmp/dev15-review-native-directory-red.log",
+      "green_evidence": "tmp/dev15-review-native-directory-green.log"
+    },
+    {
+      "id": 4,
+      "severity": "important",
+      "finding": "Unknown send export loses known receipt turnId",
+      "status": "fixed",
+      "red_evidence": "tmp/dev15-review-turn-red.log",
+      "green_evidence": "tmp/dev15-review-order-isolation-turn-attention-green.log"
+    },
+    {
+      "id": 5,
+      "severity": "important",
+      "finding": "Attention and decision detail disagree for restored deliveries and latest ordering",
+      "status": "fixed",
+      "red_evidence": "tmp/dev15-review-attention-red.log",
+      "green_evidence": "tmp/dev15-review-order-isolation-turn-attention-green.log"
+    },
+    {
+      "id": 6,
+      "severity": "important",
+      "finding": "Preflight accepts missing immutable document/tool revision series and mismatched source summary",
+      "status": "fixed",
+      "red_evidence": "tmp/dev15-review-validation-red.log",
+      "green_evidence": "tmp/dev15-review-series-uniqueness-green.log"
+    },
+    {
+      "id": 7,
+      "severity": "important",
+      "finding": "Historical authorization/source/revision and delivery correlations incomplete",
+      "status": "fixed",
+      "red_evidence": "tmp/dev15-review-validation-red.log",
+      "green_evidence": "tmp/dev15-review-backend-first.log"
+    },
+    {
+      "id": 8,
+      "severity": "important",
+      "finding": "Derived collections silently discarded without canonical parity check",
+      "status": "fixed",
+      "red_evidence": "tmp/dev15-review-validation-red.log",
+      "green_evidence": "tmp/dev15-review-projections-green.log"
+    },
+    {
+      "id": 9,
+      "severity": "important",
+      "finding": "Physical uniqueness constraints not all validated in preflight",
+      "status": "fixed",
+      "red_evidence": "tmp/dev15-review-validation-red.log",
+      "green_evidence": "tmp/dev15-review-positive-reply-and-keys.log"
+    },
+    {
+      "id": 10,
+      "severity": "important",
+      "finding": "Native restart masks unknown drafts and original-key nonempty refusal cannot be dismissed",
+      "status": "fixed",
+      "red_evidence": "tmp/dev15-review-native-priority-red.log; tmp/dev15-review-multi-draft-red.log",
+      "green_evidence": "tmp/dev15-review-final-ui.log"
+    }
+  ],
+  "declined_to_judge": [
+    "Manual Windows SaveFileDialog interaction; chooser-only test injection",
+    "Real provider authentication, acceptance and external reconciliation",
+    "Clean Windows installation, physical WAL backup and distribution upgrade/rollback",
+    "Credentials or paths deliberately typed into user-authored prose"
+  ],
+  "complete_check": {
+    "api": 285,
+    "web": 45,
+    "desktop": 10,
+    "typecheck": "pass",
+    "build": "pass",
+    "docs_operations": 137
+  },
+  "actual_ui_cases": 9,
+  "limits": [
+    "No re-review; one independent review followed by one material fix pass",
+    "Ambiguous legacy command-approval displays refuse export rather than rewriting user prose",
+    "AT078 distribution upgrade portion remains DEV16 responsibility, not_run",
+    "No real provider, clean machine or release waiver"
+  ]
+}

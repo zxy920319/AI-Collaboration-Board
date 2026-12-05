@@ -30,6 +30,8 @@ schema2当前严格规定54个必填逻辑集合，逐集合manifest完整列出
 
 恢复保留历史作者principal historical_only，不导入登录秘密；本地owner为当前身份。active execution→stopped，关联票→blocked/resume_to=todo，未完成票清assignee/session、增epoch/row_version并使context过期，释放claims。所有agent disabled、sessions unbound/inactive/writer_state=none且不恢复有效目录授权；历史thread只供追溯。未决provider请求expired，未决发送unknown/reconcile_first，恢复不自动重发、唤醒或接管聊天。必须人工核对真实代码/provider状态后重新授权、绑定和start。
 
+原生命令审批的导出展示仅保留明确分离的命令字段，不带provider的cwd目录元数据；用户自行写入命令/正文的文字不做猜测性改写。旧审批若只有无法区分目录前缀与用户原文的拼接展示，以EXPORT_SOURCE_REVIEW_REQUIRED拒绝完整导出并保留原记录，不能静默删改。
+
 ## 5. 本机灾备、升级与故障
 
 交付经实际执行的SQLite一致性备份/恢复脚本，包含数据库与附件，secret另经安全机制备份。建议每日保留14份加每周4份，可由本机owner选择私有目标；目标RPO≤24小时/RTO≤4小时须演练，不是已达承诺。不得在WAL活跃时只复制主db文件宣称完整；使用受支持一致性备份或安全停机快照。恢复副本验证修订hash、数量、关系、附件、完成证据及上述停用转换，不连接外部provider/部署环境。

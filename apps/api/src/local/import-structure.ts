@@ -10,6 +10,7 @@ export function validateImportStructure(p:ExportPayload){
  for(const collection of ['binding_history','tool_environment_reports','execution_ack_reports','progress','delivery_reports','retro_actions','candidate_revisions','retrospective_revisions'])unique(collection,r=>r.id);
  for(const collection of ['binding_history','provider_effects','deliveries','history_observations','tool_sync_authorizations','idempotency_history'])unique(collection,contentHash);
  unique('idempotency_history',r=>[r.source_workspace_id,r.principal_id,r.session_id,r.method,r.route,r.key]);
+ unique('contexts',r=>[r.ticket_id,r.sha256]);unique('spec_import_sources',r=>r.spec_id);unique('tool_syncs',r=>r.id);unique('tool_sync_authorizations',r=>r.id);unique('retro_actions',r=>[r.retro_id,r.action_key]);
  const maximum=new Map<string,number>();for(const event of p.events!){if(!event.project_id||event.sequence<1)invalid('events.sequence');maximum.set(event.project_id,Math.max(maximum.get(event.project_id)??0,event.sequence));}
  const boundaries=new Map(p.activity_boundaries!.map(row=>[row.project_id,row]));for(const project of p.projects!){const boundary=boundaries.get(project.id);if(!boundary||boundary.sequence!==(maximum.get(project.id)??0)||boundary.sequence>=Number.MAX_SAFE_INTEGER)invalid('activity_boundaries.sequence');if(project.row_version>=Number.MAX_SAFE_INTEGER)invalid('projects.row_version');}
  for(const agent of p.agents!)if(agent.row_version>=Number.MAX_SAFE_INTEGER)invalid('agents.row_version');
