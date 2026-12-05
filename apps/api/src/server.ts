@@ -37,9 +37,10 @@ try {
   await cleanupInterruptedBackups(config.dataDirectory);
   const vault=new SecretVault(config.dataDirectory);const pepperPath=join(config.dataDirectory,'secrets','token-pepper.dpapi');
   let tokenPepper:string|undefined;
-  await prepareStartupUpgrade(config.dataDirectory,{assertOriginalSecrets:needs=>{tokenPepper=loadStartupTokenPepper(vault,existsSync(pepperPath),needs);},backupKey:()=>vault.getOrCreate('upgrade-backup-key',()=>randomBytes(32).toString('hex'))});
+  const startupUpgrade=await prepareStartupUpgrade(config.dataDirectory,{assertOriginalSecrets:needs=>{tokenPepper=loadStartupTokenPepper(vault,existsSync(pepperPath),needs);},backupKey:()=>vault.getOrCreate('upgrade-backup-key',()=>randomBytes(32).toString('hex'))});
   if(process.connected)process.send?.({channel:'acb-startup',phase:'ready'});
   const store=openStore(join(config.dataDirectory,'board.sqlite'));
+  if(startupUpgrade.status==='created')store.db.prepare("UPDATE local_identity SET locale='zh-CN' WHERE singleton=1").run();
   if(!tokenPepper)throw Error('INVALID_TOKEN_PEPPER');
   const app=buildLocalApp({store,pairingCode,tokenPepper,nativeBackup:process.connected===true,native:{dataDirectory:config.dataDirectory,binary:codexExecutable(config.dataDirectory,process.env.ACB_CODEX_BINARY),pickDirectory:pickNativeDirectory}});
   const backupControl=createBackupControl(store,config.dataDirectory);
@@ -54,7 +55,7 @@ try {
     await app.listen({host:config.host,port:config.port});
     const address=app.server.address();
     if(!address||typeof address==='string') throw new Error('INVALID_LISTENER');
-    process.stdout.write(JSON.stringify({event:'listening',host:config.host,port:address.port,owner_id:store.identity.owner_id})+'\n');
+    process.stdout.write(JSON.stringify({event:'listening',host:config.host,port:address.port,owner_id:store.identity.owner_id,locale:String(store.db.prepare('SELECT locale FROM local_identity WHERE singleton=1').get()!.locale)})+'\n');
     process.stdin.resume();
   } catch(error) {await app.close();throw error;}
 } catch(error) {

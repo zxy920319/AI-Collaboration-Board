@@ -1168,7 +1168,7 @@
     {
       "id": "DEV-28",
       "title": "中英界面与无障碍核心流程",
-      "state": "planned",
+      "state": "in_progress",
       "depends_on": [
         "DEV-12",
         "DEV-24",
@@ -1195,12 +1195,12 @@
       "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start",
       "implementation_progress": {
         "updated_at": "2026-12-05",
-        "phase": "not_started",
-        "summary": "已有局部键盘/手机检查，完整中英与无障碍票尚未完成",
+        "phase": "locale_foundation_verified_ui_pending",
+        "summary": "语言偏好严格保存、实际重启保留和文案基础层已有验证，完整界面覆盖实施中",
         "evidence_locations": [
-          "AI-Collaboration-Board-Docs/docs/tickets/dev-28.md"
+          "experiments/dev-28/README.md"
         ],
-        "remaining": "中英切换、完整键盘和辅助技术验收待实施",
+        "remaining": "各业务页面中英覆盖、键盘/焦点/缩放与整个阶段独立审查尚未完成",
         "ticket_acceptance": "not_closed"
       }
     },

@@ -1,0 +1,21 @@
+{
+  "scope": "owned temporary desktop process/browser; storage preference only, complete UI localization pending",
+  "cases": [
+    {
+      "case": "new-workspace-explicit-chinese-default",
+      "status": "pass"
+    },
+    {
+      "case": "actual-native-process-restart-keeps-english",
+      "status": "pass"
+    },
+    {
+      "case": "browser-reload-does-not-reset-persisted-preference",
+      "status": "pass"
+    },
+    {
+      "case": "physical-restored-workspace-keeps-original-english-preference",
+      "status": "pass"
+    }
+  ]
+}

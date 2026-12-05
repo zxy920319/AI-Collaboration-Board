@@ -1,4 +1,5 @@
 import {registerBackgrounds} from './backgrounds.ts';
+import {localAppInfo,registerLocalPreferences} from './local-preferences.ts';
 import {registerExports} from './exports.ts';
 import {registerImports} from './imports.ts';
 import {registerRetrospectiveActions} from './retrospective-actions.ts';
@@ -130,15 +131,12 @@ export function buildLocalApp(options:LocalOptions) {
     const challenge=request.headers['x-local-challenge'];
     if(typeof challenge==='string'&&/^[a-f0-9]{64}$/.test(challenge))
       reply.header('X-Local-Proof',createHmac('sha256',options.pairingCode).update('native:'+challenge+':'+store.identity.owner_id).digest('hex'));
-    const locale=store.db.prepare('SELECT locale FROM local_identity WHERE singleton=1').get()!.locale;
-    const data={contract_version:'0.14',lifecycle:'ready',storage:'sqlite',installation:'development',update_state:'unsupported',
-      capabilities:{embedded_chat:false,start_turn:false,steer_turn:false,provider_approval:false,desktop_thread_link:false,native_directory_picker:false,backup:options.nativeBackup===true},
-      platform:process.platform==='win32'?'windows':process.platform==='darwin'?'macos':'linux',locale,data_directory_label:'Application data'};
-    const etag='"local-'+hash(JSON.stringify(data))+'"';reply.header('ETag',etag);
-    if(request.headers['if-none-match']===etag) return reply.code(304).send();
-    return wrap(request,{...data,etag});
+    const data=localAppInfo(store,options.nativeBackup===true);reply.header('ETag',data.etag);
+    if(request.headers['if-none-match']===data.etag)return reply.code(304).send();
+    return wrap(request,data);
   });
   registerProjects(app,store,clock);
+  registerLocalPreferences(app,store,options.nativeBackup===true);
   registerBackgrounds(app,store);
   const hierarchy=registerHierarchy(app,store,clock);
   registerRetrospectives(app,store,clock,hierarchy);

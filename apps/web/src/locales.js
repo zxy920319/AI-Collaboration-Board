@@ -1,0 +1,5 @@
+/** Interface-owned copy only. Authored content and provider output never become lookup keys. */
+export const catalogs={
+ 'zh-CN':{'locale.label':'界面语言','locale.chinese':'中文','locale.english':'English','locale.saving':'正在保存界面语言…','locale.saved':'界面语言已保存','locale.unknown':'语言设置结果待核对，请先读取当前设置。','locale.conflict':'语言设置已在另一窗口改变，请核对后重试。','locale.failed':'界面语言尚未保存，请重试。','action.save':'保存','action.cancel':'取消','action.close':'关闭','workspace.named':'工作空间：{name}','date.unknown':'时间未知'},
+ en:{'locale.label':'Interface language','locale.chinese':'中文','locale.english':'English','locale.saving':'Saving interface language…','locale.saved':'Interface language saved','locale.unknown':'The language result is unknown. Check the current setting first.','locale.conflict':'The language changed in another window. Check it before retrying.','locale.failed':'The interface language was not saved. Try again.','action.save':'Save','action.cancel':'Cancel','action.close':'Close','workspace.named':'Workspace: {name}','date.unknown':'Unknown time'},
+};

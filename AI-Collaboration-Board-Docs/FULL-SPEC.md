@@ -1818,7 +1818,7 @@ M0：0.14规格/严格契约/票与支持矩阵一致；M1：双击安装启动�
 
 ### 如何读进度
 
-此前32张票仍沿用12月1日的30 planned /2 ready初始状态，未反映实际实施。现已纠正状态维护：26张 in_progress，6张 planned。没有把未关闭验收的票批量标成 done，也不能以进行中票数除以总票数换算完成率。
+此前32张票仍沿用12月1日的30 planned /2 ready初始状态，未反映实际实施。现已纠正状态维护：27张 in_progress，5张 planned。没有把未关闭验收的票批量标成 done，也不能以进行中票数除以总票数换算完成率。
 
 区分三个层次：主体已实现、本地场景有证据、整票强制验收已关闭。前两项不等于第三项，更不等于可公开发布。现有本地证据保存在项目仓库的 experiments、docs/implementation-records 和自动化测试中；下表位置均相对于仓库根目录。
 
@@ -1826,9 +1826,9 @@ M0：0.14规格/严格契约/票与支持矩阵一致；M1：双击安装启动�
 
 以当前范围内可可靠交付的完整本机产品为口径，工程估计约完成60%–70%，剩余30%–40%。这不是逐票工时加权或实测剩余工期；安装/provider/灾备验收的不确定性较大，应随真实验收结果修正，不能将票数或测试数当作百分比。
 
-主要余量：DEV15共享升级验收收尾；DEV16一致性备份/恢复/升级回滚；DEV24/25真实Codex联合验收；DEV28完整中英与无障碍；DEV17/18/32整体安全、用户试跑、分发安装及发布交接。DEV19/20独立契约差异接收也需要正式关闭。
+主要余量：DEV15共享升级验收收尾；DEV16安装与生产灾备剩余验收；DEV24/25真实Codex联合验收；DEV28完整中英与无障碍；DEV17/18/32整体安全、用户试跑、分发安装及发布交接。DEV19/20独立契约差异接收也需要正式关闭。
 
-最近已通过的完整代码检查为323 API、45 web、14 desktop测试及构建/文档检查；DEV15的一次独立审查及一轮修复已关闭全部10项实质问题，9组实际窗口场景通过。本地逻辑恢复成果已接收，共享升级验收和外部真实环境仍独立待完成。
+最近已通过的完整代码检查为325 API、50 web、14 desktop测试及构建/文档检查；DEV15的一次独立审查及一轮修复已关闭全部10项实质问题，9组实际窗口场景通过。本地逻辑恢复成果已接收，共享升级验收和外部真实环境仍独立待完成。
 
 ### 每票实际状态
 
@@ -1861,7 +1861,7 @@ M0：0.14规格/严格契约/票与支持矩阵一致；M1：双击安装启动�
 | [DEV-25](docs/tickets/dev-25.md) | in_progress | 保存决定、可靠交回及对账的本地实现已具备 | 真实原 thread 接收、断线对账和可靠交回验收未完成 | `experiments/dev-25/README.md` |
 | [DEV-26](docs/tickets/dev-26.md) | in_progress | 项目工具清单、版本核对与就绪报告已实现 | 真实工具环境/provider 联合验收和票据汇总待关闭 | `experiments/dev-26/README.md` |
 | [DEV-27](docs/tickets/dev-27.md) | in_progress | 参考资料、附件和来源关联主体已实现 | 最终票据验收汇总待关闭 | `experiments/dev-27/README.md` |
-| [DEV-28](docs/tickets/dev-28.md) | planned | 已有局部键盘/手机检查，完整中英与无障碍票尚未完成 | 中英切换、完整键盘和辅助技术验收待实施 | `AI-Collaboration-Board-Docs/docs/tickets/dev-28.md` |
+| [DEV-28](docs/tickets/dev-28.md) | in_progress | 语言偏好严格保存、实际重启保留和文案基础层已有验证，完整界面覆盖实施中 | 各业务页面中英覆盖、键盘/焦点/缩放与整个阶段独立审查尚未完成 | `experiments/dev-28/README.md` |
 | [DEV-29](docs/tickets/dev-29.md) | in_progress | 跨层需关注筛选与手机直接处理主体已实现 | 真实待发送命令及来源直达的剩余验收待关闭 | `experiments/dev-29/README.md` |
 | [DEV-30](docs/tickets/dev-30.md) | in_progress | 关联复盘、经验审批和落实已通过本地阶段审查 | 外部原件事实、真实 provider 与最终票据汇总仍独立待核对 | `docs/implementation-records/2026-12-03-retrospective-candidates.md` |
 | [DEV-31](docs/tickets/dev-31.md) | in_progress | 摄影背景、遮罩和持久化已通过本地阶段审查 | 两个已记录的小问题、完整辅助技术及最终票据汇总待关闭 | `docs/implementation-records/2026-12-04-persistent-backgrounds.md` |
@@ -3648,7 +3648,7 @@ References元数据、明确任务/Spec关联、授权本地来源元数据检�
 原件：[docs/tickets/dev-28.md](docs/tickets/dev-28.md)
 
 
-状态：planned。类型：code。基线：0.14。完成门槛：本票成果及强制验收有证据，不代表产品或发布整体完成。
+状态：in_progress。类型：code。基线：0.14。完成门槛：本票成果及强制验收有证据，不代表产品或发布整体完成。
 
 依赖：DEV-12、DEV-24、DEV-26、DEV-27、DEV-30、DEV-31
 需求：FR-111、FR-112
@@ -3656,11 +3656,11 @@ References元数据、明确任务/Spec关联、授权本地来源元数据检�
 
 ### 实际实施进度（2026-12-05）
 
-已有局部键盘/手机检查，完整中英与无障碍票尚未完成。
+语言偏好严格保存、实际重启保留和文案基础层已有验证，完整界面覆盖实施中。
 
-未关闭：中英切换、完整键盘和辅助技术验收待实施。
+未关闭：各业务页面中英覆盖、键盘/焦点/缩放与整个阶段独立审查尚未完成。
 
-证据位置（相对于项目仓库根目录）：`AI-Collaboration-Board-Docs/docs/tickets/dev-28.md`。完整口径见[实施进度](docs/15-implementation-progress.md)。实施证据不自动勾选下方整票验收。
+证据位置（相对于项目仓库根目录）：`experiments/dev-28/README.md`。完整口径见[实施进度](docs/15-implementation-progress.md)。实施证据不自动勾选下方整票验收。
 
 ### 目的和边界
 

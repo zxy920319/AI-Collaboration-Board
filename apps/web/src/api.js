@@ -1,5 +1,6 @@
 import {attachmentBytes} from './reference-model.js';
 import {matchRecoveryFile,validRecoveryReport,validRecoveryPreview} from './recovery-model.js';
+import {validLocalApp} from './locale-model.js';
 export class ApiError extends Error {
   constructor(status,code,details) {super(code);this.status=status;this.code=code;this.details=details;}
 }
@@ -57,6 +58,7 @@ export function createApi(fetcher=globalThis.fetch.bind(globalThis)) {
       const result=await request(operation.path,{method:operation.method,headers,body:operation.body},true);
       {
         const data=result.data;
+        if(operation.path==='/local/preferences'){if(!validLocalApp(data))throw new ApiError(200,'DELIVERY_UNKNOWN');return result;}
         if(operation.path==='/workspace/import/preview'){if(!validRecoveryPreview(data))throw new ApiError(200,'INVALID_RESPONSE');return result;}
         const uuid=value=>typeof value==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(value);
         if(operation.path==='/local/directories/pick'){if(!data||!uuid(data.id)||typeof data.display_label!=='string'||!['read','read_write'].includes(data.access)||typeof data.revoked!=='boolean')throw new ApiError(200,'DELIVERY_UNKNOWN');return result;}

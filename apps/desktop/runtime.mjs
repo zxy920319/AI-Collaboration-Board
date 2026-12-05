@@ -34,9 +34,9 @@ export async function startRuntime({dataDirectory,codexBinary,serverEntry,startu
     child.stdin.write(JSON.stringify({pairing_code:pairingCode})+'\n');
     const [line]=await Promise.race([listening,exited.then(()=>{throw startupError();}),deadline]);
     const info=JSON.parse(line);
-    if(info.host!=='127.0.0.1'||!Number.isInteger(info.port)||info.port<1||info.port>65535)throw new Error('INVALID_LISTENER');
+    if(info.host!=='127.0.0.1'||!Number.isInteger(info.port)||info.port<1||info.port>65535||!['en','zh-CN'].includes(info.locale))throw new Error('INVALID_LISTENER');
     const origin=`http://127.0.0.1:${info.port}`;
-    return {origin,pairingCode,ownerId:info.owner_id,child,backup,async stop(){
+    return {origin,pairingCode,ownerId:info.owner_id,locale:info.locale,child,backup,async stop(){
       if(child.exitCode!==null||child.signalCode!==null)return;
       child.stdin.end();let shutdown;
       try {await Promise.race([exited,new Promise((_,reject)=>{shutdown=setTimeout(()=>reject(new Error('LOCAL_SHUTDOWN_TIMEOUT')),10000);})]);}
@@ -69,7 +69,7 @@ export async function openWorkbench(runtime,{dataDirectory,headless=false,profil
     const nonce=await context.request.get(runtime.origin+'/api/v1/auth/csrf',{maxRedirects:0});
     if(!nonce.ok())throw new Error('LOCAL_PAIRING_FAILED');
     const csrf=(await nonce.json()).data.csrf_token;
-    const auth=await context.request.post(runtime.origin+'/api/v1/local/bootstrap',{headers:{Origin:runtime.origin,'X-CSRF-Token':csrf},data:{pairing_code:runtime.pairingCode,locale:'zh-CN'},maxRedirects:0});
+    const auth=await context.request.post(runtime.origin+'/api/v1/local/bootstrap',{headers:{Origin:runtime.origin,'X-CSRF-Token':csrf},data:{pairing_code:runtime.pairingCode,locale:runtime.locale},maxRedirects:0});
     if(auth.status()!==201)throw new Error('LOCAL_PAIRING_FAILED');
     owner=(await auth.json()).data.owner_id;
     }
