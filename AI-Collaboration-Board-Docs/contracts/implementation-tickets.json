@@ -652,7 +652,7 @@
     {
       "id": "DEV-16",
       "title": "SQLite 一致性备份、恢复与升级回滚",
-      "state": "planned",
+      "state": "in_progress",
       "depends_on": [
         "DEV-15",
         "DEV-21"
@@ -679,12 +679,12 @@
       "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start",
       "implementation_progress": {
         "updated_at": "2026-12-05",
-        "phase": "not_started",
-        "summary": "一致性备份和升级回滚尚未完整实施",
+        "phase": "capture_and_crypto_in_progress",
+        "summary": "已开始实施；WAL 在线快照与加密底层已有7项实际测试通过",
         "evidence_locations": [
-          "AI-Collaboration-Board-Docs/docs/tickets/dev-16.md"
+          "experiments/dev-16/README.md"
         ],
-        "remaining": "等待 DEV15 成果；含 WAL 备份、隔离恢复、故障与升级回滚须实测",
+        "remaining": "完整备份包/草稿清单、停用式物理恢复、升级回滚及原生界面未完成",
         "ticket_acceptance": "not_closed"
       }
     },

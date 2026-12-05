@@ -6,7 +6,7 @@ import {openStore} from '../src/local/store.ts';
 import {buildLocalApp,type LocalOptions} from '../src/local/app.ts';
 
 export async function localFixture(t:TestContext,clock:()=>number=Date.now,configure?:(app:FastifyInstance)=>void,options:Partial<LocalOptions>={}) {
-  const store=openStore(':memory:');const app=buildLocalApp({...options,store,pairingCode:'d'.repeat(64),testPort:3210,clock});configure?.(app);
+  const store=options.store??openStore(':memory:');const app=buildLocalApp({...options,store,pairingCode:'d'.repeat(64),testPort:3210,clock});configure?.(app);
   t.after(async()=>{await app.close();store.close();});
   const base={host:'127.0.0.1:3210',origin:'http://127.0.0.1:3210'};
   const nonce=await app.inject({url:'/api/v1/auth/csrf',headers:base});

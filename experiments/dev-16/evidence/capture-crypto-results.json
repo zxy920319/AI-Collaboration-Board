@@ -1,0 +1,41 @@
+{
+  "date": "2026-12-05",
+  "scope": "Owned temporary file databases and controlled plaintext markers only",
+  "runtime": {
+    "node": "v26.13.1",
+    "platform": "win32",
+    "online_backup": "node:sqlite.backup"
+  },
+  "focused_tests": {
+    "online_capture": 3,
+    "streaming_crypto": 4,
+    "typecheck": "pass"
+  },
+  "observed": [
+    "committed WAL writes during multi-batch online capture",
+    "matching related row versions and original attachment bytes",
+    "seal/unseal SQLite image with integrity and foreign-key checks",
+    "later source mutation leaves captured image unchanged",
+    "wrong/missing password and modified/truncated container refuse",
+    "fixed KDF/header limits and no password sidecar",
+    "existing destination and publication race preserved",
+    "late/capture failure leaves no published partial file",
+    "insufficient free-space early refusal"
+  ],
+  "not_run": [
+    "complete physical backup manifest and native draft framing",
+    "inactive isolated physical restore",
+    "missing original secret and upgrade migration rollback",
+    "native backup/recovery UI",
+    "whole-phase independent review",
+    "real provider and clean-machine/distribution acceptance"
+  ],
+  "complete_check": {
+    "api": 292,
+    "web": 45,
+    "desktop": 10,
+    "typecheck": "pass",
+    "build": "pass",
+    "docs_operations": 137
+  }
+}

@@ -4,7 +4,7 @@
 
 ## 如何读进度
 
-此前32张票仍沿用12月1日的30 planned /2 ready初始状态，未反映实际实施。现已纠正状态维护：25张 in_progress，7张 planned。没有把未关闭验收的票批量标成 done，也不能用25/32换算完成率。
+此前32张票仍沿用12月1日的30 planned /2 ready初始状态，未反映实际实施。现已纠正状态维护：26张 in_progress，6张 planned。没有把未关闭验收的票批量标成 done，也不能以进行中票数除以总票数换算完成率。
 
 区分三个层次：主体已实现、本地场景有证据、整票强制验收已关闭。前两项不等于第三项，更不等于可公开发布。现有本地证据保存在项目仓库的 experiments、docs/implementation-records 和自动化测试中；下表位置均相对于仓库根目录。
 
@@ -35,7 +35,7 @@
 | [DEV-13](tickets/dev-13.md) | in_progress | Instructions、Spec 页面与接入说明已实现 | 票据验收汇总待关闭 | `docs/implementation-records/2026-12-02-authority-document-pages.md` |
 | [DEV-14](tickets/dev-14.md) | in_progress | 搜索、活动记录与游标同步已实现 | 参考硬件性能、真实运行观察联合验收与汇总待关闭 | `experiments/dev-14/README.md` |
 | [DEV-15](tickets/dev-15.md) | in_progress | 导出与逻辑恢复已完成独立审查修复和本地阶段验证 | 共享 AT078 的分发升级部分待 DEV16/发布验收；真实 provider、干净机和人工保存对话框仍独立未验证 | `experiments/dev-15/README.md` |
-| [DEV-16](tickets/dev-16.md) | planned | 一致性备份和升级回滚尚未完整实施 | 等待 DEV15 成果；含 WAL 备份、隔离恢复、故障与升级回滚须实测 | `AI-Collaboration-Board-Docs/docs/tickets/dev-16.md` |
+| [DEV-16](tickets/dev-16.md) | in_progress | 已开始实施；WAL 在线快照与加密底层已有7项实际测试通过 | 完整备份包/草稿清单、停用式物理恢复、升级回滚及原生界面未完成 | `experiments/dev-16/README.md` |
 | [DEV-17](tickets/dev-17.md) | planned | 各模块已有局部安全测试，正式整体验收票尚未执行完成 | 跨模块安全、并发与端到端验收未完成 | `AI-Collaboration-Board-Docs/docs/tickets/dev-17.md` |
 | [DEV-18](tickets/dev-18.md) | planned | 安装用户试跑与发布交接尚未执行完成 | 依赖整体验收、安装包和用户试跑 | `AI-Collaboration-Board-Docs/docs/tickets/dev-18.md` |
 | [DEV-19](tickets/dev-19.md) | planned | 已有文档基线与复盘实现，独立契约差异接收未正式关闭 | 独立文档语义走查及差异接收记录待补齐 | `AI-Collaboration-Board-Docs/docs/tickets/dev-19.md` |
