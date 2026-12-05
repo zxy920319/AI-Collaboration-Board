@@ -8,7 +8,7 @@ import {pipeline} from 'node:stream/promises';
 const magic=Buffer.from('ACBPHY01'),maximum=64*1024*1024*1024,tagBytes=16;
 type Header={version:1;algorithm:'aes-256-gcm';kdf:'scrypt';N:32768;r:8;p:1;salt:string;nonce:string;length:number};
 type Options={beforePublish?:()=>void|Promise<void>};
-function credential(password:string){if(typeof password!=='string'||!password.length)throw Error('BACKUP_CREDENTIAL_REQUIRED');if([...password].length<12||Buffer.byteLength(password)>1024||[...password].some(c=>c.codePointAt(0)!>=0xd800&&c.codePointAt(0)!<=0xdfff))throw Error('INVALID_BACKUP_PASSPHRASE');}
+export function assertBackupPassphrase(password:string){if(typeof password!=='string'||!password.length)throw Error('BACKUP_CREDENTIAL_REQUIRED');if([...password].length<12||Buffer.byteLength(password)>1024||[...password].some(c=>c.codePointAt(0)!>=0xd800&&c.codePointAt(0)!<=0xdfff))throw Error('INVALID_BACKUP_PASSPHRASE');}
 const derive=(password:string,salt:Buffer)=>new Promise<Buffer>((resolve,reject)=>scrypt(password,salt,32,{N:32768,r:8,p:1,maxmem:64*1024*1024},(error,key)=>error?reject(error):resolve(key)));
 async function absent(path:string){try{await lstat(path);}catch(error){if((error as NodeJS.ErrnoException).code==='ENOENT')return;throw error;}throw Error('BACKUP_TARGET_EXISTS');}
 async function sourceFile(path:string){const info=await lstat(path);if(!info.isFile()||info.isSymbolicLink()||info.size<1)throw Error('INVALID_BACKUP_SOURCE');return open(path,'r');}
@@ -23,7 +23,7 @@ export async function sealBackupFile(source:string,target:string,password:string
 /** Plaintext stays under a private temporary name until authentication and exclusive publication succeed. */
 export async function unsealBackupFile(source:string,target:string,password:string,options:Options={}){return transformFile(source,target,password,true,options);}
 async function transformFile(source:string,target:string,password:string,decrypt:boolean,options:Options){
- credential(password);await absent(target);const input=await sourceFile(source),temporary=join(dirname(target),'.'+basename(target)+'.partial-'+randomUUID());let output:Awaited<ReturnType<typeof open>>|undefined,key:Buffer|undefined,created=false;
+ assertBackupPassphrase(password);await absent(target);const input=await sourceFile(source),temporary=join(dirname(target),'.'+basename(target)+'.partial-'+randomUUID());let output:Awaited<ReturnType<typeof open>>|undefined,key:Buffer|undefined,created=false;
  try{
   const before=await input.stat();let header:Header,prefix:Buffer,start=0,tag:Buffer|undefined;
   if(decrypt){const fixed=Buffer.alloc(12);if((await input.read(fixed,0,12,0)).bytesRead!==12||!fixed.subarray(0,8).equals(magic))throw Error('INVALID_BACKUP_HEADER');const length=fixed.readUInt32BE(8);if(length<2||length>2048||before.size<12+length+tagBytes+1)throw Error('INVALID_BACKUP_HEADER');const encoded=Buffer.alloc(length);if((await input.read(encoded,0,length,12)).bytesRead!==length)throw Error('INVALID_BACKUP_HEADER');header=parseHeader(encoded);start=12+length;if(before.size!==start+header.length+tagBytes)throw Error('BACKUP_LENGTH_MISMATCH');prefix=Buffer.concat([fixed,encoded]);tag=Buffer.alloc(tagBytes);if((await input.read(tag,0,tagBytes,before.size-tagBytes)).bytesRead!==tagBytes)throw Error('INVALID_BACKUP_HEADER');}

@@ -24,3 +24,13 @@ npm run typecheck
 Plan: `docs/superpowers/plans/2026-12-05-consistent-backup.md`. Focused logs: `tmp/dev16-capture-seal-checkpoint.log`, `tmp/dev16-backup-types-green.log`.
 
 Partial foundation checkpoint full regression292API/45web/10desktop/type/build/docs137operations PASS (`tmp/dev16-primitives-full-check.log`). This does not complete Task1 or enable backup in the product.
+
+## Task1 completed components (final regression pending)
+
+Physical snapshot validation now checks exact current schema/migration checksums, every actual table count, integrity/FKs, immutable original hashes, and attachment size/SHA/decoded metadata. A missing historical per-record checksum is reported as unavailable, never invented. Fixed-parts payload framing carries database, bounded owner-native drafts and a strict manifest; it contains no extraction filenames and refuses extra paths, truncation or changed source bytes. `createPhysicalBackup` composes online capture, validation, draft-owner checks, framing and streaming encryption, exclusively publishes only ciphertext, and removes only its verified owned private stage. Permission is rechecked before publication. Existing source/destination remain intact on all tested failures.
+
+Fifteen focused cases pass, with strict typecheck. Framed/encrypted generation is backend-only at this point; native UI, isolated inactive physical restoration and upgrade rollback remain unimplemented. Raw/decrypted test images are read-only verification material, not running workspaces. The app backup capability remains disabled.
+
+## Task1 local checkpoint accepted
+
+Current complete regression300API/45web/10desktop/type/build/docs137operations PASS (`tmp/dev16-task1-full-check.log`). Fifteen focused backup cases pass (`tmp/dev16-task1-focused.log`). Online capture, closed-snapshot/schema/source/image validation, bounded fixed database/draft/manifest framing and encrypted exclusive publication are implemented together. Private staging is removed on success and tested failures. This accepts the Task1 backend artifact for Task2, not the whole DEV16 ticket or product backup UI. Restore inactivation, upgrade rollback, native flow and final whole-phase review remain open.

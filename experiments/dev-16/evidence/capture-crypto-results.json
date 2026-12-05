@@ -9,7 +9,10 @@
   "focused_tests": {
     "online_capture": 3,
     "streaming_crypto": 4,
-    "typecheck": "pass"
+    "typecheck": "pass",
+    "snapshot_validation": 3,
+    "fixed_payload_format": 3,
+    "complete_encrypted_package": 2
   },
   "observed": [
     "committed WAL writes during multi-batch online capture",
@@ -20,10 +23,13 @@
     "fixed KDF/header limits and no password sidecar",
     "existing destination and publication race preserved",
     "late/capture failure leaves no published partial file",
-    "insufficient free-space early refusal"
+    "insufficient free-space early refusal",
+    "exact supported schema and original checksums; corrupt originals rejected",
+    "bounded owner-native draft framing without extraction filenames",
+    "one encrypted database/draft/manifest package and cleanup",
+    "owner mismatch and revoked permission refuse publication"
   ],
   "not_run": [
-    "complete physical backup manifest and native draft framing",
     "inactive isolated physical restore",
     "missing original secret and upgrade migration rollback",
     "native backup/recovery UI",
@@ -31,11 +37,12 @@
     "real provider and clean-machine/distribution acceptance"
   ],
   "complete_check": {
-    "api": 292,
+    "api": 300,
     "web": 45,
     "desktop": 10,
     "typecheck": "pass",
     "build": "pass",
     "docs_operations": 137
-  }
+  },
+  "stage": "Task1 backend generation artifact locally verified; whole phase pending"
 }

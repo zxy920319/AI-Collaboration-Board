@@ -22,11 +22,11 @@
 - Migration/space/publication failures preserve existing source and destination; old code refuses a newer schema.
 
 ### Task 1: Validated online capture and sealed physical payload
-**Files:** local/backup-crypto.ts, backup-capture.ts, backup-validate.ts, backup-format.ts; test/backup-crypto.test.ts, backup-capture.test.ts; experiments/dev-16 evidence.
+**Files:** local/backup-crypto.ts, backup-capture.ts, backup-validate.ts, backup-format.ts, backup-package.ts; test/backup-crypto.test.ts, backup-capture.test.ts; experiments/dev-16 evidence.
 **Interface:** owned source Store + bounded draft snapshot → SQLite online snapshot → validated fixed payload → exclusively published encrypted backup and non-secret result descriptor.
-- [ ] RED actual multi-batch WAL/write capture and original counts/hashes/BLOBs, source-after-capture mutation, existing output and late-failure safety.
-- [ ] RED streaming seal/unseal password/corruption/header bounds/truncation/target collision; no plaintext published and no password sidecar.
-- [ ] Implement fixed streaming authenticated container, snapshot validation/space/deadline limits and owned cleanup. Focused API/type/docs checks PASS; record evidence and checkpoint.
+- [x] RED actual multi-batch WAL/write capture and original counts/hashes/BLOBs, source-after-capture mutation, existing output and late-failure safety.
+- [x] RED streaming seal/unseal password/corruption/header bounds/truncation/target collision; no plaintext published and no password sidecar.
+- [x] Implement fixed streaming authenticated container, snapshot validation/space/deadline limits and owned cleanup. Focused API/type/docs checks PASS; record evidence and checkpoint.
 
 ### Task 2: Isolated inactive physical restore
 **Files:** local/backup-restore.ts, backup-state.ts; test/backup-restore.test.ts; strict report models as needed.
