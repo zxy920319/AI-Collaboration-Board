@@ -1,0 +1,26 @@
+{
+  "scope": "owned temporary desktop/browser; incremental home/project language scenarios only",
+  "full_interface": "pending",
+  "cases": [
+    {
+      "scenario": "visible bilingual selector updates home navigation, empty state and persisted preference",
+      "status": "pass"
+    },
+    {
+      "scenario": "open project form switches both languages and keeps original mixed-language unsaved values byte-identical",
+      "status": "pass"
+    },
+    {
+      "scenario": "language switching keeps the existing project cover image and original photographer attribution",
+      "status": "pass"
+    },
+    {
+      "scenario": "another window committed locale refresh preserves an open form original unsaved values",
+      "status": "pass"
+    },
+    {
+      "scenario": "unknown create retains its original key/body and is never resent by switching interface language",
+      "status": "pass"
+    }
+  ]
+}

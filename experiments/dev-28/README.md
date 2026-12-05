@@ -13,3 +13,11 @@ Focused evidence: tmp/dev28-local-preferences-red.log → dev28-local-preference
 Next: UI language selector/all navigation/forms/errors/status/first-use/recovery; complete static key coverage; keyboard/focus/field associations;390px/desktop200%zoom,44px targets/long text/photo/font/reduced motion; one fresh whole-phase reviewer and one material fix pass. Complete AT075/076 remains open.
 
 Task1 complete regression325API/50web/14desktop/type/build/docs137operations PASS (`tmp/dev28-task1-full-check.log`). Four actual native restart/recovery preference cases pass; this accepts the foundation for Task2, not complete bilingual UI/AT075/076.
+
+## Task2 home/project checkpoint (broader Task2 remains open)
+
+Visible language controls appear in page and modal chrome. Home/project navigation, cards, create/settings form, conflict/unknown-result/error text and connection status use explicit bilingual keys. Input values and original requests are never catalog lookups. A read-only locale refresh adopts another window committed preference after flushing local draft persistence. Unknown preference commands and business commands are never retried by polling.
+
+Five actual390px desktop cases PASS (`tmp/dev28-project-surfaces-final-ui.log`, `evidence/ui-results.json`): visible persisted selector; mixed-language original unsaved form values across both directions; original cover/photographer retained; another window language change preserves the current form; unknown creation keeps its exact body/key and only one POST across switches. The home-cover rewrite mistake and missing English error feedback were reproduced and fixed before acceptance (`tmp/dev28-home-cover-regression-red.log`, `tmp/dev28-project-error-language-red.log`). Screenshot: `evidence/project-unknown-english-mobile.png`.
+
+Checkpoint full325API/50web/14desktop/type/build/docs137operations PASS (`tmp/dev28-project-surfaces-checkpoint.log`). Board/context/identity/tools/references/background dialog and later business surfaces remain unlocalized; this is not full bilingual or accessibility acceptance.
