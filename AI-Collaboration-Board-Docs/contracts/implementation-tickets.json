@@ -1,12 +1,13 @@
 {
   "schema_version": 1,
   "baseline_version": "0.14",
-  "updated_at": "2026-12-01",
-  "status": "implementation-plan-not-implemented",
+  "updated_at": "2026-12-05",
+  "status": "implementation-in-progress",
   "readiness_definitions": {
-    "ready": "Scope is clear, prerequisite evidence is accepted, and work may begin; this never means completed. This baseline currently marks only DEV-21 and DEV-23 ready.",
+    "ready": "Scope is clear and prerequisite evidence is accepted; work may begin, but is not completed.",
     "planned": "Scope and acceptance assigned; start after accepted dependencies and strict contract review.",
-    "done": "Only after ticket-specific acceptance evidence is received; documentation gates never imply software acceptance."
+    "done": "Only after ticket-specific acceptance evidence is received; documentation gates never imply software acceptance.",
+    "in_progress": "Implementation or a bounded experiment has begun; implementation progress and remaining acceptance gates are recorded separately. This does not imply ticket acceptance or release readiness."
   },
   "development_gates": {
     "documentation": [
@@ -34,7 +35,7 @@
     {
       "id": "DEV-01",
       "title": "本地工作空间与 Projects 首页",
-      "state": "planned",
+      "state": "in_progress",
       "depends_on": [
         "DEV-22"
       ],
@@ -63,12 +64,22 @@
         "per-AT result and reproducible evidence",
         "migration/security/compatibility limitations where applicable"
       ],
-      "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start"
+      "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start",
+      "implementation_progress": {
+        "updated_at": "2026-12-05",
+        "phase": "implemented_local",
+        "summary": "项目、归档与本机首页主体已实现",
+        "evidence_locations": [
+          "apps/api/test/projects.test.ts"
+        ],
+        "remaining": "票据验收汇总与安装环境验证尚未统一关闭",
+        "ticket_acceptance": "not_closed"
+      }
     },
     {
       "id": "DEV-02",
       "title": "分类树、嵌套卡结构与归档",
-      "state": "planned",
+      "state": "in_progress",
       "depends_on": [
         "DEV-01"
       ],
@@ -95,12 +106,22 @@
         "per-AT result and reproducible evidence",
         "migration/security/compatibility limitations where applicable"
       ],
-      "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start"
+      "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start",
+      "implementation_progress": {
+        "updated_at": "2026-12-05",
+        "phase": "implemented_local",
+        "summary": "分类树、嵌套卡与归档主体已实现",
+        "evidence_locations": [
+          "apps/api/test/hierarchy.test.ts"
+        ],
+        "remaining": "票据验收汇总与最终整体验收待关闭",
+        "ticket_acceptance": "not_closed"
+      }
     },
     {
       "id": "DEV-03",
       "title": "任务定义、准备条件、依赖与规划写入",
-      "state": "planned",
+      "state": "in_progress",
       "depends_on": [
         "DEV-02"
       ],
@@ -130,12 +151,22 @@
         "per-AT result and reproducible evidence",
         "migration/security/compatibility limitations where applicable"
       ],
-      "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start"
+      "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start",
+      "implementation_progress": {
+        "updated_at": "2026-12-05",
+        "phase": "implemented_local",
+        "summary": "任务定义、准备条件、依赖与规划写入已实现",
+        "evidence_locations": [
+          "apps/api/test/transitions.test.ts"
+        ],
+        "remaining": "票据验收汇总与最终并发验收待关闭",
+        "ticket_acceptance": "not_closed"
+      }
     },
     {
       "id": "DEV-04",
       "title": "Spec 修订、导入归档与引用",
-      "state": "planned",
+      "state": "in_progress",
       "depends_on": [
         "DEV-03"
       ],
@@ -158,12 +189,22 @@
         "per-AT result and reproducible evidence",
         "migration/security/compatibility limitations where applicable"
       ],
-      "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start"
+      "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start",
+      "implementation_progress": {
+        "updated_at": "2026-12-05",
+        "phase": "implemented_local",
+        "summary": "Spec 修订、导入原件和引用已实现",
+        "evidence_locations": [
+          "apps/api/test/specs.test.ts"
+        ],
+        "remaining": "票据验收汇总待关闭",
+        "ticket_acceptance": "not_closed"
+      }
     },
     {
       "id": "DEV-05",
       "title": "权威 Instructions 发布与版本核对",
-      "state": "planned",
+      "state": "in_progress",
       "depends_on": [
         "DEV-04"
       ],
@@ -183,12 +224,22 @@
         "per-AT result and reproducible evidence",
         "migration/security/compatibility limitations where applicable"
       ],
-      "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start"
+      "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start",
+      "implementation_progress": {
+        "updated_at": "2026-12-05",
+        "phase": "implemented_local",
+        "summary": "权威 Instructions 发布与版本核对已实现",
+        "evidence_locations": [
+          "apps/api/test/instructions.test.ts"
+        ],
+        "remaining": "票据验收汇总待关闭",
+        "ticket_acceptance": "not_closed"
+      }
     },
     {
       "id": "DEV-06",
       "title": "本地 agent 凭据、项目 grant 与 session 身份",
-      "state": "planned",
+      "state": "in_progress",
       "depends_on": [
         "DEV-22",
         "DEV-03"
@@ -217,12 +268,22 @@
         "per-AT result and reproducible evidence",
         "migration/security/compatibility limitations where applicable"
       ],
-      "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start"
+      "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start",
+      "implementation_progress": {
+        "updated_at": "2026-12-05",
+        "phase": "implemented_local",
+        "summary": "agent 凭据、项目授权与 session 身份已实现",
+        "evidence_locations": [
+          "apps/api/test/sessions.test.ts"
+        ],
+        "remaining": "真实 provider 联合验收及票据汇总待关闭",
+        "ticket_acceptance": "not_closed"
+      }
     },
     {
       "id": "DEV-07",
       "title": "祖先上下文、版本快照和按需读取",
-      "state": "planned",
+      "state": "in_progress",
       "depends_on": [
         "DEV-05",
         "DEV-06"
@@ -254,12 +315,22 @@
         "per-AT result and reproducible evidence",
         "migration/security/compatibility limitations where applicable"
       ],
-      "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start"
+      "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start",
+      "implementation_progress": {
+        "updated_at": "2026-12-05",
+        "phase": "implemented_local",
+        "summary": "上下文快照、版本核对与按需读取已实现",
+        "evidence_locations": [
+          "docs/implementation-records/2026-12-02-authority-document-pages.md"
+        ],
+        "remaining": "票据验收汇总与真实 provider 连续性待关闭",
+        "ticket_acceptance": "not_closed"
+      }
     },
     {
       "id": "DEV-08",
       "title": "原子认领、目录互斥与活跃票拆分",
-      "state": "planned",
+      "state": "in_progress",
       "depends_on": [
         "DEV-07",
         "DEV-26"
@@ -287,12 +358,22 @@
         "per-AT result and reproducible evidence",
         "migration/security/compatibility limitations where applicable"
       ],
-      "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start"
+      "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start",
+      "implementation_progress": {
+        "updated_at": "2026-12-05",
+        "phase": "implemented_local",
+        "summary": "认领、目录互斥与活跃票原子拆分已实现",
+        "evidence_locations": [
+          "experiments/dev-08/README.md"
+        ],
+        "remaining": "真实 provider/目录联合验收与最终汇总待关闭",
+        "ticket_acceptance": "not_closed"
+      }
     },
     {
       "id": "DEV-09",
       "title": "进展、阻塞、停止及换负责人交接",
-      "state": "planned",
+      "state": "in_progress",
       "depends_on": [
         "DEV-08"
       ],
@@ -316,12 +397,22 @@
         "per-AT result and reproducible evidence",
         "migration/security/compatibility limitations where applicable"
       ],
-      "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start"
+      "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start",
+      "implementation_progress": {
+        "updated_at": "2026-12-05",
+        "phase": "implemented_local",
+        "summary": "进展、阻塞、停止及交接主体已实现",
+        "evidence_locations": [
+          "experiments/dev-09/README.md"
+        ],
+        "remaining": "真实 provider 连续性及票据汇总待关闭",
+        "ticket_acceptance": "not_closed"
+      }
     },
     {
       "id": "DEV-10",
       "title": "成果完成、父卡显式收口与重开",
-      "state": "planned",
+      "state": "in_progress",
       "depends_on": [
         "DEV-09"
       ],
@@ -347,12 +438,22 @@
         "per-AT result and reproducible evidence",
         "migration/security/compatibility limitations where applicable"
       ],
-      "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start"
+      "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start",
+      "implementation_progress": {
+        "updated_at": "2026-12-05",
+        "phase": "implemented_local",
+        "summary": "成果完成、父卡收口与重开主体已实现",
+        "evidence_locations": [
+          "experiments/dev-10/README.md"
+        ],
+        "remaining": "票据验收汇总与最终端到端验收待关闭",
+        "ticket_acceptance": "not_closed"
+      }
     },
     {
       "id": "DEV-11",
       "title": "人工验收、合并和发布来源确认",
-      "state": "planned",
+      "state": "in_progress",
       "depends_on": [
         "DEV-10"
       ],
@@ -371,12 +472,22 @@
         "per-AT result and reproducible evidence",
         "migration/security/compatibility limitations where applicable"
       ],
-      "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start"
+      "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start",
+      "implementation_progress": {
+        "updated_at": "2026-12-05",
+        "phase": "implemented_local",
+        "summary": "人工验收、合并和发布来源确认已实现",
+        "evidence_locations": [
+          "experiments/dev-11/README.md"
+        ],
+        "remaining": "外部原件/仓库事实仍需实际核对；最终票据汇总待关闭",
+        "ticket_acceptance": "not_closed"
+      }
     },
     {
       "id": "DEV-12",
       "title": "三栏嵌套看板、详情和冲突交互",
-      "state": "planned",
+      "state": "in_progress",
       "depends_on": [
         "DEV-10"
       ],
@@ -404,12 +515,22 @@
         "per-AT result and reproducible evidence",
         "migration/security/compatibility limitations where applicable"
       ],
-      "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start"
+      "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start",
+      "implementation_progress": {
+        "updated_at": "2026-12-05",
+        "phase": "implemented_local",
+        "summary": "嵌套三栏、详情、冲突与手机流程主体已实现",
+        "evidence_locations": [
+          "docs/implementation-records/2026-12-02-board-scope-order.md"
+        ],
+        "remaining": "完整无障碍、中英与最终端到端验收未完成",
+        "ticket_acceptance": "not_closed"
+      }
     },
     {
       "id": "DEV-13",
       "title": "Instructions 与 Spec 页面及 AI 接入说明",
-      "state": "planned",
+      "state": "in_progress",
       "depends_on": [
         "DEV-07",
         "DEV-12"
@@ -432,12 +553,22 @@
         "per-AT result and reproducible evidence",
         "migration/security/compatibility limitations where applicable"
       ],
-      "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start"
+      "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start",
+      "implementation_progress": {
+        "updated_at": "2026-12-05",
+        "phase": "implemented_local",
+        "summary": "Instructions、Spec 页面与接入说明已实现",
+        "evidence_locations": [
+          "docs/implementation-records/2026-12-02-authority-document-pages.md"
+        ],
+        "remaining": "票据验收汇总待关闭",
+        "ticket_acceptance": "not_closed"
+      }
     },
     {
       "id": "DEV-14",
       "title": "搜索、活动游标与可信运行观察",
-      "state": "planned",
+      "state": "in_progress",
       "depends_on": [
         "DEV-12"
       ],
@@ -461,12 +592,22 @@
         "per-AT result and reproducible evidence",
         "migration/security/compatibility limitations where applicable"
       ],
-      "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start"
+      "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start",
+      "implementation_progress": {
+        "updated_at": "2026-12-05",
+        "phase": "implemented_local",
+        "summary": "搜索、活动记录与游标同步已实现",
+        "evidence_locations": [
+          "experiments/dev-14/README.md"
+        ],
+        "remaining": "参考硬件性能、真实运行观察联合验收与汇总待关闭",
+        "ticket_acceptance": "not_closed"
+      }
     },
     {
       "id": "DEV-15",
       "title": "完整逻辑导出、预检和隔离恢复",
-      "state": "planned",
+      "state": "in_progress",
       "depends_on": [
         "DEV-11",
         "DEV-14",
@@ -496,7 +637,17 @@
         "per-AT result and reproducible evidence",
         "migration/security/compatibility limitations where applicable"
       ],
-      "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start"
+      "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start",
+      "implementation_progress": {
+        "updated_at": "2026-12-05",
+        "phase": "review_fixes",
+        "summary": "导出、预检、事务恢复及界面已实现，正在修复独立审查问题",
+        "evidence_locations": [
+          "experiments/dev-15/README.md"
+        ],
+        "remaining": "1 项严重及 9 项重要审查问题的一轮修复、全量回归和票据验收未关闭",
+        "ticket_acceptance": "not_closed"
+      }
     },
     {
       "id": "DEV-16",
@@ -525,7 +676,17 @@
         "per-AT result and reproducible evidence",
         "migration/security/compatibility limitations where applicable"
       ],
-      "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start"
+      "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start",
+      "implementation_progress": {
+        "updated_at": "2026-12-05",
+        "phase": "not_started",
+        "summary": "一致性备份和升级回滚尚未完整实施",
+        "evidence_locations": [
+          "AI-Collaboration-Board-Docs/docs/tickets/dev-16.md"
+        ],
+        "remaining": "等待 DEV15 成果；含 WAL 备份、隔离恢复、故障与升级回滚须实测",
+        "ticket_acceptance": "not_closed"
+      }
     },
     {
       "id": "DEV-17",
@@ -585,7 +746,17 @@
         "per-AT result and reproducible evidence",
         "migration/security/compatibility limitations where applicable"
       ],
-      "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start"
+      "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start",
+      "implementation_progress": {
+        "updated_at": "2026-12-05",
+        "phase": "not_started",
+        "summary": "各模块已有局部安全测试，正式整体验收票尚未执行完成",
+        "evidence_locations": [
+          "AI-Collaboration-Board-Docs/docs/tickets/dev-17.md"
+        ],
+        "remaining": "跨模块安全、并发与端到端验收未完成",
+        "ticket_acceptance": "not_closed"
+      }
     },
     {
       "id": "DEV-18",
@@ -630,7 +801,17 @@
         "per-AT result and reproducible evidence",
         "migration/security/compatibility limitations where applicable"
       ],
-      "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start"
+      "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start",
+      "implementation_progress": {
+        "updated_at": "2026-12-05",
+        "phase": "not_started",
+        "summary": "安装用户试跑与发布交接尚未执行完成",
+        "evidence_locations": [
+          "AI-Collaboration-Board-Docs/docs/tickets/dev-18.md"
+        ],
+        "remaining": "依赖整体验收、安装包和用户试跑",
+        "ticket_acceptance": "not_closed"
+      }
     },
     {
       "id": "DEV-19",
@@ -670,7 +851,17 @@
         "per-AT result and reproducible evidence",
         "migration/security/compatibility limitations where applicable"
       ],
-      "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start"
+      "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start",
+      "implementation_progress": {
+        "updated_at": "2026-12-05",
+        "phase": "contract_review_pending",
+        "summary": "已有文档基线与复盘实现，独立契约差异接收未正式关闭",
+        "evidence_locations": [
+          "AI-Collaboration-Board-Docs/docs/tickets/dev-19.md"
+        ],
+        "remaining": "独立文档语义走查及差异接收记录待补齐",
+        "ticket_acceptance": "not_closed"
+      }
     },
     {
       "id": "DEV-20",
@@ -718,12 +909,22 @@
         "per-AT result and reproducible evidence",
         "migration/security/compatibility limitations where applicable"
       ],
-      "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start"
+      "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start",
+      "implementation_progress": {
+        "updated_at": "2026-12-05",
+        "phase": "contract_review_pending",
+        "summary": "已有严格契约和结构校验，独立基线复核未正式关闭",
+        "evidence_locations": [
+          "AI-Collaboration-Board-Docs/docs/tickets/dev-20.md"
+        ],
+        "remaining": "独立本地契约负例走查及差异接收记录待补齐",
+        "ticket_acceptance": "not_closed"
+      }
     },
     {
       "id": "DEV-21",
       "title": "双击安装与桌面外壳有界技术实验",
-      "state": "ready",
+      "state": "in_progress",
       "depends_on": [],
       "requirements": [
         "FR-090",
@@ -742,12 +943,22 @@
         "per-AT result and reproducible evidence",
         "migration/security/compatibility limitations where applicable"
       ],
-      "readiness_gate": "bounded independent experiment; may start in an authorized test directory"
+      "readiness_gate": "bounded independent experiment; may start in an authorized test directory",
+      "implementation_progress": {
+        "updated_at": "2026-12-05",
+        "phase": "partial_experiment",
+        "summary": "安装与桌面外壳有实际实验记录",
+        "evidence_locations": [
+          "experiments/dev-21/README.md"
+        ],
+        "remaining": "干净 Windows 验证由用户选择跳过；不计为通过；生产分发验收仍未完成",
+        "ticket_acceptance": "not_closed"
+      }
     },
     {
       "id": "DEV-22",
       "title": "本地服务安全启动与 SQLite 基础迁移",
-      "state": "planned",
+      "state": "in_progress",
       "depends_on": [
         "DEV-21"
       ],
@@ -772,12 +983,22 @@
         "per-AT result and reproducible evidence",
         "migration/security/compatibility limitations where applicable"
       ],
-      "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start"
+      "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start",
+      "implementation_progress": {
+        "updated_at": "2026-12-05",
+        "phase": "implemented_local",
+        "summary": "本地服务安全启动与 SQLite 基础迁移已实现",
+        "evidence_locations": [
+          "experiments/dev-22/README.md"
+        ],
+        "remaining": "生产安装环境与整体验收待关闭",
+        "ticket_acceptance": "not_closed"
+      }
     },
     {
       "id": "DEV-23",
       "title": "Codex App Server 兼容性与单写者实验",
-      "state": "ready",
+      "state": "in_progress",
       "depends_on": [],
       "requirements": [
         "FR-106",
@@ -796,12 +1017,22 @@
         "per-AT result and reproducible evidence",
         "migration/security/compatibility limitations where applicable"
       ],
-      "readiness_gate": "bounded independent experiment; may start in an authorized test directory"
+      "readiness_gate": "bounded independent experiment; may start in an authorized test directory",
+      "implementation_progress": {
+        "updated_at": "2026-12-05",
+        "phase": "partial_experiment",
+        "summary": "Codex 协议兼容与单写者已有实验记录",
+        "evidence_locations": [
+          "experiments/dev-23/README.md"
+        ],
+        "remaining": "真实 provider 对话、审批和续接的完整验收待关闭",
+        "ticket_acceptance": "not_closed"
+      }
     },
     {
       "id": "DEV-24",
       "title": "内嵌 Codex 对话、审批与运行事件",
-      "state": "planned",
+      "state": "in_progress",
       "depends_on": [
         "DEV-23",
         "DEV-06",
@@ -822,12 +1053,22 @@
         "per-AT result and reproducible evidence",
         "migration/security/compatibility limitations where applicable"
       ],
-      "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start"
+      "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start",
+      "implementation_progress": {
+        "updated_at": "2026-12-05",
+        "phase": "integration_pending",
+        "summary": "内嵌对话、审批及事件的本地实现已具备",
+        "evidence_locations": [
+          "experiments/dev-24/README.md"
+        ],
+        "remaining": "真实登录后的对话/审批/事件联合验收未完成；登录本身不等于验证通过",
+        "ticket_acceptance": "not_closed"
+      }
     },
     {
       "id": "DEV-25",
       "title": "同 owner 决定保存、可靠交回与对账重试",
-      "state": "planned",
+      "state": "in_progress",
       "depends_on": [
         "DEV-24",
         "DEV-09",
@@ -846,12 +1087,22 @@
         "per-AT result and reproducible evidence",
         "migration/security/compatibility limitations where applicable"
       ],
-      "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start"
+      "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start",
+      "implementation_progress": {
+        "updated_at": "2026-12-05",
+        "phase": "integration_pending",
+        "summary": "保存决定、可靠交回及对账的本地实现已具备",
+        "evidence_locations": [
+          "experiments/dev-25/README.md"
+        ],
+        "remaining": "真实原 thread 接收、断线对账和可靠交回验收未完成",
+        "ticket_acceptance": "not_closed"
+      }
     },
     {
       "id": "DEV-26",
       "title": "项目 Skills/MCP 清单与环境就绪核对",
-      "state": "planned",
+      "state": "in_progress",
       "depends_on": [
         "DEV-07",
         "DEV-23"
@@ -869,12 +1120,22 @@
         "per-AT result and reproducible evidence",
         "migration/security/compatibility limitations where applicable"
       ],
-      "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start"
+      "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start",
+      "implementation_progress": {
+        "updated_at": "2026-12-05",
+        "phase": "implemented_local",
+        "summary": "项目工具清单、版本核对与就绪报告已实现",
+        "evidence_locations": [
+          "experiments/dev-26/README.md"
+        ],
+        "remaining": "真实工具环境/provider 联合验收和票据汇总待关闭",
+        "ticket_acceptance": "not_closed"
+      }
     },
     {
       "id": "DEV-27",
       "title": "参考资料与本地附件来源管理",
-      "state": "planned",
+      "state": "in_progress",
       "depends_on": [
         "DEV-04",
         "DEV-06"
@@ -892,7 +1153,17 @@
         "per-AT result and reproducible evidence",
         "migration/security/compatibility limitations where applicable"
       ],
-      "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start"
+      "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start",
+      "implementation_progress": {
+        "updated_at": "2026-12-05",
+        "phase": "implemented_local",
+        "summary": "参考资料、附件和来源关联主体已实现",
+        "evidence_locations": [
+          "experiments/dev-27/README.md"
+        ],
+        "remaining": "最终票据验收汇总待关闭",
+        "ticket_acceptance": "not_closed"
+      }
     },
     {
       "id": "DEV-28",
@@ -921,12 +1192,22 @@
         "per-AT result and reproducible evidence",
         "migration/security/compatibility limitations where applicable"
       ],
-      "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start"
+      "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start",
+      "implementation_progress": {
+        "updated_at": "2026-12-05",
+        "phase": "not_started",
+        "summary": "已有局部键盘/手机检查，完整中英与无障碍票尚未完成",
+        "evidence_locations": [
+          "AI-Collaboration-Board-Docs/docs/tickets/dev-28.md"
+        ],
+        "remaining": "中英切换、完整键盘和辅助技术验收待实施",
+        "ticket_acceptance": "not_closed"
+      }
     },
     {
       "id": "DEV-29",
       "title": "跨层需关注筛选与手机直接处理",
-      "state": "planned",
+      "state": "in_progress",
       "depends_on": [
         "DEV-12",
         "DEV-14",
@@ -945,12 +1226,22 @@
         "per-AT result and reproducible evidence",
         "migration/security/compatibility limitations where applicable"
       ],
-      "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start"
+      "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start",
+      "implementation_progress": {
+        "updated_at": "2026-12-05",
+        "phase": "implemented_local",
+        "summary": "跨层需关注筛选与手机直接处理主体已实现",
+        "evidence_locations": [
+          "experiments/dev-29/README.md"
+        ],
+        "remaining": "真实待发送命令及来源直达的剩余验收待关闭",
+        "ticket_acceptance": "not_closed"
+      }
     },
     {
       "id": "DEV-30",
       "title": "关联任务与看板的复盘和经验落实",
-      "state": "planned",
+      "state": "in_progress",
       "depends_on": [
         "DEV-13"
       ],
@@ -987,12 +1278,22 @@
         "per-AT result and reproducible evidence",
         "migration/security/compatibility limitations where applicable"
       ],
-      "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start"
+      "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start",
+      "implementation_progress": {
+        "updated_at": "2026-12-05",
+        "phase": "implemented_local",
+        "summary": "关联复盘、经验审批和落实已通过本地阶段审查",
+        "evidence_locations": [
+          "docs/implementation-records/2026-12-03-retrospective-candidates.md"
+        ],
+        "remaining": "外部原件事实、真实 provider 与最终票据汇总仍独立待核对",
+        "ticket_acceptance": "not_closed"
+      }
     },
     {
       "id": "DEV-31",
       "title": "摄影背景、遮罩与稳定工作台视觉",
-      "state": "planned",
+      "state": "in_progress",
       "depends_on": [
         "DEV-12",
         "DEV-22"
@@ -1010,7 +1311,17 @@
         "per-AT result and reproducible evidence",
         "migration/security/compatibility limitations where applicable"
       ],
-      "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start"
+      "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start",
+      "implementation_progress": {
+        "updated_at": "2026-12-05",
+        "phase": "implemented_local",
+        "summary": "摄影背景、遮罩和持久化已通过本地阶段审查",
+        "evidence_locations": [
+          "docs/implementation-records/2026-12-04-persistent-backgrounds.md"
+        ],
+        "remaining": "两个已记录的小问题、完整辅助技术及最终票据汇总待关闭",
+        "ticket_acceptance": "not_closed"
+      }
     },
     {
       "id": "DEV-32",
@@ -1041,7 +1352,17 @@
         "per-AT result and reproducible evidence",
         "migration/security/compatibility limitations where applicable"
       ],
-      "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start"
+      "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start",
+      "implementation_progress": {
+        "updated_at": "2026-12-05",
+        "phase": "not_started",
+        "summary": "当前业务版本的可分发安装包尚未完成发布验证",
+        "evidence_locations": [
+          "AI-Collaboration-Board-Docs/docs/tickets/dev-32.md"
+        ],
+        "remaining": "生产安装、升级、许可证、卸载与发布验证未完成",
+        "ticket_acceptance": "not_closed"
+      }
     }
   ],
   "documentation_review_policy": "DEV-19/20 review the reconciled baseline with bounded evidence; independent proofs and the concrete local foundation do not wait for undefined redesign. DEV-17 receives their evidence before release."

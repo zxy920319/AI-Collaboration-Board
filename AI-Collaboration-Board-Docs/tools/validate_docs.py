@@ -39,7 +39,10 @@ for ticket in tickets:
     check(set(ticket['depends_on'])<=set(byid),'Unknown dependency '+ticket['id'])
     check(set(ticket['requirements'])<=requirements,'Unknown FR in '+ticket['id'])
     check(set(ticket['acceptance_tests'])<=at,'Unknown AT in '+ticket['id'])
-    check(ticket.get('state') in {'ready','planned','blocked','draft','done'},'Unknown ticket state '+ticket['id'])
+    check(ticket.get('state') in {'ready','planned','in_progress','blocked','draft','done'},'Unknown ticket state '+ticket['id'])
+    if ticket.get('state')=='in_progress':
+        progress=ticket.get('implementation_progress',{})
+        check(all(progress.get(key) for key in ('updated_at','phase','summary','evidence_locations','remaining')), 'In-progress ticket missing actual progress/evidence/open gates '+ticket['id'])
     if ticket.get('state')=='ready':
         check(all(byid.get(dep,{}).get('state')=='done' for dep in ticket['depends_on']),'Ready ticket has unfinished dependencies '+ticket['id'])
     for field in ('depends_on','requirements','acceptance_tests'):

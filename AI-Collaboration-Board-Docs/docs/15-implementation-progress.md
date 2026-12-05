@@ -1,0 +1,58 @@
+# 当前实施进度
+
+更新：2026-12-05，Europe/London。此页与票据机器索引同步；原始需求、依赖和验收责任不变。
+
+## 如何读进度
+
+此前32张票仍沿用12月1日的30 planned /2 ready初始状态，未反映实际实施。现已纠正状态维护：25张 in_progress，7张 planned。没有把未关闭验收的票批量标成 done，也不能用25/32换算完成率。
+
+区分三个层次：主体已实现、本地场景有证据、整票强制验收已关闭。前两项不等于第三项，更不等于可公开发布。现有本地证据保存在项目仓库的 experiments、docs/implementation-records 和自动化测试中；下表位置均相对于仓库根目录。
+
+## 剩余工作估计
+
+以当前范围内可可靠交付的完整本机产品为口径，工程估计约完成60%–70%，剩余30%–40%。这不是逐票工时加权或实测剩余工期；安装/provider/灾备验收的不确定性较大，应随真实验收结果修正，不能将票数或测试数当作百分比。
+
+主要余量：DEV15独立审查修复与收尾；DEV16一致性备份/恢复/升级回滚；DEV24/25真实Codex联合验收；DEV28完整中英与无障碍；DEV17/18/32整体安全、用户试跑、分发安装及发布交接。DEV19/20独立契约差异接收也需要正式关闭。
+
+最近已通过的完整代码检查基线为248 API、45 web、9 desktop测试及构建/文档检查；DEV15当前修复仍在进行，这不是对未提交修改的全量通过声明。独立审查提出1项严重、9项重要问题；复现/修复记录持续保存，未关闭前不宣称DEV15完成。
+
+## 每票实际状态
+
+| 票据 | 状态 | 已取得的成果 | 尚未关闭 | 证据位置 |
+|---|---|---|---|---|
+| [DEV-01](tickets/dev-01.md) | in_progress | 项目、归档与本机首页主体已实现 | 票据验收汇总与安装环境验证尚未统一关闭 | `apps/api/test/projects.test.ts` |
+| [DEV-02](tickets/dev-02.md) | in_progress | 分类树、嵌套卡与归档主体已实现 | 票据验收汇总与最终整体验收待关闭 | `apps/api/test/hierarchy.test.ts` |
+| [DEV-03](tickets/dev-03.md) | in_progress | 任务定义、准备条件、依赖与规划写入已实现 | 票据验收汇总与最终并发验收待关闭 | `apps/api/test/transitions.test.ts` |
+| [DEV-04](tickets/dev-04.md) | in_progress | Spec 修订、导入原件和引用已实现 | 票据验收汇总待关闭 | `apps/api/test/specs.test.ts` |
+| [DEV-05](tickets/dev-05.md) | in_progress | 权威 Instructions 发布与版本核对已实现 | 票据验收汇总待关闭 | `apps/api/test/instructions.test.ts` |
+| [DEV-06](tickets/dev-06.md) | in_progress | agent 凭据、项目授权与 session 身份已实现 | 真实 provider 联合验收及票据汇总待关闭 | `apps/api/test/sessions.test.ts` |
+| [DEV-07](tickets/dev-07.md) | in_progress | 上下文快照、版本核对与按需读取已实现 | 票据验收汇总与真实 provider 连续性待关闭 | `docs/implementation-records/2026-12-02-authority-document-pages.md` |
+| [DEV-08](tickets/dev-08.md) | in_progress | 认领、目录互斥与活跃票原子拆分已实现 | 真实 provider/目录联合验收与最终汇总待关闭 | `experiments/dev-08/README.md` |
+| [DEV-09](tickets/dev-09.md) | in_progress | 进展、阻塞、停止及交接主体已实现 | 真实 provider 连续性及票据汇总待关闭 | `experiments/dev-09/README.md` |
+| [DEV-10](tickets/dev-10.md) | in_progress | 成果完成、父卡收口与重开主体已实现 | 票据验收汇总与最终端到端验收待关闭 | `experiments/dev-10/README.md` |
+| [DEV-11](tickets/dev-11.md) | in_progress | 人工验收、合并和发布来源确认已实现 | 外部原件/仓库事实仍需实际核对；最终票据汇总待关闭 | `experiments/dev-11/README.md` |
+| [DEV-12](tickets/dev-12.md) | in_progress | 嵌套三栏、详情、冲突与手机流程主体已实现 | 完整无障碍、中英与最终端到端验收未完成 | `docs/implementation-records/2026-12-02-board-scope-order.md` |
+| [DEV-13](tickets/dev-13.md) | in_progress | Instructions、Spec 页面与接入说明已实现 | 票据验收汇总待关闭 | `docs/implementation-records/2026-12-02-authority-document-pages.md` |
+| [DEV-14](tickets/dev-14.md) | in_progress | 搜索、活动记录与游标同步已实现 | 参考硬件性能、真实运行观察联合验收与汇总待关闭 | `experiments/dev-14/README.md` |
+| [DEV-15](tickets/dev-15.md) | in_progress | 导出、预检、事务恢复及界面已实现，正在修复独立审查问题 | 1 项严重及 9 项重要审查问题的一轮修复、全量回归和票据验收未关闭 | `experiments/dev-15/README.md` |
+| [DEV-16](tickets/dev-16.md) | planned | 一致性备份和升级回滚尚未完整实施 | 等待 DEV15 成果；含 WAL 备份、隔离恢复、故障与升级回滚须实测 | `AI-Collaboration-Board-Docs/docs/tickets/dev-16.md` |
+| [DEV-17](tickets/dev-17.md) | planned | 各模块已有局部安全测试，正式整体验收票尚未执行完成 | 跨模块安全、并发与端到端验收未完成 | `AI-Collaboration-Board-Docs/docs/tickets/dev-17.md` |
+| [DEV-18](tickets/dev-18.md) | planned | 安装用户试跑与发布交接尚未执行完成 | 依赖整体验收、安装包和用户试跑 | `AI-Collaboration-Board-Docs/docs/tickets/dev-18.md` |
+| [DEV-19](tickets/dev-19.md) | planned | 已有文档基线与复盘实现，独立契约差异接收未正式关闭 | 独立文档语义走查及差异接收记录待补齐 | `AI-Collaboration-Board-Docs/docs/tickets/dev-19.md` |
+| [DEV-20](tickets/dev-20.md) | planned | 已有严格契约和结构校验，独立基线复核未正式关闭 | 独立本地契约负例走查及差异接收记录待补齐 | `AI-Collaboration-Board-Docs/docs/tickets/dev-20.md` |
+| [DEV-21](tickets/dev-21.md) | in_progress | 安装与桌面外壳有实际实验记录 | 干净 Windows 验证由用户选择跳过；不计为通过；生产分发验收仍未完成 | `experiments/dev-21/README.md` |
+| [DEV-22](tickets/dev-22.md) | in_progress | 本地服务安全启动与 SQLite 基础迁移已实现 | 生产安装环境与整体验收待关闭 | `experiments/dev-22/README.md` |
+| [DEV-23](tickets/dev-23.md) | in_progress | Codex 协议兼容与单写者已有实验记录 | 真实 provider 对话、审批和续接的完整验收待关闭 | `experiments/dev-23/README.md` |
+| [DEV-24](tickets/dev-24.md) | in_progress | 内嵌对话、审批及事件的本地实现已具备 | 真实登录后的对话/审批/事件联合验收未完成；登录本身不等于验证通过 | `experiments/dev-24/README.md` |
+| [DEV-25](tickets/dev-25.md) | in_progress | 保存决定、可靠交回及对账的本地实现已具备 | 真实原 thread 接收、断线对账和可靠交回验收未完成 | `experiments/dev-25/README.md` |
+| [DEV-26](tickets/dev-26.md) | in_progress | 项目工具清单、版本核对与就绪报告已实现 | 真实工具环境/provider 联合验收和票据汇总待关闭 | `experiments/dev-26/README.md` |
+| [DEV-27](tickets/dev-27.md) | in_progress | 参考资料、附件和来源关联主体已实现 | 最终票据验收汇总待关闭 | `experiments/dev-27/README.md` |
+| [DEV-28](tickets/dev-28.md) | planned | 已有局部键盘/手机检查，完整中英与无障碍票尚未完成 | 中英切换、完整键盘和辅助技术验收待实施 | `AI-Collaboration-Board-Docs/docs/tickets/dev-28.md` |
+| [DEV-29](tickets/dev-29.md) | in_progress | 跨层需关注筛选与手机直接处理主体已实现 | 真实待发送命令及来源直达的剩余验收待关闭 | `experiments/dev-29/README.md` |
+| [DEV-30](tickets/dev-30.md) | in_progress | 关联复盘、经验审批和落实已通过本地阶段审查 | 外部原件事实、真实 provider 与最终票据汇总仍独立待核对 | `docs/implementation-records/2026-12-03-retrospective-candidates.md` |
+| [DEV-31](tickets/dev-31.md) | in_progress | 摄影背景、遮罩和持久化已通过本地阶段审查 | 两个已记录的小问题、完整辅助技术及最终票据汇总待关闭 | `docs/implementation-records/2026-12-04-persistent-backgrounds.md` |
+| [DEV-32](tickets/dev-32.md) | planned | 当前业务版本的可分发安装包尚未完成发布验证 | 生产安装、升级、许可证、卸载与发布验证未完成 | `AI-Collaboration-Board-Docs/docs/tickets/dev-32.md` |
+
+## 验收边界
+
+用户选择跳过的干净Windows机器验证仍记为not_run；真实provider接收/审批/续接、人工SaveFileDialog操作、物理WAL备份和分发升级不由本地模拟或结构检查替代。各票保留其原始强制验收项，待输入、观察、结果及证据接收后才关闭。
