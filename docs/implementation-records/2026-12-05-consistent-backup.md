@@ -1,6 +1,6 @@
 # DEV16 consistent physical backup, isolated restore and startup upgrade
 
-Date2026-12-05 Europe/London. Base3aa435548f05d7334d4e72b61a8aea2475bfbd8f; implementation checkpoints11c480e/05e8b0f/96d2227/5576b31/76665ca. Material fix pass commit follows this record. Existing authorized codex/dev29-direct-processing branch; no main merge/push.
+Date2026-12-05 Europe/London. Base3aa435548f05d7334d4e72b61a8aea2475bfbd8f; implementation checkpoints11c480e/05e8b0f/96d2227/5576b31/76665ca. Material fix pass commit4c0f834. Existing authorized codex/dev29-direct-processing branch; no main merge/push.
 
 Local artifact accepted after one independent review and one material RED→GREEN fix pass:38focused backend cases; full323API/45web/14desktop/type/build/docs137operations PASS;9actual desktop window cases and5actual owned server process cases PASS. Evidence and limits: experiments/dev-16/README.md; evidence/review-findings.json, ui-results.json, upgrade-process-results.json; tmp/dev16-review-final-full-check.log and dev16-review-final-ui.log. The API uses frozen migrations1–27 unchanged. No operational authority, replay, provider/model, user directory/profile or real external credential access restored by the tests.
 
@@ -79,3 +79,15 @@ Final: fixed I7 Preserve readonly historical drafts across rebackup/restore — 
 Final: fixed I8 Recheck authority at the final ready marker — tmp/dev16-review-final-authority-red.log RED → tmp/dev16-review-final-authority-green.log GREEN; full suite323API/45web/14desktop/type/build/docs137ops PASS tmp/dev16-review-final-full-check.log.
 
 Final: fixed I9 Bound graph memory and stop at first integrity error — tmp/dev16-review-schema-claims-budget-red.log RED → tmp/dev16-review-schema-claims-relations-budget-green.log GREEN; full suite323API/45web/14desktop/type/build/docs137ops PASS tmp/dev16-review-final-full-check.log.
+
+## Task completion
+
+Task 1: complete (commits 3aa4355..05e8b0f, tests: node --experimental-strip-types --test apps/api/test/backup-crypto.test.ts apps/api/test/backup-capture.test.ts apps/api/test/backup-validate.test.ts apps/api/test/backup-format.test.ts apps/api/test/backup-package.test.ts → ℹ duration_ms 4923.7963)
+
+Task 2: complete (commits 05e8b0f..96d2227, tests: node --experimental-strip-types --test apps/api/test/backup-restore.test.ts apps/api/test/backup-validate.test.ts → ℹ duration_ms 9754.4065)
+
+Task 3: complete (commits 96d2227..5576b31, tests: node --experimental-strip-types --test apps/api/test/upgrade.test.ts → ℹ duration_ms 4676.5931)
+
+Task 4: complete (commits 5576b31..4c0f834, tests: node experiments/dev-16/verify-ui.mjs → PASS expired owner session rejects native backup before the chooser or file operation)
+
+The feature branch remains active for the user-authorized remaining project work; no integration menu, main merge or push is needed at this phase checkpoint. Only this plan workspace is removed after archival; sibling ledgers/worktrees are retained.
