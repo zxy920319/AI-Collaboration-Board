@@ -6,6 +6,7 @@ import {openStore,migrations} from './store.ts';
 import {exportTableInventory} from './export-inventory.ts';
 import {contentHash} from './canonical.ts';
 import {validateImage} from './image.ts';
+import {validateBackupGraph} from './backup-graph.ts';
 type Row=Record<string,any>;
 let expectedSchema:unknown;
 const schema=(db:DatabaseSync)=>db.prepare("SELECT type,name,tbl_name,sql FROM sqlite_schema WHERE name NOT LIKE 'sqlite_%' ORDER BY type,name").all();
@@ -20,6 +21,7 @@ export async function validateSnapshotFile(file:string){
   if(contentHash(schema(db))!==contentHash(expectedSchema))throw Error('BACKUP_SCHEMA_MISMATCH');
   const recorded=db.prepare('SELECT version,checksum FROM schema_migrations ORDER BY version').all();if(recorded.length!==migrations.length||recorded.some((r,i)=>r.version!==migrations[i]!.version||r.checksum!==createHash('sha256').update(migrations[i]!.sql).digest('hex')))throw Error('BACKUP_SCHEMA_MISMATCH');
   if(db.prepare('PRAGMA integrity_check').all().some(r=>r.integrity_check!=='ok')||db.prepare('PRAGMA foreign_key_check').all().length)throw Error('BACKUP_DATABASE_INVALID');
+  validateBackupGraph(db);
   const counts:Record<string,number>={};for(const table of Object.keys(exportTableInventory)){const n=Number(db.prepare('SELECT count(*) n FROM '+table).get()!.n);if(!Number.isSafeInteger(n)||n<0)throw Error('BACKUP_DATABASE_INVALID');counts[table]=n;}
   for(const table of ['spec_revisions','instruction_revisions'])for(const row of db.prepare('SELECT body,sha256 FROM '+table).iterate()){if(createHash('sha256').update(String(row.body)).digest('hex')!==row.sha256)checksum();originals++;}
   for(const [table,column]of [['context_snapshots','content'],['completions','record'],['parent_closures','record'],['confirmations','record'],['decisions','record'],['delivery_reports','record']] as const)for(const row of db.prepare('SELECT '+column+' value,sha256 FROM '+table).iterate()){if(row.sha256===null){missing++;continue;}if(contentHash(JSON.parse(String(row.value)))!==row.sha256)checksum();originals++;}

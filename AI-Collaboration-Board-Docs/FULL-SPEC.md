@@ -1828,7 +1828,7 @@ M0：0.14规格/严格契约/票与支持矩阵一致；M1：双击安装启动�
 
 主要余量：DEV15共享升级验收收尾；DEV16一致性备份/恢复/升级回滚；DEV24/25真实Codex联合验收；DEV28完整中英与无障碍；DEV17/18/32整体安全、用户试跑、分发安装及发布交接。DEV19/20独立契约差异接收也需要正式关闭。
 
-最近已通过的完整代码检查为300 API、45 web、10 desktop测试及构建/文档检查；DEV15的一次独立审查及一轮修复已关闭全部10项实质问题，9组实际窗口场景通过。本地逻辑恢复成果已接收，共享升级验收和外部真实环境仍独立待完成。
+最近已通过的完整代码检查为305 API、45 web、10 desktop测试及构建/文档检查；DEV15的一次独立审查及一轮修复已关闭全部10项实质问题，9组实际窗口场景通过。本地逻辑恢复成果已接收，共享升级验收和外部真实环境仍独立待完成。
 
 ### 每票实际状态
 
@@ -1849,7 +1849,7 @@ M0：0.14规格/严格契约/票与支持矩阵一致；M1：双击安装启动�
 | [DEV-13](docs/tickets/dev-13.md) | in_progress | Instructions、Spec 页面与接入说明已实现 | 票据验收汇总待关闭 | `docs/implementation-records/2026-12-02-authority-document-pages.md` |
 | [DEV-14](docs/tickets/dev-14.md) | in_progress | 搜索、活动记录与游标同步已实现 | 参考硬件性能、真实运行观察联合验收与汇总待关闭 | `experiments/dev-14/README.md` |
 | [DEV-15](docs/tickets/dev-15.md) | in_progress | 导出与逻辑恢复已完成独立审查修复和本地阶段验证 | 共享 AT078 的分发升级部分待 DEV16/发布验收；真实 provider、干净机和人工保存对话框仍独立未验证 | `experiments/dev-15/README.md` |
-| [DEV-16](docs/tickets/dev-16.md) | in_progress | 数据库、附件、草稿的加密备份生成已有15项测试通过 | 停用式物理恢复、升级回滚、原生界面与整个阶段独立审查未完成 | `experiments/dev-16/README.md` |
+| [DEV-16](docs/tickets/dev-16.md) | in_progress | 加密备份与停用式物理恢复已有20项专项测试通过 | 升级回滚、原生界面与整个阶段独立审查未完成 | `experiments/dev-16/README.md` |
 | [DEV-17](docs/tickets/dev-17.md) | planned | 各模块已有局部安全测试，正式整体验收票尚未执行完成 | 跨模块安全、并发与端到端验收未完成 | `AI-Collaboration-Board-Docs/docs/tickets/dev-17.md` |
 | [DEV-18](docs/tickets/dev-18.md) | planned | 安装用户试跑与发布交接尚未执行完成 | 依赖整体验收、安装包和用户试跑 | `AI-Collaboration-Board-Docs/docs/tickets/dev-18.md` |
 | [DEV-19](docs/tickets/dev-19.md) | planned | 已有文档基线与复盘实现，独立契约差异接收未正式关闭 | 独立文档语义走查及差异接收记录待补齐 | `AI-Collaboration-Board-Docs/docs/tickets/dev-19.md` |
@@ -2993,9 +2993,9 @@ ready 表示依赖成果已接收、可开始；in_progress 表示已经实施�
 
 ### 实际实施进度（2026-12-05）
 
-数据库、附件、草稿的加密备份生成已有15项测试通过。
+加密备份与停用式物理恢复已有20项专项测试通过。
 
-未关闭：停用式物理恢复、升级回滚、原生界面与整个阶段独立审查未完成。
+未关闭：升级回滚、原生界面与整个阶段独立审查未完成。
 
 证据位置（相对于项目仓库根目录）：`experiments/dev-16/README.md`。完整口径见[实施进度](docs/15-implementation-progress.md)。实施证据不自动勾选下方整票验收。
 

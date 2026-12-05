@@ -31,9 +31,9 @@
 ### Task 2: Isolated inactive physical restore
 **Files:** local/backup-restore.ts, backup-state.ts; test/backup-restore.test.ts; strict report models as needed.
 **Interface:** explicit original backup/passphrase + new owned target → authenticated isolated staging → schema/content validation → inactive transformations → verified publication/report.
-- [ ] RED corrupt body/foreign keys/future schema/missing credential/occupied target and no residue cases.
-- [ ] RED actor/epoch/auth/grant/native history/draft inactivation and exact source authors/content/order after close/reopen, including data beyond the logical export cap.
-- [ ] Implement transaction-safe clone transformation and fixed-name extraction, no model/profile/URL access. Full backend/type checks PASS.
+- [x] RED corrupt body/foreign keys/future schema/missing credential/occupied target and no residue cases.
+- [x] RED actor/epoch/auth/grant/native history/draft inactivation and exact source authors/content/order after close/reopen, including data beyond the logical export cap.
+- [x] Implement transaction-safe clone transformation and fixed-name extraction, no model/profile/URL access. Full backend/type checks PASS.
 
 ### Task 3: Startup pre-upgrade backup and safe rollback
 **Files:** local/upgrade.ts, store/server startup integration; test/upgrade.test.ts; experiments/dev-16 upgrade probe.

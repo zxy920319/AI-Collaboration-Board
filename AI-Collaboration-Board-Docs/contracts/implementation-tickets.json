@@ -679,12 +679,12 @@
       "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start",
       "implementation_progress": {
         "updated_at": "2026-12-05",
-        "phase": "encrypted_backup_generation_verified",
-        "summary": "数据库、附件、草稿的加密备份生成已有15项测试通过",
+        "phase": "encrypted_backup_and_inactive_restore_verified",
+        "summary": "加密备份与停用式物理恢复已有20项专项测试通过",
         "evidence_locations": [
           "experiments/dev-16/README.md"
         ],
-        "remaining": "停用式物理恢复、升级回滚、原生界面与整个阶段独立审查未完成",
+        "remaining": "升级回滚、原生界面与整个阶段独立审查未完成",
         "ticket_acceptance": "not_closed"
       }
     },
