@@ -270,9 +270,17 @@ const digest=(sql:string)=>createHash('sha256').update(sql).digest('hex');
 
 /** Each migration's DDL, data and version commit together, including on retry. */
 export function migrate(db: DatabaseSync, steps: Migration[]): void {
-  const expected=steps.at(-1)?.version ?? 0;
   db.exec('BEGIN IMMEDIATE');
   try {
+    migrateInTransaction(db,steps);
+    db.exec('COMMIT');
+  } catch(error) {db.exec('ROLLBACK');throw error;}
+}
+
+/** Startup holds a write fence across capture, migration and final validation. */
+export function migrateInTransaction(db:DatabaseSync,steps:Migration[]):void {
+    if(!db.isTransaction)throw Error('MIGRATION_TRANSACTION_REQUIRED');
+    const expected=steps.at(-1)?.version ?? 0;
     const current=Number(db.prepare('PRAGMA user_version').get()?.user_version);
     if(current>expected) throw new Error('UNSUPPORTED_SCHEMA');
     db.exec('CREATE TABLE IF NOT EXISTS schema_migrations(version INTEGER PRIMARY KEY, checksum TEXT NOT NULL) STRICT');
@@ -289,8 +297,6 @@ export function migrate(db: DatabaseSync, steps: Migration[]): void {
         db.exec(`PRAGMA user_version=${step.version}`);
       }
     }
-    db.exec('COMMIT');
-  } catch(error) {db.exec('ROLLBACK');throw error;}
 }
 
 export type Store = {

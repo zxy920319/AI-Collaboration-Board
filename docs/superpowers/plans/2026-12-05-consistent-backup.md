@@ -38,9 +38,9 @@
 ### Task 3: Startup pre-upgrade backup and safe rollback
 **Files:** local/upgrade.ts, store/server startup integration; test/upgrade.test.ts; experiments/dev-16 upgrade probe.
 **Interface:** existing owned database + current migration set → private verified pre-upgrade recovery point → atomic migration → ready; failure preserves original data and reports an explicit error.
-- [ ] RED actual older schema with source work, injected migration failure, missing original secret and unsupported future schema; preserve prior checksums/data.
-- [ ] Implement safe pre-upgrade snapshot, bounded private retention/identity fencing and startup refusal. Never silently replace a live database or auto-continue external work.
-- [ ] Full checks and owned process-restart exercise PASS; installer binary replacement remains separately not_run until tested.
+- [x] RED actual older schema with source work, injected migration failure, missing original secret and unsupported future schema; preserve prior checksums/data.
+- [x] Implement safe pre-upgrade snapshot, bounded private retention/identity fencing and startup refusal. Never silently replace a live database or auto-continue external work.
+- [x] Full checks and owned process-restart exercise PASS; installer binary replacement remains separately not_run until tested.
 
 ### Task 4: Native backup/recovery flow and phase acceptance
 **Files:** narrow desktop native bindings/file dialogs, web backup UI/model, static manifest/build, native draft allowlist only for non-secret metadata; experiments/dev-16 verifier/evidence/docs.

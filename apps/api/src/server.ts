@@ -9,6 +9,7 @@ import { buildLocalApp } from './local/app.ts';
 import { openStore } from './local/store.ts';
 import { SecretVault,secureDataDirectory } from './local/secrets.ts';
 import { registerWeb } from './local/web.ts';
+import {prepareStartupUpgrade} from './local/upgrade.ts';
 
 /** Native launcher supplies exactly one pairing message on a private pipe. */
 async function pairingFromLauncher():Promise<string> {
@@ -29,10 +30,11 @@ try {
   const config=readConfig(process.env);
   const pairingCode=await pairingFromLauncher();
   secureDataDirectory(config.dataDirectory);
-  const store=openStore(join(config.dataDirectory,'board.sqlite'));
   const vault=new SecretVault(config.dataDirectory);const pepperPath=join(config.dataDirectory,'secrets','token-pepper.dpapi');
-  if(!existsSync(pepperPath)&&Number(store.db.prepare('SELECT count(*) AS n FROM agent_tokens').get()!.n)>0)throw new Error('TOKEN_PEPPER_MISSING');
-  const tokenPepper=vault.getOrCreate('token-pepper',()=>randomBytes(32).toString('hex'));
+  let tokenPepper:string|undefined;
+  await prepareStartupUpgrade(config.dataDirectory,{assertOriginalSecrets:needs=>{if(needs){if(!existsSync(pepperPath))throw new Error('TOKEN_PEPPER_MISSING');tokenPepper=vault.get('token-pepper');}},backupKey:()=>vault.getOrCreate('upgrade-backup-key',()=>randomBytes(32).toString('hex'))});
+  const store=openStore(join(config.dataDirectory,'board.sqlite'));
+  tokenPepper??=vault.getOrCreate('token-pepper',()=>randomBytes(32).toString('hex'));
   const app=buildLocalApp({store,pairingCode,tokenPepper,native:{dataDirectory:config.dataDirectory,binary:codexExecutable(config.dataDirectory,process.env.ACB_CODEX_BINARY),pickDirectory:pickNativeDirectory}});
   registerWeb(app,join(import.meta.dirname,'../../web/dist'));
   app.addHook('onClose',async()=>store.close());
@@ -46,7 +48,8 @@ try {
     process.stdout.write(JSON.stringify({event:'listening',host:config.host,port:address.port,owner_id:store.identity.owner_id})+'\n');
     process.stdin.resume();
   } catch(error) {await app.close();throw error;}
-} catch {
-  process.stderr.write('Local application startup failed. Check native launch, private data directory and schema compatibility.\n');
+} catch(error) {
+  const code=error instanceof Error&&/^(?:TOKEN_PEPPER_MISSING|OS_SECRET_STORE_UNAVAILABLE|UNSUPPORTED_SCHEMA|BACKUP_[A-Z_]+|UPGRADE_[A-Z_]+|MIGRATION_[A-Z_]+)$/.test(error.message)?error.message:'STARTUP_FAILED';
+  process.stderr.write('Local application startup failed: '+code+'. Check native launch, private data directory and schema compatibility.\n');
   process.exitCode=1;
 }

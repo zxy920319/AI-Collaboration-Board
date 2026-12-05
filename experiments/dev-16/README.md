@@ -44,3 +44,11 @@ Recovery transforms only its clone in one transaction: active executions stop; i
 Four recovery cases and four snapshot-validation cases pass in `tmp/dev16-backup-graph-green.log`; original missing module, graph acceptance and deleted-byte failures are recorded in `tmp/dev16-backup-restore-red.log`, `tmp/dev16-backup-graph-red.log`, and `tmp/dev16-backup-restore-residue-red.log`. The earlier type/FK fixture failures were corrected in test setup, not hidden. Whole-phase review, native UI and startup upgrade rollback remain open. No real credentials/provider calls/installer upgrade evidence is claimed.
 
 Task2 full regression305API/45web/10desktop/type/build/docs137operations PASS (`tmp/dev16-task2-final-check.log`). Twenty focused backup/validation/restore cases are present. Task2 backend artifact accepted; native UI, startup upgrade and final review remain open.
+
+## Task3 startup upgrade protection
+
+Startup now checks frozen existing schema/checksums and required original credentials before migration. An older supported database is protected by a write fence while a verified online SQLite snapshot is encrypted into a private, local OS-key recovery point. Frozen migrations and final identity/schema validation commit together; injected DDL/data or identity failures roll back the original in place. No live database replacement or provider action occurs. Five retained points is a hard maintenance limit; no automatic deletion. Current-schema restart creates no point. The private point is not a portable backup and original provider/OS secrets are not packaged.
+
+Six focused startup tests pass (`tmp/dev16-upgrade-focused.log`). The actual built server process probe passes four cases (`evidence/upgrade-process-results.json`): old schema26 upgrade, second restart, decryption of the old source with its own OS-protected local key, and missing original token pepper refusing before listen. All data/keys/processes belong to temporary fixtures. Installer binary replacement and real provider acceptance remain `not_run`. Run `node --experimental-strip-types experiments/dev-16/verify-upgrade-restart.mjs` after building.
+
+Task3 full regression311API/45web/10desktop/type/build/docs137operations PASS tmp/dev16-task3-full-check.log; actual built-process4cases PASS. Native UI, final whole-phase review and installer replacement remain open.
