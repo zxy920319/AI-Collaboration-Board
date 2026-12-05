@@ -52,3 +52,16 @@ Startup now checks frozen existing schema/checksums and required original creden
 Six focused startup tests pass (`tmp/dev16-upgrade-focused.log`). The actual built server process probe passes four cases (`evidence/upgrade-process-results.json`): old schema26 upgrade, second restart, decryption of the old source with its own OS-protected local key, and missing original token pepper refusing before listen. All data/keys/processes belong to temporary fixtures. Installer binary replacement and real provider acceptance remain `not_run`. Run `node --experimental-strip-types experiments/dev-16/verify-upgrade-restart.mjs` after building.
 
 Task3 full regression311API/45web/10desktop/type/build/docs137operations PASS tmp/dev16-task3-full-check.log; actual built-process4cases PASS. Native UI, final whole-phase review and installer replacement remain open.
+
+## Desktop use and Task4 evidence
+
+1. Open the desktop workbench, then choose **加密备份与恢复** on the project home. Enter a passphrase of at least12characters twice, choose the output in the Windows save dialog, and wait for the saved result. Existing files are refused; choose a fresh name. Keep the passphrase separately: it cannot be recovered.
+2. Enter the original passphrase under recovery and select the original `.acb` file. Recovery creates a verified inactive independent copy under the private app data root; it never replaces the running workspace. Database and native drafts were separately captured. Provider homes/OS secrets are not portable.
+3. Review the retained draft text before explicitly opening the independent copy. Old login/directory/tool grants and executions stay inactive; live drafts are empty. Establish any required external login and directory grants yourself before future work.
+4. After interrupted/reloaded processing, use **核对本机恢复结果** first and check the selected backup location. An unknown response never triggers automatic retry. Completed independent reports survive process restart.
+
+Native backup works only through the marked desktop profile and private parent-child channel; the browser supplies neither filesystem paths nor executable names. Current owner session is verified before choosing files and before final publication. Password fields clear before the chooser and on close; app drafts and browser local/session storage do not contain the passphrase. App-owned browser preferences disable password saving/autosignin.
+
+Actual mobile-width desktop9cases pass in `tmp/dev16-backup-mobile-feedback-green.log` / `evidence/ui-results.json`; screenshot `evidence/backup-restored-mobile.png`. Native chooser is injected to exact owned test paths; the real Windows file-dialog interaction remains untested. The actual owned subprocess upgrade probe is separate. No real provider/model/user project/profile access. Final post-authority full regression and one whole-phase review remain pending.
+
+Task4 implementation full regression314API/45web/13desktop/type/build/docs137operations PASS tmp/dev16-task4-full-check.log; final actual desktop9cases PASS tmp/dev16-task4-final-ui.log. Whole-phase acceptance review/fix pass remains open.

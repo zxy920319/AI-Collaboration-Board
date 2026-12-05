@@ -9,6 +9,8 @@ import {secureDataDirectory} from '../api/dist/local/secrets.js';
 import {createDraftFile} from './drafts.mjs';
 import {createBackgroundClaims} from './background-claims.mjs';
 import {saveNativeExport} from './export-file.mjs';
+import {createBackupChannel,createNativeBackupBinding} from './backup.mjs';
+import {disableProfilePasswordSaving} from './profile-privacy.mjs';
 
 const repository=resolve(import.meta.dirname,'../..');
 export function browserExecutable() {
@@ -19,7 +21,8 @@ export function browserExecutable() {
 export async function startRuntime({dataDirectory,codexBinary}) {
   const pairingCode=randomBytes(32).toString('hex');
   const env={...process.env,ACB_DATA_DIR:resolve(dataDirectory),HOST:'127.0.0.1',PORT:'0'};delete env.DATABASE_URL;if(codexBinary)env.ACB_CODEX_BINARY=resolve(codexBinary);
-  const child=spawn(process.execPath,[join(repository,'apps/api/dist/server.js')],{cwd:repository,env,stdio:['pipe','pipe','pipe'],windowsHide:true});
+  const child=spawn(process.execPath,[join(repository,'apps/api/dist/server.js')],{cwd:repository,env,stdio:['pipe','pipe','pipe','ipc'],windowsHide:true});
+  const backup=createBackupChannel(child);
   const exited=once(child,'exit');let errors='';child.stderr.on('data',data=>{errors+=data;});
   const lines=createInterface({input:child.stdout});
   let timer;
@@ -30,7 +33,7 @@ export async function startRuntime({dataDirectory,codexBinary}) {
     const info=JSON.parse(line);
     if(info.host!=='127.0.0.1'||!Number.isInteger(info.port)||info.port<1||info.port>65535)throw new Error('INVALID_LISTENER');
     const origin=`http://127.0.0.1:${info.port}`;
-    return {origin,pairingCode,ownerId:info.owner_id,child,async stop(){
+    return {origin,pairingCode,ownerId:info.owner_id,child,backup,async stop(){
       if(child.exitCode!==null||child.signalCode!==null)return;
       child.stdin.end();let shutdown;
       try {await Promise.race([exited,new Promise((_,reject)=>{shutdown=setTimeout(()=>reject(new Error('LOCAL_SHUTDOWN_TIMEOUT')),10000);})]);}
@@ -39,10 +42,11 @@ export async function startRuntime({dataDirectory,codexBinary}) {
   }catch(error){child.kill();throw error;}
   finally {clearTimeout(timer);lines.close();}
 }
-export async function openWorkbench(runtime,{dataDirectory,headless=false,profileDirectory,viewport={width:1440,height:1000},chooseExportFile}={}) {
+export async function openWorkbench(runtime,{dataDirectory,headless=false,profileDirectory,viewport={width:1440,height:1000},chooseExportFile,chooseBackupFile}={}) {
   const id=createHash('sha256').update(resolve(dataDirectory)).digest('hex').slice(0,16);
   const profile=profileDirectory??join(dirname(resolve(dataDirectory)),'browser-'+id);
   secureDataDirectory(profile);
+  disableProfilePasswordSaving(profile);
   const context=await chromium.launchPersistentContext(profile,{executablePath:browserExecutable(),headless,viewport,acceptDownloads:false,serviceWorkers:'block',chromiumSandbox:true,args:headless?['--enable-automation']:[]});
   const alive=()=>runtime.child.exitCode===null&&runtime.child.signalCode===null;
   const onExit=()=>{void context.close().catch(()=>{});};runtime.child.once('exit',onExit);
@@ -77,6 +81,18 @@ export async function openWorkbench(runtime,{dataDirectory,headless=false,profil
       const proof=response.headers()['x-local-proof'];
       if(!alive()||response.status()!==200||typeof proof!=='string'||proof.length!==expected.length||!timingSafeEqual(Buffer.from(proof),Buffer.from(expected)))throw new Error('DRAFT_SESSION_EXPIRED');
     }
+    const backupRequest=async input=>{const cookies=await context.cookies(runtime.origin),session=cookies.find(cookie=>cookie.name==='session')?.value;if(!session)throw Error('DRAFT_SESSION_EXPIRED');return runtime.backup(input,{ownerSessionHash:createHash('sha256').update(session).digest('hex')});};
+    const nativeBackup=createNativeBackupBinding({requireOwner,request:backupRequest,choose:chooseBackupFile});
+    await context.exposeBinding('__acbBackup',nativeBackup);
+    const recoveredWorkspaces=new Map();
+    context.once('close',()=>{for(const child of recoveredWorkspaces.values()){void child.workbench.context.close().catch(()=>{}).finally(()=>child.runtime.stop());}});
+    await context.exposeBinding('__acbOpenRecoveredWorkspace',async(source,folder)=>{
+      await requireOwner(source);if(typeof folder!=='string'||!/^recovered-[a-f0-9-]{36}$/.test(folder))throw Error('INVALID_BACKUP_OPERATION');
+      const results=await backupRequest({action:'list'});if(!results.recoveries.some(r=>r.folder===folder))throw Error('INVALID_BACKUP_RECORD');if(recoveredWorkspaces.has(folder)){await recoveredWorkspaces.get(folder).workbench.page.bringToFront();return {opened:true};}
+      const recoveredDirectory=join(resolve(dataDirectory),folder),childRuntime=await startRuntime({dataDirectory:recoveredDirectory});let childWorkbench;
+      try{childWorkbench=await openWorkbench(childRuntime,{dataDirectory:recoveredDirectory,headless,viewport,profileDirectory:join(resolve(dataDirectory),'recovery-browser-'+folder.slice(10))});}catch(error){await childRuntime.stop();throw error;}
+      recoveredWorkspaces.set(folder,{runtime:childRuntime,workbench:childWorkbench});childWorkbench.context.once('close',()=>{recoveredWorkspaces.delete(folder);void childRuntime.stop();});return {opened:true};
+    });
     const backgroundClaims=createBackgroundClaims(),recoveryClaims=createBackgroundClaims('recovery');
     let exporting=false;
     await context.exposeBinding('__acbExportFile',async(source,path)=>{
@@ -105,6 +121,6 @@ export async function openWorkbench(runtime,{dataDirectory,headless=false,profil
     await context.exposeBinding('__acbOpenCodexLogin',async source=>{await requireOwner(source);if(process.platform!=='win32')throw new Error('CAPABILITY_UNAVAILABLE');await new Promise((resolve,reject)=>execFile(join(process.env.SystemRoot??'C:\\Windows','System32','rundll32.exe'),['url.dll,FileProtocolHandler','https://auth.openai.com/codex/device'],{windowsHide:true},error=>error?reject(new Error('EXTERNAL_BROWSER_UNAVAILABLE')):resolve()));});
     const page=context.pages()[0]??await context.newPage();
     await page.goto(runtime.origin);
-    return {context,page,profile};
+    return {context,page,profile,recoveredWorkspaces};
   }catch(error){await context.close();throw error;}
 }

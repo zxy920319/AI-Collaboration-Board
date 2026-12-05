@@ -42,7 +42,7 @@ function cookie(request:FastifyRequest,name:string):string {
   const found=(request.headers.cookie??'').split(';').map(x=>x.trim()).filter(x=>x.startsWith(name+'='));
   return found.length===1 ? found[0]!.slice(name.length+1) : '';
 }
-export type LocalOptions={store:Store;pairingCode:string;clock?:()=>number;testPort?:number;tokenPepper?:string;native?:ConversationNativeOptions};
+export type LocalOptions={store:Store;pairingCode:string;clock?:()=>number;testPort?:number;tokenPepper?:string;native?:ConversationNativeOptions;nativeBackup?:boolean};
 
 export function buildLocalApp(options:LocalOptions) {
   if(!/^[a-f0-9]{64}$/.test(options.pairingCode)) throw new Error('PAIRING_CODE_INVALID');
@@ -132,7 +132,7 @@ export function buildLocalApp(options:LocalOptions) {
       reply.header('X-Local-Proof',createHmac('sha256',options.pairingCode).update('native:'+challenge+':'+store.identity.owner_id).digest('hex'));
     const locale=store.db.prepare('SELECT locale FROM local_identity WHERE singleton=1').get()!.locale;
     const data={contract_version:'0.14',lifecycle:'ready',storage:'sqlite',installation:'development',update_state:'unsupported',
-      capabilities:{embedded_chat:false,start_turn:false,steer_turn:false,provider_approval:false,desktop_thread_link:false,native_directory_picker:false,backup:false},
+      capabilities:{embedded_chat:false,start_turn:false,steer_turn:false,provider_approval:false,desktop_thread_link:false,native_directory_picker:false,backup:options.nativeBackup===true},
       platform:process.platform==='win32'?'windows':process.platform==='darwin'?'macos':'linux',locale,data_directory_label:'Application data'};
     const etag='"local-'+hash(JSON.stringify(data))+'"';reply.header('ETag',etag);
     if(request.headers['if-none-match']===etag) return reply.code(304).send();

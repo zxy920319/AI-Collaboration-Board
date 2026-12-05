@@ -45,6 +45,6 @@
 ### Task 4: Native backup/recovery flow and phase acceptance
 **Files:** narrow desktop native bindings/file dialogs, web backup UI/model, static manifest/build, native draft allowlist only for non-secret metadata; experiments/dev-16 verifier/evidence/docs.
 **Interface:** explicit native destination/password input, backup result and isolated restore review/report; no terminal required and no passphrase persistence.
-- [ ] Read current primary/native form guidance, RED actual create/cancel/wrong-password/nonempty/failure/restart/mobile flows on owned profiles.
-- [ ] Implement bounded native authority and explicit results; write execution instructions and evidence limits.
+- [x] Read current primary/native form guidance, RED actual create/cancel/wrong-password/nonempty/failure/restart/mobile flows on owned profiles.
+- [x] Implement bounded native authority and explicit results; write execution instructions and evidence limits.
 - [ ] Full suite/actual UI pass, one fresh whole-phase review and one material RED→GREEN fix pass, archive decisions/evidence. Update ticket progress without claiming clean-machine/distribution/provider gates passed.
