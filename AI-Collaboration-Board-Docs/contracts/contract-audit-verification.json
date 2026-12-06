@@ -1,0 +1,76 @@
+{
+  "date": "2026-12-06",
+  "phase_base": "1ac0a6acf28b921dc6cc32ebd198599400fc3547",
+  "review_candidate": "e5aaabc9f8ea4e052aed714340f275688640e3fd",
+  "status": "documentation_received",
+  "scope": "Documentation reception only; no software AT/provider/installer/release acceptance inferred",
+  "checks": [
+    {
+      "command": "python -m unittest discover -s AI-Collaboration-Board-Docs/tools -p test_contract_audit.py -v",
+      "result": "pass",
+      "tests": 5,
+      "log": "tmp/contract-audit-task3-final-tests.log"
+    },
+    {
+      "command": "node --experimental-strip-types --test apps/api/test/retrospectives.test.ts apps/api/test/retrospective-actions.test.ts apps/api/test/candidates.test.ts apps/api/test/context.test.ts apps/api/test/instructions.test.ts apps/api/test/export-contract.test.ts",
+      "result": "pass",
+      "tests": 42,
+      "log": "tmp/contract-audit-dev19-focused-software.log"
+    },
+    {
+      "command": "npm run check",
+      "result": "pass",
+      "api_tests": 326,
+      "web_tests": 125,
+      "desktop_tests": 18,
+      "typecheck": "pass",
+      "build": "pass",
+      "documentation": "pass",
+      "log": "tmp/contract-audit-review-full-check.log"
+    },
+    {
+      "command": "python -m unittest discover -s AI-Collaboration-Board-Docs/tools -p test_contract_audit.py -v",
+      "result": "pass",
+      "tests": 10,
+      "red_failures": 5,
+      "red_log": "tmp/contract-audit-review-material-red.log",
+      "green_log": "tmp/contract-audit-review-material-green.log"
+    },
+    {
+      "command": "npm run check",
+      "stage": "after_single_material_fix_pass",
+      "result": "pass",
+      "api_tests": 326,
+      "web_tests": 125,
+      "desktop_tests": 18,
+      "typecheck": "pass",
+      "build": "pass",
+      "documentation": "pass",
+      "log": "tmp/contract-audit-final-full-check.log"
+    }
+  ],
+  "not_run": [
+    "real provider/model conversation, approvals and reconnect",
+    "clean Windows machine (user skipped; not waived)",
+    "production installer upgrade/uninstall and disaster recovery",
+    "manual assistive technology and user installation trial"
+  ],
+  "open_runtime_handoff": {
+    "id": "GAP20-HISTORY-KEY",
+    "implementation": "DEV-24",
+    "acceptance": "DEV-17",
+    "result": "not_closed"
+  },
+  "software_acceptance": "not_evaluated",
+  "openapi_sha256": "7498de22f76503895c776888877f0c1fdfd006f450cea33097ab8c6762d9f884",
+  "review": {
+    "agent": "review_contract_baseline",
+    "base": "1ac0a6acf28b921dc6cc32ebd198599400fc3547",
+    "head": "e5aaabc9f8ea4e052aed714340f275688640e3fd",
+    "critical": 0,
+    "important": 5,
+    "material_fixed": 5,
+    "minor_deferred": 2,
+    "repeat_review": false
+  }
+}

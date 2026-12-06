@@ -51,6 +51,6 @@
 **Files:** DEV19/20 reports/tickets, ticket index/progress/build outputs, `docs/implementation-records/2026-12-06-contract-baseline-audit.md` and bounded evidence report.
 **Interfaces:** One fresh reviewer inspects the full phase range, semantic exclusions/composition, exact ETag target and per-FR/AT handoffs. Closure is documentation-only; DEV17/32/18 retain their own gates.
 
-- [ ] Run final unit/semantic/docs checks and relevant unchanged software evidence scope; record actual commands/counts and not_run boundaries.
-- [ ] One fresh read-only phase review, then one material RED-to-GREEN fix pass if needed. No re-review; preserve minor costs and declined-to-judge rulings.
-- [ ] Close only DEV19/20 documentation responsibility when their differences are received; update actual counts/remaining work, archive all rulings/evidence and task completion, remove only this phase workspace. Continue DEV17 bounded integration work on the retained branch without an integration menu.
+- [x] Run final unit/semantic/docs checks and relevant unchanged software evidence scope; record actual commands/counts and not_run boundaries.
+- [x] One fresh read-only phase review, then one material RED-to-GREEN fix pass if needed. No re-review; preserve minor costs and declined-to-judge rulings.
+- [x] Close only DEV19/20 documentation responsibility when their differences are received; update actual counts/remaining work, archive all rulings/evidence and task completion, remove only this phase workspace. Continue DEV17 bounded integration work on the retained branch without an integration menu.

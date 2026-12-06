@@ -816,7 +816,7 @@
     {
       "id": "DEV-19",
       "title": "复盘、经验与权威原件契约核对",
-      "state": "in_progress",
+      "state": "done",
       "depends_on": [],
       "requirements": [
         "FR-070",
@@ -854,19 +854,20 @@
       "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start",
       "implementation_progress": {
         "updated_at": "2026-12-06",
-        "phase": "independent_contract_audit_started",
-        "summary": "复盘、来源和权威原件的独立语义复核已开始",
+        "phase": "documentation_reception_accepted",
+        "summary": "独立契约复核已接收，5项实质审计问题经失败用例修复；只关闭文档责任",
         "evidence_locations": [
-          "docs/superpowers/plans/2026-12-06-contract-baseline-audit-design.md"
+          "docs/implementation-records/2026-12-06-contract-baseline-audit.md",
+          "AI-Collaboration-Board-Docs/docs/16-dev19-retrospective-contract-audit.md"
         ],
-        "remaining": "完成schema/API/恢复及FR-AT映射差异表和独立接收",
-        "ticket_acceptance": "not_closed"
+        "remaining": "本票文档门槛已接收；2项次要审计/措辞问题保留，软件AT及GAP20-HISTORY-KEY由对应code票独立验收",
+        "ticket_acceptance": "documentation_only_accepted"
       }
     },
     {
       "id": "DEV-20",
       "title": "本地产品与领域接口基线核对",
-      "state": "in_progress",
+      "state": "done",
       "depends_on": [],
       "requirements": [
         "FR-080",
@@ -912,13 +913,14 @@
       "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start",
       "implementation_progress": {
         "updated_at": "2026-12-06",
-        "phase": "independent_contract_audit_started",
-        "summary": "已定位接口总数与provider reply ETag描述差异，进入严格契约负例复核",
+        "phase": "documentation_reception_accepted",
+        "summary": "独立契约复核已接收，5项实质审计问题经失败用例修复；只关闭文档责任",
         "evidence_locations": [
-          "docs/superpowers/plans/2026-12-06-contract-baseline-audit-design.md"
+          "docs/implementation-records/2026-12-06-contract-baseline-audit.md",
+          "AI-Collaboration-Board-Docs/docs/17-dev20-local-contract-audit.md"
         ],
-        "remaining": "完成严格schema、本地契约负例与差异接收；软件验收独立保留",
-        "ticket_acceptance": "not_closed"
+        "remaining": "本票文档门槛已接收；2项次要审计/措辞问题保留，软件AT及GAP20-HISTORY-KEY由对应code票独立验收",
+        "ticket_acceptance": "documentation_only_accepted"
       }
     },
     {

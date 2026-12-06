@@ -8,10 +8,16 @@ METHODS = {'get', 'post', 'patch'}
 REPLY = '/sessions/{session_id}/requests/{request_id}/reply'
 VERSIONED = {
     REPLY,
+    '/sessions/{session_id}/binding',
+    '/sessions/{session_id}/resume',
+    '/sessions/{session_id}/send',
     '/knowledge-candidates/{candidate_id}/review',
     '/knowledge-candidates/{candidate_id}/implementation',
 }
-RETIRED = {'/auth/register', '/auth/login', '/auth/password-login', '/billing', '/users', '/tickets'}
+RETIRED = {'/auth/register', '/auth/login', '/auth/password-login', '/billing', '/users', '/tickets', '/workspaces'}
+BINARY_UPLOAD = '/projects/{project_id}/attachments'
+BINARY_DOWNLOAD = '/attachments/{attachment_id}'
+IMAGE_MEDIA = {'image/jpeg', 'image/png', 'image/webp'}
 
 def load_baseline(root):
     root = Path(root)
@@ -30,7 +36,7 @@ def audit_baseline(inputs):
     def error(code, location, message):
         errors.append({'code': code, 'location': location, 'message': message})
 
-    def walk(schema, location, inherited_closed=False):
+    def walk(schema, location, inherited_closed=False, inherited_items=False):
         nonlocal object_count
         if schema is False: return
         if schema is True or schema == {}:
@@ -49,12 +55,15 @@ def audit_baseline(inputs):
         if is_object:
             object_count += 1
             if not closed: error('OPEN_OBJECT', location, 'Object fields are not closed by this schema or its same-instance parent')
+        bounded_items = inherited_items or 'items' in schema
+        if 'array' in kinds and not bounded_items:
+            error('UNBOUNDED_SCHEMA', location, 'Array must declare a constrained item shape')
         # A composition refinement constrains the SAME value. Properties/items do not.
         for keyword in ('allOf', 'anyOf', 'oneOf'):
             for index, child in enumerate(schema.get(keyword, [])):
-                walk(child, f'{location}/{keyword}/{index}', closed)
+                walk(child, f'{location}/{keyword}/{index}', closed, bounded_items)
         for keyword in ('not', 'if', 'then', 'else'):
-            if keyword in schema: walk(schema[keyword], location+'/'+keyword, closed)
+            if keyword in schema: walk(schema[keyword], location+'/'+keyword, closed, bounded_items)
         for keyword in ('properties', 'patternProperties', '$defs'):
             for name, child in schema.get(keyword, {}).items():
                 walk(child, location+'/'+keyword+'/'+name, False)
@@ -84,6 +93,11 @@ def audit_baseline(inputs):
                 return True
         return False
 
+    def binary_images(content):
+        return set(content) == IMAGE_MEDIA and all(
+            media.get('schema', {}).get('type') == 'string' and media.get('schema', {}).get('format') == 'binary'
+            for media in content.values())
+
     operations = []
     for path, methods in contract.get('paths', {}).items():
         if path in RETIRED or path.startswith(('/billing/', '/auth/register/', '/workspaces/')):
@@ -92,15 +106,26 @@ def audit_baseline(inputs):
             if method not in METHODS: continue
             location = method.upper()+' '+path
             operations.append(location)
-            body = operation.get('requestBody', {}).get('content', {}).get('application/json')
-            if body is not None: named_json(body.get('schema'), location+' request')
+            content = operation.get('requestBody', {}).get('content', {})
+            body = content.get('application/json')
+            if body is not None:
+                named_json(body.get('schema'), location+' request')
+            elif method in ('post', 'patch') and path != '/auth/logout' and not (method == 'post' and path == BINARY_UPLOAD and binary_images(content)):
+                error('NAMED_JSON_SCHEMA', location+' request', 'Missing current named JSON request or explicit binary attachment body')
+            success = False
             for status, response in operation.get('responses', {}).items():
-                media = response.get('content', {}).get('application/json')
-                if str(status).startswith('2') and media is not None:
+                if not str(status).startswith('2'): continue
+                success = True
+                content = response.get('content', {})
+                media = content.get('application/json')
+                if media is not None:
                     named_json(media.get('schema'), location+' response '+str(status))
+                elif not (method == 'get' and path == BINARY_DOWNLOAD and binary_images(content)):
+                    error('NAMED_JSON_SCHEMA', location+' response '+str(status), 'Missing current named JSON success or explicit binary attachment response')
+            if not success: error('NAMED_JSON_SCHEMA', location, 'Operation has no current success response declaration')
             if method in ('post', 'patch') and path not in ('/local/bootstrap', '/auth/logout') and not header(operation, 'Idempotency-Key'):
                 error('MUTATION_IDEMPOTENCY', location, 'Current common contract requires UUID Idempotency-Key; missing declaration')
-            if path in VERSIONED and method == 'post' and not header(operation, 'If-Match'):
+            if path in VERSIONED and method in ('post', 'patch') and not header(operation, 'If-Match'):
                 error('VERSION_HEADER', location, 'Missing the declared resource If-Match header')
 
     reply = contract.get('paths', {}).get(REPLY, {}).get('post', {})
@@ -114,7 +139,7 @@ def audit_baseline(inputs):
 
     requirements = set(re.findall(r'^- (FR-\d{3})：', inputs['prd'], re.M))
     acceptance = set(re.findall(r'^\| (AT-\d{3}) ', inputs['acceptance'], re.M))
-    code = [ticket for ticket in inputs['tickets']['tickets'] if ticket.get('kind') != 'documentation']
+    code = [ticket for ticket in inputs['tickets']['tickets'] if ticket.get('kind') == 'code']
     for identifiers, field in ((requirements, 'requirements'), (acceptance, 'acceptance_tests')):
         assigned = {item for ticket in code for item in ticket[field]}
         for identifier in sorted(identifiers-assigned):

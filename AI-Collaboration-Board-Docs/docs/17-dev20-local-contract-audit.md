@@ -67,3 +67,7 @@
 从仓库根运行`python -m unittest discover -s AI-Collaboration-Board-Docs/tools -p test_contract_audit.py -v`、`python AI-Collaboration-Board-Docs/tools/audit_contracts.py`、`npm run docs:build`及`npm run docs:check`。docs:check现加入只读语义审计；5组正/负例仍单独运行。原9项失败及旧基线hash保存在`contracts/contract-audit-pre-reception.json`，不要改写为成功历史。
 
 只读审计当前errors为空，`software_acceptance=not_evaluated`。它不运行服务、不访问账户/模型/用户目录、不判断真实provider、安装、全部错误码或生产数据。干净Windows验收此前被用户跳过，保持not_run；真实Codex/审批/断线、手工辅助技术、升级分发和使用试跑仍由DEV-17/32/18及各模块承担。此checkpoint须待同阶段一次独立复核后才能关闭文档票。
+
+## 最终文档接收（2026-12-06）
+
+以上保留步骤checkpoint与初始差异语境。现经本阶段一次独立复核，5项实质审计漏检均经RED→GREEN修复，10组审计测试通过，当前CLI零文档错误。DEV-19/20仅文档责任接收为done；软件AT不随之通过。保留2项次要问题、全部裁决及真实环境限制见仓库根`docs/implementation-records/2026-12-06-contract-baseline-audit.md`，验证结果见[验证记录](../contracts/contract-audit-verification.json)。

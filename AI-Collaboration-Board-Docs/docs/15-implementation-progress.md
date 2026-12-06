@@ -4,7 +4,7 @@
 
 ## 如何读进度
 
-此前32张票仍沿用12月1日的30 planned /2 ready初始状态，未反映实际实施。现已纠正状态维护：29张 in_progress，3张 planned。没有把未关闭验收的票批量标成 done，也不能以进行中票数除以总票数换算完成率。
+此前32张票仍沿用12月1日的30 planned /2 ready初始状态，未反映实际实施。现已纠正状态维护：27张 in_progress，3张 planned，2张 documentation done。没有把未关闭验收的票批量标成 done，也不能以进行中票数除以总票数换算完成率。
 
 区分三个层次：主体已实现、本地场景有证据、整票强制验收已关闭。前两项不等于第三项，更不等于可公开发布。现有本地证据保存在项目仓库的 experiments、docs/implementation-records 和自动化测试中；下表位置均相对于仓库根目录。
 
@@ -12,7 +12,7 @@
 
 以当前范围内可可靠交付的完整本机产品为口径，工程估计约完成60%–70%，剩余30%–40%。这不是逐票工时加权或实测剩余工期；安装/provider/灾备验收的不确定性较大，应随真实验收结果修正，不能将票数或测试数当作百分比。
 
-主要余量：DEV15共享升级验收收尾；DEV16安装与生产灾备剩余验收；DEV24/25真实Codex联合验收；DEV28整票独立验收与2项次要界面问题；DEV17/18/32整体安全、用户试跑、分发安装及发布交接。DEV19/20独立契约差异接收也需要正式关闭。
+主要余量：DEV15共享升级验收收尾；DEV16安装与生产灾备剩余验收；DEV24/25真实Codex联合验收；DEV28整票独立验收与2项次要界面问题；DEV17/18/32整体安全、用户试跑、分发安装及发布交接。DEV19/20文档差异已独立接收；仅关闭文档责任，历史同步幂等运行差异明确交给DEV24/17。
 
 最近完整代码检查为326 API、125 web、18 desktop测试及类型/构建/文档检查。DEV28本地中英与无障碍阶段已通过一次独立审查及一轮修复，6项实质问题已关闭，53组实际应用窗口与6组受控场景通过，保留2项次要界面问题。此前DEV15逻辑恢复及DEV16一致备份本地成果已接收；共享升级、整票安装/provider与外部真实环境验收仍独立待完成。
 
@@ -38,8 +38,8 @@
 | [DEV-16](tickets/dev-16.md) | in_progress | 本机备份、隔离恢复、升级保护及审查修复已有38项专项、9项窗口和5项进程验证通过 | 安装包替换/卸载、干净机及生产级灾备验收仍未实测；3项次要问题保留 | `experiments/dev-16/README.md` |
 | [DEV-17](tickets/dev-17.md) | planned | 各模块已有局部安全测试，正式整体验收票尚未执行完成 | 跨模块安全、并发与端到端验收未完成 | `AI-Collaboration-Board-Docs/docs/tickets/dev-17.md` |
 | [DEV-18](tickets/dev-18.md) | planned | 安装用户试跑与发布交接尚未执行完成 | 依赖整体验收、安装包和用户试跑 | `AI-Collaboration-Board-Docs/docs/tickets/dev-18.md` |
-| [DEV-19](tickets/dev-19.md) | in_progress | 复盘、来源和权威原件的独立语义复核已开始 | 完成schema/API/恢复及FR-AT映射差异表和独立接收 | `docs/superpowers/plans/2026-12-06-contract-baseline-audit-design.md` |
-| [DEV-20](tickets/dev-20.md) | in_progress | 已定位接口总数与provider reply ETag描述差异，进入严格契约负例复核 | 完成严格schema、本地契约负例与差异接收；软件验收独立保留 | `docs/superpowers/plans/2026-12-06-contract-baseline-audit-design.md` |
+| [DEV-19](tickets/dev-19.md) | done | 0.14文档差异及FR/AT代码责任经独立复核接收，5项审计漏检已修复 | 仅文档接收；2项次要问题保留，软件AT由code票独立验收，历史同步幂等交DEV24/17 | `docs/implementation-records/2026-12-06-contract-baseline-audit.md` |
+| [DEV-20](tickets/dev-20.md) | done | 0.14文档差异及FR/AT代码责任经独立复核接收，5项审计漏检已修复 | 仅文档接收；2项次要问题保留，软件AT由code票独立验收，历史同步幂等交DEV24/17 | `docs/implementation-records/2026-12-06-contract-baseline-audit.md` |
 | [DEV-21](tickets/dev-21.md) | in_progress | 安装与桌面外壳有实际实验记录 | 干净 Windows 验证由用户选择跳过；不计为通过；生产分发验收仍未完成 | `experiments/dev-21/README.md` |
 | [DEV-22](tickets/dev-22.md) | in_progress | 本地服务安全启动与 SQLite 基础迁移已实现 | 生产安装环境与整体验收待关闭 | `experiments/dev-22/README.md` |
 | [DEV-23](tickets/dev-23.md) | in_progress | Codex 协议兼容与单写者已有实验记录 | 真实 provider 对话、审批和续接的完整验收待关闭 | `experiments/dev-23/README.md` |

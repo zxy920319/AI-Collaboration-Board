@@ -52,3 +52,7 @@
 相关软件证据包括`apps/api/test/retrospectives.test.ts`、`retrospective-actions.test.ts`、`candidates.test.ts`、`context.test.ts`、`instructions.test.ts`、`export-contract.test.ts`，以及`experiments/dev-30/README.md`、`experiments/dev-15/README.md`和已归档的权威原件/恢复/中英窗口阶段。本步骤实际重跑上述6个测试文件，42/42通过，日志`tmp/contract-audit-dev19-focused-software.log`。最新通用代码门槛为326 API、125 web、18 desktop通过；它不自动使本票所列全部AT通过。
 
 本步骤只作语义核对 checkpoint。DEV-19最终文档接收须待本阶段独立复核；DEV-07/09/15/30及整体验收票仍各自承担实现和实际环境责任。
+
+## 最终文档接收（2026-12-06）
+
+以上保留步骤checkpoint与初始差异语境。现经本阶段一次独立复核，5项实质审计漏检均经RED→GREEN修复，10组审计测试通过，当前CLI零文档错误。DEV-19/20仅文档责任接收为done；软件AT不随之通过。保留2项次要问题、全部裁决及真实环境限制见仓库根`docs/implementation-records/2026-12-06-contract-baseline-audit.md`，验证结果见[验证记录](../contracts/contract-audit-verification.json)。

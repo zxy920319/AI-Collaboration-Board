@@ -28,6 +28,47 @@ def proposed_fixture():
     return value
 
 class ContractAuditTests(unittest.TestCase):
+    def test_spike_only_ownership_cannot_replace_actual_code_responsibility(self):
+        value = proposed_fixture()
+        for ticket in value['tickets']['tickets']:
+            if ticket.get('kind') == 'code':
+                ticket['requirements'] = [x for x in ticket['requirements'] if x != 'FR-106']
+                ticket['acceptance_tests'] = [x for x in ticket['acceptance_tests'] if x != 'AT-070']
+        errors = audit_baseline(value)['errors']
+        for identifier in ('FR-106', 'AT-070'):
+            self.assertTrue(any(e['code'] == 'CODE_RESPONSIBILITY' and e['location'] == identifier for e in errors))
+
+    def test_omitted_json_request_and_success_declarations_fail_independently(self):
+        for mutation in ('request', 'content', 'success'):
+            value = proposed_fixture()
+            operation = value['contract']['paths'][REPLY]['post']
+            if mutation == 'request': del operation['requestBody']
+            if mutation == 'content': del operation['responses']['200']['content']
+            if mutation == 'success': del operation['responses']['200']
+            self.assertTrue(any(e['code'] == 'NAMED_JSON_SCHEMA' for e in audit_baseline(value)['errors']), mutation)
+
+    def test_array_without_items_cannot_hide_arbitrary_json(self):
+        value = proposed_fixture()
+        value['contract']['components']['schemas']['RetroCreate']['properties']['untyped_list'] = {'type': 'array'}
+        self.assertTrue(any(e['code'] == 'UNBOUNDED_SCHEMA' and 'untyped_list' in e['location'] for e in audit_baseline(value)['errors']))
+
+    def test_exact_retired_workspace_collection_fails_with_correct_summary(self):
+        value = proposed_fixture()
+        value['contract']['paths']['/workspaces'] = {'get': {'responses': {'200': {'content': {'application/json': {'schema': {'$ref': '#/components/schemas/RetroCreate'}}}}}}}
+        value['readme'] = value['readme'].replace('137项GET/POST/PATCH', '138项GET/POST/PATCH')
+        errors = audit_baseline(value)['errors']
+        self.assertTrue(any(e['code'] == 'RETIRED_ROUTE' for e in errors))
+        self.assertFalse(any(e['code'] == 'SUMMARY_OPERATIONS' for e in errors))
+
+    def test_session_binding_resume_and_send_each_require_version_header(self):
+        for path, method in (('/sessions/{session_id}/binding', 'patch'), ('/sessions/{session_id}/resume', 'post'), ('/sessions/{session_id}/send', 'post')):
+            value = proposed_fixture()
+            op = value['contract']['paths'][path][method]
+            op['parameters'] = [p for p in op['parameters'] if not p.get('$ref', '').endswith('/IfMatch')]
+            errors = audit_baseline(value)['errors']
+            self.assertTrue(any(e['code'] == 'VERSION_HEADER' for e in errors), path)
+            self.assertFalse(any(e['code'] == 'MUTATION_IDEMPOTENCY' for e in errors), path)
+
     def test_closed_composition_baseline_has_documentation_only_scope(self):
         result = audit_baseline(proposed_fixture())
         self.assertEqual(result['errors'], [])

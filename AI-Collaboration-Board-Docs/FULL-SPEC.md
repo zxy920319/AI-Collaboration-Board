@@ -1818,7 +1818,7 @@ M0：0.14规格/严格契约/票与支持矩阵一致；M1：双击安装启动�
 
 ### 如何读进度
 
-此前32张票仍沿用12月1日的30 planned /2 ready初始状态，未反映实际实施。现已纠正状态维护：29张 in_progress，3张 planned。没有把未关闭验收的票批量标成 done，也不能以进行中票数除以总票数换算完成率。
+此前32张票仍沿用12月1日的30 planned /2 ready初始状态，未反映实际实施。现已纠正状态维护：27张 in_progress，3张 planned，2张 documentation done。没有把未关闭验收的票批量标成 done，也不能以进行中票数除以总票数换算完成率。
 
 区分三个层次：主体已实现、本地场景有证据、整票强制验收已关闭。前两项不等于第三项，更不等于可公开发布。现有本地证据保存在项目仓库的 experiments、docs/implementation-records 和自动化测试中；下表位置均相对于仓库根目录。
 
@@ -1826,7 +1826,7 @@ M0：0.14规格/严格契约/票与支持矩阵一致；M1：双击安装启动�
 
 以当前范围内可可靠交付的完整本机产品为口径，工程估计约完成60%–70%，剩余30%–40%。这不是逐票工时加权或实测剩余工期；安装/provider/灾备验收的不确定性较大，应随真实验收结果修正，不能将票数或测试数当作百分比。
 
-主要余量：DEV15共享升级验收收尾；DEV16安装与生产灾备剩余验收；DEV24/25真实Codex联合验收；DEV28整票独立验收与2项次要界面问题；DEV17/18/32整体安全、用户试跑、分发安装及发布交接。DEV19/20独立契约差异接收也需要正式关闭。
+主要余量：DEV15共享升级验收收尾；DEV16安装与生产灾备剩余验收；DEV24/25真实Codex联合验收；DEV28整票独立验收与2项次要界面问题；DEV17/18/32整体安全、用户试跑、分发安装及发布交接。DEV19/20文档差异已独立接收；仅关闭文档责任，历史同步幂等运行差异明确交给DEV24/17。
 
 最近完整代码检查为326 API、125 web、18 desktop测试及类型/构建/文档检查。DEV28本地中英与无障碍阶段已通过一次独立审查及一轮修复，6项实质问题已关闭，53组实际应用窗口与6组受控场景通过，保留2项次要界面问题。此前DEV15逻辑恢复及DEV16一致备份本地成果已接收；共享升级、整票安装/provider与外部真实环境验收仍独立待完成。
 
@@ -1852,8 +1852,8 @@ M0：0.14规格/严格契约/票与支持矩阵一致；M1：双击安装启动�
 | [DEV-16](docs/tickets/dev-16.md) | in_progress | 本机备份、隔离恢复、升级保护及审查修复已有38项专项、9项窗口和5项进程验证通过 | 安装包替换/卸载、干净机及生产级灾备验收仍未实测；3项次要问题保留 | `experiments/dev-16/README.md` |
 | [DEV-17](docs/tickets/dev-17.md) | planned | 各模块已有局部安全测试，正式整体验收票尚未执行完成 | 跨模块安全、并发与端到端验收未完成 | `AI-Collaboration-Board-Docs/docs/tickets/dev-17.md` |
 | [DEV-18](docs/tickets/dev-18.md) | planned | 安装用户试跑与发布交接尚未执行完成 | 依赖整体验收、安装包和用户试跑 | `AI-Collaboration-Board-Docs/docs/tickets/dev-18.md` |
-| [DEV-19](docs/tickets/dev-19.md) | in_progress | 复盘、来源和权威原件的独立语义复核已开始 | 完成schema/API/恢复及FR-AT映射差异表和独立接收 | `docs/superpowers/plans/2026-12-06-contract-baseline-audit-design.md` |
-| [DEV-20](docs/tickets/dev-20.md) | in_progress | 已定位接口总数与provider reply ETag描述差异，进入严格契约负例复核 | 完成严格schema、本地契约负例与差异接收；软件验收独立保留 | `docs/superpowers/plans/2026-12-06-contract-baseline-audit-design.md` |
+| [DEV-19](docs/tickets/dev-19.md) | done | 0.14文档差异及FR/AT代码责任经独立复核接收，5项审计漏检已修复 | 仅文档接收；2项次要问题保留，软件AT由code票独立验收，历史同步幂等交DEV24/17 | `docs/implementation-records/2026-12-06-contract-baseline-audit.md` |
+| [DEV-20](docs/tickets/dev-20.md) | done | 0.14文档差异及FR/AT代码责任经独立复核接收，5项审计漏检已修复 | 仅文档接收；2项次要问题保留，软件AT由code票独立验收，历史同步幂等交DEV24/17 | `docs/implementation-records/2026-12-06-contract-baseline-audit.md` |
 | [DEV-21](docs/tickets/dev-21.md) | in_progress | 安装与桌面外壳有实际实验记录 | 干净 Windows 验证由用户选择跳过；不计为通过；生产分发验收仍未完成 | `experiments/dev-21/README.md` |
 | [DEV-22](docs/tickets/dev-22.md) | in_progress | 本地服务安全启动与 SQLite 基础迁移已实现 | 生产安装环境与整体验收待关闭 | `experiments/dev-22/README.md` |
 | [DEV-23](docs/tickets/dev-23.md) | in_progress | Codex 协议兼容与单写者已有实验记录 | 真实 provider 对话、审批和续接的完整验收待关闭 | `experiments/dev-23/README.md` |
@@ -1929,6 +1929,10 @@ M0：0.14规格/严格契约/票与支持矩阵一致；M1：双击安装启动�
 
 本步骤只作语义核对 checkpoint。DEV-19最终文档接收须待本阶段独立复核；DEV-07/09/15/30及整体验收票仍各自承担实现和实际环境责任。
 
+### 最终文档接收（2026-12-06）
+
+以上保留步骤checkpoint与初始差异语境。现经本阶段一次独立复核，5项实质审计漏检均经RED→GREEN修复，10组审计测试通过，当前CLI零文档错误。DEV-19/20仅文档责任接收为done；软件AT不随之通过。保留2项次要问题、全部裁决及真实环境限制见仓库根`docs/implementation-records/2026-12-06-contract-baseline-audit.md`，验证结果见[验证记录](contracts/contract-audit-verification.json)。
+
 ## DEV-20 本地域与API契约差异接收
 
 原件：[docs/17-dev20-local-contract-audit.md](docs/17-dev20-local-contract-audit.md)
@@ -2001,6 +2005,10 @@ M0：0.14规格/严格契约/票与支持矩阵一致；M1：双击安装启动�
 从仓库根运行`python -m unittest discover -s AI-Collaboration-Board-Docs/tools -p test_contract_audit.py -v`、`python AI-Collaboration-Board-Docs/tools/audit_contracts.py`、`npm run docs:build`及`npm run docs:check`。docs:check现加入只读语义审计；5组正/负例仍单独运行。原9项失败及旧基线hash保存在`contracts/contract-audit-pre-reception.json`，不要改写为成功历史。
 
 只读审计当前errors为空，`software_acceptance=not_evaluated`。它不运行服务、不访问账户/模型/用户目录、不判断真实provider、安装、全部错误码或生产数据。干净Windows验收此前被用户跳过，保持not_run；真实Codex/审批/断线、手工辅助技术、升级分发和使用试跑仍由DEV-17/32/18及各模块承担。此checkpoint须待同阶段一次独立复核后才能关闭文档票。
+
+### 最终文档接收（2026-12-06）
+
+以上保留步骤checkpoint与初始差异语境。现经本阶段一次独立复核，5项实质审计漏检均经RED→GREEN修复，10组审计测试通过，当前CLI零文档错误。DEV-19/20仅文档责任接收为done；软件AT不随之通过。保留2项次要问题、全部裁决及真实环境限制见仓库根`docs/implementation-records/2026-12-06-contract-baseline-audit.md`，验证结果见[验证记录](contracts/contract-audit-verification.json)。
 
 ## 按权威原件组织知识，经验须经审批才能成为规则
 
@@ -3270,7 +3278,7 @@ ready 表示依赖成果已接收、可开始；in_progress 表示已经实施�
 原件：[docs/tickets/dev-19.md](docs/tickets/dev-19.md)
 
 
-状态：in_progress。类型：documentation。基线：0.14。完成门槛：本票成果及强制验收有证据，不代表产品或发布整体完成。
+状态：done。类型：documentation。基线：0.14。完成门槛：本票成果及强制验收有证据，不代表产品或发布整体完成。
 
 依赖：无
 需求：FR-070、FR-071、FR-072、FR-073、FR-074、FR-075、FR-076、FR-077、FR-096、FR-101、FR-102
@@ -3278,11 +3286,9 @@ ready 表示依赖成果已接收、可开始；in_progress 表示已经实施�
 
 ### 实际实施进度（2026-12-06）
 
-复盘、来源和权威原件的独立语义复核已开始。
+现有0.14契约的文档复核已接收；逐项差异、当前FR/AT代码责任和实施缺口均有明确去向。一次独立审查发现5项实质审计漏检，均经RED→GREEN修复，保留2项次要问题。本票done仅指文档责任，不勾选软件验收矩阵。
 
-未关闭：完成schema/API/恢复及FR-AT映射差异表和独立接收。
-
-证据位置（相对于项目仓库根目录）：`docs/superpowers/plans/2026-12-06-contract-baseline-audit-design.md`。完整口径见[实施进度](docs/15-implementation-progress.md)。文档复核不自动勾选软件验收。
+证据位置（相对于项目仓库根目录）：`docs/implementation-records/2026-12-06-contract-baseline-audit.md`、`AI-Collaboration-Board-Docs/contracts/contract-audit-verification.json`。完整口径见[实施进度](docs/15-implementation-progress.md)。历史同步GAP20-HISTORY-KEY由DEV-24/17落实；真实provider、安装和用户试跑仍未由本票验证。
 
 ### 目的和边界
 
@@ -3301,9 +3307,9 @@ ready 表示依赖成果已接收、可开始；in_progress 表示已经实施�
 
 ### 强制验收与验证场景
 
-- [ ] 确认复盘附任务或看板，根层索引引用唯一记录，永不增加状态列；同范围最多一个开放复盘。
-- [ ] 核对外部明确发起可经 API 回写，无网页二次创建；零产出允许最小回执。
-- [ ] 对照严格 schema/接口及恢复字段消除缺口，每项实施和回归交给 DEV-07/30/15，不能仅将本票文档完成视为软件通过。
+- [x] 确认复盘附任务或看板，根层索引引用唯一记录，永不增加状态列；同范围最多一个开放复盘。
+- [x] 核对外部明确发起可经 API 回写，无网页二次创建；零产出允许最小回执。
+- [x] 对照严格 schema/接口及恢复字段消除缺口，每项实施和回归交给 DEV-07/30/15，不能仅将本票文档完成视为软件通过。
 
 逐项承担 AT-036、AT-037、AT-038、AT-039、AT-040、AT-041、AT-042、AT-043、AT-060、AT-065、AT-066；按验收矩阵保留输入、预期、观察、pass/fail/not_run 和证据位置，不因与其他票共有 AT 而省略本票责任。
 
@@ -3320,7 +3326,7 @@ ready 表示依赖成果已接收、可开始；in_progress 表示已经实施�
 原件：[docs/tickets/dev-20.md](docs/tickets/dev-20.md)
 
 
-状态：in_progress。类型：documentation。基线：0.14。完成门槛：本票成果及强制验收有证据，不代表产品或发布整体完成。
+状态：done。类型：documentation。基线：0.14。完成门槛：本票成果及强制验收有证据，不代表产品或发布整体完成。
 
 依赖：无
 需求：FR-080、FR-081、FR-082、FR-083、FR-084、FR-085、FR-086、FR-087、FR-090、FR-091、FR-098、FR-099、FR-100、FR-103、FR-116
@@ -3328,11 +3334,9 @@ ready 表示依赖成果已接收、可开始；in_progress 表示已经实施�
 
 ### 实际实施进度（2026-12-06）
 
-已定位接口总数与provider reply ETag描述差异，进入严格契约负例复核。
+现有0.14契约的文档复核已接收；逐项差异、当前FR/AT代码责任和实施缺口均有明确去向。一次独立审查发现5项实质审计漏检，均经RED→GREEN修复，保留2项次要问题。本票done仅指文档责任，不勾选软件验收矩阵。
 
-未关闭：完成严格schema、本地契约负例与差异接收；软件验收独立保留。
-
-证据位置（相对于项目仓库根目录）：`docs/superpowers/plans/2026-12-06-contract-baseline-audit-design.md`。完整口径见[实施进度](docs/15-implementation-progress.md)。文档复核不自动勾选软件验收。
+证据位置（相对于项目仓库根目录）：`docs/implementation-records/2026-12-06-contract-baseline-audit.md`、`AI-Collaboration-Board-Docs/contracts/contract-audit-verification.json`。完整口径见[实施进度](docs/15-implementation-progress.md)。历史同步GAP20-HISTORY-KEY由DEV-24/17落实；真实provider、安装和用户试跑仍未由本票验证。
 
 ### 目的和边界
 
@@ -3351,9 +3355,9 @@ ready 表示依赖成果已接收、可开始；in_progress 表示已经实施�
 
 ### 强制验收与验证场景
 
-- [ ] 每个当前 FR/AT 都有真实实施与验收责任票；旧自助注册、部署前置、四栏和释放式交回描述已替换。
-- [ ] 核对新增读写的请求响应、鉴权、版本/幂等/错误和事件关联，不允许只有自由 JSON 占位。
-- [ ] 运行文档构建与校验并记录覆盖；定义软件门槛交给 DEV-22..32，不把结构校验通过写成业务实现完成。
+- [x] 每个当前 FR/AT 都有真实实施与验收责任票；旧自助注册、部署前置、四栏和释放式交回描述已替换。
+- [x] 核对新增读写的请求响应、鉴权、版本/幂等/错误和事件关联，不允许只有自由 JSON 占位。
+- [x] 运行文档构建与校验并记录覆盖；定义软件门槛交给 DEV-22..32，不把结构校验通过写成业务实现完成。
 
 逐项承担 AT-044、AT-045、AT-046、AT-047、AT-048、AT-049、AT-050、AT-051、AT-054、AT-055、AT-062、AT-063、AT-064、AT-067、AT-080；按验收矩阵保留输入、预期、观察、pass/fail/not_run 和证据位置，不因与其他票共有 AT 而省略本票责任。
 
