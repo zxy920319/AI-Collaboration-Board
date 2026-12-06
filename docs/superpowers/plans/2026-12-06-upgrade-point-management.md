@@ -42,10 +42,10 @@
 ### Task 4: Native startup recovery flow
 
 **Files:** create `apps/desktop/upgrade-recovery.mjs`, native dialog support as needed; edit `launch.mjs` and guidance; add `apps/desktop/test/upgrade-recovery.test.mjs`.
-**Interfaces:** a testable startup controller takes start/open/manage callbacks; known upgrade/recovery errors can open native-only management session, then retry only on explicit choice. Native Windows dialog passes bounded metadata/action and defaults cancel; original key stays in Node vault boundary. No HTTP/browser bridge.
+**Interfaces:** a testable startup controller takes start/open/manage callbacks; known upgrade/recovery errors can open native-only management session, then retry only on explicit choice. Native Windows dialog passes bounded metadata/action and defaults cancel; original key stays in Node vault boundary. A ready recovered child may be explicitly opened for this launch after canonical marker/report validation, with no persisted default switch or automatic activation. No HTTP/browser bridge.
 
-- [ ] RED controlled startup cap→menu→explicit archive/recover→retry; cancellation never reruns start, clean startup never opens menu, unknown error preserved, no provider calls, deferred operations rejected after session. Test raw native-result schema/selection validation and bilingual error/draft guidance.
-- [ ] Implement native Forms chooser/private pipe, callback controller and launch wiring. Run desktop suite, points/upgrade suite and build; actual manual dialog/installer remains not_run. Commit checkpoint.
+- [x] RED controlled startup cap→menu→explicit archive/recover→retry; cancellation never reruns start, clean startup never opens menu, unknown error preserved, no provider calls, deferred operations rejected after session. Test raw native-result schema/selection validation and bilingual error/draft guidance.
+- [x] Implement native Forms chooser/private pipe, callback controller and launch wiring. Run desktop suite, points/upgrade suite and build; actual manual dialog/installer remains not_run. Commit checkpoint.
 
 ### Task 5: Independent local acceptance and manual handoff
 
