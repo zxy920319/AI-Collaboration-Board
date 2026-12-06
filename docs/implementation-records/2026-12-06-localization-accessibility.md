@@ -123,3 +123,17 @@ Reviewer: /root/review_localization_accessibility, gpt-6.2-astra high, fork none
 - Additional browser expiry/wrapped-checkbox confirmation: automatic approval review rejected the follow-up isolated probe because usage allowance was exhausted. Original successful probe confirmed pending overwrite, CRLF, focus and unsent search; helper reversal confirmed independently in Node. Executor subsequently reproduced expiry through normally approved owned browser tests; no alternate privilege/tool bypass.
 
 API preference owner/CSRF/ETag/transaction checks and exact scoped recovery-receipt exception were assessed sound. Six material findings are being handled in the executor single RED-to-GREEN fix pass; no second review.
+
+## Recorded task completion checks
+
+Task 1: complete (commits b5dec65..76a5ebc, tests: node experiments/dev-28/verify-locale-restart.mjs → {"status":"passed","cases":4})
+
+Task 2: complete (commits 76a5ebc..2a85f60, tests: node experiments/dev-28/verify-business-ui.mjs → PASS reference locale repaint preserves original unsaved metadata and selected native file without a reference POST)
+
+Task 3: complete (commits 2a85f60..5c37f6b, tests: node experiments/dev-28/verify-execution-ui.mjs → PASS parent closure translates acceptance controls and preserves descendant evidence without creating parent execution)
+
+Task 4: complete (commits 5c37f6b..1626470, tests: node experiments/dev-28/verify-decision-ui.mjs → PASS saved originals and undelivered qualifications remain visible in both locales with zero native sends)
+
+Task 5: complete (commits 1626470..5fe751c, tests: node experiments/dev-28/verify-accessibility-ui.mjs → PASS photographic board keeps original attribution and opaque readable cards at 390px and 200 percent content zoom)
+
+Task 6: complete (commits 5fe751c..004e23b, tests: node experiments/dev-28/locale-coverage.mjs → })

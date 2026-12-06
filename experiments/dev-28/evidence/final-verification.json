@@ -1,0 +1,98 @@
+{
+  "date": "2026-12-06",
+  "status": "passed_local_artifact",
+  "phase_base": "b5dec65db315e48df05cc236d1a7dd7bdf0ffff8",
+  "review_candidate": "4403d1ace41df7a7ff608499206761d5722f169a",
+  "material_fix_commit": "f51dc189b8871f09da6a0d012fec2d18e1d0b81d",
+  "independent_reviews": 1,
+  "material_fix_passes": 1,
+  "critical": 0,
+  "material_fixed": 6,
+  "deferred_minors": 2,
+  "full_checks": {
+    "api_tests": 326,
+    "web_tests": 125,
+    "desktop_tests": 18,
+    "typecheck": "pass",
+    "build": "pass",
+    "documentation_operations": 137,
+    "log": "tmp/dev28-review-final-full-check.log"
+  },
+  "ui": [
+    {
+      "group": "home",
+      "passed": 6,
+      "scope": "owned production browser/API/native data",
+      "log": "tmp/dev28-review-final-home-ui.log"
+    },
+    {
+      "group": "business",
+      "passed": 6,
+      "scope": "owned production browser/API/native data",
+      "log": "tmp/dev28-review-final-business-ui.log"
+    },
+    {
+      "group": "documents",
+      "passed": 9,
+      "scope": "owned production browser/API/native data",
+      "log": "tmp/dev28-review-final-documents-ui.log"
+    },
+    {
+      "group": "execution",
+      "passed": 6,
+      "scope": "owned production browser/API/native data",
+      "log": "tmp/dev28-review-final-execution-ui.log"
+    },
+    {
+      "group": "recovery",
+      "passed": 7,
+      "scope": "owned production browser/API/native data",
+      "log": "tmp/dev28-review-final-recovery-ui.log"
+    },
+    {
+      "group": "decision",
+      "passed": 4,
+      "scope": "owned production browser/API/native data",
+      "log": "tmp/dev28-review-final-decision-ui.log"
+    },
+    {
+      "group": "accessibility",
+      "passed": 8,
+      "scope": "owned production browser/API/native data",
+      "log": "tmp/dev28-review-final-accessibility-ui.log"
+    },
+    {
+      "group": "material",
+      "passed": 7,
+      "scope": "owned production browser/API/native data",
+      "log": "tmp/dev28-review-final-material-ui.log"
+    },
+    {
+      "group": "projection",
+      "passed": 6,
+      "scope": "controlled UI/protocol/draft fixture",
+      "log": "tmp/dev28-review-final-projection-ui.log"
+    }
+  ],
+  "actual_application_cases": 53,
+  "controlled_projection_cases": 6,
+  "native_locale_restart_recovery_cases": 4,
+  "coverage": {
+    "errors": [],
+    "catalog_keys": 1616,
+    "referenced_keys": 1610,
+    "source_files": 39,
+    "scope": "Explicit web UI dictionaries, literal dynamic references and owned source/fallback inventory; not runtime authored content, native OS dialogs or live provider acceptance"
+  },
+  "not_run": [
+    "real authenticated provider/model/login/approval",
+    "manual external screen reader",
+    "manual browser-menu or OS zoom",
+    "manual native OS pickers",
+    "real installer/clean Windows/production release"
+  ],
+  "full_ticket_acceptance": "not_closed",
+  "AT075": "not_closed",
+  "AT076": "not_closed",
+  "archive": "docs/implementation-records/2026-12-06-localization-accessibility.md"
+}
