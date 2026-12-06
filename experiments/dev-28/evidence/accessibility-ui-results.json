@@ -1,0 +1,38 @@
+{
+  "date": "2026-12-06",
+  "evidence_kind": "owned production UI/API/native process; keyboard and browser layout observations; no provider/model or external screen-reader acceptance",
+  "results": [
+    {
+      "scenario": "keyboard opens create dialog, traps focus and Escape returns to its exact trigger",
+      "status": "pass"
+    },
+    {
+      "scenario": "modal language repaint restores keyboard focus to the current equivalent trigger after Escape",
+      "status": "pass"
+    },
+    {
+      "scenario": "invalid required and patterned fields expose associated localized errors and clear them after valid keyboard edits",
+      "status": "pass"
+    },
+    {
+      "scenario": "keyboard creates project, enters detail and returns with visible focus and semantic feedback",
+      "status": "pass"
+    },
+    {
+      "scenario": "keyboard enters task and saves original decision without sending or changing business state",
+      "status": "pass"
+    },
+    {
+      "scenario": "desktop and 390px core controls provide 44px targets, visible keyboard focus and no long-title overflow",
+      "status": "pass"
+    },
+    {
+      "scenario": "200 percent content zoom and reduced motion preserve usable actions and local font fallback without external requests",
+      "status": "pass"
+    },
+    {
+      "scenario": "photographic board keeps original attribution and opaque readable cards at 390px and 200 percent content zoom",
+      "status": "pass"
+    }
+  ]
+}

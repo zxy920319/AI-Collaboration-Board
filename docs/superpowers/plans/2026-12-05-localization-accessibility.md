@@ -54,9 +54,9 @@
 ### Task 5: Accessible keyboard/focus/error and responsive core flows
 **Files:** existing page/dialog modules, index/live.css, limited semantic helpers; experiments/dev-28 keyboard/layout/accessibility evidence.
 **Interfaces:** Modal lifecycle retains trigger focus; error elements have stable IDs and field associations; status uses existing live regions; preserved source/draft contracts unchanged.
-- [ ] RED keyboard-only create project→detail→save decision→owned approval→return, focus restoration/Escape/error association/perceptible feedback.
-- [ ] RED390px/desktop200%zoom, long unbreakable English/CJK,44px core targets, photo readability/attribution, reduced motion and SF Mono/DM Mono+CJK fallback without network/font downloads.
-- [ ] Implement focused semantics/layout fixes and actual owned accessibility-tree/keyboard observations. Manual external screen-reader/provider/install acceptance stays separately not_run. Expected: PASS; commit.
+- [x] RED keyboard-only create project→detail→save decision→owned approval→return, focus restoration/Escape/error association/perceptible feedback.
+- [x] RED390px/desktop200%zoom, long unbreakable English/CJK,44px core targets, photo readability/attribution, reduced motion and SF Mono/DM Mono+CJK fallback without network/font downloads.
+- [x] Implement focused semantics/layout fixes and actual owned accessibility-tree/keyboard observations. Manual external screen-reader/provider/install acceptance stays separately not_run. Expected: PASS; commit.
 
 ### Task 6: Complete locale coverage and phase acceptance
 **Files:** explicit UI key coverage checker/allowlist, dictionaries, experiments/dev-28/README/evidence, ticket/index/progress, implementation archive.

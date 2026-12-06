@@ -47,7 +47,7 @@
 | [DEV-25](tickets/dev-25.md) | in_progress | 保存决定、可靠交回及对账的本地实现已具备 | 真实原 thread 接收、断线对账和可靠交回验收未完成 | `experiments/dev-25/README.md` |
 | [DEV-26](tickets/dev-26.md) | in_progress | 项目工具清单、版本核对与就绪报告已实现 | 真实工具环境/provider 联合验收和票据汇总待关闭 | `experiments/dev-26/README.md` |
 | [DEV-27](tickets/dev-27.md) | in_progress | 参考资料、附件和来源关联主体已实现 | 最终票据验收汇总待关闭 | `experiments/dev-27/README.md` |
-| [DEV-28](tickets/dev-28.md) | in_progress | 核心业务、恢复与决定已有37项实际窗口验证，另5项对话/审批受控验证，继续无障碍 | 键盘、焦点与布局无障碍、整阶段独立审查待完成；真实安装/provider验收独立保留 | `experiments/dev-28/README.md` |
+| [DEV-28](tickets/dev-28.md) | in_progress | 中英核心流程与无障碍已有45项实际窗口验证及6项受控对话/审批验证，进入整阶段审查 | 完整语言覆盖检查与整阶段独立审查待完成；真实安装/provider及外部辅助技术验收独立保留 | `experiments/dev-28/README.md` |
 | [DEV-29](tickets/dev-29.md) | in_progress | 跨层需关注筛选与手机直接处理主体已实现 | 真实待发送命令及来源直达的剩余验收待关闭 | `experiments/dev-29/README.md` |
 | [DEV-30](tickets/dev-30.md) | in_progress | 关联复盘、经验审批和落实已通过本地阶段审查 | 外部原件事实、真实 provider 与最终票据汇总仍独立待核对 | `docs/implementation-records/2026-12-03-retrospective-candidates.md` |
 | [DEV-31](tickets/dev-31.md) | in_progress | 摄影背景、遮罩和持久化已通过本地阶段审查 | 两个已记录的小问题、完整辅助技术及最终票据汇总待关闭 | `docs/implementation-records/2026-12-04-persistent-backgrounds.md` |

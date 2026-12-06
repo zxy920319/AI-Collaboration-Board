@@ -21,6 +21,10 @@
     {
       "scenario": "untouched composer source CRLF and original send operation survive language changes without automatic resend",
       "status": "pass"
+    },
+    {
+      "scenario": "keyboard approves only the shown original operation and reaches its task link without ordinary-message fallback",
+      "status": "pass"
     }
   ]
 }

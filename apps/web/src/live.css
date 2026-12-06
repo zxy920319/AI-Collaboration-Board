@@ -204,3 +204,16 @@ body.chat-only .conversation-messages[data-empty="true"]{height:auto;min-height:
 .backup-body [data-backup-status]{position:sticky;top:0;z-index:2;background:#fff;padding-block:10px;border-bottom:1px solid #e1e4e8}
 
 .locale-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}.locale-toolbar label{display:flex;align-items:center;gap:8px;min-width:0}.locale-toolbar select,.locale-toolbar button{min-height:44px;max-width:100%}.locale-toolbar [data-locale-status]{font-size:12px;max-width:24rem;overflow-wrap:anywhere}dialog>.locale-toolbar{padding:12px 20px;border-bottom:1px solid #dcdfe4;background:#fff}.topbar>.row{flex-wrap:wrap}.topbar .locale-toolbar label>span{font-size:12px}@media(max-width:600px){.topbar .locale-toolbar label>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}dialog>.locale-toolbar{padding:10px 16px}.locale-toolbar [data-locale-status]{flex-basis:100%}}
+
+/* Core controls remain operable at mobile sizes and content zoom. */
+button,select{min-block-size:44px;min-inline-size:44px}
+.conversation-panel button,.decision-panel button,.board-filters button,.board-pages button,.order-controls button,.spec-index button,.node-entry button{min-block-size:44px;min-inline-size:44px}
+select:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid #5b62d8;outline-offset:3px}
+.field-validation{margin-block:6px;color:#ae2e24;overflow-wrap:anywhere;font-size:13px}
+.field-validation[hidden]{display:none}
+input[aria-invalid=true],textarea[aria-invalid=true],select[aria-invalid=true]{border-color:#ae2e24}
+.board-breadcrumb a{min-inline-size:0;max-inline-size:100%;overflow-wrap:anywhere;min-block-size:44px;box-sizing:border-box;padding-block:12px}
+.project-background-credit{padding:10px 16px;background:#f5f2eb;color:#172b4d;border-radius:10px;overflow-wrap:anywhere}.project-background-credit a{display:inline-flex;align-items:center;min-block-size:44px;max-inline-size:100%;color:#4149ab}
+.page-head{flex-wrap:wrap;min-inline-size:0}.page-head>div{min-inline-size:0;max-inline-size:100%}.page-head .row{flex-wrap:wrap;max-inline-size:100%}
+summary{min-block-size:44px;box-sizing:border-box}.board-filters select{min-block-size:44px}.order-controls .drag-handle{min-inline-size:44px}
+.topbar{block-size:auto;min-block-size:56px;padding-block:12px}.topbar>.row{min-inline-size:0;justify-content:flex-end}

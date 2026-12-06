@@ -1,4 +1,5 @@
 import {t,formatDate,getLocale} from './locale.js';
+import {installValidationFeedback,installDialogFocus} from './accessibility.js';
 import {createLocaleController} from './locale-controller.js';
 import {createLocaleUI} from './locale-ui.js';
 import {createActivityUI,activityPanel} from './activity.js';
@@ -43,7 +44,7 @@ function paintChrome(){
 function repaintLocale(){paintChrome();if(dialog.open&&formState&&!formState.busy)renderForm();if(!loading){if(current){if(boards.repaintLocale()){mountProjectChrome(current);activity.activate(current.id);void activity.refresh().catch(()=>{});}else void load(false,{preserveBackground:backgrounds.interacting()});}else home();}}
 paintChrome();
 
-async function updateBackground(){const id=current?.id,version=navigation;if(!id)return;const project=(await api.read('/projects/'+id)).data;if(current?.id!==id||navigation!==version)return;current=project;paintBackground(main,project.background,id);}
+async function updateBackground(){const id=current?.id,version=navigation;if(!id)return;const project=(await api.read('/projects/'+id)).data;if(current?.id!==id||navigation!==version)return;current=project;paintBackground(main,project.background,id,{credit:true});}
 const activity=createActivityUI({api,onDelta:async events=>{await boards.applyActivity(events);if(events.some(e=>e.object_type==='project'))await updateBackground();},onReset:async()=>{await boards.resetSnapshot();await updateBackground();},onUnauthorized:lock});
 api.setBeforeMutation(()=>activity.beforeMutation());
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -87,7 +88,7 @@ function home(){
 
 function mountProjectChrome(project,ticketId){
   const navigation=main.querySelector('.project-navigation');if(navigation)navigation.insertAdjacentHTML('afterend',activityPanel(ticketId));else main.insertAdjacentHTML('afterbegin',activityPanel(ticketId));
-  paintBackground(main,project.background,project.id);
+  paintBackground(main,project.background,project.id,{credit:true});
   const head=main.querySelector('.page-head .row');if(head)head.insertAdjacentHTML('afterbegin',`<button type="button" data-action="recovery" data-project-id="${project.id}">${t('project.recovery')}</button>`);if(head&&!project.archived)head.insertAdjacentHTML('afterbegin',`<button type="button" data-action="background">${t('project.changeBackground')}</button>`);
 }
 function board(project,view,boundary){
@@ -215,4 +216,5 @@ window.addEventListener('pagehide',()=>localePolling());
 
 document.addEventListener('click',event=>{if(event.target.closest('[data-sync-now]'))void polling.refresh();});
 document.addEventListener('change',event=>{if(event.target.matches('[data-sync-fast]'))polling.setFast(event.target.checked);});
+const disposeValidation=installValidationFeedback(),disposeDialogFocus=installDialogFocus();window.addEventListener('pagehide',()=>{disposeValidation();disposeDialogFocus();},{once:true});
 void start();

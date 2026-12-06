@@ -7,6 +7,7 @@ await mkdir(output, { recursive: true });
 for (const path of ['index.html','app.js','api.js','drafts.js','hierarchy.js','card-editor.js','references.js','candidates.js','retrospectives.js','reference-model.js','document-model.js','document-pages.js','agent-protocol.txt','attention.js','attention-model.js','board-scope.js','board-view.js','specs.js','identities.js','context.js','tools.js','executions.js','lifecycle.js','polling.js','activity.js','conversation-model.js','conversations.js','decisions.js','completions.js','delivery.js','live.css']) {
   await cp(new URL(path, source), new URL(path, output), { recursive: true });
 }
+await cp(new URL('accessibility.js',source),new URL('accessibility.js',output));
 await cp(new URL('styles.css',reference),new URL('styles.css',output));
 await mkdir(new URL('assets/',output),{recursive:true});
 await cp(new URL('assets/fonts/',reference),new URL('assets/fonts/',output),{recursive:true});

@@ -3,17 +3,19 @@ import {attachmentBytes} from './reference-model.js';
 import {backgroundImage,backgroundMatches,stillBackground} from './background-model.js';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const scope=id=>'acb:draft:v1:background-state:'+id+':';
-export function paintBackground(node,background,projectId,{cover=false}={}){
+export function paintBackground(node,background,projectId,{cover=false,credit=false}={}){
  const image=backgroundImage(background,projectId,cover?480:1600),shade=Number.isInteger(background?.shade_percent)?Math.max(0,Math.min(65,background.shade_percent))/100:0;
  node.classList.toggle('photographic-background',!!image);node.style.removeProperty('background-image');node.style.removeProperty('background-color');
  if(image)node.style.backgroundImage=(cover?'':`linear-gradient(rgb(0 0 0 / ${shade}),rgb(0 0 0 / ${shade})),`)+`url("${image}")`;
  else if(/^#[a-f0-9]{6}$/i.test(background?.color))node.style.backgroundColor=background.color;
+ node.querySelector(':scope > [data-project-background-credit]')?.remove();if(credit){const attribution=backgroundAttribution(background);if(attribution)node.insertAdjacentHTML('beforeend',attribution);}
 }
 export function coverImage(background,projectId){const src=backgroundImage(background,projectId,480);return src?`<img class="background-cover-image" src="${src}" alt="" loading="lazy">`:'';}
 const builtInNames={tekapo:'background.tekapo',basong:'background.basong',valley:'background.valley',coast:'background.coast',abstract:'background.abstract',porcelain:'background.porcelain',blue:'background.blue',green:'background.green',clay:'background.clay'};
 const choiceName=value=>value?(builtInNames[value.id]?t(builtInNames[value.id]):value.name):'';
 function describe(background,s){const name=background.kind==='solid'?choiceName(s.options.colors.find(c=>c.color===background.color))||background.color:background.kind==='bundled_photo'?choiceName(s.options.photos.find(p=>p.id===background.asset_id))||background.asset_id:t('background.localName',{id:background.asset_id?.slice(0,8)??t('background.notSelected')});return t('background.description',{name,shade:background.shade_percent});}
 export const backgroundCredit=photo=>t('background.credit',{name:photo.photographer});
+export function backgroundAttribution(background){if(background?.kind!=='bundled_photo'||typeof background.photographer!=='string'||typeof background.source_url!=='string'||!/^https:\/\/unsplash\.com\/photos\/[A-Za-z0-9_-]+$/.test(background.source_url))return '';return `<p class="project-background-credit" data-project-background-credit><a href="${esc(background.source_url)}" target="_blank" rel="noopener noreferrer">${esc(backgroundCredit(background))}</a></p>`;}
 export function backgroundForm(s,message=()=>s.error??''){
   const pending=!!s.pending,binary=!!s.pending?.binary;
   const photoChoice=p=>`<label class="background-choice"><input type="radio" name="background-choice" value="photo:${esc(p.id)}" data-background-photo="${esc(p.id)}" aria-label="${esc(choiceName(p))}" ${s.choice.kind==='bundled_photo'&&s.choice.asset_id===p.id?'checked':''}><img src="${esc(p.thumbnail_url)}" alt=""><span>${esc(choiceName(p))}</span></label>`;

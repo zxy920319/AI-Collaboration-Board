@@ -1,0 +1,19 @@
+- form "Create project":
+  - group "Project details":
+    - text: Project details Project name (required)
+    - textbox "Project name (required)" [invalid]
+    - alert: "Project name (required): This field is required."
+    - text: Project key (required)
+    - textbox "Project key (required)" [invalid]
+    - alert: "Project key (required): This field is required."
+    - text: 2–16 uppercase letters or digits, starting with a letter. The key stays fixed after creation. Description (optional)
+    - textbox "Description (optional)"
+    - group "Default task type":
+      - text: Default task type
+      - radio "General work" [checked]
+      - text: General work
+      - radio "Code work"
+      - text: Code work
+  - alert
+  - button "Cancel"
+  - button "Create project"
