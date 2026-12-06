@@ -31,6 +31,12 @@ export async function validateImportBundle(bundle:ImportBundle){
 export function importTargetEmpty(store:Store){
  for(const [table,policy]of Object.entries(exportTableInventory)){
   if(table==='local_identity'||!policy.collections.length&&table!=='directory_grants'&&table!=='managed_threads'&&table!=='workspace_claims')continue;
+  if(table==='idempotency'){
+   // Only this owner's exact locale-setting scope is UI state rather than business history.
+   const preferenceScope=`${store.identity.workspace_id}:${store.identity.owner_id}:PATCH:/api/v1/local/preferences`;
+   if(store.db.prepare('SELECT 1 n FROM idempotency WHERE scope<>? LIMIT 1').get(preferenceScope))return false;
+   continue;
+  }
   if(store.db.prepare('SELECT 1 n FROM '+table+' LIMIT 1').get())return false;
  }
  return true;

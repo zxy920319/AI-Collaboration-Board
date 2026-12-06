@@ -1,0 +1,34 @@
+{
+  "scope": "owned temporary stores/profiles; picker returns only owned fixture paths; physical and logical recovery",
+  "task4": "partial_recovery_only",
+  "cases": [
+    {
+      "scenario": "backup locale changes preserve only ephemeral password input nodes and do not claim a pending result list is empty",
+      "status": "pass"
+    },
+    {
+      "scenario": "English backup cancellation clears passphrases and writes no file or password draft",
+      "status": "pass"
+    },
+    {
+      "scenario": "actual encrypted backup saves original owned drafts while keeping its passphrase out of files and browser storage",
+      "status": "pass"
+    },
+    {
+      "scenario": "wrong-passphrase feedback translates from its known code and creates no recovered workspace",
+      "status": "pass"
+    },
+    {
+      "scenario": "restored draft originals remain read-only across locale changes and open an inactive copy only on explicit click",
+      "status": "pass"
+    },
+    {
+      "scenario": "nonempty logical recovery preview retains original file selection and operation through locale changes without applying",
+      "status": "pass"
+    },
+    {
+      "scenario": "unknown logical Apply retains exact file bytes and request key across locale changes and only replays after explicit reconciliation",
+      "status": "pass"
+    }
+  ]
+}
