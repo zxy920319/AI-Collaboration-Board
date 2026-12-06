@@ -34,3 +34,16 @@ Actual checks caught and fixed background editing being invalidated by locale-tr
 Full regression325API/77web/14desktop/type/build/docs137ops passed before the final two DOM fixes (`tmp/dev28-business-surfaces-full-check.log`); final checks follow in the ledger. Approval service quota had temporarily prevented actual checks; normal approval resumed after its stated reset time, and all actual checks above then ran through the normal approval path. No restriction was bypassed.
 
 Final Task2 full325API/77web/14desktop/type/build/docs137opsPASS (`tmp/dev28-task2-final-full-check.log`). Final existing5home/project actualPASS (`tmp/dev28-task2-final-home-ui.log`), plus6business actualPASS (`tmp/dev28-business-final-ui.log`). DEV28 remains in progress: Tasks3–6 and AT075/076 are open.
+
+
+## Task3 partial documents/retrospectives/candidates (2026-12-06)
+
+Instructions/Spec editing and publication, immutable import and revision pages, shared navigation/public AI connection guidance, scoped retrospectives and candidate proposal/review/proof surfaces now use explicit bilingual interface copy. Published bodies, author IDs, source hashes and historical proof remain original; historical implementation and repository self-report labels retain their qualifications.
+
+New import source language is explicitly stored (default und), independent of UI locale. Unchanged textarea representation retains original CRLF bytes; an actual edit retains entered bytes. The same source-preserving field capture is used for Spec, retrospective and candidate forms. Existing pending commands always bypass recapture. Import preview reuses its already calculated original hashes when UI language changes.
+
+Nine actual owned-window cases PASS (`tmp/dev28-documents-candidates-ui-green.log`, `evidence/document-ui-results.json`, reproducible `node experiments/dev-28/verify-document-ui.mjs`): independent source metadata/original preview; existing Spec CRLF/title-only save; unknown import exact operation and one POST; immutable import/revision and English public guidance; explicit retrospective save/record; retrospective CRLF/title-only save; unknown retrospective operation/status; candidate replacement CRLF preservation; unknown proposal exact operation/source revision/proposal key plus review draft retention with zero automatic approvals. This brings incremental UI observations to20 including the earlier11; it is not full bilingual/accessibility acceptance.
+
+Observed failures were fixed rather than waived: preview disappeared on repaint (`tmp/dev28-document-first-ui.log`); unknown retrospective status disappeared on repaint (`tmp/dev28-retrospective-first-ui.log`); browser normalization changed untouched candidate CRLF bytes (`tmp/dev28-candidate-first-ui.log`). API fixtures were corrected to strict Spec import requirements without changing schemas. No real provider/model/profile/account/user data is used. Execution/acceptance/delivery, conversations/recovery, accessibility and final independent phase review remain open; Task3 is not complete.
+
+Task3 partial checkpoint full325API/90web/14desktop/type/build/docs137opsPASS (`tmp/dev28-task3-partial-full-check.log`). The nine actual UI cases above pass; no Task3 completion or full phase acceptance is claimed.

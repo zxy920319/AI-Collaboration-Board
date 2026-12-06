@@ -1,0 +1,42 @@
+{
+  "scope": "owned temporary desktop/browser and local-only document/retrospective/candidate fixtures",
+  "task3": "partial_documents_retrospectives_candidates",
+  "cases": [
+    {
+      "scenario": "Spec import source metadata and original preview hashes survive language changes without publication",
+      "status": "pass"
+    },
+    {
+      "scenario": "existing Spec CRLF body stays byte-identical across locale switches and an explicit title-only save",
+      "status": "pass"
+    },
+    {
+      "scenario": "unknown import preserves original body, source language and idempotency key with no resend on locale change",
+      "status": "pass"
+    },
+    {
+      "scenario": "published document pages and generated AI guidance translate while stored originals and source hashes remain exact",
+      "status": "pass"
+    },
+    {
+      "scenario": "retrospective source input switches both languages and is saved and recorded only after explicit actions",
+      "status": "pass"
+    },
+    {
+      "scenario": "retrospective original CRLF body stays exact when only its title changes across locale switches",
+      "status": "pass"
+    },
+    {
+      "scenario": "unknown retrospective creation preserves original command and source text with no resend on locale changes",
+      "status": "pass"
+    },
+    {
+      "scenario": "candidate replacement draft preserves original CRLF proposal text when only its title changes and language switches",
+      "status": "pass"
+    },
+    {
+      "scenario": "unknown candidate proposal keeps source revision, proposal identity and exact original operation without automatic review",
+      "status": "pass"
+    }
+  ]
+}
