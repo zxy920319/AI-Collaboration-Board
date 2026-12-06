@@ -20,7 +20,7 @@ export function createSpecUI({api,drafts,dialog,formContent,onSaved,announce,mes
   function remember(){if(state)void drafts.set(state.key,JSON.stringify({values:state.values,etag:state.etag,pending:state.pending,uncertain:state.uncertain,mode:state.mode}));}
   function capture(){if(state&&!state.pending){const values=preserveDocumentFields(state.values,state.renderedValues,Object.fromEntries(new FormData(formContent.querySelector('form')).entries()));if(values.body!==state.values.body||values.title!==state.values.title||values.source_label!==state.values.source_label){state.preview=null;formContent.querySelector('[data-import-preview]')?.replaceChildren();}state.values=values;remember();}}
   function draw(){formContent.innerHTML=specForm(state,message);state.renderedValues=Object.fromEntries(new FormData(formContent.querySelector('form')).entries());}
-  const adapt=(doc,instruction)=>instruction?{...doc,id:doc.project_id,title:'项目 Instructions',published_revision:doc.published?.revision}:doc;
+  const adapt=(doc,instruction)=>instruction?{...doc,id:doc.project_id,title:t('spec.projectInstructions'),published_revision:doc.published?.revision}:doc;
   async function open(id,mode,sourceReferenceId){
     const instruction=mode.startsWith('instruction-');mode=mode.replace('instruction-','');
     const readPath=instruction?'/projects/'+active.project.id+'/instruction':'/specs/'+id;

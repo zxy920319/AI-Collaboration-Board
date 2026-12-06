@@ -61,6 +61,6 @@
 ### Task 6: Complete locale coverage and phase acceptance
 **Files:** explicit UI key coverage checker/allowlist, dictionaries, experiments/dev-28/README/evidence, ticket/index/progress, implementation archive.
 **Interfaces:** Every implemented UI surface from Tasks2–5 has both locales and a documented source-content exclusion; no missing key silently passes.
-- [ ] RED coverage checker catches a missing translated dynamic/control/error/aria key without classifying authored/provider content as UI.
-- [ ] Run full suite/type/build/docs and complete owned bilingual/keyboard/mobile/zoom/source-preservation scenarios. Expected: PASS with explicit manual/real-environment limits.
+- [x] RED coverage checker catches a missing translated dynamic/control/error/aria key without classifying authored/provider content as UI.
+- [x] Run full suite/type/build/docs and complete owned bilingual/keyboard/mobile/zoom/source-preservation scenarios. Expected: PASS with explicit manual/real-environment limits.
 - [ ] One fresh whole-phase review and one material RED→GREEN fix pass; archive all rulings/costs/deferred minors, then remove only this plan workspace. Update actual ticket progress; do not infer real provider/install/assistive-tech acceptance from local tests.

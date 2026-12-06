@@ -21,6 +21,10 @@
     {
       "scenario": "unknown create retains its original key/body and is never resent by switching interface language",
       "status": "pass"
+    },
+    {
+      "scenario": "a delayed older native owner preference response cannot undo a later explicit language choice",
+      "status": "pass"
     }
   ]
 }

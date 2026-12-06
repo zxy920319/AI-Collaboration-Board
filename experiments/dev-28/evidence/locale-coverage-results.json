@@ -1,0 +1,7 @@
+{
+  "errors": [],
+  "catalog_keys": 1615,
+  "referenced_keys": 1609,
+  "source_files": 39,
+  "scope": "Explicit web UI dictionaries, literal dynamic references and owned source/fallback inventory; not runtime authored content, native OS dialogs or live provider acceptance"
+}
