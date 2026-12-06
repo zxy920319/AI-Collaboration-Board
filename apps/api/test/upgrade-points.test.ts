@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {readFile,writeFile,symlink,mkdir} from 'node:fs/promises';
+import {readFile,writeFile,symlink,mkdir,readdir} from 'node:fs/promises';
 import {join} from 'node:path';
 import {spawn} from 'node:child_process';
 import {once} from 'node:events';
@@ -10,6 +10,9 @@ import {withUpgradeLease,upgradeLeaseName} from '../src/local/upgrade-lease.ts';
 import {withUpgradePointManager} from '../src/local/upgrade-points.ts';
 import {prepareStartupUpgrade} from '../src/local/upgrade.ts';
 import {upgradePointFixture,pointKey} from './upgrade-point-fixture.ts';
+import {secureDataDirectory} from '../src/local/secrets.ts';
+
+const select=(row:any)=>({id:row.id,location:row.location,etag:row.etag});
 
 test('native point catalogue is bounded and source-labelled without reading a secret or changing original work',async t=>{
  const f=await upgradePointFixture(t),point=await f.point(),before=await readFile(f.file),sealed=await readFile(point.file);let keyReads=0;
@@ -55,4 +58,51 @@ test('forged or unknown catalogue material is preserved and never offered as a v
   assert.equal(await readFile(p.report,'utf8'),raw);
  }
  assert.equal(await readFile(join(f.root,'upgrade-points','unknown.txt'),'utf8'),'unrelated');
+});
+
+test('explicit archive frees one of five active slots while retaining exact backup bytes and a retryable receipt',async t=>{
+ const f=await upgradePointFixture(t);for(let i=0;i<5;i++)await f.point();await assert.rejects(prepareStartupUpgrade(f.root,f.options),/UPGRADE_RETENTION_LIMIT/);
+ const original=await readFile(f.file);let keyReads=0;
+ await withUpgradePointManager(f.root,{backupKey:()=>{keyReads++;return pointKey;}},async manager=>{
+  const list=await manager.list();assert.equal(list.points.length,5);const chosen=select(list.points[0]),file=join(f.root,'upgrade-points','upgrade-'+chosen.id+'.acb'),before=await readFile(file);
+  const result=await manager.archive(chosen);assert.equal(result.archived,true);assert.equal(result.id,chosen.id);
+  assert.deepEqual(await readFile(join(f.root,'archived-upgrade-points','upgrade-'+chosen.id+'.acb')),before);
+  assert.equal((await readdir(join(f.root,'upgrade-points'))).filter(n=>n.endsWith('.acb')).length,4);
+  const retry=await manager.archive(chosen);assert.equal(retry.already_archived,true);
+  const updated=await manager.list();assert.equal(updated.points.filter((p:any)=>p.location==='active').length,4);assert.equal(updated.points.filter((p:any)=>p.location==='archived').length,1);
+ });
+ assert.equal(keyReads,0);assert.deepEqual(await readFile(f.file),original);assert.equal(await readFile(join(f.root,'drafts.json'),'utf8'),f.drafts);
+ assert.equal((await prepareStartupUpgrade(f.root,f.options)).status,'upgraded');
+});
+
+test('archive publication interruption keeps active original and resumes from the identical verified copy',async t=>{
+ const f=await upgradePointFixture(t),p=await f.point(),before=await readFile(p.file),original=await readFile(f.file);let chosen:any;
+ await assert.rejects(withUpgradePointManager(f.root,{backupKey:()=>pointKey,beforeArchiveRelease:()=>{throw Error('OWNED_ARCHIVE_INTERRUPTION');}},async manager=>{
+  chosen=select((await manager.list()).points[0]);await manager.archive(chosen);
+ }),/OWNED_ARCHIVE_INTERRUPTION/);
+ assert.deepEqual(await readFile(p.file),before);assert.deepEqual(await readFile(join(f.root,'archived-upgrade-points','upgrade-'+p.id+'.acb')),before);
+ await withUpgradePointManager(f.root,{backupKey:()=>pointKey},async manager=>{assert.equal((await manager.archive(chosen)).archived,true);});
+ assert.deepEqual(await readFile(f.file),original);
+});
+
+test('stale selection corrupt ciphertext and conflicting archive paths never remove active or competing material',async t=>{
+ for(const fault of ['stale','ciphertext','destination']){
+  const f=await upgradePointFixture(t),p=await f.point(),original=await readFile(f.file);
+  await withUpgradePointManager(f.root,{backupKey:()=>pointKey},async manager=>{
+   let chosen=select((await manager.list()).points[0]);
+   if(fault==='stale'){const metadata=JSON.parse(await readFile(p.report,'utf8'));metadata.ciphertext_sha256='0'.repeat(64);await writeFile(p.report,JSON.stringify(metadata));}
+   if(fault==='ciphertext'){const bytes=await readFile(p.file);bytes[bytes.length-1]=bytes[bytes.length-1]!^1;await writeFile(p.file,bytes);chosen=select((await manager.list()).points[0]);}
+   if(fault==='destination'){const area=join(f.root,'archived-upgrade-points');secureDataDirectory(area);await writeFile(join(area,'upgrade-'+p.id+'.acb'),'Competing archive file');}
+   const before=await readFile(p.file);await assert.rejects(manager.archive(chosen),/UPGRADE_POINT_(?:CHANGED|CHECKSUM_MISMATCH|ARCHIVE_EXISTS)/);assert.deepEqual(await readFile(p.file),before);
+  });
+  if(fault==='destination')assert.equal(await readFile(join(f.root,'archived-upgrade-points','upgrade-'+p.id+'.acb'),'utf8'),'Competing archive file');
+  assert.deepEqual(await readFile(f.file),original);
+ }
+});
+
+test('source changed after archive publication is preserved instead of releasing an unrelated active generation',async t=>{
+ const f=await upgradePointFixture(t),p=await f.point(),before=await readFile(p.file);let changed='';
+ await assert.rejects(withUpgradePointManager(f.root,{backupKey:()=>pointKey,beforeArchiveRelease:async()=>{const m=JSON.parse(await readFile(p.report,'utf8'));m.ciphertext_sha256='1'.repeat(64);changed=JSON.stringify(m);await writeFile(p.report,changed);}},async manager=>{await manager.archive(select((await manager.list()).points[0]));}),/UPGRADE_POINT_CHANGED/);
+ assert.deepEqual(await readFile(p.file),before);assert.equal(await readFile(p.report,'utf8'),changed);
+ assert.deepEqual(await readFile(join(f.root,'archived-upgrade-points','upgrade-'+p.id+'.acb')),before);
 });

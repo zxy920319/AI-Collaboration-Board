@@ -28,8 +28,8 @@
 **Files:** `upgrade-points.ts`, `upgrade-points.test.ts`, bounded shared backup staging cleanup names/helpers if necessary.
 **Interfaces:** manager.archive({id,location,etag}) requires current exact selection; verified archived copy is published before old active links are released. Existing identical copy allows completion/retry, differing copy refuses. No arbitrary path or deleting unknown files.
 
-- [ ] RED five failed upgrades reach cap; explicitly archiving one allows next upgrade while its archive remains byte-identical. Inject copy/publication/source-change failures and destination conflict, verify original point/current DB remain; repeat exact archive is safe.
-- [ ] Implement archive under lease with closed marker/filename containment, bounded metadata/hash checks, no automatic data pruning. Run points+upgrade+backup staging tests; expected all pass. Commit checkpoint.
+- [x] RED five failed upgrades reach cap; explicitly archiving one allows next upgrade while its archive remains byte-identical. Inject copy/publication/source-change failures and destination conflict, verify original point/current DB remain; repeat exact archive is safe.
+- [x] Implement archive under lease with closed marker/filename containment, bounded metadata/hash checks, no automatic data pruning. Run points+upgrade+backup staging tests; expected all pass. Commit checkpoint.
 
 ### Task 3: Recover a private point into a new inactive copy
 
