@@ -2,7 +2,7 @@
 
 User authorizes continued code development but owns live-provider and product-installation/clean-machine verification. Address the source-confirmed startup cap and write-only private upgrade points without automatic backup deletion, current-workspace rollback or new HTTP/provider routes. Retain the current branch and user audit unchanged.
 
-A focused native-only manager exposes a callback-scoped list/archive/restore session under a private per-data-root process lease. Normal startup upgrades acquire the same lease; no interactive dialog holds a SQLite transaction. Unknown/reparse material is preserved and fails or warns honestly; stale lock removal requires exact owned metadata and a dead PID. Current data is never opened for migration by the manager.
+A focused native-only manager exposes a callback-scoped list/archive/restore session under a private per-data-root process lease. Normal startup upgrades acquire the same lease; no interactive dialog holds a business-database transaction. A tiny separate frozen-schema SQLite lock file supplies crash-released kernel exclusion; its empty base remains after release and its PID/nonce row is never committed. Unknown/reparse lock material is preserved and refused, without racing PID-file deletion. Current data is never opened for migration by the manager.
 
 Archive is an explicit user choice. Copy a selected immutable point and exact metadata to a private sibling archived-upgrade-points area, verify the copy and current generation before releasing its active-slot links. The archived bytes remain available. Existing identical archived copies permit safe retry; conflicting destinations/source generations refuse. Never delete backup data to satisfy the five-active-point cap.
 

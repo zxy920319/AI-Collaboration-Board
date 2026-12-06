@@ -1,3 +1,4 @@
+import {withUpgradeLease,upgradeLeaseName} from './upgrade-lease.ts';
 import {DatabaseSync} from 'node:sqlite';
 import {randomUUID,createHash} from 'node:crypto';
 import {lstat,realpath,readFile,mkdir,mkdtemp,rm,readdir,writeFile,unlink,open} from 'node:fs/promises';
@@ -19,6 +20,21 @@ async function verifyRoot(root:string){const info=await lstat(root),marker=join(
 async function area(root:string){const folder=join(root,'upgrade-points');try{await mkdir(folder,{mode:0o700});secureDataDirectory(folder);}catch(error){if((error as NodeJS.ErrnoException).code!=='EEXIST')throw error;}await verifyRoot(folder);const names=await readdir(folder);if(names.some(n=>n!=='.acb-data'&&!/^upgrade-[a-f0-9-]{36}\.(acb|json)$/.test(n)))throw Error('UPGRADE_RECOVERY_AREA_INVALID');for(const name of names){const info=await lstat(join(folder,name));if(!info.isFile()||info.isSymbolicLink())throw Error('UPGRADE_RECOVERY_AREA_INVALID');}if(names.filter(n=>n.endsWith('.acb')).length>=5)throw Error('UPGRADE_RETENTION_LIMIT');return folder;}
 /** Runs before the server opens/migrates its Store. No original secret is generated as a replacement. */
 export async function prepareStartupUpgrade(dataDirectory:string,options:Options){
+ const root=resolve(dataDirectory);await verifyRoot(root);
+ try{await lstat(join(root,upgradeLeaseName));}catch(error){
+  if((error as NodeJS.ErrnoException).code!=='ENOENT')throw error;
+  // Cold invalid source/secret must refuse before creating even advisory metadata.
+  const filename=join(root,'board.sqlite');let info;
+  try{info=await lstat(filename);}catch(error){if((error as NodeJS.ErrnoException).code!=='ENOENT')throw error;}
+  if(info){
+   if(!info.isFile()||info.isSymbolicLink())throw Error('UNSAFE_DATA_DIRECTORY');
+   const check=new DatabaseSync(filename,{readOnly:true,allowExtension:false});registerMutationFunctions(check);
+   try{const version=Number(check.prepare('PRAGMA user_version').get()!.user_version);if(version<1||version>migrations.at(-1)!.version)throw Error('UNSUPPORTED_SCHEMA');validateSnapshotSchema(check,version);options.assertOriginalSecrets(version>=7&&Number(check.prepare('SELECT count(*) n FROM agent_tokens').get()!.n)>0);}finally{check.close();}
+  }else options.assertOriginalSecrets(false);
+ }
+ return withUpgradeLease(root,()=>prepareUnderLease(root,options));
+}
+async function prepareUnderLease(dataDirectory:string,options:Options){
  const root=resolve(dataDirectory);await verifyRoot(root);const filename=join(root,'board.sqlite'),latest=migrations.at(-1)!.version;let file;
  try{file=await lstat(filename);}catch(error){if((error as NodeJS.ErrnoException).code==='ENOENT'){options.assertOriginalSecrets(false);return {status:'created' as const,from_version:0,to_version:latest,recovery_point:null};}throw error;}
  if(!file.isFile()||file.isSymbolicLink())throw Error('UNSAFE_DATA_DIRECTORY');const guard=new DatabaseSync(filename,{allowExtension:false});registerMutationFunctions(guard);guard.function('acb_fold',{deterministic:true},v=>String(v??'').normalize('NFKC').toLowerCase());guard.exec('PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000');let stage:string|undefined,reader:DatabaseSync|undefined;

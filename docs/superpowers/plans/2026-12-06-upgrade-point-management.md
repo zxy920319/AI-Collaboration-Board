@@ -10,7 +10,7 @@
 
 - No real provider/account/model, user directory, product installation/clean-machine test, merge/push/publish. Only owned test data/controlled native decisions and authorized branch. User audit untouched.
 - No automatic backup pruning or overwriting current workspace. Archive preserves selected point bytes in a verified private sibling area before releasing the active slot; source generation/collision checks and retry must preserve all competing files.
-- One callback-scoped process lease fences startup upgrades and manager actions, never a database transaction across user interaction. Malformed/reparse locks fail closed; dead-owner cleanup is exact, no broad removal. Released manager methods must reject.
+- One callback-scoped process lease fences startup upgrades and manager actions, never a business-database transaction across user interaction. A tiny independent frozen-schema lock DB holds only the kernel advisory lease, automatically released on process exit; malformed/reparse locks fail closed, no PID-file deletion. Released manager methods must reject.
 - Recovery uses the original vault key only after explicit native choice, authenticates ciphertext and exact source descriptor/frozen migration schema/identity, then reuses normal isolated inactive restore. No key recreation, secret/UI/log leakage, live authorization activation or native draft invention.
 - Native selection contains IDs/location/ETag, never caller-chosen filesystem paths. Cancel does nothing; retry is explicit; known-error menu cannot silently resume provider. Bilingual guidance and database-only draft limitation remain visible.
 - Actual native manual interaction, installed-product upgrade/uninstall, clean Windows and production recovery stay user_manual_review/not_run; controlled tests cannot close whole DEV16/17 or release.
@@ -18,10 +18,10 @@
 ### Task 1: Lease and bounded native point catalogue
 
 **Files:** create `apps/api/src/local/upgrade-lease.ts`, `upgrade-points.ts`, `apps/api/test/upgrade-points.test.ts`; bounded edit `upgrade.ts` startup lease. No schema migration/HTTP route.
-**Interfaces:** `withUpgradeLease(root, run)` protects private root with PID/nonce owned file; `withUpgradePointManager(root,{backupKey},run)` gives callback-scoped list/archive/restore methods, all unavailable after release. List offers exact UUID point IDs, active/archived location, generation ETag, schema/date/size summary; report paths derived internally, closed original metadata and regular files only.
+**Interfaces:** `withUpgradeLease(root, run)` protects private root with a dedicated empty frozen-schema advisory-lock DB and uncommitted PID/nonce; `withUpgradePointManager(root,{backupKey},run)` gives callback-scoped list/archive/restore methods, all unavailable after release. List offers exact UUID point IDs, active/archived location, generation ETag, schema/date/size summary; report paths derived internally, closed original metadata and regular files only.
 
-- [ ] RED tests list real encrypted original points; manager lease denies concurrent manager/startup and releases after throw; stale/malformed/symlink lock safety; source changes/forged metadata/unknown files fail or warn without writes. Missing modules fail first.
-- [ ] Implement focused lease/catalogue and startup fencing. Run `node --experimental-strip-types --test apps/api/test/upgrade-points.test.ts apps/api/test/upgrade.test.ts`; expect scoped catalogue/lease and existing upgrade protection pass. Commit checkpoint.
+- [x] RED tests list real encrypted original points; manager lease denies concurrent manager/startup and releases after throw; abrupt owner-exit/malformed/symlink lock safety; source changes/forged metadata/unknown files fail or warn without writes. Missing modules fail first.
+- [x] Implement focused lease/catalogue and startup fencing. Run `node --experimental-strip-types --test apps/api/test/upgrade-points.test.ts apps/api/test/upgrade.test.ts`; expect scoped catalogue/lease and existing upgrade protection pass. Commit checkpoint.
 
 ### Task 2: Explicit archive that frees an active slot without losing backup bytes
 
