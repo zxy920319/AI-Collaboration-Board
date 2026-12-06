@@ -36,8 +36,8 @@
 **Files:** `upgrade-points.ts`, focused tests; bounded `backup-format.ts` optional UUID backupId and staging support if necessary.
 **Interfaces:** manager.restore(selection) fetches original key lazily, never creates one; validates actual private point and source identity, generates temporary normal backup with original point ID and empty drafts, calls restorePhysicalBackup to fixed recovered-UUID target. Current DB/secrets/drafts and original points untouched.
 
-- [ ] RED real encrypted old point restores latest isolated inactive database with matching source point ID; absent/wrong key, ciphertext/report/schema/identity tamper and occupied target refuse without source/current changes. Verify empty recovered native drafts and clear returned database-only policy.
-- [ ] Reuse existing strict restore pipeline, no current workspace switch or authority replay. Run points/historical/physical backup/upgrade suites and typecheck; expected all pass. Commit checkpoint.
+- [x] RED real encrypted old point restores latest isolated inactive database with matching source point ID; absent/wrong key, ciphertext/report/schema/identity tamper and occupied target refuse without source/current changes. Verify empty recovered native drafts and clear returned database-only policy.
+- [x] Reuse existing strict restore pipeline, no current workspace switch or authority replay. Run points/historical/physical backup/upgrade suites and typecheck; expected all pass. Commit checkpoint.
 
 ### Task 4: Native startup recovery flow
 

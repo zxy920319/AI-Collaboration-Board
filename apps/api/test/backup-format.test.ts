@@ -18,3 +18,8 @@ test('payload rejects changed database bytes, malformed or oversized draft recor
 test('payload inspection refuses unsupported formats, oversized metadata, extra paths and truncated parts',async t=>{
  const f=await fixture(t);await writeBackupPayload(f.database,f.descriptor,f.drafts,f.payload);const original=await readFile(f.payload),length=original.readUInt32BE(8),manifest=JSON.parse(original.subarray(12,12+length).toString('utf8'));for(const name of ['version','path','truncated','header']){let changed:Buffer;if(name==='truncated')changed=original.subarray(0,original.length-1);else if(name==='header'){changed=Buffer.from(original);changed.writeUInt32BE(1024*1024,8);}else{const bad=structuredClone(manifest);if(name==='version')bad.format_version=999;else bad.database.path='../../outside.sqlite';const encoded=Buffer.from(JSON.stringify(bad)),prefix=Buffer.from(original.subarray(0,12));prefix.writeUInt32BE(encoded.length,8);changed=Buffer.concat([prefix,encoded,original.subarray(12+length)]);}const file=join(f.directory,name+'.bin');await writeFile(file,changed);await assert.rejects(inspectBackupPayload(file));}
 });
+
+test('native private-point framing accepts only a valid explicit backup UUID',async t=>{
+ const f=await fixture(t);await assert.rejects(writeBackupPayload(f.database,f.descriptor,f.drafts,f.payload,{backupId:'not-a-uuid'}),/INVALID_BACKUP_MANIFEST/);
+ const id='12345678-1234-4234-8234-123456789abc';await writeBackupPayload(f.database,f.descriptor,f.drafts,f.payload,{backupId:id});assert.equal((await inspectBackupPayload(f.payload)).manifest.backup_id,id);
+});

@@ -3,17 +3,22 @@ import {createReadStream,createWriteStream} from 'node:fs';
 import {pipeline} from 'node:stream/promises';
 import {Transform} from 'node:stream';
 import {join} from 'node:path';
-import {createHash} from 'node:crypto';
+import {createHash,randomUUID,randomBytes} from 'node:crypto';
+import {DatabaseSync} from 'node:sqlite';
 import {withUpgradeLease,assertUpgradeRoot} from './upgrade-lease.ts';
 import {migrations} from './store.ts';
 import {contentHash} from './canonical.ts';
 import {exportTableInventory} from './export-inventory.ts';
 import {secureDataDirectory} from './secrets.ts';
 import {createBackupStage,discardCurrentBackupStage} from './backup-staging.ts';
+import {unsealBackupFile,sealBackupFile} from './backup-crypto.ts';
+import {validateSnapshotFile} from './backup-validate.ts';
+import {writeBackupPayload} from './backup-format.ts';
+import {restorePhysicalBackup} from './backup-restore.ts';
 
 type Location='active'|'archived';
 type Selection={id:string;location:Location;etag:string};
-type Options={backupKey:()=>string|Promise<string>;beforeArchiveRelease?:()=>void|Promise<void>};
+type Options={backupKey:()=>string|Promise<string>;beforeArchiveRelease?:()=>void|Promise<void>;recoveryId?:()=>string};
 const uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/;
 const sha=(v:unknown)=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v);
 const integer=(v:unknown,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(v)&&Number(v)>=0&&Number(v)<=max;
@@ -31,7 +36,7 @@ function metadata(value:any,id:string){
  return value;
 }
 /** No HTTP caller or metadata field chooses a filesystem path. */
-export async function withUpgradePointManager<T>(directory:string,options:Options,run:(manager:{list:(input?:{offset?:number;limit?:number})=>Promise<any>;archive:(input:Selection)=>Promise<any>})=>Promise<T>):Promise<T>{
+export async function withUpgradePointManager<T>(directory:string,options:Options,run:(manager:{list:(input?:{offset?:number;limit?:number})=>Promise<any>;archive:(input:Selection)=>Promise<any>;restore:(input:Selection)=>Promise<any>})=>Promise<T>):Promise<T>{
  return withUpgradeLease(directory,async assertHeld=>{
   const root=await assertUpgradeRoot(directory);
   async function readPoint(id:string,location:Location){
@@ -87,6 +92,31 @@ export async function withUpgradePointManager<T>(directory:string,options:Option
     await unlink(source.file);await unlink(source.report);await assertHeld();return {id:chosen.id,archived:true,already_archived:false};
    }catch(error){failed=true;throw error;}finally{try{await discardCurrentBackupStage(stage,'upgrade');}catch(error){if(!failed)throw error;}}
   }
-  return run({list,archive});
+  async function restore(input:Selection){
+   await assertHeld();const chosen=selection(input),source=await readPoint(chosen.id,chosen.location);
+   if(source.etag!==chosen.etag)throw Error('UPGRADE_POINT_CHANGED');
+   const id=options.recoveryId?.()??randomUUID();if(typeof id!=='string'||!uuid.test(id))throw Error('INVALID_UPGRADE_POINT_OPERATION');
+   const recoveredFolder='recovered-'+id,target=join(root,recoveredFolder);
+   try{await lstat(target);throw Error('BACKUP_TARGET_EXISTS');}catch(error){if((error as NodeJS.ErrnoException).code!=='ENOENT')throw error;}
+   if((await readdir(root)).filter(name=>/^recovered-[a-f0-9-]{36}$/.test(name)).length>=100)throw Error('BACKUP_RECOVERY_LIMIT');
+   if(await fileDigest(source.file,source.byte_length)!==source.metadata.ciphertext_sha256)throw Error('UPGRADE_POINT_CHECKSUM_MISMATCH');
+   const free=await statfs(root,{bigint:true});if(free.bavail*free.bsize<BigInt(source.byte_length)*8n+32n*1024n*1024n)throw Error('BACKUP_SPACE_REQUIRED');
+   async function assertSelected(){await assertHeld();if((await readPoint(chosen.id,chosen.location)).etag!==chosen.etag)throw Error('UPGRADE_POINT_CHANGED');}
+   const key=await options.backupKey();await assertSelected();
+   const stage=await createBackupStage(root,'restore',{pointId:chosen.id});let failed=false;
+   try{
+    const database=join(stage,'before.sqlite'),payload=join(stage,'payload.bin'),portable=join(stage,'portable.acb');
+    await unsealBackupFile(source.file,database,key);await assertSelected();
+    const descriptor=await validateSnapshotFile(database,{schemaVersion:source.metadata.from_version});
+    if(contentHash(descriptor)!==contentHash(source.metadata.database))throw Error('UPGRADE_POINT_CHECKSUM_MISMATCH');
+    const check=new DatabaseSync(database,{readOnly:true,allowExtension:false});try{const identity=check.prepare('SELECT owner_id,workspace_id FROM local_identity WHERE singleton=1').get();if(identity?.owner_id!==source.metadata.source_owner_id||identity?.workspace_id!==source.metadata.source_workspace_id)throw Error('UPGRADE_POINT_IDENTITY_MISMATCH');}finally{check.close();}
+    // Private upgrade points never captured native drafts. Preserve the current original separately.
+    const drafts=Buffer.from(JSON.stringify({owner:source.metadata.source_owner_id,drafts:{}})),password=randomBytes(32).toString('hex');
+    await writeBackupPayload(database,descriptor,drafts,payload,{backupId:chosen.id});await sealBackupFile(payload,portable,password);await assertSelected();
+    const report=await restorePhysicalBackup(portable,root,target,password,{assertAllowed:assertSelected});
+    return {folder:recoveredFolder,report,draft_policy:'database_only_original_drafts_unchanged'};
+   }catch(error){failed=true;throw error;}finally{try{await discardCurrentBackupStage(stage,'restore');}catch(error){if(!failed)throw error;}}
+  }
+  return run({list,archive,restore});
  });
 }

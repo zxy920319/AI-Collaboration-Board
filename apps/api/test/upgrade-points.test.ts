@@ -6,11 +6,14 @@ import {spawn} from 'node:child_process';
 import {once} from 'node:events';
 import {pathToFileURL} from 'node:url';
 import {DatabaseSync} from 'node:sqlite';
+import {createHash,randomUUID} from 'node:crypto';
 import {withUpgradeLease,upgradeLeaseName} from '../src/local/upgrade-lease.ts';
 import {withUpgradePointManager} from '../src/local/upgrade-points.ts';
 import {prepareStartupUpgrade} from '../src/local/upgrade.ts';
 import {upgradePointFixture,pointKey} from './upgrade-point-fixture.ts';
 import {secureDataDirectory} from '../src/local/secrets.ts';
+import {openStore,migrations} from '../src/local/store.ts';
+import {unsealBackupFile,sealBackupFile} from '../src/local/backup-crypto.ts';
 
 const select=(row:any)=>({id:row.id,location:row.location,etag:row.etag});
 
@@ -105,4 +108,42 @@ test('source changed after archive publication is preserved instead of releasing
  await assert.rejects(withUpgradePointManager(f.root,{backupKey:()=>pointKey,beforeArchiveRelease:async()=>{const m=JSON.parse(await readFile(p.report,'utf8'));m.ciphertext_sha256='1'.repeat(64);changed=JSON.stringify(m);await writeFile(p.report,changed);}},async manager=>{await manager.archive(select((await manager.list()).points[0]));}),/UPGRADE_POINT_CHANGED/);
  assert.deepEqual(await readFile(p.file),before);assert.equal(await readFile(p.report,'utf8'),changed);
  assert.deepEqual(await readFile(join(f.root,'archived-upgrade-points','upgrade-'+p.id+'.acb')),before);
+});
+
+for(const version of [1,26])test('private schema '+version+' point recovers only into a new inactive copy with original draft and source untouched',async t=>{
+ const f=await upgradePointFixture(t,version),p=await f.point(),business=await readFile(f.file);let keyReads=0;
+ await writeFile(join(f.root,'owned-secret-sentinel'),'Original private secret material');
+ await withUpgradePointManager(f.root,{backupKey:()=>{keyReads++;return pointKey;}},async manager=>{
+  let chosen=select((await manager.list()).points[0]);if(version===26){await manager.archive(chosen);chosen=select((await manager.list()).points.find((r:any)=>r.location==='archived'));}
+  const source=join(f.root,chosen.location==='active'?'upgrade-points':'archived-upgrade-points','upgrade-'+p.id+'.acb'),before=await readFile(source);
+  const recovered=await manager.restore(chosen);assert.match(recovered.folder,/^recovered-[a-f0-9-]{36}$/);assert.equal(recovered.report.backup_id,p.id);assert.equal(recovered.report.source_database.schema_version,version);assert.equal(recovered.report.restored_database.schema_version,migrations.at(-1)!.version);assert.equal(recovered.draft_policy,'database_only_original_drafts_unchanged');
+  const directory=join(f.root,recovered.folder),store=openStore(join(directory,'board.sqlite'));try{assert.deepEqual(store.identity,{owner_id:f.owner,workspace_id:f.workspace});assert.equal(store.db.prepare('SELECT description FROM projects WHERE id=?').get(f.project)!.description,'Original\r\nsource');assert.equal(store.db.prepare('SELECT count(*) n FROM owner_sessions').get()!.n,0);assert.equal(store.db.prepare('SELECT count(*) n FROM agent_tokens').get()!.n,0);}finally{store.close();}
+  assert.deepEqual(JSON.parse(await readFile(join(directory,'recovered-drafts.json'),'utf8')),{owner:f.owner,drafts:{}});assert.deepEqual(await readFile(source),before);
+ });
+ assert.equal(keyReads,1);assert.deepEqual(await readFile(f.file),business);assert.equal(await readFile(join(f.root,'drafts.json'),'utf8'),f.drafts);assert.equal(await readFile(join(f.root,'owned-secret-sentinel'),'utf8'),'Original private secret material');
+ assert.equal((await readdir(f.root)).some(n=>n.startsWith('restore-stage-')),false);
+});
+
+test('private recovery refuses missing wrong or forged original material without changing the current workspace',async t=>{
+ for(const fault of ['missing-key','wrong-key','identity','ciphertext','schema','hidden-future']){
+  const f=await upgradePointFixture(t),p=await f.point(),business=await readFile(f.file);let m=JSON.parse(await readFile(p.report,'utf8'));
+  if(fault==='identity'){m.source_workspace_id=randomUUID();await writeFile(p.report,JSON.stringify(m));}
+  if(fault==='ciphertext'){const bytes=await readFile(p.file);bytes[bytes.length-1]=bytes[bytes.length-1]!^1;await writeFile(p.file,bytes);m.ciphertext_sha256=createHash('sha256').update(bytes).digest('hex');await writeFile(p.report,JSON.stringify(m));}
+  if(['schema','hidden-future'].includes(fault)){
+   const raw=join(f.root,'owned-mutated.sqlite'),sealed=join(f.root,'owned-mutated.acb');await unsealBackupFile(p.file,raw,pointKey);const db=new DatabaseSync(raw);try{db.exec(fault==='schema'?'CREATE TABLE owned_extra(value TEXT) STRICT':'PRAGMA user_version=999');}finally{db.close();}
+   const bytes=await readFile(raw);m.database.byte_length=bytes.length;m.database.sha256=createHash('sha256').update(bytes).digest('hex');await sealBackupFile(raw,sealed,pointKey);const encrypted=await readFile(sealed);await writeFile(p.file,encrypted);m.ciphertext_byte_length=encrypted.length;m.ciphertext_sha256=createHash('sha256').update(encrypted).digest('hex');await writeFile(p.report,JSON.stringify(m));
+  }
+  const before=await readFile(p.file);
+  await withUpgradePointManager(f.root,{backupKey:()=>{if(fault==='missing-key')throw Error('UPGRADE_POINT_KEY_MISSING');return fault==='wrong-key'?'wrong original private point key':pointKey;}},async manager=>{const chosen=select((await manager.list()).points[0]);await assert.rejects(manager.restore(chosen));});
+  assert.deepEqual(await readFile(f.file),business);assert.deepEqual(await readFile(p.file),before);assert.equal((await readdir(f.root)).some(n=>n.startsWith('recovered-')),false);assert.equal(await readFile(join(f.root,'drafts.json'),'utf8'),f.drafts);
+ }
+});
+
+test('occupied recovery target and changed selection refuse before original key lookup',async t=>{
+ const f=await upgradePointFixture(t),p=await f.point(),id=randomUUID(),target=join(f.root,'recovered-'+id);await mkdir(target);await writeFile(join(target,'keep.txt'),'Competing recovery');let keys=0;
+ await withUpgradePointManager(f.root,{backupKey:()=>{keys++;return pointKey;},recoveryId:()=>id},async manager=>{
+  const chosen=select((await manager.list()).points[0]);await assert.rejects(manager.restore(chosen),/BACKUP_TARGET_EXISTS/);
+  const m=JSON.parse(await readFile(p.report,'utf8'));m.ciphertext_sha256='0'.repeat(64);await writeFile(p.report,JSON.stringify(m));await assert.rejects(manager.restore(chosen),/UPGRADE_POINT_CHANGED/);
+ });
+ assert.equal(keys,0);assert.equal(await readFile(join(target,'keep.txt'),'utf8'),'Competing recovery');
 });

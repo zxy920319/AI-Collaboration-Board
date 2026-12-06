@@ -30,8 +30,8 @@ function validateManifest(m:any){
  const drafts=m.drafts;if(!fields(drafts,['owner_id','byte_length','sha256','records'])||!uuid(drafts.owner_id)||!integer(drafts.byte_length,maxDraftBytes)||drafts.byte_length<1||!sha(drafts.sha256)||!integer(drafts.records,1000))throw Error('INVALID_BACKUP_MANIFEST');return m as {format_version:1;backup_id:string;created_at:string;database:DatabaseDescriptor;drafts:ReturnType<typeof validateBackupDrafts>;policy:typeof policy};
 }
 /** Fixed parts, not an archive of filenames. This plaintext payload stays in private staging. */
-export async function writeBackupPayload(database:string,descriptor:DatabaseDescriptor,drafts:Buffer,target:string){
- const manifest=validateManifest({format_version:1,backup_id:randomUUID(),created_at:new Date().toISOString(),database:descriptor,drafts:validateBackupDrafts(drafts),policy}),encoded=Buffer.from(JSON.stringify(manifest));if(encoded.length>maxHeaderBytes)throw Error('INVALID_BACKUP_MANIFEST');const prefix=Buffer.alloc(12);magic.copy(prefix);prefix.writeUInt32BE(encoded.length,8);
+export async function writeBackupPayload(database:string,descriptor:DatabaseDescriptor,drafts:Buffer,target:string,options:{backupId?:string}={}){
+ const manifest=validateManifest({format_version:1,backup_id:options.backupId??randomUUID(),created_at:new Date().toISOString(),database:descriptor,drafts:validateBackupDrafts(drafts),policy}),encoded=Buffer.from(JSON.stringify(manifest));if(encoded.length>maxHeaderBytes)throw Error('INVALID_BACKUP_MANIFEST');const prefix=Buffer.alloc(12);magic.copy(prefix);prefix.writeUInt32BE(encoded.length,8);
  try{await lstat(target);throw Error('BACKUP_TARGET_EXISTS');}catch(error){if((error as NodeJS.ErrnoException).code!=='ENOENT')throw error;}
  const before=await lstat(database);if(!before.isFile()||before.isSymbolicLink()||before.size!==descriptor.byte_length)throw Error('BACKUP_CHECKSUM_MISMATCH');if(12+encoded.length+descriptor.byte_length+drafts.length>maxBytes)throw Error('BACKUP_TOO_LARGE');
  const temporary=join(dirname(target),'.'+basename(target)+'.partial-'+randomUUID());let created=false;
