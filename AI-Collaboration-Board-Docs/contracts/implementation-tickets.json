@@ -691,7 +691,7 @@
     {
       "id": "DEV-17",
       "title": "本地安全、并发与端到端验收",
-      "state": "planned",
+      "state": "in_progress",
       "depends_on": [
         "DEV-13",
         "DEV-14",
@@ -748,13 +748,14 @@
       ],
       "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start",
       "implementation_progress": {
-        "updated_at": "2026-12-05",
-        "phase": "not_started",
-        "summary": "各模块已有局部安全测试，正式整体验收票尚未执行完成",
+        "updated_at": "2026-12-06",
+        "phase": "local_security_integration_started",
+        "summary": "历史同步幂等实际缺口已复现并修复，12项命令及50项本地整合通过；阶段独立复核进行前",
         "evidence_locations": [
-          "AI-Collaboration-Board-Docs/docs/tickets/dev-17.md"
+          "experiments/dev-17/README.md",
+          "experiments/dev-17/evidence/local-integration.json"
         ],
-        "remaining": "跨模块安全、并发与端到端验收未完成",
+        "remaining": "本阶段独立复核、跨模块整体验收、真实Codex/两目录及安装环境证据仍未关闭",
         "ticket_acceptance": "not_closed"
       }
     },

@@ -39,7 +39,7 @@ ready 表示依赖成果已接收、可开始；in_progress 表示已经实施�
 
 ## 契约核对交接（2026-12-06）
 
-GAP20-HISTORY-KEY：history/sync的机器契约现明确要求Idempotency-Key，但当前路由未强制执行命令收据。由DEV-24实现、DEV-17验收，须先复现无/非法key、同key不同body、原结果重放及撤权负例，保持线程关联和无重复事件；详见[DEV-20差异记录](../17-dev20-local-contract-audit.md)。此项未计软件pass，不因文档审计通过关闭。
+GAP20-HISTORY-KEY：history/sync的机器契约现明确要求Idempotency-Key，但DEV20核对时路由未强制执行命令收据。现已补实现并通过本地50项整合，见仓库根`experiments/dev-17/README.md`；阶段独立复核仍待执行。由DEV-24实现、DEV-17验收，须先复现无/非法key、同key不同body、原结果重放及撤权负例，保持线程关联和无重复事件；详见[DEV-20差异记录](../17-dev20-local-contract-audit.md)。整项软件AT未计pass，不因文档审计通过关闭。
 
 ## 验证入口与完成证据
 

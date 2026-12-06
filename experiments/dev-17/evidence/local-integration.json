@@ -1,0 +1,282 @@
+{
+  "date": "2026-12-06",
+  "phase_base": "0111b1bd5c022c87314c59c26ffc9dac3f9b5a40",
+  "runtime_checkpoint": "e114a920e7c2109ab913727f2ada3defa755be4a",
+  "scope": "Controlled local integration only; not live provider, installer, full AT or release acceptance",
+  "targeted": {
+    "command": "node --experimental-strip-types --test apps/api/test/history-sync-command.test.ts apps/api/test/codex-history.test.ts apps/api/test/conversation-writes.test.ts apps/api/test/provider-effects.test.ts apps/api/test/local-app.test.ts apps/api/test/agents.test.ts apps/api/test/executions.test.ts apps/api/test/decision-delivery.test.ts",
+    "result": "pass",
+    "tests": 50,
+    "log": "tmp/dev17-local-integration-targeted.log"
+  },
+  "history_command": {
+    "tests": 12,
+    "result": "pass",
+    "initial_reproductions": 4,
+    "initial_red_log": "tmp/dev17-history-command-red.log",
+    "file_backed_store_close_reopen": "pass",
+    "separate_follower_authority": "pass",
+    "gap": "GAP20-HISTORY-KEY",
+    "gap_status": "local_runtime_pass_review_pending"
+  },
+  "acceptance": [
+    {
+      "id": "AT-001",
+      "input": "独立临时SQLite及受控transport；对应测试构造恶意或竞争输入",
+      "expected": "未授权/撤销与跨项目拒绝",
+      "observed": "当前本地HTTP授权负例通过",
+      "acceptance_result": "not_run",
+      "acceptance_scope": "Full AT scenario not adjudicated by this local subscenario matrix",
+      "local_sources": [
+        "apps/api/test/local-app.test.ts",
+        "apps/api/test/agents.test.ts"
+      ],
+      "local_subscenario_result": "pass",
+      "remaining": "全路径联合授权矩阵仍需独立汇总"
+    },
+    {
+      "id": "AT-008",
+      "input": "独立临时SQLite及受控transport；对应测试构造恶意或竞争输入",
+      "expected": "并发依赖边不形成环",
+      "observed": "并发边与自依赖原子约束有现有测试",
+      "acceptance_result": "not_run",
+      "acceptance_scope": "Full AT scenario not adjudicated by this local subscenario matrix",
+      "local_sources": [
+        "apps/api/test/transitions.test.ts"
+      ],
+      "local_subscenario_result": "not_run",
+      "remaining": "本阶段完整回归待执行，尚未作整项接收"
+    },
+    {
+      "id": "AT-013",
+      "input": "独立临时SQLite及受控transport；对应测试构造恶意或竞争输入",
+      "expected": "20次竞争start只有一个active，同键原执行",
+      "observed": "真实HTTP/SQLite的20竞争启动测试通过",
+      "acceptance_result": "not_run",
+      "acceptance_scope": "Full AT scenario not adjudicated by this local subscenario matrix",
+      "local_sources": [
+        "apps/api/test/executions.test.ts"
+      ],
+      "local_subscenario_result": "pass",
+      "remaining": "仍需逐结果冲突口径与跨模块整体验收汇总"
+    },
+    {
+      "id": "AT-016",
+      "input": "独立临时SQLite及受控transport；对应测试构造恶意或竞争输入",
+      "expected": "handoff递增epoch并拒绝旧作者继续写",
+      "observed": "交接生命周期有现有测试",
+      "acceptance_result": "not_run",
+      "acceptance_scope": "Full AT scenario not adjudicated by this local subscenario matrix",
+      "local_sources": [
+        "apps/api/test/lifecycle.test.ts"
+      ],
+      "local_subscenario_result": "not_run",
+      "remaining": "本阶段完整回归及真实provider停止/继续联合证据"
+    },
+    {
+      "id": "AT-017",
+      "input": "独立临时SQLite及受控transport；对应测试构造恶意或竞争输入",
+      "expected": "晚失败全部回滚，原键无重复成果",
+      "observed": "完成/收口故障注入有现有测试",
+      "acceptance_result": "not_run",
+      "acceptance_scope": "Full AT scenario not adjudicated by this local subscenario matrix",
+      "local_sources": [
+        "apps/api/test/completions.test.ts"
+      ],
+      "local_subscenario_result": "not_run",
+      "remaining": "本阶段完整回归与实际断线故障联合接收"
+    },
+    {
+      "id": "AT-021",
+      "input": "独立临时SQLite及受控transport；对应测试构造恶意或竞争输入",
+      "expected": "发布hash确定，旧ack/context拒绝",
+      "observed": "原件与Unicode签名已有现有测试",
+      "acceptance_result": "not_run",
+      "acceptance_scope": "Full AT scenario not adjudicated by this local subscenario matrix",
+      "local_sources": [
+        "apps/api/test/instructions.test.ts",
+        "apps/api/test/context.test.ts"
+      ],
+      "local_subscenario_result": "not_run",
+      "remaining": "本阶段完整回归及实际工具遵从不由hash测试推断"
+    },
+    {
+      "id": "AT-022",
+      "input": "独立临时SQLite及受控transport；对应测试构造恶意或竞争输入",
+      "expected": "两目录同仓库身份核对及成果获取",
+      "observed": "逻辑workspace和仓库身份检查有测试",
+      "acceptance_result": "not_run",
+      "acceptance_scope": "Full AT scenario not adjudicated by this local subscenario matrix",
+      "local_sources": [
+        "apps/api/test/executions.test.ts",
+        "apps/api/test/context.test.ts"
+      ],
+      "local_subscenario_result": "pass",
+      "remaining": "真实两目录协作与获取对方commit尚未在本阶段执行"
+    },
+    {
+      "id": "AT-023",
+      "input": "独立临时SQLite及受控transport；对应测试构造恶意或竞争输入",
+      "expected": "共享filesystem标签互斥、stop释放、超时不释放",
+      "observed": "SQLite业务claim互斥负例通过",
+      "acceptance_result": "not_run",
+      "acceptance_scope": "Full AT scenario not adjudicated by this local subscenario matrix",
+      "local_sources": [
+        "apps/api/test/executions.test.ts"
+      ],
+      "local_subscenario_result": "pass",
+      "remaining": "实际OS目录/真实provider单写者需独立联合验收"
+    },
+    {
+      "id": "AT-028",
+      "input": "独立临时SQLite及受控transport；对应测试构造恶意或竞争输入",
+      "expected": "旧ETag冲突、拖动失败保持草稿和真实状态",
+      "observed": "原子重排/回滚有现有测试及先前窗口证据",
+      "acceptance_result": "not_run",
+      "acceptance_scope": "Full AT scenario not adjudicated by this local subscenario matrix",
+      "local_sources": [
+        "apps/api/test/board.test.ts"
+      ],
+      "local_subscenario_result": "not_run",
+      "remaining": "本阶段完整回归与最终多窗口故障试跑"
+    },
+    {
+      "id": "AT-030",
+      "input": "独立临时SQLite及受控transport；对应测试构造恶意或竞争输入",
+      "expected": "当前权限先于重放，token明文一次",
+      "observed": "token轮换/撤销及历史收据当前授权通过",
+      "acceptance_result": "not_run",
+      "acceptance_scope": "Full AT scenario not adjudicated by this local subscenario matrix",
+      "local_sources": [
+        "apps/api/test/agents.test.ts",
+        "apps/api/test/history-sync-command.test.ts"
+      ],
+      "local_subscenario_result": "pass",
+      "remaining": "完整凭据生命周期与恢复后重新签发联合汇总"
+    },
+    {
+      "id": "AT-032",
+      "input": "独立临时SQLite及受控transport；对应测试构造恶意或竞争输入",
+      "expected": "严格导出/恢复、引用hash、inactive及无秘密",
+      "observed": "前阶段已独立接受本地逻辑恢复",
+      "acceptance_result": "not_run",
+      "acceptance_scope": "Full AT scenario not adjudicated by this local subscenario matrix",
+      "local_sources": [
+        "apps/api/test/imports.test.ts",
+        "apps/api/test/export-contract.test.ts"
+      ],
+      "local_subscenario_result": "not_run",
+      "remaining": "本阶段完整回归；真实环境及用户安装恢复仍独立"
+    },
+    {
+      "id": "AT-033",
+      "input": "独立临时SQLite及受控transport；对应测试构造恶意或竞争输入",
+      "expected": "隔离副本/缺秘密/不兼容拒绝且不自动继续",
+      "observed": "前阶段一致备份和升级保护有故障注入证据",
+      "acceptance_result": "not_run",
+      "acceptance_scope": "Full AT scenario not adjudicated by this local subscenario matrix",
+      "local_sources": [
+        "apps/api/test/backup-restore.test.ts",
+        "apps/api/test/upgrade.test.ts"
+      ],
+      "local_subscenario_result": "not_run",
+      "remaining": "本阶段完整回归；实际生产灾备与安装升级仍not_run"
+    },
+    {
+      "id": "AT-034",
+      "input": "独立临时SQLite及受控transport；对应测试构造恶意或竞争输入",
+      "expected": "正文不执行脚本/SQL或任意URL抓取",
+      "observed": "已有文本转义、资料元数据和有限图片测试",
+      "acceptance_result": "not_run",
+      "acceptance_scope": "Full AT scenario not adjudicated by this local subscenario matrix",
+      "local_sources": [
+        "apps/api/test/web.test.ts",
+        "apps/api/test/references.test.ts",
+        "apps/api/test/attachments.test.ts"
+      ],
+      "local_subscenario_result": "not_run",
+      "remaining": "本阶段完整回归；跨入口安全正文审阅仍需汇总"
+    },
+    {
+      "id": "AT-035",
+      "input": "独立临时SQLite及受控transport；对应测试构造恶意或竞争输入",
+      "expected": "限流/过大/DB不可用明确错误、目标规模性能实测",
+      "observed": "现有429/503及context限额负例",
+      "acceptance_result": "not_run",
+      "acceptance_scope": "Full AT scenario not adjudicated by this local subscenario matrix",
+      "local_sources": [
+        "apps/api/test/activity.test.ts",
+        "apps/api/test/context.test.ts"
+      ],
+      "local_subscenario_result": "not_run",
+      "remaining": "目标硬件/规模性能本阶段not_run，单测不证明性能目标"
+    },
+    {
+      "id": "AT-046",
+      "input": "独立临时SQLite及受控transport；对应测试构造恶意或竞争输入",
+      "expected": "ID/列表/活动/context/cache/cursor/幂等按授权隔离",
+      "observed": "当前token及历史收据权限子场景通过",
+      "acceptance_result": "not_run",
+      "acceptance_scope": "Full AT scenario not adjudicated by this local subscenario matrix",
+      "local_sources": [
+        "apps/api/test/agents.test.ts",
+        "apps/api/test/activity.test.ts",
+        "apps/api/test/context.test.ts",
+        "apps/api/test/history-sync-command.test.ts"
+      ],
+      "local_subscenario_result": "pass",
+      "remaining": "本阶段完整回归及全路径隔离检查汇总"
+    },
+    {
+      "id": "AT-051",
+      "input": "独立临时SQLite及受控transport；对应测试构造恶意或竞争输入",
+      "expected": "本地安全生命周期/目录/备份真实验证",
+      "observed": "回环来源和历史命令授权子场景通过",
+      "acceptance_result": "not_run",
+      "acceptance_scope": "Full AT scenario not adjudicated by this local subscenario matrix",
+      "local_sources": [
+        "apps/api/test/local-app.test.ts",
+        "apps/api/test/history-sync-command.test.ts",
+        "apps/api/test/backup-restore.test.ts"
+      ],
+      "local_subscenario_result": "pass",
+      "remaining": "实际安装生命周期与生产备份/恢复仍not_run"
+    },
+    {
+      "id": "AT-079",
+      "input": "独立临时SQLite及受控transport；对应测试构造恶意或竞争输入",
+      "expected": "来源/目录越权拒绝，长期秘密不泄露",
+      "observed": "当前Host/Origin及历史缓存/等待者撤权子场景通过",
+      "acceptance_result": "not_run",
+      "acceptance_scope": "Full AT scenario not adjudicated by this local subscenario matrix",
+      "local_sources": [
+        "apps/api/test/local-app.test.ts",
+        "apps/api/test/local-files.test.ts",
+        "apps/api/test/local-secrets.test.ts",
+        "apps/api/test/exports.test.ts",
+        "apps/api/test/backup-restore.test.ts"
+      ],
+      "local_subscenario_result": "pass",
+      "remaining": "本阶段完整回归；所有浏览器/日志/安装环境秘密审阅待汇总"
+    },
+    {
+      "id": "AT-080",
+      "input": "独立临时SQLite及受控transport；对应测试构造恶意或竞争输入",
+      "expected": "契约/构建/实际adapter证据不混用",
+      "observed": "DEV19/20已接收，严格docs gate及实际scope记录明确",
+      "acceptance_result": "not_run",
+      "acceptance_scope": "Full AT scenario not adjudicated by this local subscenario matrix",
+      "local_sources": [],
+      "local_subscenario_result": "pass",
+      "remaining": "真实provider单写者/审批/续接门槛保持not_run"
+    }
+  ],
+  "not_run": [
+    "real Codex authentication/model/approval/single-writer/reconnect/handback",
+    "two actual work directories and obtaining the other actual commit",
+    "clean Windows machine (user skipped; not waived)",
+    "current production package upgrade/uninstall, disaster recovery and participant trial",
+    "target hardware scale performance and manual assistive technology"
+  ],
+  "software_ticket_closed": false
+}

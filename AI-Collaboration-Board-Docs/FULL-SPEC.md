@@ -1818,7 +1818,7 @@ M0：0.14规格/严格契约/票与支持矩阵一致；M1：双击安装启动�
 
 ### 如何读进度
 
-此前32张票仍沿用12月1日的30 planned /2 ready初始状态，未反映实际实施。现已纠正状态维护：27张 in_progress，3张 planned，2张 documentation done。没有把未关闭验收的票批量标成 done，也不能以进行中票数除以总票数换算完成率。
+此前32张票仍沿用12月1日的30 planned /2 ready初始状态，未反映实际实施。现已纠正状态维护：28张 in_progress，2张 planned，2张 documentation done。没有把未关闭验收的票批量标成 done，也不能以进行中票数除以总票数换算完成率。
 
 区分三个层次：主体已实现、本地场景有证据、整票强制验收已关闭。前两项不等于第三项，更不等于可公开发布。现有本地证据保存在项目仓库的 experiments、docs/implementation-records 和自动化测试中；下表位置均相对于仓库根目录。
 
@@ -1850,7 +1850,7 @@ M0：0.14规格/严格契约/票与支持矩阵一致；M1：双击安装启动�
 | [DEV-14](docs/tickets/dev-14.md) | in_progress | 搜索、活动记录与游标同步已实现 | 参考硬件性能、真实运行观察联合验收与汇总待关闭 | `experiments/dev-14/README.md` |
 | [DEV-15](docs/tickets/dev-15.md) | in_progress | 导出与逻辑恢复已完成独立审查修复和本地阶段验证 | 共享 AT078 的分发升级部分待 DEV16/发布验收；真实 provider、干净机和人工保存对话框仍独立未验证 | `experiments/dev-15/README.md` |
 | [DEV-16](docs/tickets/dev-16.md) | in_progress | 本机备份、隔离恢复、升级保护及审查修复已有38项专项、9项窗口和5项进程验证通过 | 安装包替换/卸载、干净机及生产级灾备验收仍未实测；3项次要问题保留 | `experiments/dev-16/README.md` |
-| [DEV-17](docs/tickets/dev-17.md) | planned | 各模块已有局部安全测试，正式整体验收票尚未执行完成 | 跨模块安全、并发与端到端验收未完成 | `AI-Collaboration-Board-Docs/docs/tickets/dev-17.md` |
+| [DEV-17](docs/tickets/dev-17.md) | in_progress | 历史同步幂等缺口已实际复现修复，12项命令及50项受控整合通过 | 阶段独立复核、整体验收、真实Codex/两目录及安装环境尚未关闭 | `experiments/dev-17/README.md` |
 | [DEV-18](docs/tickets/dev-18.md) | planned | 安装用户试跑与发布交接尚未执行完成 | 依赖整体验收、安装包和用户试跑 | `AI-Collaboration-Board-Docs/docs/tickets/dev-18.md` |
 | [DEV-19](docs/tickets/dev-19.md) | done | 0.14文档差异及FR/AT代码责任经独立复核接收，5项审计漏检已修复 | 仅文档接收；2项次要问题保留，软件AT由code票独立验收，历史同步幂等交DEV24/17 | `docs/implementation-records/2026-12-06-contract-baseline-audit.md` |
 | [DEV-20](docs/tickets/dev-20.md) | done | 0.14文档差异及FR/AT代码责任经独立复核接收，5项审计漏检已修复 | 仅文档接收；2项次要问题保留，软件AT由code票独立验收，历史同步幂等交DEV24/17 | `docs/implementation-records/2026-12-06-contract-baseline-audit.md` |
@@ -3174,19 +3174,19 @@ ready 表示依赖成果已接收、可开始；in_progress 表示已经实施�
 原件：[docs/tickets/dev-17.md](docs/tickets/dev-17.md)
 
 
-状态：planned。类型：code。基线：0.14。完成门槛：本票成果及强制验收有证据，不代表产品或发布整体完成。
+状态：in_progress。类型：code。基线：0.14。完成门槛：本票成果及强制验收有证据，不代表产品或发布整体完成。
 
 依赖：DEV-13、DEV-14、DEV-16、DEV-24、DEV-25、DEV-26、DEV-27、DEV-28、DEV-29、DEV-30、DEV-31、DEV-19、DEV-20
 需求：FR-001、FR-030、FR-034、FR-041、FR-060、FR-063、FR-082、FR-087、FR-115、FR-116
 验收：AT-001、AT-008、AT-013、AT-016、AT-017、AT-021、AT-022、AT-023、AT-028、AT-030、AT-032、AT-033、AT-034、AT-035、AT-046、AT-051、AT-079、AT-080
 
-### 实际实施进度（2026-12-05）
+### 实际实施进度（2026-12-06）
 
-各模块已有局部安全测试，正式整体验收票尚未执行完成。
+已开始本地安全整合：历史同步幂等实际缺口4项失败已复现并修复，12项命令及50项受控本地整合通过；包含权限撤销、并发等待者、原结果重放、真实文件数据库关闭重开及等待不持锁。阶段独立复核仍待执行，不代表真实provider或整票验收完成。
 
-未关闭：跨模块安全、并发与端到端验收未完成。
+未关闭：本阶段独立复核、跨模块整体验收、真实Codex/两目录及安装环境证据仍未关闭。依赖模块的本地阶段成果可供此有界验证使用，不把其未关闭整票验收豁免。
 
-证据位置（相对于项目仓库根目录）：`AI-Collaboration-Board-Docs/docs/tickets/dev-17.md`。完整口径见[实施进度](docs/15-implementation-progress.md)。实施证据不自动勾选下方整票验收。
+证据位置（相对于项目仓库根目录）：`experiments/dev-17/README.md`、`experiments/dev-17/evidence/local-integration.json`。完整口径见[实施进度](docs/15-implementation-progress.md)。本地子场景通过不自动勾选下方整票验收。
 
 ### 目的和边界
 
@@ -3213,7 +3213,7 @@ ready 表示依赖成果已接收、可开始；in_progress 表示已经实施�
 
 ### 契约核对交接（2026-12-06）
 
-GAP20-HISTORY-KEY：history/sync的机器契约现明确要求Idempotency-Key，但当前路由未强制执行命令收据。由DEV-24实现、DEV-17验收，须先复现无/非法key、同key不同body、原结果重放及撤权负例，保持线程关联和无重复事件；详见[DEV-20差异记录](docs/17-dev20-local-contract-audit.md)。此项未计软件pass，不因文档审计通过关闭。
+GAP20-HISTORY-KEY：history/sync的机器契约现明确要求Idempotency-Key，但DEV20核对时路由未强制执行命令收据。现已补实现并通过本地50项整合，见仓库根`experiments/dev-17/README.md`；阶段独立复核仍待执行。由DEV-24实现、DEV-17验收，须先复现无/非法key、同key不同body、原结果重放及撤权负例，保持线程关联和无重复事件；详见[DEV-20差异记录](docs/17-dev20-local-contract-audit.md)。整项软件AT未计pass，不因文档审计通过关闭。
 
 ### 验证入口与完成证据
 
@@ -3575,7 +3575,7 @@ ready 表示依赖成果已接收、可开始；in_progress 表示已经实施�
 
 ### 契约核对交接（2026-12-06）
 
-GAP20-HISTORY-KEY：history/sync的机器契约现明确要求Idempotency-Key，但当前路由未强制执行命令收据。由DEV-24实现、DEV-17验收，须先复现无/非法key、同key不同body、原结果重放及撤权负例，保持线程关联和无重复事件；详见[DEV-20差异记录](docs/17-dev20-local-contract-audit.md)。此项未计软件pass，不因文档审计通过关闭。
+GAP20-HISTORY-KEY：history/sync的机器契约现明确要求Idempotency-Key，但DEV20核对时路由未强制执行命令收据。现已补实现并通过本地50项整合，见仓库根`experiments/dev-17/README.md`；阶段独立复核仍待执行。由DEV-24实现、DEV-17验收，须先复现无/非法key、同key不同body、原结果重放及撤权负例，保持线程关联和无重复事件；详见[DEV-20差异记录](docs/17-dev20-local-contract-audit.md)。整项软件AT未计pass，不因文档审计通过关闭。
 
 ### 验证入口与完成证据
 
