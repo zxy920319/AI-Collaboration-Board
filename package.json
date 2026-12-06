@@ -14,7 +14,7 @@
     "test": "npm run test -w @collaboration/api && npm run test -w @collaboration/web && npm run test -w @collaboration/desktop",
     "docs:build": "python AI-Collaboration-Board-Docs/tools/build_docs.py",
     "docs:check": "python AI-Collaboration-Board-Docs/tools/build_docs.py --check && python AI-Collaboration-Board-Docs/tools/validate_docs.py && python AI-Collaboration-Board-Docs/tools/audit_contracts.py",
-    "check": "npm run typecheck && npm test && npm run build && npm run docs:check"
+    "check": "npm run typecheck && npm run build && npm test && npm run docs:check"
   },
   "devDependencies": { "typescript": "7.0.2", "@types/node": "^24.0.0" }
 }

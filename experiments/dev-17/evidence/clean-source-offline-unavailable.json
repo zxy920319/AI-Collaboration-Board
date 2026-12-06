@@ -1,0 +1,22 @@
+{
+  "date": "2026-12-06",
+  "mode": "prebuild-probe",
+  "revision": "671a4a3fb08858173fc5804011a80b3ef1713a65",
+  "scope": "Clean tracked source with locked offline development dependencies; not clean-machine or installed-product acceptance",
+  "before": {
+    "api_dist": false,
+    "web_dist": false,
+    "node_modules": false
+  },
+  "dependency_method": "npm ci --ignore-scripts --offline --no-audit --no-fund",
+  "lock_sha256": "1224e65fdb112b62e5c8295a690e3be4ab25809560d7bd0fa2569844e9f2d641",
+  "checkout": "D:\\Personal Projects\\AI-Collaboration-Board\\tmp\\clean-source-RjsrHK\\checkout",
+  "steps": [
+    {
+      "command": "npm ci --ignore-scripts --offline --no-audit --no-fund",
+      "exit_code": 1,
+      "log": "D:\\Personal Projects\\AI-Collaboration-Board\\tmp\\clean-source-RjsrHK\\dependencies.log"
+    }
+  ],
+  "result": "dependency_install_failed"
+}
