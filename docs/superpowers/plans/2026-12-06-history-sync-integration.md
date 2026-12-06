@@ -23,9 +23,9 @@
 **Files:** create `apps/api/src/local/codex/history-command.ts`, `apps/api/test/history-sync-command.test.ts`; edit `apps/api/src/local/conversation-native.ts` only at history registration/import; use existing `native-write-fixture.ts`.
 **Interfaces:** focused `createHistorySyncCommands(store)` exposes `run(request, check, read) -> Promise<HistorySyncResult>`. `check()` performs current authority and registered session/thread/directory validity; `read()` is deferred until no committed/in-flight receipt. Existing response DTO stays unchanged; use current canonicalJSON/digest and idempotency table.
 
-- [ ] RED actual HTTP tests missing and malformed key reject before thread/items/list, original result replays despite changed provider output, changed body conflicts, same-key concurrent request dispatches one read; assert no turn start/reply, no extra history messages/events on replay. Run `node --experimental-strip-types --test apps/api/test/history-sync-command.test.ts`; expected new tests fail on the actual original route.
-- [ ] Implement focused wrapper and route wiring; exact owner workspace/method/path key/body isolation, current checks before cached lookup and after awaited work. Preserve sync paging and existing error envelope, no locks around provider await. Run targeted test plus codex-history/conversation-writes/provider-effects; expected all pass.
-- [ ] Commit runtime fix checkpoint; do not close GAP until task2 restart/authority/failure integration is proven.
+- [x] RED actual HTTP tests missing and malformed key reject before thread/items/list, original result replays despite changed provider output, changed body conflicts, same-key concurrent request dispatches one read; assert no turn start/reply, no extra history messages/events on replay. Run `node --experimental-strip-types --test apps/api/test/history-sync-command.test.ts`; expected new tests fail on the actual original route.
+- [x] Implement focused wrapper and route wiring; exact owner workspace/method/path key/body isolation, current checks before cached lookup and after awaited work. Preserve sync paging and existing error envelope, no locks around provider await. Run targeted test plus codex-history/conversation-writes/provider-effects; expected all pass.
+- [x] Commit runtime fix checkpoint; do not close GAP until task2 restart/authority/failure integration is proven.
 
 ### Task 2: Authority, durability and failure integration evidence
 
