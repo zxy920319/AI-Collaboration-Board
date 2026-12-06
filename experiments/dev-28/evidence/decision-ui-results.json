@@ -1,0 +1,22 @@
+{
+  "date": "2026-12-06",
+  "evidence_kind": "owned production UI/API/SQLite/native draft; no provider/model call",
+  "results": [
+    {
+      "scenario": "decision draft language changes preserve source CRLF through explicit save-only without provider or task mutation",
+      "status": "pass"
+    },
+    {
+      "scenario": "lost save response retains exact original command across language changes with no automatic replay",
+      "status": "pass"
+    },
+    {
+      "scenario": "native process restart keeps committed English locale and original pending decision until explicit same-key reconciliation",
+      "status": "pass"
+    },
+    {
+      "scenario": "saved originals and undelivered qualifications remain visible in both locales with zero native sends",
+      "status": "pass"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-06",
+  "evidence_kind": "controlled UI projection with in-memory protocol/draft fixture; NOT production API/native persistence or live provider acceptance",
+  "results": [
+    {
+      "scenario": "question and operation projection translates controls while original message, command, options and unsent answers remain exact",
+      "status": "pass"
+    },
+    {
+      "scenario": "unknown answer survives locale repaint as exact original reply and explicit retry never becomes an ordinary message",
+      "status": "pass"
+    },
+    {
+      "scenario": "an ended request retains original answer without translating or sending it as conversation text",
+      "status": "pass"
+    },
+    {
+      "scenario": "retained wait choice survives language repaint while a turn is running and does not send",
+      "status": "pass"
+    },
+    {
+      "scenario": "untouched composer source CRLF and original send operation survive language changes without automatic resend",
+      "status": "pass"
+    }
+  ]
+}

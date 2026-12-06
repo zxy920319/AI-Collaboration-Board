@@ -47,9 +47,9 @@
 ### Task 4: Conversation, saved decisions, provider approvals and recovery/native guidance
 **Files:** web/conversations.js,decisions.js,recovery.js,backup.js and dictionaries; desktop native first-use/errors; controlled provider projection fixtures; experiments/dev-28.
 **Interfaces:** Translate only controls and machine-status labels; original conversation text/command display/decision body/source/reply input and idempotency key remain unchanged. Passphrases remain ephemeral.
-- [ ] RED owned conversation/decision/approval/question/pending/unknown/retry/read-only recovery controls in both locales, including native error/startup guidance.
-- [ ] RED switch with unsent decision or unresolved send/reply, preserving the original body/key and preventing auto-dispatch; reload/process restart retains committed locale and pending state.
-- [ ] Implement literal dictionaries/status/error rendering and native guidance. Rerun owned recovery/backup/conversation scenarios with no provider call. Expected: PASS; commit.
+- [x] RED owned conversation/decision/approval/question/pending/unknown/retry/read-only recovery controls in both locales, including native error/startup guidance.
+- [x] RED switch with unsent decision or unresolved send/reply, preserving the original body/key and preventing auto-dispatch; reload/process restart retains committed locale and pending state.
+- [x] Implement literal dictionaries/status/error rendering and native guidance. Rerun owned recovery/backup/conversation scenarios with no provider call. Expected: PASS; commit.
 
 ### Task 5: Accessible keyboard/focus/error and responsive core flows
 **Files:** existing page/dialog modules, index/live.css, limited semantic helpers; experiments/dev-28 keyboard/layout/accessibility evidence.
