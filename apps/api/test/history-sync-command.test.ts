@@ -21,6 +21,20 @@ async function fixture(t:any,fileBacked=false){
  return {...f,grant,session,path,body,get historyCalls(){return historyCalls;},setLoad:(value:()=>Promise<any>)=>{load=value;},sync:(key=randomUUID(),input=body)=>f.write('POST',path,input,undefined,key)};
 }
 
+function joinedReceiptLookup(f:any){
+ let count=0,joined!:()=>void;const signal=new Promise<void>(r=>joined=r),prepare=f.store.db.prepare.bind(f.store.db);
+ f.store.db.prepare=(sql:string)=>{const statement=prepare(sql);if(sql==='SELECT input_hash,response FROM idempotency WHERE scope=? AND key=?'){
+  const get=statement.get.bind(statement);statement.get=(...args:any[])=>{const value=get(...args);if(++count===2)joined();return value;};
+ }return statement;};
+ return signal;
+}
+
+function secondOwner(f:any){
+ const secret='owned-test-session-'+randomUUID(),hash=(value:string)=>createHash('sha256').update(value).digest('hex'),now=Date.now();
+ f.store.db.prepare('INSERT INTO owner_sessions(token_hash,created_at,last_seen_at) VALUES (?,?,?)').run(hash(secret),now,now);
+ return {headers:{...f.headers,cookie:'session='+secret,'x-csrf-token':hash(secret+':csrf')},revoke:()=>f.store.db.prepare('UPDATE owner_sessions SET revoked=1 WHERE token_hash=?').run(hash(secret))};
+}
+
 for(const key of [undefined,'invalid-key'])test('history synchronization rejects '+(key?'malformed':'missing')+' idempotency key before observing provider',async t=>{
  const f=await fixture(t),result=await f.app.inject({method:'POST',url:'/api/v1'+f.path,headers:{...f.headers,...(key?{'idempotency-key':key}:{})},payload:f.body});
  assert.equal(result.statusCode,key?400:428,result.body);assert.equal(f.historyCalls,0);
@@ -44,8 +58,11 @@ test('same-key concurrent history requests share one successful read and retain 
  const started=new Promise<void>(r=>entered=r),gate=new Promise<void>(r=>release=r);
  f.setLoad(async()=>{entered();await gate;return {data:[],nextCursor:null};});
  const first=f.sync(key);await started;
- const follower=f.sync(key),changed=f.sync(key,{expected_thread_id:'another-thread'});
- release();const [a,b,c]=await Promise.all([first,follower,changed]);assert.equal(a.statusCode,200,a.body);assert.equal(b.statusCode,200,b.body);
+ const joined=joinedReceiptLookup(f),follower=f.sync(key);
+ // The original already looked up its receipt; this watcher sees follower + changed body.
+ const c=await f.sync(key,{expected_thread_id:'another-thread'});await joined;
+ assert.equal(c.statusCode,409,c.body);assert.equal(c.json().error.code,'IDEMPOTENCY_KEY_REUSED');
+ release();const [a,b]=await Promise.all([first,follower]);assert.equal(a.statusCode,200,a.body);assert.equal(b.statusCode,200,b.body);
  assert.deepEqual(a.json().data,b.json().data);assert.equal(c.statusCode,409,c.body);assert.equal(c.json().error.code,'IDEMPOTENCY_KEY_REUSED');assert.equal(f.historyCalls,1);
  const later=await f.sync(key);assert.deepEqual(later.json().data,a.json().data);assert.equal(f.historyCalls,1);
 });
@@ -64,9 +81,8 @@ test('revocation during a history read denies original and follower without savi
  const f=await fixture(t),key=randomUUID();let entered!:()=>void,release!:()=>void;
  const started=new Promise<void>(r=>entered=r),gate=new Promise<void>(r=>release=r);
  f.setLoad(async()=>{entered();await gate;return {data:[],nextCursor:null};});
- const first=f.sync(key);await started;const follower=f.sync(key);
- // Let the follower authenticate and join the existing read before revocation.
- await new Promise<void>(r=>setImmediate(r));f.store.db.exec('UPDATE owner_sessions SET revoked=1');release();
+ const joined=joinedReceiptLookup(f),first=f.sync(key);await started;const follower=f.sync(key);
+ await joined;f.store.db.exec('UPDATE owner_sessions SET revoked=1');release();
  for(const result of await Promise.all([first,follower])){assert.equal(result.statusCode,401,result.body);assert.equal(result.json().data,undefined);}
  assert.equal(f.store.db.prepare('SELECT count(*) n FROM idempotency WHERE key=?').get(key)!.n,0);assert.equal(f.historyCalls,1);
 });
@@ -99,9 +115,38 @@ test('a same-key follower checks its own owner session after the original author
  const followerHeaders={...f.headers,cookie:'session='+secret,'x-csrf-token':hash(secret+':csrf'),'idempotency-key':key};
  let entered!:()=>void,release!:()=>void;const started=new Promise<void>(r=>entered=r),gate=new Promise<void>(r=>release=r);
  f.setLoad(async()=>{entered();await gate;return {data:[],nextCursor:null};});
- const first=f.sync(key);await started;
+ const joined=joinedReceiptLookup(f),first=f.sync(key);await started;
  const follower=f.app.inject({method:'POST',url:'/api/v1'+f.path,headers:followerHeaders,payload:f.body});
- await new Promise<void>(r=>setImmediate(r));f.store.db.prepare('UPDATE owner_sessions SET revoked=1 WHERE token_hash=?').run(hash(secret));release();
+ await joined;f.store.db.prepare('UPDATE owner_sessions SET revoked=1 WHERE token_hash=?').run(hash(secret));release();
  const [original,denied]=await Promise.all([first,follower]);assert.equal(original.statusCode,200,original.body);assert.equal(denied.statusCode,401,denied.body);assert.equal(denied.json().data,undefined);
  assert.equal(f.historyCalls,1);const replay=await f.sync(key);assert.equal(replay.statusCode,200,replay.body);assert.deepEqual(replay.json().data,original.json().data);
+});
+
+test('authorized follower retries an observation when only the original owner session expires',async t=>{
+ const f=await fixture(t),key=randomUUID(),other=secondOwner(f),joined=joinedReceiptLookup(f);
+ let entered!:()=>void,release!:()=>void;const started=new Promise<void>(r=>entered=r),gate=new Promise<void>(r=>release=r);
+ f.setLoad(async()=>{entered();await gate;return {data:[],nextCursor:null};});
+ const first=f.sync(key);await started;
+ const follower=f.app.inject({method:'POST',url:'/api/v1'+f.path,headers:{...other.headers,'idempotency-key':key},payload:f.body});
+ await joined;f.store.db.exec('UPDATE owner_sessions SET revoked=1 WHERE token_hash NOT IN (SELECT token_hash FROM owner_sessions ORDER BY rowid DESC LIMIT 1)');release();
+ const [a,b]=await Promise.all([first,follower]);assert.equal(a.statusCode,401,a.body);assert.equal(b.statusCode,200,b.body);assert.equal(f.historyCalls,2);
+});
+
+test('a revoked follower cannot receive a provider failure from another owner request',async t=>{
+ const f=await fixture(t),key=randomUUID(),other=secondOwner(f),joined=joinedReceiptLookup(f);
+ let entered!:()=>void,release!:()=>void;const started=new Promise<void>(r=>entered=r),gate=new Promise<void>(r=>release=r);
+ f.setLoad(async()=>{entered();await gate;throw Error('PROVIDER_DISCONNECTED');});
+ const first=f.sync(key);await started;
+ const follower=f.app.inject({method:'POST',url:'/api/v1'+f.path,headers:{...other.headers,'idempotency-key':key},payload:f.body});
+ await joined;other.revoke();release();const [a,b]=await Promise.all([first,follower]);
+ assert.equal(a.statusCode,409,a.body);assert.equal(a.json().error.code,'PROVIDER_DISCONNECTED');assert.equal(b.statusCode,401,b.body);assert.equal(f.historyCalls,1);
+});
+
+test('receipt storage failure is retryable service unavailability and recovers with the original key',async t=>{
+ const f=await fixture(t),key=randomUUID();
+ f.store.db.exec("CREATE TEMP TRIGGER owned_receipt_failure BEFORE INSERT ON idempotency WHEN NEW.scope LIKE '%/history/sync' BEGIN SELECT RAISE(ABORT,'owned receipt failure'); END");
+ const failed=await f.sync(key);assert.equal(failed.statusCode,503,failed.body);assert.equal(failed.json().error.code,'SERVICE_UNAVAILABLE');assert.equal(failed.json().error.retryable,true);
+ assert.equal(f.store.db.prepare('SELECT count(*) n FROM idempotency WHERE key=?').get(key)!.n,0);assert.equal(f.store.db.isTransaction,false);
+ f.store.db.exec('DROP TRIGGER owned_receipt_failure');const retry=await f.sync(key);assert.equal(retry.statusCode,200,retry.body);
+ const replay=await f.sync(key);assert.deepEqual(replay.json().data,retry.json().data);assert.equal(f.historyCalls,2);
 });

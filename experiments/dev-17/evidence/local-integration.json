@@ -7,17 +7,18 @@
     "command": "node --experimental-strip-types --test apps/api/test/history-sync-command.test.ts apps/api/test/codex-history.test.ts apps/api/test/conversation-writes.test.ts apps/api/test/provider-effects.test.ts apps/api/test/local-app.test.ts apps/api/test/agents.test.ts apps/api/test/executions.test.ts apps/api/test/decision-delivery.test.ts",
     "result": "pass",
     "tests": 50,
-    "log": "tmp/dev17-local-integration-targeted.log"
+    "log": "tmp/dev17-local-integration-targeted.log",
+    "stage": "before_final_review"
   },
   "history_command": {
-    "tests": 12,
+    "tests": 15,
     "result": "pass",
     "initial_reproductions": 4,
     "initial_red_log": "tmp/dev17-history-command-red.log",
     "file_backed_store_close_reopen": "pass",
     "separate_follower_authority": "pass",
     "gap": "GAP20-HISTORY-KEY",
-    "gap_status": "local_runtime_pass_review_pending"
+    "gap_status": "local_runtime_received"
   },
   "acceptance": [
     {
@@ -32,7 +33,8 @@
         "apps/api/test/agents.test.ts"
       ],
       "local_subscenario_result": "pass",
-      "remaining": "全路径联合授权矩阵仍需独立汇总"
+      "remaining": "全路径联合授权矩阵仍需独立汇总",
+      "local_evidence": "tmp/dev17-review-full-check.log (scoped automated cases only; no full AT acceptance)"
     },
     {
       "id": "AT-008",
@@ -44,8 +46,9 @@
       "local_sources": [
         "apps/api/test/transitions.test.ts"
       ],
-      "local_subscenario_result": "not_run",
-      "remaining": "本阶段完整回归待执行，尚未作整项接收"
+      "local_subscenario_result": "pass",
+      "remaining": "本阶段完整回归已通过；尚未作整项验收裁定",
+      "local_evidence": "tmp/dev17-review-full-check.log (scoped automated cases only; no full AT acceptance)"
     },
     {
       "id": "AT-013",
@@ -58,7 +61,8 @@
         "apps/api/test/executions.test.ts"
       ],
       "local_subscenario_result": "pass",
-      "remaining": "仍需逐结果冲突口径与跨模块整体验收汇总"
+      "remaining": "仍需逐结果冲突口径与跨模块整体验收汇总",
+      "local_evidence": "tmp/dev17-review-full-check.log (scoped automated cases only; no full AT acceptance)"
     },
     {
       "id": "AT-016",
@@ -70,8 +74,9 @@
       "local_sources": [
         "apps/api/test/lifecycle.test.ts"
       ],
-      "local_subscenario_result": "not_run",
-      "remaining": "本阶段完整回归及真实provider停止/继续联合证据"
+      "local_subscenario_result": "pass",
+      "remaining": "完整回归已通过；仍需真实provider停止/继续联合证据",
+      "local_evidence": "tmp/dev17-review-full-check.log (scoped automated cases only; no full AT acceptance)"
     },
     {
       "id": "AT-017",
@@ -83,8 +88,9 @@
       "local_sources": [
         "apps/api/test/completions.test.ts"
       ],
-      "local_subscenario_result": "not_run",
-      "remaining": "本阶段完整回归与实际断线故障联合接收"
+      "local_subscenario_result": "pass",
+      "remaining": "完整回归已通过；仍需实际断线故障联合接收",
+      "local_evidence": "tmp/dev17-review-full-check.log (scoped automated cases only; no full AT acceptance)"
     },
     {
       "id": "AT-021",
@@ -97,8 +103,9 @@
         "apps/api/test/instructions.test.ts",
         "apps/api/test/context.test.ts"
       ],
-      "local_subscenario_result": "not_run",
-      "remaining": "本阶段完整回归及实际工具遵从不由hash测试推断"
+      "local_subscenario_result": "pass",
+      "remaining": "完整回归已通过；仍需实际工具遵从不由hash测试推断",
+      "local_evidence": "tmp/dev17-review-full-check.log (scoped automated cases only; no full AT acceptance)"
     },
     {
       "id": "AT-022",
@@ -112,7 +119,8 @@
         "apps/api/test/context.test.ts"
       ],
       "local_subscenario_result": "pass",
-      "remaining": "真实两目录协作与获取对方commit尚未在本阶段执行"
+      "remaining": "真实两目录协作与获取对方commit尚未在本阶段执行",
+      "local_evidence": "tmp/dev17-review-full-check.log (scoped automated cases only; no full AT acceptance)"
     },
     {
       "id": "AT-023",
@@ -125,7 +133,8 @@
         "apps/api/test/executions.test.ts"
       ],
       "local_subscenario_result": "pass",
-      "remaining": "实际OS目录/真实provider单写者需独立联合验收"
+      "remaining": "实际OS目录/真实provider单写者需独立联合验收",
+      "local_evidence": "tmp/dev17-review-full-check.log (scoped automated cases only; no full AT acceptance)"
     },
     {
       "id": "AT-028",
@@ -137,8 +146,9 @@
       "local_sources": [
         "apps/api/test/board.test.ts"
       ],
-      "local_subscenario_result": "not_run",
-      "remaining": "本阶段完整回归与最终多窗口故障试跑"
+      "local_subscenario_result": "pass",
+      "remaining": "完整回归已通过；仍需最终多窗口故障试跑",
+      "local_evidence": "tmp/dev17-review-full-check.log (scoped automated cases only; no full AT acceptance)"
     },
     {
       "id": "AT-030",
@@ -152,7 +162,8 @@
         "apps/api/test/history-sync-command.test.ts"
       ],
       "local_subscenario_result": "pass",
-      "remaining": "完整凭据生命周期与恢复后重新签发联合汇总"
+      "remaining": "完整凭据生命周期与恢复后重新签发联合汇总",
+      "local_evidence": "tmp/dev17-review-full-check.log (scoped automated cases only; no full AT acceptance)"
     },
     {
       "id": "AT-032",
@@ -165,8 +176,9 @@
         "apps/api/test/imports.test.ts",
         "apps/api/test/export-contract.test.ts"
       ],
-      "local_subscenario_result": "not_run",
-      "remaining": "本阶段完整回归；真实环境及用户安装恢复仍独立"
+      "local_subscenario_result": "pass",
+      "remaining": "完整回归已通过；真实环境及用户安装恢复仍独立",
+      "local_evidence": "tmp/dev17-review-full-check.log (scoped automated cases only; no full AT acceptance)"
     },
     {
       "id": "AT-033",
@@ -179,8 +191,9 @@
         "apps/api/test/backup-restore.test.ts",
         "apps/api/test/upgrade.test.ts"
       ],
-      "local_subscenario_result": "not_run",
-      "remaining": "本阶段完整回归；实际生产灾备与安装升级仍not_run"
+      "local_subscenario_result": "pass",
+      "remaining": "完整回归已通过；实际生产灾备与安装升级仍not_run",
+      "local_evidence": "tmp/dev17-review-full-check.log (scoped automated cases only; no full AT acceptance)"
     },
     {
       "id": "AT-034",
@@ -194,8 +207,9 @@
         "apps/api/test/references.test.ts",
         "apps/api/test/attachments.test.ts"
       ],
-      "local_subscenario_result": "not_run",
-      "remaining": "本阶段完整回归；跨入口安全正文审阅仍需汇总"
+      "local_subscenario_result": "pass",
+      "remaining": "完整回归已通过；跨入口安全正文审阅仍需汇总",
+      "local_evidence": "tmp/dev17-review-full-check.log (scoped automated cases only; no full AT acceptance)"
     },
     {
       "id": "AT-035",
@@ -208,8 +222,9 @@
         "apps/api/test/activity.test.ts",
         "apps/api/test/context.test.ts"
       ],
-      "local_subscenario_result": "not_run",
-      "remaining": "目标硬件/规模性能本阶段not_run，单测不证明性能目标"
+      "local_subscenario_result": "pass",
+      "remaining": "目标硬件/规模性能本阶段not_run，单测不证明性能目标",
+      "local_evidence": "tmp/dev17-review-full-check.log (scoped automated cases only; no full AT acceptance)"
     },
     {
       "id": "AT-046",
@@ -225,7 +240,8 @@
         "apps/api/test/history-sync-command.test.ts"
       ],
       "local_subscenario_result": "pass",
-      "remaining": "本阶段完整回归及全路径隔离检查汇总"
+      "remaining": "完整回归已通过；仍需全路径隔离检查汇总",
+      "local_evidence": "tmp/dev17-review-full-check.log (scoped automated cases only; no full AT acceptance)"
     },
     {
       "id": "AT-051",
@@ -240,7 +256,8 @@
         "apps/api/test/backup-restore.test.ts"
       ],
       "local_subscenario_result": "pass",
-      "remaining": "实际安装生命周期与生产备份/恢复仍not_run"
+      "remaining": "实际安装生命周期与生产备份/恢复仍not_run",
+      "local_evidence": "tmp/dev17-review-full-check.log (scoped automated cases only; no full AT acceptance)"
     },
     {
       "id": "AT-079",
@@ -257,7 +274,8 @@
         "apps/api/test/backup-restore.test.ts"
       ],
       "local_subscenario_result": "pass",
-      "remaining": "本阶段完整回归；所有浏览器/日志/安装环境秘密审阅待汇总"
+      "remaining": "完整回归已通过；所有浏览器/日志/安装环境秘密审阅待汇总",
+      "local_evidence": "tmp/dev17-review-full-check.log (scoped automated cases only; no full AT acceptance)"
     },
     {
       "id": "AT-080",
@@ -268,7 +286,8 @@
       "acceptance_scope": "Full AT scenario not adjudicated by this local subscenario matrix",
       "local_sources": [],
       "local_subscenario_result": "pass",
-      "remaining": "真实provider单写者/审批/续接门槛保持not_run"
+      "remaining": "真实provider单写者/审批/续接门槛保持not_run",
+      "local_evidence": "tmp/dev17-review-full-check.log (scoped automated cases only; no full AT acceptance)"
     }
   ],
   "not_run": [
@@ -278,5 +297,74 @@
     "current production package upgrade/uninstall, disaster recovery and participant trial",
     "target hardware scale performance and manual assistive technology"
   ],
-  "software_ticket_closed": false
+  "software_ticket_closed": false,
+  "full_regression": {
+    "command": "npm run check",
+    "result": "pass",
+    "api_tests": 338,
+    "web_tests": 125,
+    "desktop_tests": 18,
+    "typecheck": "pass",
+    "build": "pass",
+    "docs": "pass",
+    "log": "tmp/dev17-review-full-check.log"
+  },
+  "contract_audit_tests": {
+    "command": "python -m unittest discover -s AI-Collaboration-Board-Docs/tools -p test_contract_audit.py -v",
+    "result": "pass",
+    "tests": 10,
+    "log": "tmp/dev17-review-contract-tests.log"
+  },
+  "manual_handoff": {
+    "requested_by": "user",
+    "date": "2026-12-06",
+    "record": "docs/2026-12-06-manual-verification-handoff.md",
+    "owner": "user_manual_review",
+    "result": "not_run",
+    "groups": [
+      "real provider joint acceptance",
+      "installation and clean-machine verification"
+    ]
+  },
+  "review": {
+    "agent": "review_history_sync_integration",
+    "base": "0111b1bd5c022c87314c59c26ffc9dac3f9b5a40",
+    "head": "aef588b375749f6e20000035ab438a6d7b910970",
+    "critical": 0,
+    "important": 3,
+    "material_fixed": 3,
+    "minor_deferred": 1,
+    "repeat_review": false,
+    "red": {
+      "tests": 15,
+      "pass": 12,
+      "fail": 3,
+      "log": "tmp/dev17-review-fixes-red.log"
+    },
+    "green": {
+      "tests": 15,
+      "pass": 15,
+      "fail": 0,
+      "log": "tmp/dev17-review-fixes-green.log"
+    },
+    "fixed_cases": [
+      "original owner revoked but authorized follower can retry",
+      "revoked follower receives own auth failure even when provider read fails",
+      "receipt storage error is retryable503 and original key recovers"
+    ],
+    "concurrency_evidence": "explicit receipt-lookup join signal; changed-body conflict received while original read remains held",
+    "status": "local_runtime_received_no_repeat_review"
+  },
+  "final_full_regression": {
+    "command": "npm run check",
+    "stage": "after_single_material_fix_pass",
+    "result": "pass",
+    "api_tests": 341,
+    "web_tests": 125,
+    "desktop_tests": 18,
+    "typecheck": "pass",
+    "build": "pass",
+    "docs": "pass",
+    "log": "tmp/dev17-review-final-full-check.log"
+  }
 }

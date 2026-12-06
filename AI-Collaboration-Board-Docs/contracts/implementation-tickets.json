@@ -749,13 +749,14 @@
       "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start",
       "implementation_progress": {
         "updated_at": "2026-12-06",
-        "phase": "local_security_integration_started",
-        "summary": "历史同步幂等实际缺口已复现并修复，12项命令及50项本地整合通过；阶段独立复核进行前",
+        "phase": "local_history_integration_received",
+        "summary": "历史同步幂等经独立审查及一次修复接收，15项专项及341 API/125 web/18 desktop完整回归通过",
         "evidence_locations": [
           "experiments/dev-17/README.md",
-          "experiments/dev-17/evidence/local-integration.json"
+          "experiments/dev-17/evidence/local-integration.json",
+          "docs/implementation-records/2026-12-06-history-sync-integration.md"
         ],
-        "remaining": "本阶段独立复核、跨模块整体验收、真实Codex/两目录及安装环境证据仍未关闭",
+        "remaining": "整票跨模块验收尚未关闭；真实provider联合验收、安装及干净机由用户手动复核，not_run/user_manual_review",
         "ticket_acceptance": "not_closed"
       }
     },

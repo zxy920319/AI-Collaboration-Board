@@ -14,7 +14,7 @@
 
 主要余量：DEV15共享升级验收收尾；DEV16安装与生产灾备剩余验收；DEV24/25真实Codex联合验收；DEV28整票独立验收与2项次要界面问题；DEV17/18/32整体安全、用户试跑、分发安装及发布交接。DEV19/20文档差异已独立接收；仅关闭文档责任，历史同步幂等运行差异明确交给DEV24/17。
 
-最近完整代码检查为326 API、125 web、18 desktop测试及类型/构建/文档检查。DEV28本地中英与无障碍阶段已通过一次独立审查及一轮修复，6项实质问题已关闭，53组实际应用窗口与6组受控场景通过，保留2项次要界面问题。此前DEV15逻辑恢复及DEV16一致备份本地成果已接收；共享升级、整票安装/provider与外部真实环境验收仍独立待完成。
+最近完整代码检查为341 API、125 web、18 desktop测试及类型/构建/文档检查。DEV28本地中英与无障碍阶段已通过一次独立审查及一轮修复，6项实质问题已关闭，53组实际应用窗口与6组受控场景通过，保留2项次要界面问题。此前DEV15逻辑恢复及DEV16一致备份本地成果已接收；共享升级、整票安装/provider与外部真实环境验收仍独立待完成。
 
 ## 每票实际状态
 
@@ -36,7 +36,7 @@
 | [DEV-14](tickets/dev-14.md) | in_progress | 搜索、活动记录与游标同步已实现 | 参考硬件性能、真实运行观察联合验收与汇总待关闭 | `experiments/dev-14/README.md` |
 | [DEV-15](tickets/dev-15.md) | in_progress | 导出与逻辑恢复已完成独立审查修复和本地阶段验证 | 共享 AT078 的分发升级部分待 DEV16/发布验收；真实 provider、干净机和人工保存对话框仍独立未验证 | `experiments/dev-15/README.md` |
 | [DEV-16](tickets/dev-16.md) | in_progress | 本机备份、隔离恢复、升级保护及审查修复已有38项专项、9项窗口和5项进程验证通过 | 安装包替换/卸载、干净机及生产级灾备验收仍未实测；3项次要问题保留 | `experiments/dev-16/README.md` |
-| [DEV-17](tickets/dev-17.md) | in_progress | 历史同步幂等缺口已实际复现修复，12项命令及50项受控整合通过 | 阶段独立复核、整体验收、真实Codex/两目录及安装环境尚未关闭 | `experiments/dev-17/README.md` |
+| [DEV-17](tickets/dev-17.md) | in_progress | 历史同步幂等经独立审查及一次修复接收，15项专项与完整回归通过 | 整体验收仍未关闭；真实provider及安装/干净机由用户手动复核（not_run） | `experiments/dev-17/README.md` |
 | [DEV-18](tickets/dev-18.md) | planned | 安装用户试跑与发布交接尚未执行完成 | 依赖整体验收、安装包和用户试跑 | `AI-Collaboration-Board-Docs/docs/tickets/dev-18.md` |
 | [DEV-19](tickets/dev-19.md) | done | 0.14文档差异及FR/AT代码责任经独立复核接收，5项审计漏检已修复 | 仅文档接收；2项次要问题保留，软件AT由code票独立验收，历史同步幂等交DEV24/17 | `docs/implementation-records/2026-12-06-contract-baseline-audit.md` |
 | [DEV-20](tickets/dev-20.md) | done | 0.14文档差异及FR/AT代码责任经独立复核接收，5项审计漏检已修复 | 仅文档接收；2项次要问题保留，软件AT由code票独立验收，历史同步幂等交DEV24/17 | `docs/implementation-records/2026-12-06-contract-baseline-audit.md` |
@@ -56,3 +56,5 @@
 ## 验收边界
 
 用户选择跳过的干净Windows机器验证仍记为not_run；真实provider接收/审批/续接、人工SaveFileDialog操作、物理WAL备份和分发升级不由本地模拟或结构检查替代。各票保留其原始强制验收项，待输入、观察、结果及证据接收后才关闭。
+
+用户于2026-12-06明确将真实provider联合验收、安装与干净机验证移交手动复核。Agent继续代码修复、受控验证及必要交付材料；相关结果保持not_run/user_manual_review，不能写为通过。完整边界见仓库根`docs/2026-12-06-manual-verification-handoff.md`。

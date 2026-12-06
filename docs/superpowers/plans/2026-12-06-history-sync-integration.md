@@ -41,6 +41,6 @@
 **Files:** final evidence/matrix, `docs/implementation-records/2026-12-06-history-sync-integration.md`, task/progress records.
 **Interfaces:** whole-phase range from0111b1b includes receipt implementation and acceptance boundaries. One fresh read-only reviewer; no re-review.
 
-- [ ] Run `npm run check` and explicit audit unit tests; expected all pass. Independently review full phase with the constraints above verbatim, collect all material/minor/declined findings.
-- [ ] One RED→GREEN material fix pass if needed, full suite green; record every ruling and minor cost, archive precise commits/commands/counts/limits.
-- [ ] Commit local acceptance and remove only this phase workspace. Retain feature branch; continue remaining DEV17 live/installation evidence and DEV32 packaging in dependency order, no integration menu or blanket release claim.
+- [x] Run `npm run check` and explicit audit unit tests; expected all pass. Independently review full phase with the constraints above verbatim, collect all material/minor/declined findings.
+- [x] One RED→GREEN material fix pass if needed, full suite green; record every ruling and minor cost, archive precise commits/commands/counts/limits.
+- [x] Commit local acceptance and remove only this phase workspace. Retain feature branch; handoff live provider and installation/clean-machine verification to user_manual_review/not_run per2026-12-06user steering, and continue code reliability and deliverable development, no integration menu or blanket release claim.
