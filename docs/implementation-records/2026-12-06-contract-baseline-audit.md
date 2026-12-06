@@ -58,3 +58,5 @@ Task4：一次fresh只读审阅（agent `review_contract_baseline`，gpt-6.2-ast
 ## 下游交接
 
 接下来DEV17运行级安全、并发与端到端整合，先取得GAP20-HISTORY-KEY失败及修复证据；DEV32完成当前业务安装包、升级/卸载/许可证，DEV18做用户安装试跑及交接。各票依赖和原验收责任不改；真实provider及环境待验收不能用完成票数换算百分比。本阶段结束后是2文档done/27in_progress/3planned，无软件票批量done。
+
+归档前最后完成记录：`Task 4: complete (commits e5aaabc..14ac26a, tests: python -m unittest discover -s AI-Collaboration-Board-Docs/tools -p test_contract_audit.py -v → OK)`。最终文档构建与校验另已通过`tmp/contract-audit-archive-docs-check.log`。当前阶段工作目录只包含自身临时brief/ledger/review材料，完成后删除，以上归档保留任务范围、裁决和证据。
