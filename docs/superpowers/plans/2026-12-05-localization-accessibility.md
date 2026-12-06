@@ -40,9 +40,9 @@
 ### Task 3: Authority documents, retrospectives, candidates and execution/result flows
 **Files:** web/specs.js,document-pages.js,retrospectives.js,candidates.js,executions.js,lifecycle.js,completions.js,delivery.js and dictionaries; targeted owned UI verifier.
 **Interfaces:** Same locale/draft contracts; revisions, hashes, authors, evidence and user source language are immutable input values.
-- [ ] RED both locales for document editing/publish errors/revision views, scoped retrospectives/candidate review and execution/closure/confirmation forms.
-- [ ] RED source text identical to Chinese UI phrases, mixed-language original Spec/import source/AI quotation and pending result drafts remain exact through switches; no publish/send/review is triggered.
-- [ ] Implement labels and contextual errors/dates with explicit keys. Run affected tests, source-byte comparisons and owned UI observations. Expected: PASS; commit.
+- [x] RED both locales for document editing/publish errors/revision views, scoped retrospectives/candidate review and execution/closure/confirmation forms.
+- [x] RED source text identical to Chinese UI phrases, mixed-language original Spec/import source/AI quotation and pending result drafts remain exact through switches; no publish/send/review is triggered.
+- [x] Implement labels and contextual errors/dates with explicit keys. Run affected tests, source-byte comparisons and owned UI observations. Expected: PASS; commit.
 
 ### Task 4: Conversation, saved decisions, provider approvals and recovery/native guidance
 **Files:** web/conversations.js,decisions.js,recovery.js,backup.js and dictionaries; desktop native first-use/errors; controlled provider projection fixtures; experiments/dev-28.

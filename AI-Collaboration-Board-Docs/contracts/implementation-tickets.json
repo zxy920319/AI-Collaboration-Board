@@ -1195,12 +1195,12 @@
       "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start",
       "implementation_progress": {
         "updated_at": "2026-12-06",
-        "phase": "documents_retrospectives_candidates_bilingual_verified",
-        "summary": "首页/项目/看板及文档/复盘/候选中英覆盖已有20项实际窗口验证，执行结果页继续",
+        "phase": "core_business_bilingual_verified",
+        "summary": "核心业务页面中英覆盖已有26项实际窗口验证，继续对话/恢复与无障碍",
         "evidence_locations": [
           "experiments/dev-28/README.md"
         ],
-        "remaining": "执行/验收/交付、对话/恢复中英覆盖、无障碍及整阶段独立审查待完成",
+        "remaining": "对话/决定/恢复及原生引导中英覆盖、键盘与布局无障碍、整阶段独立审查待完成",
         "ticket_acceptance": "not_closed"
       }
     },

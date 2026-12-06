@@ -1,0 +1,29 @@
+{
+  "scope": "owned temporary desktop/browser; local business state only, no provider/model/real repository",
+  "cases": [
+    {
+      "scenario": "claim and start controls switch languages without changing checked context or automatically starting a model",
+      "status": "pass"
+    },
+    {
+      "scenario": "unknown progress retains exact original operation and source input across language switches",
+      "status": "pass"
+    },
+    {
+      "scenario": "block resume and handoff forms retain original fields and explicit checked and unchecked confirmations",
+      "status": "pass"
+    },
+    {
+      "scenario": "unknown completion preserves acceptance result and exact original request with one POST",
+      "status": "pass"
+    },
+    {
+      "scenario": "delivery self-report remains reported while explicit owner review and reopen draft confirmations retain their meaning",
+      "status": "pass"
+    },
+    {
+      "scenario": "parent closure translates acceptance controls and preserves descendant evidence without creating parent execution",
+      "status": "pass"
+    }
+  ]
+}
