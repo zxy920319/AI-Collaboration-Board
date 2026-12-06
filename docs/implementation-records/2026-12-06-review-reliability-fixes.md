@@ -41,3 +41,5 @@ Important：flush原先只等待调用瞬间的jobs，期间的新输入可能�
 ## 接收与后续
 
 本地三项可靠性修复接收，不批量关闭软件票，原验收责任不变。用户边界见`docs/2026-12-06-manual-verification-handoff.md`；真实provider、安装与干净机保留not_run/user_manual_review。下一步为升级恢复点可管理与可取回路径、其余经复现的代码问题；不自动删除备份，不为通过检查修改原产品规则。原审计`docs/2026-12-06-ticket-completion-audit.md`保持原样。
+
+归档前完成记录：`Task 4: complete (commits 7b61f4e..64f2d93, tests: node --test apps/web/test/drafts.test.mjs → ℹ duration_ms 54.1433)`。管理记录文档构建/校验通过`tmp/reliability-final-docs-check.log`。保留当前分支继续开发，不重开整合菜单；成本是本阶段尚未merge/push/publish。
