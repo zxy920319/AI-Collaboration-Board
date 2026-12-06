@@ -52,3 +52,11 @@ GAP20-HISTORY-KEY本地运行已补，独立复核已完成，一次实质修复
 范围`0111b1b..aef588b`，同一fresh reviewer因用户插入问题中断后续接，不是二次审查。Critical0、Important3、Minor1。三项实际失败见`tmp/dev17-review-fixes-red.log`（15项中3失败），修复后`tmp/dev17-review-fixes-green.log`15/15通过：等待者在成功/失败后均按自身cookie校验，仅原调用者失权时有效等待者可安全重读；SQL收据错误返回503/retryable并保留原键恢复。并发测试使用明确receipt lookup屏障，改body冲突在原read释放前收到。AT079/080来源字段的次要追踪问题保留在归档，不据此宣称完整AT通过。
 
 最终修复后`npm run check`实际341 API/125 web/18 desktop、类型/构建/文档全部通过，日志`tmp/dev17-review-final-full-check.log`。GAP20-HISTORY-KEY本地运行差异接收，整票DEV17和用户人工复核不由此关闭。裁决、保留1项minor和完整证据范围见仓库根`docs/implementation-records/2026-12-06-history-sync-integration.md`。
+
+## 代码可靠性修复候选（2026-12-06）
+
+新阶段计划在仓库根`docs/superpowers/plans/2026-12-06-review-reliability-fixes.md`，独立审查仍待执行。真实加密schema1/26历史备份先通过原版本冻结schema/hash/checksum验证，再迁移隔离副本；原归档/源DB逐字节不变、旧权限inactive。28项历史/当前备份、篡改与升级保护测试通过。草稿失败不再永久污染全局flush，显式重试保留原key/value，持续失败仍拒绝不安全离开；6项专项及130web通过。
+
+构建顺序改为type→build→test→docs。`node experiments/dev-17/verify-clean-source.mjs prebuild-probe 671a4a3 network`在无dist的旧源码副本实际复现桌面编译依赖缺失；首次离线缓存缺失单独保留，不把依赖下载失败算成代码RED。`node experiments/dev-17/verify-clean-source.mjs full 8624514`从另一个无dist源码副本离线按锁文件安装开发依赖后，完整`npm run check`345 API/130 web/18 desktop、类型/构建/文档全部通过。该验证是开发构建，不是用户安装/干净机验收。报告见[evidence/reliability-fixes.json](evidence/reliability-fixes.json)、[干净源码结果](evidence/clean-source-full.json)。源副本及日志保留在报告指定的项目tmp内，原工作区dist未删除/移动。
+
+升级恢复点上限的管理入口及私有点恢复仍是后续工作，没有自动删备份来绕过。用户提供的审计原文不改写；provider联合及安装/干净机由用户手动复核，not_run不变。

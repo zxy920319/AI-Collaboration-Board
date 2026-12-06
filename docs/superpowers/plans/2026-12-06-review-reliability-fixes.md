@@ -37,9 +37,9 @@
 **Files:** `package.json`, bounded reproducible development-only verification script/report under `experiments/dev-17/` if useful; no installer changes.
 **Interfaces:** npm run check becomes typecheck→build→test→docs:check. Validate a clean tracked source snapshot without api/web dist and with locked dependency provisioning; original checkout artifacts untouched.
 
-- [ ] Demonstrate original sequence cannot load desktop compiled dependencies in a clean source fixture, or record exact source proof plus actual fresh run failure. Do not delete/rename shared original dist or touch user artifacts.
-- [ ] Correct check ordering, commit candidate, execute full check from owned fresh-source snapshot. Record precise revision/dependency method and result. Expected type/build/API/web/desktop/docs pass without inherited compiled output; no installed-product/clean-machine claim.
-- [ ] Keep source changes scoped and provide reproducible command/log; commit evidence checkpoint.
+- [x] Demonstrate original sequence cannot load desktop compiled dependencies in a clean source fixture, or record exact source proof plus actual fresh run failure. Do not delete/rename shared original dist or touch user artifacts.
+- [x] Correct check ordering, commit candidate, execute full check from owned fresh-source snapshot. Record precise revision/dependency method and result. Expected type/build/API/web/desktop/docs pass without inherited compiled output; no installed-product/clean-machine claim.
+- [x] Keep source changes scoped and provide reproducible command/log; commit evidence checkpoint.
 
 ### Task 4: Independent local acceptance and next handoff
 

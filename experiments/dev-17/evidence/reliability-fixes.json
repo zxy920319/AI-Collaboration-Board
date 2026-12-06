@@ -1,0 +1,79 @@
+{
+  "date": "2026-12-06",
+  "phase_base": "825798d3089df5f686474305de4affcf9dd5bb16",
+  "status": "local_fixes_passed_review_pending",
+  "manual_handoff": "docs/2026-12-06-manual-verification-handoff.md",
+  "historical_restore": {
+    "red_logs": [
+      "tmp/reliability-historical-red.log",
+      "tmp/reliability-historical-schema-red.log"
+    ],
+    "historical_versions": [
+      1,
+      26
+    ],
+    "focused_tests": 28,
+    "result": "pass",
+    "log": "tmp/reliability-historical-final-green.log",
+    "source_archive_and_database_unchanged": true,
+    "scope": "Owned encrypted fixtures, no installed-product or production disaster-recovery acceptance"
+  },
+  "drafts": {
+    "red_failures": 3,
+    "focused_tests": 6,
+    "web_tests": 130,
+    "result": "pass",
+    "red_log": "tmp/reliability-drafts-red.log",
+    "green_log": "tmp/reliability-drafts-green.log",
+    "web_log": "tmp/reliability-task2-web-green.log",
+    "scope": "Actual queue module and web suite; no manual screen-reader/installed-product claim"
+  },
+  "clean_source": {
+    "date": "2026-12-06",
+    "mode": "full",
+    "revision": "862451490bc38eafaef2c2e31fc062d7741d43be",
+    "scope": "Clean tracked source with locked development dependencies; not clean-machine or installed-product acceptance",
+    "before": {
+      "api_dist": false,
+      "web_dist": false,
+      "node_modules": false
+    },
+    "dependency_method": "npm ci --ignore-scripts --offline --no-audit --no-fund",
+    "lock_sha256": "1224e65fdb112b62e5c8295a690e3be4ab25809560d7bd0fa2569844e9f2d641",
+    "checkout": "D:\\Personal Projects\\AI-Collaboration-Board\\tmp\\clean-source-vPVQAQ\\checkout",
+    "steps": [
+      {
+        "command": "npm ci --ignore-scripts --offline --no-audit --no-fund",
+        "exit_code": 0,
+        "log": "D:\\Personal Projects\\AI-Collaboration-Board\\tmp\\clean-source-vPVQAQ\\dependencies.log"
+      },
+      {
+        "command": "npm run check",
+        "exit_code": 0,
+        "log": "D:\\Personal Projects\\AI-Collaboration-Board\\tmp\\clean-source-vPVQAQ\\full-check.log"
+      }
+    ],
+    "result": "passed"
+  },
+  "full_check": {
+    "source_revision": "862451490bc38eafaef2c2e31fc062d7741d43be",
+    "command": "npm run check",
+    "result": "pass",
+    "api_tests": 345,
+    "web_tests": 130,
+    "desktop_tests": 18,
+    "typecheck": "pass",
+    "build": "pass",
+    "docs": "pass",
+    "log": "tmp/clean-source-vPVQAQ/full-check.log"
+  },
+  "remaining_reliability": [
+    "upgrade point retention management and usable private pre-upgrade recovery",
+    "other review claims require reproduction or product-rule clarification"
+  ],
+  "manual_acceptance": {
+    "provider_joint": "not_run/user_manual_review",
+    "installation_clean_machine": "not_run/user_manual_review"
+  },
+  "software_ticket_closed": false
+}
