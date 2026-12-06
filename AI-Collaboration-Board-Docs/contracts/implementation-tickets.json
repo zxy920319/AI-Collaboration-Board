@@ -816,7 +816,7 @@
     {
       "id": "DEV-19",
       "title": "复盘、经验与权威原件契约核对",
-      "state": "planned",
+      "state": "in_progress",
       "depends_on": [],
       "requirements": [
         "FR-070",
@@ -853,20 +853,20 @@
       ],
       "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start",
       "implementation_progress": {
-        "updated_at": "2026-12-05",
-        "phase": "contract_review_pending",
-        "summary": "已有文档基线与复盘实现，独立契约差异接收未正式关闭",
+        "updated_at": "2026-12-06",
+        "phase": "independent_contract_audit_started",
+        "summary": "复盘、来源和权威原件的独立语义复核已开始",
         "evidence_locations": [
-          "AI-Collaboration-Board-Docs/docs/tickets/dev-19.md"
+          "docs/superpowers/plans/2026-12-06-contract-baseline-audit-design.md"
         ],
-        "remaining": "独立文档语义走查及差异接收记录待补齐",
+        "remaining": "完成schema/API/恢复及FR-AT映射差异表和独立接收",
         "ticket_acceptance": "not_closed"
       }
     },
     {
       "id": "DEV-20",
       "title": "本地产品与领域接口基线核对",
-      "state": "planned",
+      "state": "in_progress",
       "depends_on": [],
       "requirements": [
         "FR-080",
@@ -911,13 +911,13 @@
       ],
       "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start",
       "implementation_progress": {
-        "updated_at": "2026-12-05",
-        "phase": "contract_review_pending",
-        "summary": "已有严格契约和结构校验，独立基线复核未正式关闭",
+        "updated_at": "2026-12-06",
+        "phase": "independent_contract_audit_started",
+        "summary": "已定位接口总数与provider reply ETag描述差异，进入严格契约负例复核",
         "evidence_locations": [
-          "AI-Collaboration-Board-Docs/docs/tickets/dev-20.md"
+          "docs/superpowers/plans/2026-12-06-contract-baseline-audit-design.md"
         ],
-        "remaining": "独立本地契约负例走查及差异接收记录待补齐",
+        "remaining": "完成严格schema、本地契约负例与差异接收；软件验收独立保留",
         "ticket_acceptance": "not_closed"
       }
     },

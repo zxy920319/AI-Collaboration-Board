@@ -1818,7 +1818,7 @@ M0：0.14规格/严格契约/票与支持矩阵一致；M1：双击安装启动�
 
 ### 如何读进度
 
-此前32张票仍沿用12月1日的30 planned /2 ready初始状态，未反映实际实施。现已纠正状态维护：27张 in_progress，5张 planned。没有把未关闭验收的票批量标成 done，也不能以进行中票数除以总票数换算完成率。
+此前32张票仍沿用12月1日的30 planned /2 ready初始状态，未反映实际实施。现已纠正状态维护：29张 in_progress，3张 planned。没有把未关闭验收的票批量标成 done，也不能以进行中票数除以总票数换算完成率。
 
 区分三个层次：主体已实现、本地场景有证据、整票强制验收已关闭。前两项不等于第三项，更不等于可公开发布。现有本地证据保存在项目仓库的 experiments、docs/implementation-records 和自动化测试中；下表位置均相对于仓库根目录。
 
@@ -1852,8 +1852,8 @@ M0：0.14规格/严格契约/票与支持矩阵一致；M1：双击安装启动�
 | [DEV-16](docs/tickets/dev-16.md) | in_progress | 本机备份、隔离恢复、升级保护及审查修复已有38项专项、9项窗口和5项进程验证通过 | 安装包替换/卸载、干净机及生产级灾备验收仍未实测；3项次要问题保留 | `experiments/dev-16/README.md` |
 | [DEV-17](docs/tickets/dev-17.md) | planned | 各模块已有局部安全测试，正式整体验收票尚未执行完成 | 跨模块安全、并发与端到端验收未完成 | `AI-Collaboration-Board-Docs/docs/tickets/dev-17.md` |
 | [DEV-18](docs/tickets/dev-18.md) | planned | 安装用户试跑与发布交接尚未执行完成 | 依赖整体验收、安装包和用户试跑 | `AI-Collaboration-Board-Docs/docs/tickets/dev-18.md` |
-| [DEV-19](docs/tickets/dev-19.md) | planned | 已有文档基线与复盘实现，独立契约差异接收未正式关闭 | 独立文档语义走查及差异接收记录待补齐 | `AI-Collaboration-Board-Docs/docs/tickets/dev-19.md` |
-| [DEV-20](docs/tickets/dev-20.md) | planned | 已有严格契约和结构校验，独立基线复核未正式关闭 | 独立本地契约负例走查及差异接收记录待补齐 | `AI-Collaboration-Board-Docs/docs/tickets/dev-20.md` |
+| [DEV-19](docs/tickets/dev-19.md) | in_progress | 复盘、来源和权威原件的独立语义复核已开始 | 完成schema/API/恢复及FR-AT映射差异表和独立接收 | `docs/superpowers/plans/2026-12-06-contract-baseline-audit-design.md` |
+| [DEV-20](docs/tickets/dev-20.md) | in_progress | 已定位接口总数与provider reply ETag描述差异，进入严格契约负例复核 | 完成严格schema、本地契约负例与差异接收；软件验收独立保留 | `docs/superpowers/plans/2026-12-06-contract-baseline-audit-design.md` |
 | [DEV-21](docs/tickets/dev-21.md) | in_progress | 安装与桌面外壳有实际实验记录 | 干净 Windows 验证由用户选择跳过；不计为通过；生产分发验收仍未完成 | `experiments/dev-21/README.md` |
 | [DEV-22](docs/tickets/dev-22.md) | in_progress | 本地服务安全启动与 SQLite 基础迁移已实现 | 生产安装环境与整体验收待关闭 | `experiments/dev-22/README.md` |
 | [DEV-23](docs/tickets/dev-23.md) | in_progress | Codex 协议兼容与单写者已有实验记录 | 真实 provider 对话、审批和续接的完整验收待关闭 | `experiments/dev-23/README.md` |
@@ -3135,19 +3135,19 @@ ready 表示依赖成果已接收、可开始；in_progress 表示已经实施�
 原件：[docs/tickets/dev-19.md](docs/tickets/dev-19.md)
 
 
-状态：planned。类型：documentation。基线：0.14。完成门槛：本票成果及强制验收有证据，不代表产品或发布整体完成。
+状态：in_progress。类型：documentation。基线：0.14。完成门槛：本票成果及强制验收有证据，不代表产品或发布整体完成。
 
 依赖：无
 需求：FR-070、FR-071、FR-072、FR-073、FR-074、FR-075、FR-076、FR-077、FR-096、FR-101、FR-102
 验收：AT-036、AT-037、AT-038、AT-039、AT-040、AT-041、AT-042、AT-043、AT-060、AT-065、AT-066
 
-### 实际实施进度（2026-12-05）
+### 实际实施进度（2026-12-06）
 
-已有文档基线与复盘实现，独立契约差异接收未正式关闭。
+复盘、来源和权威原件的独立语义复核已开始。
 
-未关闭：独立文档语义走查及差异接收记录待补齐。
+未关闭：完成schema/API/恢复及FR-AT映射差异表和独立接收。
 
-证据位置（相对于项目仓库根目录）：`AI-Collaboration-Board-Docs/docs/tickets/dev-19.md`。完整口径见[实施进度](docs/15-implementation-progress.md)。实施证据不自动勾选下方整票验收。
+证据位置（相对于项目仓库根目录）：`docs/superpowers/plans/2026-12-06-contract-baseline-audit-design.md`。完整口径见[实施进度](docs/15-implementation-progress.md)。文档复核不自动勾选软件验收。
 
 ### 目的和边界
 
@@ -3185,19 +3185,19 @@ ready 表示依赖成果已接收、可开始；in_progress 表示已经实施�
 原件：[docs/tickets/dev-20.md](docs/tickets/dev-20.md)
 
 
-状态：planned。类型：documentation。基线：0.14。完成门槛：本票成果及强制验收有证据，不代表产品或发布整体完成。
+状态：in_progress。类型：documentation。基线：0.14。完成门槛：本票成果及强制验收有证据，不代表产品或发布整体完成。
 
 依赖：无
 需求：FR-080、FR-081、FR-082、FR-083、FR-084、FR-085、FR-086、FR-087、FR-090、FR-091、FR-098、FR-099、FR-100、FR-103、FR-116
 验收：AT-044、AT-045、AT-046、AT-047、AT-048、AT-049、AT-050、AT-051、AT-054、AT-055、AT-062、AT-063、AT-064、AT-067、AT-080
 
-### 实际实施进度（2026-12-05）
+### 实际实施进度（2026-12-06）
 
-已有严格契约和结构校验，独立基线复核未正式关闭。
+已定位接口总数与provider reply ETag描述差异，进入严格契约负例复核。
 
-未关闭：独立本地契约负例走查及差异接收记录待补齐。
+未关闭：完成严格schema、本地契约负例与差异接收；软件验收独立保留。
 
-证据位置（相对于项目仓库根目录）：`AI-Collaboration-Board-Docs/docs/tickets/dev-20.md`。完整口径见[实施进度](docs/15-implementation-progress.md)。实施证据不自动勾选下方整票验收。
+证据位置（相对于项目仓库根目录）：`docs/superpowers/plans/2026-12-06-contract-baseline-audit-design.md`。完整口径见[实施进度](docs/15-implementation-progress.md)。文档复核不自动勾选软件验收。
 
 ### 目的和边界
 

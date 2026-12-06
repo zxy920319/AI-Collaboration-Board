@@ -1,18 +1,18 @@
 # DEV-20 本地产品与领域接口基线核对
 
-状态：planned。类型：documentation。基线：0.14。完成门槛：本票成果及强制验收有证据，不代表产品或发布整体完成。
+状态：in_progress。类型：documentation。基线：0.14。完成门槛：本票成果及强制验收有证据，不代表产品或发布整体完成。
 
 依赖：无
 需求：FR-080、FR-081、FR-082、FR-083、FR-084、FR-085、FR-086、FR-087、FR-090、FR-091、FR-098、FR-099、FR-100、FR-103、FR-116
 验收：AT-044、AT-045、AT-046、AT-047、AT-048、AT-049、AT-050、AT-051、AT-054、AT-055、AT-062、AT-063、AT-064、AT-067、AT-080
 
-## 实际实施进度（2026-12-05）
+## 实际实施进度（2026-12-06）
 
-已有严格契约和结构校验，独立基线复核未正式关闭。
+已定位接口总数与provider reply ETag描述差异，进入严格契约负例复核。
 
-未关闭：独立本地契约负例走查及差异接收记录待补齐。
+未关闭：完成严格schema、本地契约负例与差异接收；软件验收独立保留。
 
-证据位置（相对于项目仓库根目录）：`AI-Collaboration-Board-Docs/docs/tickets/dev-20.md`。完整口径见[实施进度](../15-implementation-progress.md)。实施证据不自动勾选下方整票验收。
+证据位置（相对于项目仓库根目录）：`docs/superpowers/plans/2026-12-06-contract-baseline-audit-design.md`。完整口径见[实施进度](../15-implementation-progress.md)。文档复核不自动勾选软件验收。
 
 ## 目的和边界
 
