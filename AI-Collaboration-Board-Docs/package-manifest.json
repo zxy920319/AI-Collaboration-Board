@@ -11,8 +11,8 @@
   "files": [
     {
       "file": "FULL-SPEC.md",
-      "bytes": 404705,
-      "sha256": "4a72b82caa16b8ec3a13bf29aed16422ae30261960686f9da21333f56d65b7d1"
+      "bytes": 414520,
+      "sha256": "3ab139bf93a5f3af57eeff5cc40c4a162d6556dba5d86bdd28aa147be4e5523b"
     },
     {
       "file": "GLOSSARY.md",
@@ -36,13 +36,18 @@
     },
     {
       "file": "contracts/README.md",
-      "bytes": 1121,
-      "sha256": "8f90f7a6bc771d06d96ce9d02526692ecc332ad3c21436398b79f841b65e878c"
+      "bytes": 1148,
+      "sha256": "794cef9f7ef0c6aee35de91bf1e0ccd336f16eaa202e6e3b587991be2ed3421c"
     },
     {
       "file": "contracts/contract-audit-pre-reception.json",
       "bytes": 2444,
       "sha256": "c047af5c9b6334154249ece323f5d1beeb9714e6422935ac4869bd236311e9b8"
+    },
+    {
+      "file": "contracts/contract-audit-responsibility.json",
+      "bytes": 8218,
+      "sha256": "4927db57363725a139b2b6510e6171092d8307e750b429b6809312325cf60c6f"
     },
     {
       "file": "contracts/implementation-tickets.json",
@@ -51,8 +56,8 @@
     },
     {
       "file": "contracts/openapi.json",
-      "bytes": 1002331,
-      "sha256": "1a4de3c462782f6fa7efcac31869379a75c20d115cbb4a4cbf0e7b570525a616"
+      "bytes": 1003059,
+      "sha256": "7498de22f76503895c776888877f0c1fdfd006f450cea33097ab8c6762d9f884"
     },
     {
       "file": "docs/00-product-brief.md",
@@ -71,8 +76,8 @@
     },
     {
       "file": "docs/03-domain-data.md",
-      "bytes": 19939,
-      "sha256": "8ea933a0c6134bb801e7abde3ca657efa34d89696b7b990abb4c2552b8208c68"
+      "bytes": 20028,
+      "sha256": "798931d0ad46ef5aebff0fbdb38c86c234704c6d1c6b6bf442cadebe2980acbc"
     },
     {
       "file": "docs/04-ai-protocol.md",
@@ -81,8 +86,8 @@
     },
     {
       "file": "docs/05-api-contract.md",
-      "bytes": 50376,
-      "sha256": "783bffc7bcaec4630e405d95e2a6255d2c92a1a2118c72202bcc7cb71bb39315"
+      "bytes": 50402,
+      "sha256": "f738c568114cd0fe122c7cd78bc43b91caaf1363a50e9aec5b3e3f3b7f7f7bd2"
     },
     {
       "file": "docs/06-architecture.md",
@@ -143,6 +148,11 @@
       "file": "docs/16-dev19-retrospective-contract-audit.md",
       "bytes": 9298,
       "sha256": "97841202db592df967227834808764b35265620dbab9a76372f45a6becf12c30"
+    },
+    {
+      "file": "docs/17-dev20-local-contract-audit.md",
+      "bytes": 8671,
+      "sha256": "70a449e4635b40d2358a3e68bcb6869a6fd6485169a7827d333a7c6a9ca6984e"
     },
     {
       "file": "docs/adr/0001-knowledge-authority.md",
@@ -266,8 +276,8 @@
     },
     {
       "file": "docs/tickets/dev-17.md",
-      "bytes": 4008,
-      "sha256": "b9c057c6afd0d7663805ab829f04b0cb9d2719a014e56c38c52c5fa128ae930e"
+      "bytes": 4450,
+      "sha256": "6cd89f3d1ae116d3f83a1dea6ff8499f19f339157f46d5dcf5a5b0142995e82e"
     },
     {
       "file": "docs/tickets/dev-18.md",
@@ -301,8 +311,8 @@
     },
     {
       "file": "docs/tickets/dev-24.md",
-      "bytes": 7817,
-      "sha256": "fa52c4c4eb310a67a64157170f3bbdf14fd429d85fd6dbbf06927e3eff5d07e2"
+      "bytes": 8259,
+      "sha256": "0409a521942a13dac6af912713c7b94c3266720baf852f59faad402fd5f2b333"
     },
     {
       "file": "docs/tickets/dev-25.md",

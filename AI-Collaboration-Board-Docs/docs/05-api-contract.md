@@ -8,7 +8,7 @@
 
 单对象 `{data:{...},meta:{request_id}}`；列表另有`page:{next_cursor,has_more}`。OpenAPI命名响应严格限制字段，不接受任意自由对象。UUID对象ID、UTC时间；引用文字与命令均为数据，不自动执行。普通JSON上限1MiB，导入10MiB；仅图片附件允许限定二进制10MiB。
 
-强ETag属于具体对象；覆盖写和状态命令需If-Match，缺失428、过期412。execution命令、claim、decision及closure用ticket ETag；session binding/resume/send/provider reply用session ETag；reconcile用delivery ETag；tool与retro写用自身ETag。无If-Match的追加progress、资源创建和版本确认仍校验当前epoch/版本及授权。context ETag仅缓存签名，X-Ticket-ETag及data.ticket.etag用于任务写入。除一次性bootstrap及auth/logout外，所有业务POST/PATCH须UUID Idempotency-Key；认证/当前授权→幂等→ETag→业务校验，同actor+完整路径+key+body重放原业务结果，不生成新事件；同key不同body 409。token明文只返回一次，重放`token_secret=null,secret_reissue_required=true`；认证秘密不缓存。幂等记录不自动过期。外部provider调用不假设同等幂等保证。
+强ETag属于具体对象；覆盖写和状态命令需If-Match，缺失428、过期412。execution命令、claim、decision及closure用ticket ETag；session binding/resume/send用session ETag；provider reply用provider request ETag；reconcile用delivery ETag；tool与retro写用自身ETag。无If-Match的追加progress、资源创建和版本确认仍校验当前epoch/版本及授权。context ETag仅缓存签名，X-Ticket-ETag及data.ticket.etag用于任务写入。除一次性bootstrap及auth/logout外，所有业务POST/PATCH须UUID Idempotency-Key；认证/当前授权→幂等→ETag→业务校验，同actor+完整路径+key+body重放原业务结果，不生成新事件；同key不同body 409。token明文只返回一次，重放`token_secret=null,secret_reissue_required=true`；认证秘密不缓存。幂等记录不自动过期。外部provider调用不假设同等幂等保证。
 
 所有UUID解析均检查本机workspace/project归属与授予范围。无权对象404，已知项目越权403。列表以(created_at,id)或(position,id)稳定分页；事件使用项目内提交顺序sequence，授权后才处理条件缓存。session事件使用持久本地sequence并保留provider_event_id去重；未知旧cursor返回409 CURSOR_EXPIRED并要求读取历史。
 

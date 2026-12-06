@@ -37,6 +37,10 @@ ready 表示依赖成果已接收、可开始；in_progress 表示已经实施�
 
 逐项承担 AT-001、AT-008、AT-013、AT-016、AT-017、AT-021、AT-022、AT-023、AT-028、AT-030、AT-032、AT-033、AT-034、AT-035、AT-046、AT-051、AT-079、AT-080；按验收矩阵保留输入、预期、观察、pass/fail/not_run 和证据位置，不因与其他票共有 AT 而省略本票责任。
 
+## 契约核对交接（2026-12-06）
+
+GAP20-HISTORY-KEY：history/sync的机器契约现明确要求Idempotency-Key，但当前路由未强制执行命令收据。由DEV-24实现、DEV-17验收，须先复现无/非法key、同key不同body、原结果重放及撤权负例，保持线程关联和无重复事件；详见[DEV-20差异记录](../17-dev20-local-contract-audit.md)。此项未计软件pass，不因文档审计通过关闭。
+
 ## 验证入口与完成证据
 
 在仓库根执行 `npm run typecheck`、`npm test`、`npm run build`；增加本票对应真实业务/故障场景后记录测试文件和运行命令。已有健康检查测试通过不覆盖本票；UI、安装和 provider 场景另按上文执行并记录截图或脱敏日志。

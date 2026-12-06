@@ -42,9 +42,9 @@
 **Files:** `docs/17-dev20-local-contract-audit.md`, `contracts/README.md`, `contracts/openapi.json` operation metadata, `docs/05-api-contract.md`, current domain intro, responsibility report/progress/ticket; `package.json` docs:check integration if the auditor is stable.
 **Interfaces:** Existing137operation baseline,294named schemas,84FR/80AT code responsibility, exact provider-request If-Match identity. No runtime route/body change.
 
-- [ ] Correct proven91/137summary drift, provider reply target prose/machine metadata and obsolete PostgreSQL health-only statement; keep unsupported publication/platform gates qualified. Add explicit forbidden retired-route inventory.
-- [ ] Produce local identity/SQLite/nesting/session/tools/context/recovery strictness/version/auth/idempotency/error/response evidence table and complete responsibility mapping. Resolve documentation differences; route any implementation limitation to its code ticket.
-- [ ] Run all semantic negative tests, read-only CLI and existing docs build/check; expected no documentation errors with report scope explicitly not runtime/software validation. Commit reception candidate.
+- [x] Correct proven91/137summary drift, provider reply target prose/machine metadata and obsolete PostgreSQL health-only statement; keep unsupported publication/platform gates qualified. Add explicit forbidden retired-route inventory.
+- [x] Produce local identity/SQLite/nesting/session/tools/context/recovery strictness/version/auth/idempotency/error/response evidence table and complete responsibility mapping. Resolve documentation differences; route any implementation limitation to its code ticket.
+- [x] Run all semantic negative tests, read-only CLI and existing docs build/check; expected no documentation errors with report scope explicitly not runtime/software validation. Commit reception candidate.
 
 ### Task 4: Independent reception and archive
 

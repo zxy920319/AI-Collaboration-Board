@@ -12072,7 +12072,9 @@
               }
             }
           }
-        }
+        },
+        "x-etag-resource": "provider_request",
+        "description": "If-Match must name the current pending provider request ETag, not the session ETag. Request/thread/turn and current authority are independently checked."
       }
     },
     "/tickets/{ticket_id}/decisions": {
@@ -20626,6 +20628,9 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
           }
         ],
         "responses": {
@@ -21672,6 +21677,9 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
           }
         ],
         "responses": {
@@ -22143,6 +22151,12 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          },
+          {
+            "$ref": "#/components/parameters/IfMatch"
           }
         ],
         "responses": {
@@ -22301,6 +22315,12 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          },
+          {
+            "$ref": "#/components/parameters/IfMatch"
           }
         ],
         "responses": {
