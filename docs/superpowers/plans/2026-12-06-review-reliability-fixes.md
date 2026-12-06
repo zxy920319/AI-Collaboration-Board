@@ -28,9 +28,9 @@
 **Files:** `apps/web/src/drafts.js`, `apps/web/test/drafts.test.mjs`; existing app navigation/logout callers retain their safe flush gate.
 **Interfaces:** existing createDrafts(persist,onError) get/set/flush/clearMemory. Track latest per-key write, retain failed snapshot for explicit flush retry, delete only successful current jobs; no hidden business API call.
 
-- [ ] RED tests transient failure then global flush succeeds with exact original value/key; persistent failure retains memory and rejects; failed old write superseded by newer successful write cannot poison global flush; late old success cannot clear pending newer write; null deletion retry remains exact. Run `node --test apps/web/test/drafts.test.mjs`; expect original poisoned-flush cases fail.
-- [ ] Implement smallest serial retry/state correction; meaningful await barriers, no sleeps/timing inference. Run drafts tests and existing web suite; expected all pass, no silent data loss on permanent failure.
-- [ ] Record source guidance, actual tests and commit.
+- [x] RED tests transient failure then global flush succeeds with exact original value/key; persistent failure retains memory and rejects; failed old write superseded by newer successful write cannot poison global flush; late old success cannot clear pending newer write; null deletion retry remains exact. Run `node --test apps/web/test/drafts.test.mjs`; expect original poisoned-flush cases fail.
+- [x] Implement smallest serial retry/state correction; meaningful await barriers, no sleeps/timing inference. Run drafts tests and existing web suite; expected all pass, no silent data loss on permanent failure.
+- [x] Record source guidance, actual tests and commit.
 
 ### Task 3: Clean-source full build gate
 
