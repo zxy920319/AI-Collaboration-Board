@@ -46,6 +46,6 @@
 **Files:** `experiments/dev-17/README.md` and bounded evidence, implementation archive `docs/implementation-records/2026-12-06-review-reliability-fixes.md`, relevant ticket/progress references, plan/ledger.
 **Interfaces:** entire phase from825798d; source restore, exact pending draft identity and clean-build claims are reviewed together. No prior-phase re-review.
 
-- [ ] Run final `npm run check`, 10Python contract tests and bounded fresh-source verification. One fresh read-only phase review using global constraints verbatim; collect all material/minor/declined findings.
-- [ ] One RED→GREEN material fix pass if needed and green full gate; archive exhaustive rulings, test counts/commands, deferred minors and manual acceptance boundaries. No re-review.
-- [ ] Commit accepted local fixes, remove only this phase workspace, preserve user audit. Continue upgrade-point management/recovery and remaining code work; provider/install verification stays user manual, no integration menu or bulk software-ticket closure.
+- [x] Run final `npm run check`, 10Python contract tests and bounded fresh-source verification. One fresh read-only phase review using global constraints verbatim; collect all material/minor/declined findings.
+- [x] One RED→GREEN material fix pass if needed and green full gate; archive exhaustive rulings, test counts/commands, deferred minors and manual acceptance boundaries. No re-review.
+- [x] Commit accepted local fixes, remove only this phase workspace, preserve user audit. Continue upgrade-point management/recovery and remaining code work; provider/install verification stays user manual, no integration menu or bulk software-ticket closure.

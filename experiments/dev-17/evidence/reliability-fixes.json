@@ -1,7 +1,7 @@
 {
   "date": "2026-12-06",
   "phase_base": "825798d3089df5f686474305de4affcf9dd5bb16",
-  "status": "review_fix_passed_final_full_gate_pending",
+  "status": "local_reliability_received",
   "manual_handoff": "docs/2026-12-06-manual-verification-handoff.md",
   "historical_restore": {
     "red_logs": [
@@ -31,7 +31,7 @@
   "clean_source": {
     "date": "2026-12-06",
     "mode": "full",
-    "revision": "862451490bc38eafaef2c2e31fc062d7741d43be",
+    "revision": "a3f953daff86354e2de070ccd1bfd7fb8f2d3915",
     "scope": "Clean tracked source with locked development dependencies; not clean-machine or installed-product acceptance",
     "before": {
       "api_dist": false,
@@ -40,17 +40,17 @@
     },
     "dependency_method": "npm ci --ignore-scripts --offline --no-audit --no-fund",
     "lock_sha256": "1224e65fdb112b62e5c8295a690e3be4ab25809560d7bd0fa2569844e9f2d641",
-    "checkout": "D:\\Personal Projects\\AI-Collaboration-Board\\tmp\\clean-source-vPVQAQ\\checkout",
+    "checkout": "D:\\Personal Projects\\AI-Collaboration-Board\\tmp\\clean-source-dN5Cxh\\checkout",
     "steps": [
       {
         "command": "npm ci --ignore-scripts --offline --no-audit --no-fund",
         "exit_code": 0,
-        "log": "D:\\Personal Projects\\AI-Collaboration-Board\\tmp\\clean-source-vPVQAQ\\dependencies.log"
+        "log": "D:\\Personal Projects\\AI-Collaboration-Board\\tmp\\clean-source-dN5Cxh\\dependencies.log"
       },
       {
         "command": "npm run check",
         "exit_code": 0,
-        "log": "D:\\Personal Projects\\AI-Collaboration-Board\\tmp\\clean-source-vPVQAQ\\full-check.log"
+        "log": "D:\\Personal Projects\\AI-Collaboration-Board\\tmp\\clean-source-dN5Cxh\\full-check.log"
       }
     ],
     "result": "passed"
@@ -103,11 +103,53 @@
       "prebuild probe accepts generic missing modules; retained actual log identifies compiled API importer",
       "verification tool hardcodes date and overwrites per-mode path on uncommitted reruns; committed selected evidence remains in git",
       "future declared versions receive subset metadata handling before strict source rejection; additional bounded staging work precedes refusal"
-    ]
+    ],
+    "status": "received_no_repeat_review"
   },
   "contract_audit_tests": {
     "result": "pass",
     "tests": 10,
     "log": "tmp/reliability-contract-tests.log"
-  }
+  },
+  "pre_review_clean_source": {
+    "date": "2026-12-06",
+    "mode": "full",
+    "revision": "862451490bc38eafaef2c2e31fc062d7741d43be",
+    "scope": "Clean tracked source with locked development dependencies; not clean-machine or installed-product acceptance",
+    "before": {
+      "api_dist": false,
+      "web_dist": false,
+      "node_modules": false
+    },
+    "dependency_method": "npm ci --ignore-scripts --offline --no-audit --no-fund",
+    "lock_sha256": "1224e65fdb112b62e5c8295a690e3be4ab25809560d7bd0fa2569844e9f2d641",
+    "checkout": "D:\\Personal Projects\\AI-Collaboration-Board\\tmp\\clean-source-vPVQAQ\\checkout",
+    "steps": [
+      {
+        "command": "npm ci --ignore-scripts --offline --no-audit --no-fund",
+        "exit_code": 0,
+        "log": "D:\\Personal Projects\\AI-Collaboration-Board\\tmp\\clean-source-vPVQAQ\\dependencies.log"
+      },
+      {
+        "command": "npm run check",
+        "exit_code": 0,
+        "log": "D:\\Personal Projects\\AI-Collaboration-Board\\tmp\\clean-source-vPVQAQ\\full-check.log"
+      }
+    ],
+    "result": "passed"
+  },
+  "final_full_check": {
+    "source_revision": "a3f953daff86354e2de070ccd1bfd7fb8f2d3915",
+    "command": "npm run check",
+    "stage": "after_single_material_fix_pass",
+    "result": "pass",
+    "api_tests": 345,
+    "web_tests": 133,
+    "desktop_tests": 18,
+    "typecheck": "pass",
+    "build": "pass",
+    "docs": "pass",
+    "log": "tmp/clean-source-dN5Cxh/full-check.log"
+  },
+  "archive": "docs/implementation-records/2026-12-06-review-reliability-fixes.md"
 }

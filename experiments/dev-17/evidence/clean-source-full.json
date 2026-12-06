@@ -1,7 +1,7 @@
 {
   "date": "2026-12-06",
   "mode": "full",
-  "revision": "862451490bc38eafaef2c2e31fc062d7741d43be",
+  "revision": "a3f953daff86354e2de070ccd1bfd7fb8f2d3915",
   "scope": "Clean tracked source with locked development dependencies; not clean-machine or installed-product acceptance",
   "before": {
     "api_dist": false,
@@ -10,17 +10,17 @@
   },
   "dependency_method": "npm ci --ignore-scripts --offline --no-audit --no-fund",
   "lock_sha256": "1224e65fdb112b62e5c8295a690e3be4ab25809560d7bd0fa2569844e9f2d641",
-  "checkout": "D:\\Personal Projects\\AI-Collaboration-Board\\tmp\\clean-source-vPVQAQ\\checkout",
+  "checkout": "D:\\Personal Projects\\AI-Collaboration-Board\\tmp\\clean-source-dN5Cxh\\checkout",
   "steps": [
     {
       "command": "npm ci --ignore-scripts --offline --no-audit --no-fund",
       "exit_code": 0,
-      "log": "D:\\Personal Projects\\AI-Collaboration-Board\\tmp\\clean-source-vPVQAQ\\dependencies.log"
+      "log": "D:\\Personal Projects\\AI-Collaboration-Board\\tmp\\clean-source-dN5Cxh\\dependencies.log"
     },
     {
       "command": "npm run check",
       "exit_code": 0,
-      "log": "D:\\Personal Projects\\AI-Collaboration-Board\\tmp\\clean-source-vPVQAQ\\full-check.log"
+      "log": "D:\\Personal Projects\\AI-Collaboration-Board\\tmp\\clean-source-dN5Cxh\\full-check.log"
     }
   ],
   "result": "passed"

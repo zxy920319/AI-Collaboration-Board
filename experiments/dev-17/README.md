@@ -63,4 +63,6 @@ GAP20-HISTORY-KEY本地运行已补，独立复核已完成，一次实质修复
 
 ### 可靠性阶段独立审查修复
 
-一次fresh只读审查范围`825798d..7b61f4e`，Critical0/Important1/Minor4。实质问题是flush仅等待调用瞬间的写入，期间新编辑可能未保存就放行。三项屏障负例（per-key替换、global同key替换、global新增key）RED→GREEN，日志`tmp/reliability-review-drafts-{red,green}.log`；现9项draft及133web通过。flush持续跟随相关最新写入，当前失败仍拒绝，已被替代的旧结果不能冒充最新保存。四项次要追踪/工具/提前拒绝问题保留在归档，不再次派审。修复后完整源代码回归仍待接收。
+一次fresh只读审查范围`825798d..7b61f4e`，Critical0/Important1/Minor4。实质问题是flush仅等待调用瞬间的写入，期间新编辑可能未保存就放行。三项屏障负例（per-key替换、global同key替换、global新增key）RED→GREEN，日志`tmp/reliability-review-drafts-{red,green}.log`；现9项draft及133web通过。flush持续跟随相关最新写入，当前失败仍拒绝，已被替代的旧结果不能冒充最新保存。四项次要追踪/工具/提前拒绝问题保留在归档，不再次派审。修复后全新源码完整回归已接收。
+
+本阶段最终：无dist的新源码`a3f953d`经锁文件离线npmci禁脚本和完整check，345 API/133 web/18 desktop、类型/构建/文档全部通过。日志`tmp/clean-source-dN5Cxh/full-check.log`，归档见仓库根`docs/implementation-records/2026-12-06-review-reliability-fixes.md`。保留4项次要问题、升级点后续工作及人工验收边界，不宣称完整软件票或发布完成。
