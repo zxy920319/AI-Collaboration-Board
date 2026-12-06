@@ -19,9 +19,9 @@
 **Files:** `apps/api/src/local/backup-restore.ts`, bounded `backup-format.ts` historical descriptor compatibility if needed, `apps/api/test/backup-restore.test.ts` or focused historical test file.
 **Interfaces:** existing restorePhysicalBackup(source,privateRoot,target,password,options), validateSnapshotFile schemaVersion and frozen migration checks. Manifest version travels with source bytes; public route/DTO/migration unchanged.
 
-- [ ] RED real encrypted historical archive fixtures (supported version26 and earliest version1): restore migrates only isolated destination, retains source bytes/identity/history and current source store, recovered authority inactive. Test old unknown/count/version/hash/schema tampering refuses before target publication. Run focused test command; expect historical valid archives fail on current restore path.
-- [ ] Pass declared historical schema to strict source validation, receive only historical table-count shape differences, migrate isolated staging then current validation/inactivation. Run `node --experimental-strip-types --test apps/api/test/backup-restore.test.ts apps/api/test/backup-validate.test.ts apps/api/test/backup-format.test.ts apps/api/test/upgrade.test.ts`; expected historical success plus hostile/current schema cases pass.
-- [ ] Record real results/limits and commit. Private upgrade-point restoration/retention is separate next work, not claimed fixed.
+- [x] RED real encrypted historical archive fixtures (supported version26 and earliest version1): restore migrates only isolated destination, retains source bytes/identity/history and current source store, recovered authority inactive. Test old unknown/count/version/hash/schema tampering refuses before target publication. Run focused test command; expect historical valid archives fail on current restore path.
+- [x] Pass declared historical schema to strict source validation, receive only historical table-count shape differences, migrate isolated staging then current validation/inactivation. Run `node --experimental-strip-types --test apps/api/test/backup-restore.test.ts apps/api/test/backup-validate.test.ts apps/api/test/backup-format.test.ts apps/api/test/upgrade.test.ts`; expected historical success plus hostile/current schema cases pass.
+- [x] Record real results/limits and commit. Private upgrade-point restoration/retention is separate next work, not claimed fixed.
 
 ### Task 2: Retryable exact draft persistence
 
