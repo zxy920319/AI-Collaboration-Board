@@ -6,7 +6,7 @@
 
 本机只有一个有效owner和一个workspace，Project是独立管理域；不要求云账号。Principal为稳定审计身份，Agent为可授权工具身份，CollaborationSession为独立对话绑定；一个Agent可有多个session，身份不能替代thread。Node仅是可选目录，不是子卡。Ticket可含parent_ticket_id并形成子看板。Instructions是平台项目原件、owner发布不可变revision；Spec是目标/验收原件，可从外部文本导入草稿并保留来源。References只是资料入口；复盘必须落实到相应原件后才可能生效，不能成为竞争要求。
 
-所有ID为UUID，服务器时间为UTC；SQLite时间以规范ISO 8601文本保存，布尔为受CHECK约束整数，JSON经严格schema校验，不依赖SQLite提供PostgreSQL类型。不可变正文LF换行、确切UTF-8 SHA-256。非秘密数据可导出；凭据单独存OS凭据库/受限本机secret文件。所有项目引用同项目；路径字符串不授予文件权限。
+所有ID为UUID，服务器时间为UTC；SQLite时间以规范ISO 8601文本保存，布尔为受CHECK约束整数，JSON经严格schema校验，不依赖SQLite提供PostgreSQL类型。Instructions/Spec显式发布时将发布正文规范为LF，revision摘要覆盖该正文的确切UTF-8；草稿、导入原件及复盘历史按各自来源契约保留，不统一改写原始字节。Context签名另按规定的规范JSON计算，不能混用摘要。非秘密数据可导出；凭据单独存OS凭据库/受限本机secret文件。所有项目引用同项目；路径字符串不授予文件权限。
 
 ## 2. 持久实体与约束
 

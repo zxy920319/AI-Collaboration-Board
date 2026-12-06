@@ -33,9 +33,9 @@
 **Files:** `docs/16-dev19-retrospective-contract-audit.md`; bounded clarifications in `docs/13-knowledge-retrospective.md`, `docs/03-domain-data.md`, ADR0006/0007 reception notes if necessary; machine progress/ticket.
 **Interfaces:** Current RetroCreate/Patch/Action, KnowledgeCandidate/revisions/approval/implementation, Context/export/recovery schema names and actual implementation evidence. User instructions remain authoritative; self-report never becomes owner-confirmed or effective merely through approval.
 
-- [ ] Walk scope/root-index/single-open/manual external creation/zero-output/immutable revisions/candidate replacement/action key/permissions/errors/idempotency and inactive recovery against schemas and code. Record separate actual findings rather than assuming old future wording means unimplemented behavior.
-- [ ] Produce a difference table with resolution, source/test and code-owner handoff for each assigned FR/AT. Clarify explicit LF publication versus exact draft/import source; preserve historical ADR text. Record no new model invocation or automatic action.
-- [ ] Run semantic audit plus docs build/check; expected DEV19 semantic rows received or explicitly assigned unresolved implementation gates, no software pass inferred. Commit documentation checkpoint.
+- [x] Walk scope/root-index/single-open/manual external creation/zero-output/immutable revisions/candidate replacement/action key/permissions/errors/idempotency and inactive recovery against schemas and code. Record separate actual findings rather than assuming old future wording means unimplemented behavior.
+- [x] Produce a difference table with resolution, source/test and code-owner handoff for each assigned FR/AT. Clarify explicit LF publication versus exact draft/import source; preserve historical ADR text. Record no new model invocation or automatic action.
+- [x] Run semantic audit plus docs build/check; expected DEV19 semantic rows received or explicitly assigned unresolved implementation gates, no software pass inferred. Commit documentation checkpoint.
 
 ### Task 3: DEV20 local domain/API baseline reception
 

@@ -11,8 +11,8 @@
   "files": [
     {
       "file": "FULL-SPEC.md",
-      "bytes": 394657,
-      "sha256": "7067fc7b25839f5f672b7cc5fcbd06f8ffafd19e5496dc65624af22d4522e4b4"
+      "bytes": 404705,
+      "sha256": "4a72b82caa16b8ec3a13bf29aed16422ae30261960686f9da21333f56d65b7d1"
     },
     {
       "file": "GLOSSARY.md",
@@ -71,8 +71,8 @@
     },
     {
       "file": "docs/03-domain-data.md",
-      "bytes": 19716,
-      "sha256": "8cc844e0ce0ec5beada1cbbf041a34d88bbbf1bc4e6eacb925f257c8783e8a87"
+      "bytes": 19939,
+      "sha256": "8ea933a0c6134bb801e7abde3ca657efa34d89696b7b990abb4c2552b8208c68"
     },
     {
       "file": "docs/04-ai-protocol.md",
@@ -121,8 +121,8 @@
     },
     {
       "file": "docs/13-knowledge-retrospective.md",
-      "bytes": 9570,
-      "sha256": "a00432efc4a4905b089a04bee3dd469f5d58bf8efd7068fe90254a59d041f41d"
+      "bytes": 9945,
+      "sha256": "204c1a4dcfcd03c00c7909dd03f408c45df9b1179dd75638e59c2e9e264ef4a3"
     },
     {
       "file": "docs/14-hosted-product.md",
@@ -138,6 +138,11 @@
       "file": "docs/15-implementation-progress.md",
       "bytes": 9181,
       "sha256": "a36125178daf3a4600d06b7f03b85bfaecfc1da24aeef240115f6cf8e9a8367e"
+    },
+    {
+      "file": "docs/16-dev19-retrospective-contract-audit.md",
+      "bytes": 9298,
+      "sha256": "97841202db592df967227834808764b35265620dbab9a76372f45a6becf12c30"
     },
     {
       "file": "docs/adr/0001-knowledge-authority.md",
