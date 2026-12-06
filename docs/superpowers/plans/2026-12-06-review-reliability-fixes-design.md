@@ -1,0 +1,11 @@
+# Review reliability fixes design
+
+User accepted the review triage and requests continued development, with live provider joint acceptance and installation/clean-machine verification transferred to user manual review. Preserve those not_run boundaries and the user-provided audit unchanged. This phase addresses three confirmed small defects, not a whole-architecture rewrite.
+
+1. Physical archive restore must verify the archive's declared supported historical schema against frozen migrations/checksums before opening a throwaway copy for migration. Verify source descriptor/hash first, migrate only the private staging database, then validate current schema and inactivate authority before publication. Source bytes and current workspace remain unchanged. A future version or malformed schema still fails closed. Historical manifest table counts can reflect tables present at that version; current-version manifests retain their strict current inventory, unknown table names are never accepted.
+2. Draft persistence must retain failed values, original pending command/key/body and a retryable latest write. Global/per-key flush retries a settled failed latest write once per explicit flush attempt; persistent failure still rejects rather than pretending data was saved. Successful obsolete writes cannot clear or poison a newer write. The serial queue remains. No new UI, automatic business submit, silent discard or logout bypass.
+3. Full check must build before running tests that import compiled output. Prove the complete command from a clean source snapshot with no inherited dist; preserve locked dependencies and record whether dependency installation is fresh or reused. This is development build validation, not user installation/clean-machine acceptance.
+
+Upgrade-point cap/management and private pre-upgrade recovery remain explicit next work, not solved by deleting backups automatically. Retrospective zero-output, owner-confirmed Git facts and effective-leaf closure semantics remain unchanged. One final fresh review covers this phase only; any material findings get one verified fix pass, no re-review.
+
+Promise behavior checked against read-only MDN Promise.all/then references on2026-12-06. Do not retry the earlier blocked optional npx guidance package or fabricate guide IDs; no new browser API/dependency is needed for this queue correction.
