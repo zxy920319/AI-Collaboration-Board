@@ -33,9 +33,9 @@
 ### Task 2: Project, board, context, identity, tools and reference surfaces
 **Files:** web/app.js,index.html,hierarchy.js,board-view.js,card-editor.js,context.js,identities.js,tools.js,references.js,attention.js,activity.js,backgrounds.js; dictionaries/static manifest/build; experiments/dev-28/verify-ui.mjs.
 **Interfaces:** Task1 locale functions/controller; existing native drafts remain the source of unsaved/pending values. Explicit language selector flushes drafts and rerenders only UI-owned text; request paths/body/key unchanged.
-- [ ] RED actual home/project/board/forms/status/error/long-text and background/attribution language coverage in both locales.
-- [ ] RED Chinese unsaved project/card/reference/tool values survive en→zh; exact pending key/body and mixed-language titles remain unchanged. Two-window committed preference refresh does not overwrite local edits.
-- [ ] Localize literal interface text and enum labels explicitly, add safe preference selector/reconciliation and locale-aware dates/numbers. No DOM-wide substitution. Run owned UI scenarios plus affected model/tests/build. Expected: PASS; commit.
+- [x] RED actual home/project/board/forms/status/error/long-text and background/attribution language coverage in both locales.
+- [x] RED Chinese unsaved project/card/reference/tool values survive en→zh; exact pending key/body and mixed-language titles remain unchanged. Two-window committed preference refresh does not overwrite local edits.
+- [x] Localize literal interface text and enum labels explicitly, add safe preference selector/reconciliation and locale-aware dates/numbers. No DOM-wide substitution. Run owned UI scenarios plus affected model/tests/build. Expected: PASS; commit.
 
 ### Task 3: Authority documents, retrospectives, candidates and execution/result flows
 **Files:** web/specs.js,document-pages.js,retrospectives.js,candidates.js,executions.js,lifecycle.js,completions.js,delivery.js and dictionaries; targeted owned UI verifier.

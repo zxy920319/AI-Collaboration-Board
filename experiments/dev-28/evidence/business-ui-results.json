@@ -1,0 +1,30 @@
+{
+  "scope": "owned temporary desktop/browser and local-only fixture requests",
+  "full_interface": "pending",
+  "cases": [
+    {
+      "scenario": "board and classification forms switch both languages without changing original unsent values",
+      "status": "pass"
+    },
+    {
+      "scenario": "unknown task creation keeps original request body and key across locale changes with only one POST",
+      "status": "pass"
+    },
+    {
+      "scenario": "context snapshot labels switch while published source bodies and snapshot hash remain original",
+      "status": "pass"
+    },
+    {
+      "scenario": "identity and tool dialogs retain original input and local tool save remains correctly projected",
+      "status": "pass"
+    },
+    {
+      "scenario": "background chooser translates controls and built-in names while preserving original photographer and selected file",
+      "status": "pass"
+    },
+    {
+      "scenario": "reference locale repaint preserves original unsaved metadata and selected native file without a reference POST",
+      "status": "pass"
+    }
+  ]
+}

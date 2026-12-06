@@ -40,7 +40,7 @@ function paintChrome(){
  const text=(selector,value)=>{const node=document.querySelector(selector);if(node)node.textContent=value;};
  text('.brand-name',t('app.brand'));document.querySelector('.brand')?.setAttribute('aria-label',t('app.returnHome'));document.querySelector('.sidebar')?.setAttribute('aria-label',t('app.workspace'));document.querySelector('.sidebar nav')?.setAttribute('aria-label',t('app.navigation'));text('.workspace-switch strong',t('app.personal'));text('.space-label',t('app.personalSpace'));text('.live-nav span',t('project.all'));text('.owner-profile strong',t('app.owner'));text('.owner-profile small',t('app.private'));text('.live-home',t('project.title'));text('#logout',t('app.logout'));text('.app-footer>span:first-child',t('app.footer'));text('a.skip',t('app.skip'));const badge=document.querySelector('.environment-badge');if(badge){const dot=badge.querySelector('.demo-dot');badge.replaceChildren();if(dot)badge.append(dot);badge.append(document.createTextNode(t('app.environment')));}
 }
-function repaintLocale(){paintChrome();if(dialog.open&&formState&&!formState.busy)renderForm();if(!loading){if(current)void load();else home();}}
+function repaintLocale(){paintChrome();if(dialog.open&&formState&&!formState.busy)renderForm();if(!loading){if(current){if(boards.repaintLocale()){mountProjectChrome(current);activity.activate(current.id);void activity.refresh().catch(()=>{});}else void load(false,{preserveBackground:backgrounds.interacting()});}else home();}}
 paintChrome();
 
 async function updateBackground(){const id=current?.id,version=navigation;if(!id)return;const project=(await api.read('/projects/'+id)).data;if(current?.id!==id||navigation!==version)return;current=project;paintBackground(main,project.background,id);}
@@ -85,17 +85,20 @@ function home(){
   paintColors();for(const project of visible){const cover=main.querySelector('[data-project="'+project.id+'"] .project-cover');if(cover)cover.insertAdjacentHTML('afterbegin',coverImage(project.background,project.id));}
 }
 
-function board(project,view,boundary){
-  current=project;document.title=project.name+' · '+t('app.brand');document.body.classList.add('has-board');
-  polling.setFast(false);main.innerHTML=view.html;const navigation=main.querySelector('.project-navigation');if(navigation)navigation.insertAdjacentHTML('afterend',activityPanel(view.parent?.id));else main.insertAdjacentHTML('afterbegin',activityPanel(view.parent?.id));boards.activate(view);activity.activate(project.id,boundary);void activity.refresh().catch(()=>{});
+function mountProjectChrome(project,ticketId){
+  const navigation=main.querySelector('.project-navigation');if(navigation)navigation.insertAdjacentHTML('afterend',activityPanel(ticketId));else main.insertAdjacentHTML('afterbegin',activityPanel(ticketId));
   paintBackground(main,project.background,project.id);
   const head=main.querySelector('.page-head .row');if(head)head.insertAdjacentHTML('afterbegin',`<button type="button" data-action="recovery" data-project-id="${project.id}">${t('project.recovery')}</button>`);if(head&&!project.archived)head.insertAdjacentHTML('afterbegin',`<button type="button" data-action="background">${t('project.changeBackground')}</button>`);
 }
+function board(project,view,boundary){
+  current=project;document.title=project.name+' · '+t('app.brand');document.body.classList.add('has-board');
+  polling.setFast(false);main.innerHTML=view.html;mountProjectChrome(project,view.parent?.id);boards.activate(view);activity.activate(project.id,boundary);void activity.refresh().catch(()=>{});
+}
 
-async function load(focus=false){
+async function load(focus=false,{preserveBackground=false}={}){
   loading++;
   const version=++navigation;
-  backgrounds.invalidate();
+  if(!preserveBackground)backgrounds.invalidate();
   main.inert=true;main.setAttribute('aria-busy','true');
   try {
     await localeController.load();
