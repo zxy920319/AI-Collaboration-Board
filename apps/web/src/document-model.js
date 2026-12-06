@@ -1,7 +1,10 @@
 import {t} from './locale.js';
 const uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i;
 /** Browsers normalize textarea newlines. An unchanged field keeps its original source bytes. */
-export function preserveDocumentFields(original,shown,entered){return {...original,...Object.fromEntries(Object.entries(entered).map(([key,value])=>[key,Object.hasOwn(original,key)&&shown?.[key]===value?original[key]:value]))};}
+const sameField=(a,b)=>a===b||Array.isArray(a)&&Array.isArray(b)&&JSON.stringify(a)===JSON.stringify(b);
+export function preserveDocumentFields(original,shown,entered){return {...original,...Object.fromEntries(Object.entries(entered).map(([key,value])=>[key,Object.hasOwn(original,key)&&sameField(shown?.[key],value)?original[key]:value]))};}
+/** Advance source and display together; returning false lets passive captures remain read-only. */
+export function captureDocumentFields(state,entered){const edited=Object.entries(entered).some(([key,value])=>!sameField(state.renderedValues?.[key],value));let changed=false;if(edited){const values=preserveDocumentFields(state.values,state.renderedValues,entered);changed=JSON.stringify(values)!==JSON.stringify(state.values);if(changed)state.values=values;}state.renderedValues=structuredClone(entered);return changed;}
 /** FormData omits unchecked checkboxes; record that explicit cleared value before preserving source fields. */
 export function documentFormValues(form){const values=Object.fromEntries(new FormData(form).entries());for(const control of form.querySelectorAll('input[type="checkbox"][name]'))if(!Object.hasOwn(values,control.name))values[control.name]='';return values;}
 export const normalizedBody=body=>String(body??'').replace(/\r\n?/g,'\n');

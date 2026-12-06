@@ -1,0 +1,34 @@
+{
+  "date": "2026-12-06",
+  "scope": "owned production API/browser/native drafts; material review regressions only, no provider/model or user data",
+  "results": [
+    {
+      "scenario": "untouched passive window and language observation never overwrite another window original pending project command",
+      "status": "pass"
+    },
+    {
+      "scenario": "a stale window explicit draft write is rejected rather than erasing the durable pending operation",
+      "status": "pass"
+    },
+    {
+      "scenario": "project language repaint and title-only save preserve untouched source CRLF",
+      "status": "pass"
+    },
+    {
+      "scenario": "card language repaint and title-only save preserve untouched definition CRLF",
+      "status": "pass"
+    },
+    {
+      "scenario": "external language adoption retains active field selection and already associated invalid feedback",
+      "status": "pass"
+    },
+    {
+      "scenario": "same-route locale repaint preserves unapplied search tag and filter controls without applying them",
+      "status": "pass"
+    },
+    {
+      "scenario": "native expiry and a passive preference read lock both windows despite an earlier failed draft flush, retaining original pending bytes",
+      "status": "pass"
+    }
+  ]
+}

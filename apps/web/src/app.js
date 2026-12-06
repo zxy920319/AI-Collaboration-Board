@@ -1,5 +1,6 @@
-import {t,formatDate,getLocale} from './locale.js';
-import {installValidationFeedback,installDialogFocus} from './accessibility.js';
+import {captureDocumentFields} from './document-model.js';
+import {t,formatDate,getLocale,onBeforeLocaleChange,onLocaleChange} from './locale.js';
+import {installValidationFeedback,installDialogFocus,captureInterfaceState,restoreInterfaceState,authorityExpired} from './accessibility.js';
 import {createLocaleController} from './locale-controller.js';
 import {createLocaleUI} from './locale-ui.js';
 import {createActivityUI,activityPanel} from './activity.js';
@@ -28,20 +29,20 @@ function setConnection(key){connectionKey=key;document.querySelector('#connectio
 const drafts=createDrafts(async(key,value)=>{
   if(!window.__acbPersistDraft)throw new Error('DRAFT_STORE_UNAVAILABLE');
   await window.__acbPersistDraft(key,value);
-},()=>{const error=document.querySelector('#form-error');if(error)error.textContent=t('draft.storeFailed');setConnection('draft.connectionFailed');});
+},failure=>{if(authorityExpired(failure)){lock();return;}const error=document.querySelector('#form-error');if(error)error.textContent=t(String(failure?.message??'').includes('PENDING_DRAFT_IN_USE')?'draft.pendingInUse':'draft.storeFailed');setConnection('draft.connectionFailed');});
 const boards=createBoardUI({api,drafts,dialog,formContent,onSaved:()=>load(),announce,message,onUnauthorized:lock});
 const backgrounds=createBackgroundUI({api,drafts,onSaved:()=>load(),announce,message,onUnauthorized:lock});
 const recovery=createRecoveryUI({api,drafts,onSaved:()=>load(),message,onUnauthorized:lock});
 createBackupUI();
-let localeUI;
-const localeController=createLocaleController({api,flushDrafts:async()=>{captureDraft();await drafts.flush();},onState:()=>localeUI?.refresh()});
-localeUI=createLocaleUI({controller:localeController,onChanged:repaintLocale,onError:error=>{if(error.status===401)lock();}});
+let localeUI,localeView=null;
+const localeController=createLocaleController({api,flushDrafts:()=>drafts.flush(),onState:()=>localeUI?.refresh()});
+localeUI=createLocaleUI({controller:localeController,onChanged:repaintLocale,onError:error=>{if(authorityExpired(error))lock();}});
 function paintChrome(){
  if(connectionKey)setConnection(connectionKey);
  const text=(selector,value)=>{const node=document.querySelector(selector);if(node)node.textContent=value;};
  text('.brand-name',t('app.brand'));document.querySelector('.brand')?.setAttribute('aria-label',t('app.returnHome'));document.querySelector('.sidebar')?.setAttribute('aria-label',t('app.workspace'));document.querySelector('.sidebar nav')?.setAttribute('aria-label',t('app.navigation'));text('.workspace-switch strong',t('app.personal'));text('.space-label',t('app.personalSpace'));text('.live-nav span',t('project.all'));text('.owner-profile strong',t('app.owner'));text('.owner-profile small',t('app.private'));text('.live-home',t('project.title'));text('#logout',t('app.logout'));text('.app-footer>span:first-child',t('app.footer'));text('a.skip',t('app.skip'));const badge=document.querySelector('.environment-badge');if(badge){const dot=badge.querySelector('.demo-dot');badge.replaceChildren();if(dot)badge.append(dot);badge.append(document.createTextNode(t('app.environment')));}
 }
-function repaintLocale(){paintChrome();if(dialog.open&&formState&&!formState.busy)renderForm();if(!loading){if(current){if(boards.repaintLocale()){mountProjectChrome(current);activity.activate(current.id);void activity.refresh().catch(()=>{});}else void load(false,{preserveBackground:backgrounds.interacting()});}else home();}}
+function repaintLocale(){paintChrome();if(dialog.open&&formState&&!formState.busy)renderForm();if(!loading){if(current){if(boards.repaintLocale()){mountProjectChrome(current);activity.activate(current.id);void activity.refresh().catch(()=>{});}else {const saved=localeView;void load(false,{preserveBackground:backgrounds.interacting()}).finally(()=>{if(localeView===saved)restoreInterfaceState(saved);});}}else home();}}
 paintChrome();
 
 async function updateBackground(){const id=current?.id,version=navigation;if(!id)return;const project=(await api.read('/projects/'+id)).data;if(current?.id!==id||navigation!==version)return;current=project;paintBackground(main,project.background,id,{credit:true});}
@@ -120,6 +121,7 @@ function renderForm(){
   const state=formState;const values=state.values;const edit=!!state.id;const unknown=!!state.pending;
   formContent.innerHTML=`<div class="dialog-top"><h2 id="form-title">${t(edit?'project.settings':'project.create')}</h2><button type="button" data-action="close-form" aria-label="${t('action.close')}">×</button></div><form id="project-form" action="/api/v1/projects${edit?'/'+state.id:''}" method="post" aria-labelledby="form-title"><fieldset ${unknown?'disabled':''}><legend class="sr-only">${t('project.content')}</legend><div class="live-field"><label for="project-name">${t('project.name')}</label><input id="project-name" name="name" value="${esc(values.name)}" maxlength="200" required autocomplete="off"></div><div class="live-field"><label for="project-key">${t(edit?'project.key':'project.keyRequired')}</label><input id="project-key" name="key" value="${esc(values.key)}" required minlength="2" maxlength="16" pattern="[A-Z][A-Z0-9]{1,15}" ${edit?'readonly':''} autocorrect="off" autocapitalize="characters" spellcheck="false" aria-describedby="key-help"><small id="key-help">${t('project.keyHelp')}</small></div><div class="live-field"><label for="project-description">${t('project.description')}</label><textarea id="project-description" name="description">
 ${esc(values.description)}</textarea></div>${edit?`<div class="live-field"><label for="project-repository">${t('project.repository')}</label><input id="project-repository" name="repository_url" value="${esc(values.repository_url)}" maxlength="2000"><label for="project-branch">${t('project.branch')}</label><input id="project-branch" name="repository_branch" value="${esc(values.repository_branch??'main')}" maxlength="200">${state.project.background.kind==='solid'?`<label for="project-color">${t('project.color')}</label><input type="color" id="project-color" name="color" value="${esc(values.color)}">`:`<p>${t('project.photoHelp')}</p>`}</div>`:`<fieldset><legend>${t('project.defaultType')}</legend><div class="live-types"><div class="live-type"><input type="radio" name="default_ticket_type" id="type-general" value="general" ${values.default_ticket_type!=='code'?'checked':''}><label for="type-general">${t('project.general')}</label></div><div class="live-type"><input type="radio" name="default_ticket_type" id="type-code" value="code" ${values.default_ticket_type==='code'?'checked':''}><label for="type-code">${t('project.code')}</label></div></div></fieldset>`}</fieldset><p id="form-error" class="form-error" role="alert" tabindex="-1">${esc(state.errorContext?message(state.errorContext):state.errorKey?t(state.errorKey):state.error??'')}</p>${unknown?`<p class="form-note">${t('project.unknown')}</p>`:''}${state.conflict?`<section class="conflict"><p>${esc(t('project.currentName',{value:state.conflict.name}))}</p><p>${esc(t('project.currentDescription',{value:state.conflict.description}))}</p><p>${esc(t('project.currentColor',{value:state.conflict.background.color}))}</p><p>${esc(t('project.yourDraft',{value:values.name}))}</p><p>${esc(t('project.draftDescription',{value:values.description}))}</p><p>${esc(t('project.draftColor',{value:values.color}))}</p><p>${t('project.draftPreserved')}</p><button type="button" data-action="review-latest">${t('project.reviewLatest')}</button></section>`:''}<div class="live-actions">${edit&&!unknown?`<button type="button" data-action="archive-project">${t(state.project.archived?'project.restore':'project.archive')}</button>`:''}<button type="button" data-action="close-form">${t(unknown?'project.closeForNow':'action.cancel')}</button><button type="submit" class="primary" ${state.conflict?'disabled':''}>${t(unknown?'project.retryOriginal':edit?'project.saveChanges':'project.create')}</button></div></form>`;
+  state.renderedValues=valuesFromForm(formContent.querySelector('#project-form'));
 }
 async function openForm(id){
   let project;
@@ -130,14 +132,14 @@ async function openForm(id){
   if(project&&saved?.etag&&saved.etag!==project.etag&&!saved.pending)formState.conflict=project;
   renderForm();dialog.showModal();document.querySelector('#project-name').focus();
 }
-function captureDraft(){const form=document.querySelector('#project-form');if(!formState||!form||formState.pending)return;formState.values=valuesFromForm(form);storeDraft();}
+function captureDraft(){const form=document.querySelector('#project-form');if(!formState||!form||formState.pending||formState.busy)return;if(captureDocumentFields(formState,valuesFromForm(form)))storeDraft();}
 async function closeForm(){captureDraft();try{await drafts.flush(draftKey(formState.id));}catch{document.querySelector('#form-error').textContent=t('draft.notSavedClose');return;}dialog.close();formState=null;}
 async function submitProject(event){
   event.preventDefault();const state=formState;if(!state||state.busy||state.conflict)return;
   const form=event.target;
   if(!state.pending){
     if(!form.reportValidity())return;
-    state.values=valuesFromForm(form);
+    captureDocumentFields(state,valuesFromForm(form));
     if(!state.values.name.trim()){document.querySelector('#project-name').setCustomValidity(t('project.nameRequired'));form.reportValidity();return;}
     const body=state.id?{name:state.values.name,description:state.values.description}:{name:state.values.name,key:state.values.key,description:state.values.description,default_ticket_type:state.values.default_ticket_type};
     if(state.id&&state.project.background.kind==='solid'&&state.values.color!==state.project.background.color)body.background={kind:'solid',asset_id:null,color:state.values.color,shade_percent:0,photographer:null,source_url:null};
@@ -172,8 +174,8 @@ async function sendPending(state){
     if(error.code&&error.code!=='DELIVERY_UNKNOWN'&&error.status!==401&&!state.uncertain)state.pending=null;
     if(error.status===412&&state.id){try{state.conflict=(await api.read('/projects/'+state.id)).data;}catch{}}
     state.busy=false;storeDraft();
-    if(error.status===401){lock();return;}
-    renderForm();document.querySelector('#form-error').focus();
+    if(authorityExpired(error)){lock();return;}
+    if(formState!==state)return;renderForm();document.querySelector('#form-error').focus();
   }
 }
 async function archiveProject(){
@@ -195,6 +197,7 @@ document.addEventListener('click',async event=>{
 });
 formContent.addEventListener('submit',event=>{if(event.target.id==='project-form')void submitProject(event);});
 formContent.addEventListener('input',event=>{event.target.setCustomValidity?.('');captureDraft();});
+formContent.addEventListener('change',()=>captureDraft());
 dialog.addEventListener('cancel',event=>{if(!formState)return;event.preventDefault();if(!formState.busy)void closeForm();});
 document.querySelector('#logout').addEventListener('click',async()=>{
   try {await drafts.flush();await api.logout();try{await window.__acbClearDrafts?.();drafts.clearMemory();}catch{announce(t('draft.signoutCleanup'));}lock();}
@@ -211,10 +214,11 @@ async function start(){
   await load();
 }
 const polling=startPolling({enabled:()=>!!current&&!dialog.open&&!backgrounds.interacting()&&!main.inert&&!boards.interacting()&&navigator.onLine!==false&&document.visibilityState==='visible',refresh:()=>activity.refresh(),onError:error=>{activity.offline();if(error.status===401)lock();}});
-const localePolling=startPolling({enabled:()=>!loading&&!localeController.busy()&&!localeController.pending()&&!formState?.busy&&navigator.onLine!==false&&document.visibilityState==='visible',refresh:async()=>{captureDraft();await drafts.flush();await localeController.load();},onError:error=>{if(error.status===401)lock();}});
+const localePolling=startPolling({enabled:()=>!loading&&!localeController.busy()&&!formState?.busy&&navigator.onLine!==false&&document.visibilityState==='visible',refresh:()=>localeController.load(),onError:error=>{if(authorityExpired(error))lock();}});
 window.addEventListener('pagehide',()=>localePolling());
 
 document.addEventListener('click',event=>{if(event.target.closest('[data-sync-now]'))void polling.refresh();});
 document.addEventListener('change',event=>{if(event.target.matches('[data-sync-fast]'))polling.setFast(event.target.checked);});
-const disposeValidation=installValidationFeedback(),disposeDialogFocus=installDialogFocus();window.addEventListener('pagehide',()=>{disposeValidation();disposeDialogFocus();},{once:true});
+const disposeBeforeLocale=onBeforeLocaleChange(()=>{localeView=captureInterfaceState();}),disposeAfterLocale=onLocaleChange(()=>restoreInterfaceState(localeView));
+const disposeValidation=installValidationFeedback(),disposeDialogFocus=installDialogFocus();window.addEventListener('pagehide',()=>{disposeValidation();disposeDialogFocus();disposeBeforeLocale();disposeAfterLocale();},{once:true});
 void start();

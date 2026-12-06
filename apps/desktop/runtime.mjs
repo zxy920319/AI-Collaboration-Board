@@ -7,6 +7,7 @@ import {once} from 'node:events';
 import {chromium} from 'playwright-core';
 import {secureDataDirectory} from '../api/dist/local/secrets.js';
 import {createDraftFile} from './drafts.mjs';
+import {createPendingDraftClaims} from './pending-draft-claims.mjs';
 import {createBackgroundClaims} from './background-claims.mjs';
 import {saveNativeExport} from './export-file.mjs';
 import {createBackupChannel,createNativeBackupBinding} from './backup.mjs';
@@ -74,7 +75,7 @@ export async function openWorkbench(runtime,{dataDirectory,headless=false,profil
     owner=(await auth.json()).data.owner_id;
     }
     owner??=runtime.ownerId;
-    const drafts=createDraftFile(join(resolve(dataDirectory),'drafts.json'),owner);
+    const drafts=createDraftFile(join(resolve(dataDirectory),'drafts.json'),owner),pendingClaims=createPendingDraftClaims(),draftPages=new WeakSet();
     function requireOrigin(source){if(!alive()||new URL(source.frame.url()).origin!==runtime.origin)throw new Error('INVALID_DRAFT_ORIGIN');}
     async function requireOwner(source) {
       requireOrigin(source);
@@ -116,8 +117,10 @@ export async function openWorkbench(runtime,{dataDirectory,headless=false,profil
     await context.exposeBinding('__acbReadDrafts' ,async source=>{await requireOwner(source);return {owner,drafts:drafts.read()};});
     await context.exposeBinding('__acbPersistDraft',async(source,key,value)=>{
       await requireOwner(source);
+      if(source.page.isClosed())throw Error('INVALID_DRAFT_ORIGIN');
       backgroundClaims.assertWrite(source.page,key);recoveryClaims.assertWrite(source.page,key);
       if(/:decision:[a-f0-9-]{36}$/.test(key)&&decisionClaims.get(key)!==source.page)throw Error('DRAFT_IN_USE');
+      if(!draftPages.has(source.page)){draftPages.add(source.page);source.page.once('close',()=>pendingClaims.release(source.page));}pendingClaims.check(source.page,key,value,drafts.read());
       drafts.set(key,value);
     });
     await context.exposeBinding('__acbClearDrafts',async source=>{requireOrigin(source);drafts.clear();});

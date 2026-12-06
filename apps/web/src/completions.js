@@ -1,5 +1,5 @@
 import {t,onLocaleChange,localeLabels} from './locale.js';
-import {preserveDocumentFields,documentFormValues} from './document-model.js';
+import {captureDocumentFields,documentFormValues} from './document-model.js';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const field=(name,label,value='',attrs='')=>`<div class="live-field"><label for="finish-${name}">${label}</label><input id="finish-${name}" name="${name}" value="${esc(value)}" ${attrs}></div>`;
  const area=(name,label,value='',attrs='')=>`<div class="live-field"><label for="finish-${name}">${label}</label><textarea id="finish-${name}" name="${name}" ${attrs}>
@@ -20,7 +20,7 @@ export function createCompletionUI({api,drafts,dialog,formContent,onSaved,announ
  let active,state;
  async function all(path){const items=[];let cursor;do{const r=await api.read(path+'?limit=100'+(cursor?'&cursor='+cursor:''));items.push(...r.data);cursor=r.page.next_cursor;}while(cursor);return items;}
  function remember(){if(state)void drafts.set(state.key,JSON.stringify({values:state.values,etag:state.etag,pending:state.pending,uncertain:state.uncertain}));}
- function capture(){if(state&&!state.pending&&!state.busy){state.values=preserveDocumentFields(state.values,state.renderedValues,documentFormValues(formContent.querySelector('form')));remember();}}
+ function capture(){if(state&&!state.pending&&!state.busy){if(captureDocumentFields(state,documentFormValues(formContent.querySelector('form'))))remember();}}
  function draw(){formContent.innerHTML=completionForm(state,active,message);state.renderedValues=documentFormValues(formContent.querySelector('form'));}
  async function open(mode){const view=active,card=(await api.read('/tickets/'+view.parent.id)).data,executions=await all('/tickets/'+card.id+'/executions'),current=executions.find(e=>e.state==='active'),snapshot=(await api.read('/tickets/'+card.id+'/context')).data,preview=mode==='closure'?(await api.read('/tickets/'+card.id+'/closure-preview')).data:null;if(active!==view)return;const key=`acb:draft:v1:completion${mode}-state:${view.project.id}:${mode==='closure'?card.id:current.id}`;let saved;try{saved=JSON.parse(drafts.get(key)??'null');}catch{}state={mode,card,current,snapshot,preview,key,values:saved?.values??{repository_id:current?.workspace_report.repository_id??'',base_commit:current?.workspace_report.base_commit??''},etag:saved?.etag??card.etag,pending:saved?.pending??null,uncertain:saved?.uncertain??false};if(saved?.etag&&saved.etag!==card.etag&&!saved.pending)state.conflict=true;draw();dialog.showModal();formContent.querySelector('input,textarea,button[type=submit]').focus();}
  const lines=v=>(v??'').split('\n').map(s=>s.trim()).filter(Boolean);

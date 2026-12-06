@@ -1,3 +1,4 @@
+import {captureDocumentFields} from './document-model.js';
 import {t,localeLabels,onLocaleChange} from './locale.js';
 import {createCandidates} from './candidates.js';
 import {createRetrospectives,retrospectiveEntry} from './retrospectives.js';
@@ -99,8 +100,9 @@ export function createBoardUI({api,drafts,dialog,formContent,onSaved,announce,me
     return {html,...browseView,documents,instruction,executions,executionProgress,accepted,deliveryEvents,tools:toolData};
   }
   function persist(){if(state)void drafts.set(state.key,JSON.stringify({values:state.values,baseValues:state.baseValues,etag:state.etag,pending:state.pending,uncertain:state.uncertain,transition:state.transition}));}
-  function capture(){if(!state||state.pending)return;const data=new FormData(formContent.querySelector('form'));state.values={...Object.fromEntries(data.entries()),spec_ids:data.getAll('spec_ids')};persist();}
-  function draw(){formContent.innerHTML=hierarchyForm(state,active,message);}
+  function formValues(){const data=new FormData(formContent.querySelector('form'));return {...Object.fromEntries(data.entries()),spec_ids:data.getAll('spec_ids')};}
+  function capture(){if(!state||state.pending)return;if(captureDocumentFields(state,formValues()))persist();}
+  function draw(){formContent.innerHTML=hierarchyForm(state,active,message);state.renderedValues=formValues();}
 
   async function open(kind,id,action){
     const node=kind.startsWith('node'),edit=kind.endsWith('edit')||kind==='card-state';const record=edit?(node?active.nodes.find(value=>value.id===id):(await api.read('/tickets/'+id)).data):null;

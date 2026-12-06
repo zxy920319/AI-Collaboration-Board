@@ -17,6 +17,7 @@ export function checkLocaleCoverage({catalogs,sources,exclusions=[]}){
 }
 const events=['project.updated','ticket.created','ticket.updated','node.created','node.updated','instruction.created','instruction.updated','instruction.published','instruction.acknowledged','spec.created','spec.updated','spec.published','spec.source_imported','execution.started','execution.updated','execution.progress_reported','execution.context_acknowledged','parent.closed','delivery.owner_confirmed','delivery.reported','session.created','tools.manifest_published'];
 export const sourceExclusions=[
+ {file:'accessibility.js',literal:"'form.board-filters'",reason:'Stable unapplied-filter form selector, not a translation key'},
  ...events.map(value=>({file:'activity.js',literal:"'"+value+"'",reason:'Stable protocol event type, not a label'})),
  ...['instruction.published','tools.manifest_published','spec.published'].map(value=>({file:'context.js',literal:"'"+value+"'",reason:'Stable protocol event type'})),
  ...['a.skip','result.body','definition.description','definition.acceptance'].map(value=>({file:'app.js',literal:"'"+value+"'",reason:value==='a.skip'?'Stable CSS selector':'Canonical API validation field path'})),

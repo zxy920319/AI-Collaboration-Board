@@ -1,5 +1,5 @@
 import {t,formatDate,localeLabels} from './locale.js';
-import {preserveDocumentFields} from './document-model.js';
+import {captureDocumentFields} from './document-model.js';
 import {ApiError} from './api.js';
 import {documentNavigation} from './document-pages.js';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -73,7 +73,7 @@ export function createCandidates({api,drafts,message,onUnauthorized}){
  }
  function capture(c){if(!current(c)||c.pending||c.busy)return;const entered={};for(const element of root().querySelectorAll('input[name],textarea[name],select[name]')){
   if(element.name==='replaces'||element.disabled)continue;if(element.type==='radio'){if(element.checked)entered[element.name]=element.value;}else entered[element.name]=element.type==='checkbox'?element.checked:element.value;
- }c.values=preserveDocumentFields(c.values,c.renderedValues,entered);const chosen=[...root().querySelectorAll('input[name="replaces"]:checked')].map(e=>c.values.replaces?.find(p=>p.id===e.value)??c.choices.find(p=>p.id===e.value)).filter(Boolean);c.values.replaces=chosen.map(({id,etag})=>({id,etag}));}
+ }captureDocumentFields(c,entered);const chosen=[...root().querySelectorAll('input[name="replaces"]:checked')].map(e=>c.values.replaces?.find(p=>p.id===e.value)??c.choices.find(p=>p.id===e.value)).filter(Boolean);c.values.replaces=chosen.map(({id,etag})=>({id,etag}));}
  function restore(c){for(const element of root().querySelectorAll('input[name],textarea[name],select[name]')){if(element.name==='replaces'){element.checked=c.values.replaces.some(p=>p.id===element.value);continue;}const value=c.values[element.name];if(element.type==='radio')element.checked=element.value===value;else if(element.type==='checkbox')element.checked=!!value;else element.value=value??'';}c.renderedValues={};for(const element of root().querySelectorAll('input[name],textarea[name],select[name]')){if(element.name==='replaces'||element.type==='radio'&&!element.checked)continue;c.renderedValues[element.name]=element.type==='checkbox'?element.checked:element.value;}controls(c);}
  async function render(project){const params=new URL(location.href).searchParams,id=params.get('candidate'),retroId=params.get('retro'),replaceId=params.get('replace'),include=params.get('include_retired')==='true',cursor=params.get('cursor');
   if([id,retroId,replaceId].some(v=>v&&!uuid.test(v)))throw new ApiError(404,'NOT_FOUND');

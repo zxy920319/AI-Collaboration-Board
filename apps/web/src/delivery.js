@@ -1,5 +1,5 @@
 import {t,onLocaleChange,formatDate,localeLabels} from './locale.js';
-import {preserveDocumentFields,documentFormValues} from './document-model.js';
+import {captureDocumentFields,documentFormValues} from './document-model.js';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const labels=localeLabels({"not_requested": "delivery.state.not_requested", "pending": "delivery.state.pending", "accepted": "delivery.state.accepted", "rejected": "delivery.state.rejected", "not_applicable": "delivery.state.not_applicable", "not_merged": "delivery.state.not_merged", "reported_merged": "delivery.state.reported_merged", "confirmed_merged": "delivery.state.confirmed_merged", "not_deployed": "delivery.state.not_deployed", "reported_deployed": "delivery.state.reported_deployed", "confirmed_deployed": "delivery.state.confirmed_deployed", "revoked": "delivery.state.revoked"});
 const sourceLabel=s=>s==='owner_confirmed'?t('delivery.ownerConfirmed'):s==='owner_reported'?t('delivery.ownerReported'):t('delivery.sessionReported');
@@ -14,7 +14,7 @@ export function createDeliveryUI({api,drafts,dialog,formContent,onSaved,announce
  let active,state;
  async function all(path){const items=[];let cursor;do{const r=await api.read(path+'?limit=100'+(cursor?'&cursor='+cursor:''));items.push(...r.data);cursor=r.page.next_cursor;}while(cursor);return items;}
  function remember(){if(state)void drafts.set(state.key,JSON.stringify({values:state.values,etag:state.etag,pending:state.pending,uncertain:state.uncertain,binding:state.binding}));}
- function capture(){if(state&&!state.pending&&!state.busy){state.values=preserveDocumentFields(state.values,state.renderedValues,documentFormValues(formContent.querySelector('form')));remember();}}
+ function capture(){if(state&&!state.pending&&!state.busy){if(captureDocumentFields(state,documentFormValues(formContent.querySelector('form'))))remember();}}
  function chosen(){return state.mode==='confirm'?state.completions.find(r=>r.id===state.values.target):state.executions.find(e=>e.id===state.values.target);}
  function binding(){if(state.values.dimension!=='integration')return null;if(state.mode==='confirm')return {target:state.values.target,repository_id:state.project.repository?.id??null,revision:state.project.repository_configuration_revision,branch:state.project.repository?.integration_branch??null};const e=state.executions.find(e=>e.id===state.values.target);return {target:e?.id??null,snapshot_id:e?.acked_snapshot_id??null,integration_target:e?.integration_target??null};}
  function draw(){formContent.innerHTML=deliveryForm(state,message);state.renderedValues=documentFormValues(formContent.querySelector('form'));}

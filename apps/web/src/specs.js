@@ -1,4 +1,4 @@
-import {diffMarkup,preserveDocumentFields} from './document-model.js';
+import {diffMarkup,captureDocumentFields} from './document-model.js';
 import {t,onLocaleChange} from './locale.js';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -18,7 +18,7 @@ export function createSpecUI({api,drafts,dialog,formContent,onSaved,announce,mes
   let active,state;
   const key=(id,mode,instruction,sourceReferenceId)=>`acb:draft:v1:${instruction?'instruction':'spec'}-${mode==='publish'?'state':id?'edit':'new'}:${active.project.id}:${id??(!instruction?sourceReferenceId:null)??'root'}`;
   function remember(){if(state)void drafts.set(state.key,JSON.stringify({values:state.values,etag:state.etag,pending:state.pending,uncertain:state.uncertain,mode:state.mode}));}
-  function capture(){if(state&&!state.pending){const values=preserveDocumentFields(state.values,state.renderedValues,Object.fromEntries(new FormData(formContent.querySelector('form')).entries()));if(values.body!==state.values.body||values.title!==state.values.title||values.source_label!==state.values.source_label){state.preview=null;formContent.querySelector('[data-import-preview]')?.replaceChildren();}state.values=values;remember();}}
+  function capture(){if(state&&!state.pending){const before=state.values,changed=captureDocumentFields(state,Object.fromEntries(new FormData(formContent.querySelector('form')).entries()));if(state.values.body!==before.body||state.values.title!==before.title||state.values.source_label!==before.source_label){state.preview=null;formContent.querySelector('[data-import-preview]')?.replaceChildren();}if(changed)remember();}}
   function draw(){formContent.innerHTML=specForm(state,message);state.renderedValues=Object.fromEntries(new FormData(formContent.querySelector('form')).entries());}
   const adapt=(doc,instruction)=>instruction?{...doc,id:doc.project_id,title:t('spec.projectInstructions'),published_revision:doc.published?.revision}:doc;
   async function open(id,mode,sourceReferenceId){

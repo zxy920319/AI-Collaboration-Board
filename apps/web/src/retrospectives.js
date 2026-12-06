@@ -1,5 +1,5 @@
 import {t,formatDate} from './locale.js';
-import {preserveDocumentFields} from './document-model.js';
+import {captureDocumentFields} from './document-model.js';
 import {ApiError} from './api.js';
 import {documentNavigation} from './document-pages.js';
 
@@ -64,7 +64,7 @@ export function createRetrospectives({api,drafts,message,onUnauthorized}) {
     scope.textContent=retrospectiveProvenance(c.original);
   }
   function values(c){c.renderedValues={};for(const [field,id]of Object.entries({title:'retro-title',body:'retro-body',unknowns:'retro-unknowns',receipt:'retro-receipt',user_instruction:'retro-instruction'})){const element=root().querySelector('#'+id);element.value=c.values[field]??'';c.renderedValues[field]=element.value;}controls(c);}
-  function capture(c){if(!current(c)||c.pending||c.conflict||c.original?.state==='recorded')return;const entered=Object.fromEntries(Object.entries({title:'retro-title',body:'retro-body',unknowns:'retro-unknowns',receipt:'retro-receipt',user_instruction:'retro-instruction'}).map(([field,id])=>[field,root().querySelector('#'+id).value]));c.values=preserveDocumentFields(c.values,c.renderedValues,entered);}
+  function capture(c){if(!current(c)||c.pending||c.conflict||c.original?.state==='recorded')return;const entered=Object.fromEntries(Object.entries({title:'retro-title',body:'retro-body',unknowns:'retro-unknowns',receipt:'retro-receipt',user_instruction:'retro-instruction'}).map(([field,id])=>[field,root().querySelector('#'+id).value]));captureDocumentFields(c,entered);}
 
   function sourceLinks(c) {
     if(!current(c))return;

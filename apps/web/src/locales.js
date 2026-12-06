@@ -94,3 +94,6 @@ for(const [key,[zh,en]]of Object.entries(conversationCopy)){catalogs['zh-CN'][ke
 
 const validationCopy={"validation.required": ["{field}：此项必填。", "{field}: This field is required."], "validation.pattern": ["{field}：请使用提示中的格式。", "{field}: Use the format shown in the help text."], "validation.invalid": ["{field}：请检查此项内容。", "{field}: Check this field."], "validation.field": ["此字段", "This field"]};
 for(const [key,[zh,en]]of Object.entries(validationCopy)){catalogs['zh-CN'][key]=zh;catalogs.en[key]=en;}
+
+const reviewDraftCopy={"draft.pendingInUse": ["此草稿有保留的原请求，当前窗口不能覆盖。请保留当前输入，并回到原请求进行核对。", "This draft has a retained original request. This window cannot overwrite it. Keep your input and return to the original request for review."]};
+for(const [key,[zh,en]]of Object.entries(reviewDraftCopy)){catalogs['zh-CN'][key]=zh;catalogs.en[key]=en;}
