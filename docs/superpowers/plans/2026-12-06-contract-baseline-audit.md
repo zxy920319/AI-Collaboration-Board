@@ -24,9 +24,9 @@
 **Files:** `AI-Collaboration-Board-Docs/tools/audit_contracts.py`, `tools/test_contract_audit.py`, canonical/prose inputs read-only until their reception tasks.
 **Interfaces:** `load_baseline(root) -> dict` reads fixed package inputs; `audit_baseline(inputs) -> dict` returns errors, operation/schema/FR/AT counts, checks and documentation-only scope, without writes/network. CLI prints JSON and exits1for errors.
 
-- [ ] RED tests: current baseline exposes stale summary/ETag identity; cloned fixtures reject additionalProperties:true/empty JSON, missing code-only FR/AT ownership, a forbidden cloud route and wrong reply ETag target. A closed outer oneOf refinement is accepted; nested object properties remain independently strict.
-- [ ] Implement bounded schema traversal and existing documented invariants. Do not duplicate every structural check already in validate_docs or claim complete JSON Schema evaluation. Run `python -m unittest discover -s AI-Collaboration-Board-Docs/tools -p test_contract_audit.py -v`; expected synthetic cases pass and current reception gaps remain explicit.
-- [ ] Commit auditor and its negative evidence, without marking DEV19/20 complete.
+- [x] RED tests: current baseline exposes stale summary/ETag identity; cloned fixtures reject additionalProperties:true/empty JSON, missing code-only FR/AT ownership, a forbidden cloud route and wrong reply ETag target. A closed outer oneOf refinement is accepted; nested object properties remain independently strict.
+- [x] Implement bounded schema traversal and existing documented invariants. Do not duplicate every structural check already in validate_docs or claim complete JSON Schema evaluation. Run `python -m unittest discover -s AI-Collaboration-Board-Docs/tools -p test_contract_audit.py -v`; expected synthetic cases pass and current reception gaps remain explicit.
+- [x] Commit auditor and its negative evidence, without marking DEV19/20 complete.
 
 ### Task 2: DEV19 retrospective and authority reception
 

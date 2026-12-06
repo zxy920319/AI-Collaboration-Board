@@ -40,6 +40,11 @@
       "sha256": "8f90f7a6bc771d06d96ce9d02526692ecc332ad3c21436398b79f841b65e878c"
     },
     {
+      "file": "contracts/contract-audit-pre-reception.json",
+      "bytes": 2444,
+      "sha256": "c047af5c9b6334154249ece323f5d1beeb9714e6422935ac4869bd236311e9b8"
+    },
+    {
       "file": "contracts/implementation-tickets.json",
       "bytes": 42680,
       "sha256": "85a5d363232d20bf43e022870c52db056f2554978eb70c85c8af5965558ca36e"
@@ -360,9 +365,19 @@
       "sha256": "b796fbc200d5556a77831fc8d934f7806be7c6fb63ed16c1db028a74bcc62bbb"
     },
     {
+      "file": "tools/audit_contracts.py",
+      "bytes": 8013,
+      "sha256": "0b64cd58c250219bb922a8f1f8fefd6376ac06430e0ad6f394d899a1ec543df1"
+    },
+    {
       "file": "tools/build_docs.py",
       "bytes": 4819,
       "sha256": "8b2b789ea27a56ed7ff9619e1c72580a31fc026935daaa4db6dd9407738a78b4"
+    },
+    {
+      "file": "tools/test_contract_audit.py",
+      "bytes": 5212,
+      "sha256": "a58b3b5af0af7356c246b539de3e16714ba2a7013ad048b137388fa501b3b549"
     },
     {
       "file": "tools/validate_docs.py",

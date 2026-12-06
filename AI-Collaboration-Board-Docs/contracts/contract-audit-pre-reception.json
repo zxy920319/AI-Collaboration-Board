@@ -1,0 +1,61 @@
+{
+  "status": "failed_documentation_audit",
+  "errors": [
+    {
+      "code": "MUTATION_IDEMPOTENCY",
+      "location": "POST /sessions/{session_id}/history/sync",
+      "message": "Current common contract requires UUID Idempotency-Key; missing declaration"
+    },
+    {
+      "code": "MUTATION_IDEMPOTENCY",
+      "location": "POST /projects/{project_id}/knowledge-candidates",
+      "message": "Current common contract requires UUID Idempotency-Key; missing declaration"
+    },
+    {
+      "code": "MUTATION_IDEMPOTENCY",
+      "location": "POST /knowledge-candidates/{candidate_id}/review",
+      "message": "Current common contract requires UUID Idempotency-Key; missing declaration"
+    },
+    {
+      "code": "VERSION_HEADER",
+      "location": "POST /knowledge-candidates/{candidate_id}/review",
+      "message": "Missing the declared resource If-Match header"
+    },
+    {
+      "code": "MUTATION_IDEMPOTENCY",
+      "location": "POST /knowledge-candidates/{candidate_id}/implementation",
+      "message": "Current common contract requires UUID Idempotency-Key; missing declaration"
+    },
+    {
+      "code": "VERSION_HEADER",
+      "location": "POST /knowledge-candidates/{candidate_id}/implementation",
+      "message": "Missing the declared resource If-Match header"
+    },
+    {
+      "code": "PROVIDER_REPLY_ETAG_TARGET",
+      "location": "/sessions/{session_id}/requests/{request_id}/reply",
+      "message": "Provider replies match the original provider_request ETag, not the session ETag"
+    },
+    {
+      "code": "PROVIDER_REPLY_ETAG_PROSE",
+      "location": "docs/05-api-contract.md",
+      "message": "Common prose must distinguish provider request ETag from session ETag"
+    },
+    {
+      "code": "SUMMARY_OPERATIONS",
+      "location": "contracts/README.md",
+      "message": "Summary count differs from current 137 operations"
+    }
+  ],
+  "operations": 137,
+  "named_schemas": 294,
+  "object_schema_occurrences": 361,
+  "requirements": 84,
+  "acceptance_cases": 80,
+  "software_acceptance": "not_evaluated",
+  "scope": "Read-only bounded specification checks; not JSON Schema instance validation, runtime route parity, installed software, provider or release acceptance",
+  "baseline_commit": "839c34d8a52386fb4ef8ee3d5b0c0c6744b5f61c",
+  "captured_at": "2026-12-06",
+  "reception_stage": "before_documentation_corrections",
+  "openapi_sha256": "1a4de3c462782f6fa7efcac31869379a75c20d115cbb4a4cbf0e7b570525a616"
+}
