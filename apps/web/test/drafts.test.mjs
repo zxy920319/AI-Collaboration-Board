@@ -45,3 +45,14 @@ test('a failed deletion retries the exact null operation rather than restoring r
  await drafts.set('one','old');fail=true;await assert.rejects(drafts.set('one',null),/owned deletion failure/);assert.equal(drafts.get('one'),null);
  fail=false;await drafts.flush();assert.deepEqual(writes,[['one','old'],['one',null],['one',null]]);assert.equal(drafts.get('one'),null);
 });
+
+for(const [mode,newKey] of [['key','one'],['global','one'],['global','two']])test(mode+' flush started before a newer '+newKey+' write cannot authorize leaving before it is durable',async()=>{
+ let enterOld,enterNew,releaseOld,releaseNew;
+ const oldStarted=new Promise(r=>enterOld=r),newStarted=new Promise(r=>enterNew=r),oldGate=new Promise(r=>releaseOld=r),newGate=new Promise(r=>releaseNew=r);
+ const drafts=createDrafts(async(_key,value)=>{if(value==='old'){enterOld();await oldGate;}else{enterNew();await newGate;throw Error('owned newer save failure');}});
+ const first=drafts.set('one','old');await oldStarted;
+ const flush=mode==='key'?drafts.flush('one'):drafts.flush(),outcome=flush.then(()=>null,error=>error.message);
+ const latest=drafts.set(newKey,'new');releaseOld();await newStarted;releaseNew();
+ await first;await assert.rejects(latest,/owned newer save failure/);
+ assert.equal(await outcome,'owned newer save failure');assert.equal(drafts.get(newKey),'new');
+});

@@ -60,3 +60,7 @@ GAP20-HISTORY-KEY本地运行已补，独立复核已完成，一次实质修复
 构建顺序改为type→build→test→docs。`node experiments/dev-17/verify-clean-source.mjs prebuild-probe 671a4a3 network`在无dist的旧源码副本实际复现桌面编译依赖缺失；首次离线缓存缺失单独保留，不把依赖下载失败算成代码RED。`node experiments/dev-17/verify-clean-source.mjs full 8624514`从另一个无dist源码副本离线按锁文件安装开发依赖后，完整`npm run check`345 API/130 web/18 desktop、类型/构建/文档全部通过。该验证是开发构建，不是用户安装/干净机验收。报告见[evidence/reliability-fixes.json](evidence/reliability-fixes.json)、[干净源码结果](evidence/clean-source-full.json)。源副本及日志保留在报告指定的项目tmp内，原工作区dist未删除/移动。
 
 升级恢复点上限的管理入口及私有点恢复仍是后续工作，没有自动删备份来绕过。用户提供的审计原文不改写；provider联合及安装/干净机由用户手动复核，not_run不变。
+
+### 可靠性阶段独立审查修复
+
+一次fresh只读审查范围`825798d..7b61f4e`，Critical0/Important1/Minor4。实质问题是flush仅等待调用瞬间的写入，期间新编辑可能未保存就放行。三项屏障负例（per-key替换、global同key替换、global新增key）RED→GREEN，日志`tmp/reliability-review-drafts-{red,green}.log`；现9项draft及133web通过。flush持续跟随相关最新写入，当前失败仍拒绝，已被替代的旧结果不能冒充最新保存。四项次要追踪/工具/提前拒绝问题保留在归档，不再次派审。修复后完整源代码回归仍待接收。

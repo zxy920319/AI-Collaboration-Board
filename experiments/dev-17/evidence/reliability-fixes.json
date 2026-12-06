@@ -1,7 +1,7 @@
 {
   "date": "2026-12-06",
   "phase_base": "825798d3089df5f686474305de4affcf9dd5bb16",
-  "status": "local_fixes_passed_review_pending",
+  "status": "review_fix_passed_final_full_gate_pending",
   "manual_handoff": "docs/2026-12-06-manual-verification-handoff.md",
   "historical_restore": {
     "red_logs": [
@@ -75,5 +75,39 @@
     "provider_joint": "not_run/user_manual_review",
     "installation_clean_machine": "not_run/user_manual_review"
   },
-  "software_ticket_closed": false
+  "software_ticket_closed": false,
+  "review": {
+    "agent": "review_reliability_fixes",
+    "base": "825798d3089df5f686474305de4affcf9dd5bb16",
+    "head": "7b61f4eeb19d4b4c077e45e379d0ce0b42a417d3",
+    "critical": 0,
+    "important": 1,
+    "material_fixed": 1,
+    "minor_deferred": 4,
+    "repeat_review": false,
+    "red": {
+      "tests": 9,
+      "failures": 3,
+      "log": "tmp/reliability-review-drafts-red.log"
+    },
+    "green": {
+      "tests": 9,
+      "failures": 0,
+      "web_tests": 133,
+      "log": "tmp/reliability-review-drafts-green.log",
+      "web_log": "tmp/reliability-review-web-green.log"
+    },
+    "fixed": "Flush follows latest same-key replacements and new keys during outstanding persistence, instead of releasing an outdated snapshot gate",
+    "minor_costs": [
+      "current-inventory negative can fail on a later version mismatch; current actual framing remains strict",
+      "prebuild probe accepts generic missing modules; retained actual log identifies compiled API importer",
+      "verification tool hardcodes date and overwrites per-mode path on uncommitted reruns; committed selected evidence remains in git",
+      "future declared versions receive subset metadata handling before strict source rejection; additional bounded staging work precedes refusal"
+    ]
+  },
+  "contract_audit_tests": {
+    "result": "pass",
+    "tests": 10,
+    "log": "tmp/reliability-contract-tests.log"
+  }
 }

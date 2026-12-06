@@ -19,7 +19,16 @@ export function createDrafts(persist,onError=()=>{}) {
       if(value===null)values.delete(key);else values.set(key,value);
       return enqueue(key,value);
     },
-    flush(key){return key?flushOne(key):Promise.all([...jobs].map(([key,entry])=>flushOne(key,entry)));},
+    async flush(key){
+      for(;;){
+        const entries=key?(jobs.has(key)?[[key,jobs.get(key)]]:[]):[...jobs];
+        if(!entries.length)return;
+        await Promise.all(entries.map(async([name,entry])=>{
+          const job=flushOne(name,entry),current=jobs.get(name);
+          try{await job;}catch(error){if(jobs.get(name)===current)throw error;}
+        }));
+      }
+    },
     clearMemory(){values.clear();jobs.clear();},
   };
 }
