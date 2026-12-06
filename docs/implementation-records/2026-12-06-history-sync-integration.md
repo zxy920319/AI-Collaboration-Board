@@ -43,3 +43,5 @@ AT079矩阵source列表漏列history命令测试，AT080source列表为空，尽
 ## 用户复核边界与后续
 
 用户明确要求跳过真实provider联合验收、安装及干净机，详见`docs/2026-12-06-manual-verification-handoff.md`。不再因这些场景要求登录或执行安装；保留not_run/user_manual_review。继续已确认的旧备份兼容、升级恢复点可管理性、草稿失败恢复及干净构建可靠性，先取得失败复现，再做小步修复。审计中涉及零产出复盘、owner确认Git事实及父卡逐层验收的分歧须遵守当前契约，不能照单改写产品语义。用户提供的`docs/2026-12-06-ticket-completion-audit.md`保持原样，不随本阶段提交。
+
+归档前完成记录：`Task 3: complete (commits 7a63771..e2c6400, tests: node --experimental-strip-types --test apps/api/test/history-sync-command.test.ts → ℹ duration_ms 13059.3423)`。最终管理记录经`npm run docs:build`及`npm run docs:check`通过，日志`tmp/dev17-archive-docs-check.log`。
