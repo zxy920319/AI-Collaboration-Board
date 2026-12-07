@@ -7,6 +7,9 @@ export const upgradeLeaseName='.acb-upgrade-lock';
 const same=(a:string,b:string)=>process.platform==='win32'?a.toLowerCase()===b.toLowerCase():a===b;
 const schema='CREATE TABLE lease (singleton INTEGER PRIMARY KEY CHECK(singleton=1),nonce TEXT NOT NULL,pid INTEGER NOT NULL) STRICT';
 const appId=0x4143424c;
+async function assertNoCompanions(file:string){
+ for(const suffix of ['-journal','-wal','-shm'])try{await lstat(file+suffix);throw Error('UPGRADE_RECOVERY_LOCK_INVALID');}catch(error){if((error as NodeJS.ErrnoException).code!=='ENOENT')throw error;}
+}
 export async function assertUpgradeRoot(directory:string){
  const root=resolve(directory),info=await lstat(root),marker=join(root,'.acb-data');
  if(!info.isDirectory()||info.isSymbolicLink()||!same(await realpath(root),root))throw Error('UPGRADE_RECOVERY_AREA_INVALID');
@@ -24,11 +27,15 @@ async function initialize(root:string,file:string){
 }
 /** Dedicated lock DB provides crash-released kernel locking; board.sqlite stays unlocked. */
 export async function withUpgradeLease<T>(directory:string,run:(assertHeld:()=>Promise<void>)=>Promise<T>):Promise<T>{
- const root=await assertUpgradeRoot(directory),file=join(root,upgradeLeaseName);await initialize(root,file);
+ const root=await assertUpgradeRoot(directory),file=join(root,upgradeLeaseName);await assertNoCompanions(file);await initialize(root,file);
  const original=await lstat(file,{bigint:true});if(!original.isFile()||original.isSymbolicLink()||original.size>65536n)throw Error('UPGRADE_RECOVERY_LOCK_INVALID');
+ await assertNoCompanions(file);
  const db=new DatabaseSync(file,{allowExtension:false}),nonce=randomUUID();let active=true,failed=false,entered=false;
  try{
-  db.exec('PRAGMA busy_timeout=0; BEGIN EXCLUSIVE');
+  // The nonce is never committed. An in-memory rollback journal leaves no companion
+  // to recover after abrupt exit, while the kernel still releases the exclusive lock.
+  if(db.prepare('PRAGMA journal_mode').get()!.journal_mode!=='delete')throw Error('UPGRADE_RECOVERY_LOCK_INVALID');
+  db.exec('PRAGMA journal_mode=MEMORY; PRAGMA busy_timeout=0; BEGIN EXCLUSIVE');
   const entries=db.prepare("SELECT type,name,sql FROM sqlite_schema WHERE name NOT GLOB 'sqlite_*'").all();
   if(db.prepare('PRAGMA application_id').get()!.application_id!==appId||db.prepare('PRAGMA user_version').get()!.user_version!==1||entries.length!==1||entries[0]!.type!=='table'||entries[0]!.name!=='lease'||entries[0]!.sql!==schema||db.prepare('SELECT count(*) n FROM lease').get()!.n!==0)throw Error('UPGRADE_RECOVERY_LOCK_INVALID');
   db.prepare('INSERT INTO lease VALUES (1,?,?)').run(nonce,process.pid);

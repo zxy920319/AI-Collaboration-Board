@@ -9,7 +9,7 @@ import {chooseUpgradeRecovery,notifyUpgradeRecovery,withUpgradeProgress} from '.
 
 const uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/;
 const folderPattern=/^recovered-[a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/;
-const recoverable=new Set(['UPGRADE_RETENTION_LIMIT','UPGRADE_RECOVERY_AREA_INVALID','BACKUP_SCHEMA_MISMATCH','BACKUP_DATABASE_INVALID','UNSUPPORTED_SCHEMA','TOKEN_PEPPER_MISSING','INVALID_TOKEN_PEPPER']);
+const recoverable=new Set(['UPGRADE_RETENTION_LIMIT','UPGRADE_RECOVERY_AREA_INVALID','UPGRADE_IDENTITY_REQUIRED','UPGRADE_IDENTITY_CHANGED','BACKUP_SCHEMA_MISMATCH','BACKUP_SCHEMA_UNSUPPORTED','BACKUP_DATABASE_INVALID','BACKUP_GRAPH_INVALID','BACKUP_GRAPH_LIMIT','BACKUP_CHECKSUM_MISMATCH','BACKUP_IMAGE_INVALID','BACKUP_SOURCE_CHANGED','UNSUPPORTED_SCHEMA','TOKEN_PEPPER_MISSING','INVALID_TOKEN_PEPPER']);
 const reasons={
  UPGRADE_POINT_KEY_MISSING:'原升级恢复密钥缺失，请保留原数据和密钥文件，不要重建。\nThe original upgrade recovery key is missing. Keep the original data and key files; do not recreate it.',
  UPGRADE_POINT_KEY_INVALID:'原恢复密钥格式不正确，原件已保留。\nThe original recovery key format is invalid. Original recovery material is kept.',
@@ -60,7 +60,7 @@ export async function manageUpgradeRecovery({dataDirectory,reason},dependencies=
   let offset=0;
   for(;;){
    const catalogue=await manager.list({offset,limit:50}),recoveries=await (dependencies.recoveredList??listReadyRecoveries)(dataDirectory);
-   const message=(reason==='UPGRADE_RETENTION_LIMIT'?'现有恢复点已满。归档保留内容，为下次升级腾出位置。\nThe retained points are full. Archive keeps their data and makes room for the next upgrade.':'当前工作区无法安全启动。可取回独立副本，不覆盖原工作区。\nThe workspace could not start safely. You can recover a separate copy without overwriting it.')+'\n恢复点仅包含数据库，本地暂存草稿保留原处。\nPoints contain the database only. Current editor drafts stay in the original folder.';
+   const message=(reason==='UPGRADE_RETENTION_LIMIT'?'现有恢复点已满。归档保留内容，为下次升级腾出位置。\nThe retained points are full. Archive keeps their data and makes room for the next upgrade.':'当前工作区无法安全启动。可取回独立副本，不覆盖原工作区。\nThe workspace could not start safely. You can recover a separate copy without overwriting it.')+'\n恢复点仅包含数据库，本地暂存草稿保留原处。\nPoints contain the database only. Current editor drafts stay in the original folder.'+(catalogue.warnings.length?'\n部分恢复资料无法列出，已保留原处，可查看数据文件夹。\nSome recovery material could not be listed and is kept. You can inspect the data folder.':'');
    const choice=decodeUpgradeChoice(await choose({...catalogue,recoveries,message}),catalogue,recoveries);
    if(choice.action==='cancel'||choice.action==='retry')return choice;
    if(choice.action==='next'){offset+=50;continue;}if(choice.action==='previous'){offset=Math.max(0,offset-50);continue;}

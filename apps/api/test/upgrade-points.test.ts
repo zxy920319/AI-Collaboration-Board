@@ -1,11 +1,13 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {readFile,writeFile,symlink,mkdir,readdir} from 'node:fs/promises';
+import {readFile,writeFile,symlink,mkdir,readdir,unlink} from 'node:fs/promises';
 import {join} from 'node:path';
 import {spawn} from 'node:child_process';
 import {once} from 'node:events';
 import {pathToFileURL} from 'node:url';
 import {DatabaseSync} from 'node:sqlite';
+import filesystem from 'node:fs/promises';
+import {syncBuiltinESMExports} from 'node:module';
 import {createHash,randomUUID} from 'node:crypto';
 import {withUpgradeLease,upgradeLeaseName} from '../src/local/upgrade-lease.ts';
 import {withUpgradePointManager} from '../src/local/upgrade-points.ts';
@@ -49,6 +51,13 @@ test('abrupt owner process exit releases the lease while malformed and reparse l
  await writeFile(file,'not an owned lease');await assert.rejects(withUpgradeLease(f.root,async()=>{}),/UPGRADE_RECOVERY_LOCK_INVALID/);assert.equal(await readFile(file,'utf8'),'not an owned lease');
  const {unlink}=await import('node:fs/promises');await unlink(file);const target=join(f.root,'owned-link-target');await mkdir(target);await writeFile(join(target,'keep.txt'),'keep');await symlink(target,file,process.platform==='win32'?'junction':'dir');
  await assert.rejects(withUpgradeLease(f.root,async()=>{}),/UPGRADE_RECOVERY_LOCK_INVALID/);assert.equal(await readFile(join(target,'keep.txt'),'utf8'),'keep');
+});
+
+for(const suffix of ['-journal','-wal','-shm'])test('lease refuses and preserves an unknown SQLite companion '+suffix,async t=>{
+ const f=await upgradePointFixture(t);await withUpgradeLease(f.root,async()=>{});
+ const file=join(f.root,upgradeLeaseName+suffix),sentinel='Unrelated companion material';await writeFile(file,sentinel);
+ let entered=false;await assert.rejects(withUpgradeLease(f.root,async()=>{entered=true;}),/UPGRADE_RECOVERY_LOCK_INVALID/);
+ assert.equal(entered,false);assert.equal(await readFile(file,'utf8'),sentinel);
 });
 
 test('forged or unknown catalogue material is preserved and never offered as a verified point',async t=>{
@@ -108,6 +117,27 @@ test('source changed after archive publication is preserved instead of releasing
  await assert.rejects(withUpgradePointManager(f.root,{backupKey:()=>pointKey,beforeArchiveRelease:async()=>{const m=JSON.parse(await readFile(p.report,'utf8'));m.ciphertext_sha256='1'.repeat(64);changed=JSON.stringify(m);await writeFile(p.report,changed);}},async manager=>{await manager.archive(select((await manager.list()).points[0]));}),/UPGRADE_POINT_CHANGED/);
  assert.deepEqual(await readFile(p.file),before);assert.equal(await readFile(p.report,'utf8'),changed);
  assert.deepEqual(await readFile(join(f.root,'archived-upgrade-points','upgrade-'+p.id+'.acb')),before);
+});
+
+for(const part of ['ciphertext','report','receipt'])for(const change of ['removed','replaced'])test('archive preserves active original when published '+part+' is '+change+' before release',async t=>{
+ const f=await upgradePointFixture(t),p=await f.point(),before=await readFile(p.file),report=await readFile(p.report),business=await readFile(f.file);
+ const name=part==='receipt'?'archive-'+p.id+'.json':'upgrade-'+p.id+(part==='ciphertext'?'.acb':'.json'),destination=join(f.root,'archived-upgrade-points',name),replacement=Buffer.from('Competing archive material');
+ await assert.rejects(withUpgradePointManager(f.root,{backupKey:()=>pointKey,beforeArchiveRelease:async()=>{
+  if(change==='removed')await unlink(destination);else await writeFile(destination,replacement);
+ }},async manager=>{await manager.archive(select((await manager.list()).points[0]));}));
+ assert.deepEqual(await readFile(p.file),before);assert.deepEqual(await readFile(p.report),report);assert.deepEqual(await readFile(f.file),business);
+ assert.equal(await readFile(join(f.root,'drafts.json'),'utf8'),f.drafts);
+ if(change==='replaced')assert.deepEqual(await readFile(destination),replacement);else await assert.rejects(readFile(destination),{code:'ENOENT'});
+});
+
+for(const missing of ['none','report','receipt'])test('archive retry reuses verified published members under low space with missing '+missing,async t=>{
+ const f=await upgradePointFixture(t),p=await f.point(),before=await readFile(p.file);let chosen:any;
+ await assert.rejects(withUpgradePointManager(f.root,{backupKey:()=>pointKey,beforeArchiveRelease:()=>{throw Error('OWNED_INTERRUPTION');}},async manager=>{chosen=select((await manager.list()).points[0]);await manager.archive(chosen);}),/OWNED_INTERRUPTION/);
+ if(missing!=='none')await unlink(join(f.root,'archived-upgrade-points',(missing==='receipt'?'archive-':'upgrade-')+p.id+'.json'));
+ const previous=filesystem.statfs;filesystem.statfs=(async()=>({bavail:missing==='none'?0n:16n*1024n*1024n+65536n,bsize:1n})) as any;syncBuiltinESMExports();
+ try{await withUpgradePointManager(f.root,{backupKey:()=>pointKey},async manager=>{assert.equal((await manager.archive(chosen)).archived,true);});}finally{filesystem.statfs=previous;syncBuiltinESMExports();}
+ assert.deepEqual(await readFile(join(f.root,'archived-upgrade-points','upgrade-'+p.id+'.acb')),before);
+ await assert.rejects(readFile(p.file),{code:'ENOENT'});assert.equal((await readdir(f.root)).some(n=>n.startsWith('upgrade-stage-')),false);
 });
 
 for(const version of [1,26])test('private schema '+version+' point recovers only into a new inactive copy with original draft and source untouched',async t=>{

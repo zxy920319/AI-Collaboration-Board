@@ -6,6 +6,8 @@ import {join,resolve,dirname} from 'node:path';
 import {randomUUID} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import {secureDataDirectory,SecretVault} from '../../api/dist/local/secrets.js';
+import {upgradePointFixture,pointKey} from '../../api/test/upgrade-point-fixture.ts';
+import {withUpgradePointManager} from '../../api/dist/local/upgrade-points.js';
 import {startDesktopSession,manageUpgradeRecovery,decodeUpgradeChoice,resolveReadyRecovery,listReadyRecoveries,readUpgradeBackupKey,upgradeRecoveryMessage} from '../upgrade-recovery.mjs';
 
 const point={id:'12345678-1234-4234-8234-123456789abc',location:'active',etag:'"owned-generation"',from_version:26,to_version:27,byte_length:100,modified_at:'2026-12-06T00:00:00.000Z'};
@@ -34,6 +36,24 @@ test('cancel never retries startup and unknown failure never enters management',
  let starts=0,menus=0;const cancelled=await startDesktopSession({dataDirectory:'owned',start:async()=>{starts++;throw Error('UPGRADE_RETENTION_LIMIT');},open:async()=>{throw Error('MUST_NOT_OPEN');},manage:async()=>{menus++;return {action:'cancel'};}});
  assert.equal(cancelled.cancelled,true);assert.equal(starts,1);assert.equal(menus,1);
  await assert.rejects(startDesktopSession({dataDirectory:'owned',start:async()=>{throw Error('UNRELATED_ERROR');},open:async()=>{},manage:async()=>{menus++;}}),/UNRELATED_ERROR/);assert.equal(menus,1);
+});
+
+test('known source validation failures offer explicit recovery without retrying startup',async()=>{
+ for(const code of ['BACKUP_GRAPH_INVALID','BACKUP_GRAPH_LIMIT','BACKUP_CHECKSUM_MISMATCH','BACKUP_IMAGE_INVALID','BACKUP_SCHEMA_UNSUPPORTED','BACKUP_SOURCE_CHANGED','UPGRADE_IDENTITY_REQUIRED','UPGRADE_IDENTITY_CHANGED']){
+  let menus=0;const result=await startDesktopSession({dataDirectory:'owned',start:async()=>{throw Error(code);},open:async()=>{throw Error('MUST_NOT_OPEN');},manage:async()=>{menus++;return {action:'cancel'};}});
+  assert.equal(result.cancelled,true,code);assert.equal(menus,1,code);
+ }
+});
+
+test('damaged active area leaves independently valid archive reachable with visible warning while damaged root refuses',async t=>{
+ const f=await upgradePointFixture(t);await f.point();
+ await withUpgradePointManager(f.root,{backupKey:()=>pointKey},async manager=>{await manager.archive((({id,location,etag})=>({id,location,etag}))((await manager.list()).points[0]));});
+ await writeFile(join(f.root,'upgrade-points','.acb-data'),'Malformed area marker');let choices=0;
+ const result=await startDesktopSession({dataDirectory:f.root,start:async()=>{throw Error('UPGRADE_RECOVERY_AREA_INVALID');},open:async()=>{throw Error('MUST_NOT_OPEN');},manage:input=>manageUpgradeRecovery(input,{readKey:()=>{throw Error('MUST_NOT_READ_KEY');},choose:async catalogue=>{
+  choices++;assert.equal(catalogue.points.length,1);assert.equal(catalogue.points[0].location,'archived');assert.ok(catalogue.warnings.length);assert.match(catalogue.message,/部分/);assert.match(catalogue.message,/could not be listed/);return {action:'cancel'};
+ }})});
+ assert.equal(result.cancelled,true);assert.equal(choices,1);assert.equal(await readFile(join(f.root,'upgrade-points','.acb-data'),'utf8'),'Malformed area marker');
+ await writeFile(join(f.root,'.acb-data'),'Malformed root marker');await assert.rejects(manageUpgradeRecovery({dataDirectory:f.root,reason:'UPGRADE_RECOVERY_AREA_INVALID'},{choose:async()=>{throw Error('MUST_NOT_CHOOSE');}}),/UPGRADE_RECOVERY_AREA_INVALID/);
 });
 
 test('recover action keeps the menu open; opening a ready copy requires a separate explicit selection',async t=>{

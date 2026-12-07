@@ -55,7 +55,7 @@ export async function withUpgradePointManager<T>(directory:string,options:Option
    const candidates:{id:string;location:Location}[]=[],warnings:string[]=[];
    for(const location of ['active','archived'] as const){
     const area=folder(root,location);let names:string[];
-    try{await assertUpgradeRoot(area);names=await readdir(area);}catch(error){if((error as NodeJS.ErrnoException).code==='ENOENT')continue;throw error;}
+    try{await assertUpgradeRoot(area);names=await readdir(area);}catch(error){if((error as NodeJS.ErrnoException).code!=='ENOENT')warnings.push('UPGRADE_POINT_AREA_INVALID');continue;}
     for(const name of names){const match=/^upgrade-([a-f0-9-]{36})\.(json|acb)$/.exec(name),receipt=/^archive-([a-f0-9-]{36})\.json$/.exec(name);if(match&&uuid.test(match[1]!)){if(match[2]==='json')candidates.push({id:match[1]!,location});}else if(name!=='.acb-data'&&!(location==='archived'&&receipt&&uuid.test(receipt[1]!)))warnings.push('UPGRADE_POINT_UNKNOWN_MATERIAL');}
    }
    candidates.sort((a,b)=>(a.location+':'+a.id).localeCompare(b.location+':'+b.id));const points=[];
@@ -77,20 +77,33 @@ export async function withUpgradePointManager<T>(directory:string,options:Option
    const area=folder(root,'archived');try{await mkdir(area,{mode:0o700});secureDataDirectory(area);}catch(error){if((error as NodeJS.ErrnoException).code!=='EEXIST')throw error;}await assertUpgradeRoot(area);
    const archivedFile=join(area,'upgrade-'+chosen.id+'.acb'),archivedReport=join(area,'upgrade-'+chosen.id+'.json'),archivedReceipt=join(area,'archive-'+chosen.id+'.json');
    const receipt=Buffer.from(JSON.stringify({version:1,id:chosen.id,source_etag:chosen.etag,ciphertext_sha256:source.metadata.ciphertext_sha256,metadata_sha256:digest(source.raw)}));
-   await existing(archivedFile,source.byte_length,source.metadata.ciphertext_sha256);await existing(archivedReport,source.raw.length,digest(source.raw));await existing(archivedReceipt,receipt.length,digest(receipt));
-   const free=await statfs(root,{bigint:true});if(free.bavail*free.bsize<BigInt(source.byte_length)+16n*1024n*1024n)throw Error('BACKUP_SPACE_REQUIRED');
-   const stage=await createBackupStage(root,'upgrade',{pointId:chosen.id});let failed=false;
+   const members=[{name:'point.acb',to:archivedFile,size:source.byte_length,sha:source.metadata.ciphertext_sha256,bytes:null},{name:'point.json',to:archivedReport,size:source.raw.length,sha:digest(source.raw),bytes:source.raw},{name:'archive.json',to:archivedReceipt,size:receipt.length,sha:digest(receipt),bytes:receipt}];
+   const missing=[];for(const member of members)if(!await existing(member.to,member.size,member.sha))missing.push(member);
+   let stage:string|undefined,failed=false;
    try{
-    const stagedFile=join(stage,'point.acb'),stagedReport=join(stage,'point.json'),stagedReceipt=join(stage,'archive.json'),hash=createHash('sha256');let bytes=0;
-    await pipeline(createReadStream(source.file),new Transform({transform(chunk,_,done){bytes+=chunk.length;if(bytes>source.byte_length){done(Error('UPGRADE_POINT_CHECKSUM_MISMATCH'));return;}hash.update(chunk);done(null,chunk);},flush(done){done(bytes===source.byte_length&&hash.digest('hex')===source.metadata.ciphertext_sha256?undefined:Error('UPGRADE_POINT_CHECKSUM_MISMATCH'));}}),createWriteStream(stagedFile,{flags:'wx',mode:0o600}));
-    const fd=await open(stagedFile,'r+');try{await fd.sync();}finally{await fd.close();}await durable(stagedReport,source.raw);await durable(stagedReceipt,receipt);
-    await assertHeld();if((await readPoint(chosen.id,'active')).etag!==chosen.etag)throw Error('UPGRADE_POINT_CHANGED');await assertUpgradeRoot(area);
-    for(const [from,to,size,sha]of [[stagedFile,archivedFile,source.byte_length,source.metadata.ciphertext_sha256],[stagedReport,archivedReport,source.raw.length,digest(source.raw)],[stagedReceipt,archivedReceipt,receipt.length,digest(receipt)]] as const){
-     try{await link(from,to);}catch(error){if((error as NodeJS.ErrnoException).code!=='EEXIST')throw error;}await existing(to,size,sha);
+    if(missing.length){
+     const free=await statfs(root,{bigint:true}),required=missing.reduce((total,member)=>total+BigInt(member.size),16n*1024n*1024n);if(free.bavail*free.bsize<required)throw Error('BACKUP_SPACE_REQUIRED');
+     stage=await createBackupStage(root,'upgrade',{pointId:chosen.id});
+     for(const member of missing){
+      const stagedFile=join(stage,member.name);
+      if(member.bytes)await durable(stagedFile,member.bytes);else{
+       const hash=createHash('sha256');let bytes=0;
+       await pipeline(createReadStream(source.file),new Transform({transform(chunk,_,done){bytes+=chunk.length;if(bytes>source.byte_length){done(Error('UPGRADE_POINT_CHECKSUM_MISMATCH'));return;}hash.update(chunk);done(null,chunk);},flush(done){done(bytes===source.byte_length&&hash.digest('hex')===source.metadata.ciphertext_sha256?undefined:Error('UPGRADE_POINT_CHECKSUM_MISMATCH'));}}),createWriteStream(stagedFile,{flags:'wx',mode:0o600}));
+       const fd=await open(stagedFile,'r+');try{await fd.sync();}finally{await fd.close();}
+      }
+     }
+     await assertHeld();if((await readPoint(chosen.id,'active')).etag!==chosen.etag)throw Error('UPGRADE_POINT_CHANGED');await assertUpgradeRoot(area);
+     for(const member of missing){
+      try{await link(join(stage,member.name),member.to);}catch(error){if((error as NodeJS.ErrnoException).code!=='EEXIST')throw error;}
+      if(!await existing(member.to,member.size,member.sha))throw Error('UPGRADE_POINT_ARCHIVE_EXISTS');
+     }
     }
-    await options.beforeArchiveRelease?.();await assertHeld();if((await readPoint(chosen.id,'active')).etag!==chosen.etag)throw Error('UPGRADE_POINT_CHANGED');
+    await options.beforeArchiveRelease?.();await assertHeld();
+    if(await fileDigest(source.file,source.byte_length)!==source.metadata.ciphertext_sha256)throw Error('UPGRADE_POINT_CHECKSUM_MISMATCH');
+    await assertUpgradeRoot(area);for(const member of members)if(!await existing(member.to,member.size,member.sha))throw Error('UPGRADE_POINT_ARCHIVE_EXISTS');
+    await assertHeld();if((await readPoint(chosen.id,'active')).etag!==chosen.etag)throw Error('UPGRADE_POINT_CHANGED');
     await unlink(source.file);await unlink(source.report);await assertHeld();return {id:chosen.id,archived:true,already_archived:false};
-   }catch(error){failed=true;throw error;}finally{try{await discardCurrentBackupStage(stage,'upgrade');}catch(error){if(!failed)throw error;}}
+   }catch(error){failed=true;throw error;}finally{if(stage)try{await discardCurrentBackupStage(stage,'upgrade');}catch(error){if(!failed)throw error;}}
   }
   async function restore(input:Selection){
    await assertHeld();const chosen=selection(input),source=await readPoint(chosen.id,chosen.location);
