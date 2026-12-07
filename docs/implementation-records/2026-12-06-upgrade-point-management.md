@@ -74,3 +74,5 @@
 用户希望尽快使用迭代，另产出独立预构建快照 `0.1.0-preview.20261207`，源码固定d1679b5，后续开发不覆盖。使用本机现有固定Node26.13.1和独立试用数据目录；复制运行时在当前环境写入EPERM，保留失败记录并从快照移除，不计软件RED或干净机通过。固定现有运行时从快照实际加载页面，临时数据中验证项目创建/显示/关闭重开持久化5项通过，证据 `experiments/dev-17/evidence/preview-smoke.json`。操作见 `docs/2026-12-07-preview-baseline.md`。这不是安装器、自动更新、签名或分发验收。
 
 真实provider联合、安装/升级/卸载/干净机、实际原生窗口交互与生产灾备继续 `not_run/user_manual_review`。局部接收不关闭整票DEV16/17或发布；不据票数/测试数换算完成率。下一步迭代可由用户试用反馈和其余已复现代码问题推动，审批异常恢复仍待后续阶段核对。
+
+归档前最终完成记录：`Task 5: complete (commits a5a70ba..e5f26ce, tests: npm run docs:check → })`。最终证据/操作说明文档构建和校验通过 `tmp/upgrade-points-final-docs-{build,check}.log`；保留授权开发分支，不重开merge/push菜单。
