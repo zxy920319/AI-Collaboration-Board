@@ -11,8 +11,8 @@
   "files": [
     {
       "file": "FULL-SPEC.md",
-      "bytes": 418571,
-      "sha256": "a821688e61fd98d4b315eb32204a0685484ff743c1c106406bee8811059c9ed1"
+      "bytes": 419783,
+      "sha256": "b48b267ce091a1c1064af924bfcefed88a59b99130bcfb9b215c3dacb479a89e"
     },
     {
       "file": "GLOSSARY.md",
@@ -56,8 +56,8 @@
     },
     {
       "file": "contracts/implementation-tickets.json",
-      "bytes": 43281,
-      "sha256": "754e6b4519c16cba809b8e31b3afaf29e50b0b5582aec7760939ed19a115ea98"
+      "bytes": 43541,
+      "sha256": "abe504ebe6ef22653d0f55db8961d9dabce94e446ac6c7dd2b5eb356f7ddca8e"
     },
     {
       "file": "contracts/openapi.json",
@@ -146,8 +146,8 @@
     },
     {
       "file": "docs/15-implementation-progress.md",
-      "bytes": 10130,
-      "sha256": "74ed92c969fa36a4c4c837ecf621fca05ab76488a90688d21301d60b2e73eaac"
+      "bytes": 10752,
+      "sha256": "22a0520ac75e5e13786ae0126a417cf24ee08822ea84c7d630d6974f8f29be2b"
     },
     {
       "file": "docs/16-dev19-retrospective-contract-audit.md",
@@ -276,8 +276,8 @@
     },
     {
       "file": "docs/tickets/dev-16.md",
-      "bytes": 3853,
-      "sha256": "591451d682384286a002c5fabcf5c38ae1d6de71b94580db8a7d381a3866b9a1"
+      "bytes": 4442,
+      "sha256": "fcbc4f068b3163e9ab4c4448ed61881252e1820e18691dd5bed7e8af2a417836"
     },
     {
       "file": "docs/tickets/dev-17.md",

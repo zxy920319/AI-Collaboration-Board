@@ -47,4 +47,9 @@ ready 表示依赖成果已接收、可开始；in_progress 表示已经实施�
 
 ## 可靠性修复接收（2026-12-06）
 
-历史schema1/26真实加密归档的隔离迁移、原件字节不变及篡改拒绝已通过28项相关测试，并经一次独立审查接收。无dist源码完整回归345 API/133 web/18 desktop通过，见仓库根`docs/implementation-records/2026-12-06-review-reliability-fixes.md`。本票仍in_progress：升级恢复点管理/私有点取回后续实现；真实安装/升级/卸载/干净机与生产灾备由用户手动复核（not_run），不能计pass。
+历史schema1/26真实加密归档的隔离迁移、原件字节不变及篡改拒绝已通过28项相关测试，并经一次独立审查接收。无dist源码完整回归345 API/133 web/18 desktop通过，见仓库根`docs/implementation-records/2026-12-06-review-reliability-fixes.md`。本票仍in_progress：升级恢复点管理/私有点取回已另阶段接收；真实安装/升级/卸载/干净机与生产灾备由用户手动复核（not_run），不能计pass。
+
+
+## 升级恢复点本地接收（2026-12-07）
+
+原生入口支持显式归档保留及原密钥取回独立停用副本，不自动删备份或覆盖当前工作区。一次独立审查及一轮实质修复接收，14个新故障负例RED→GREEN；完整370 API/133 web/31 desktop与类型/构建/文档、10Python审计通过。精确证据见仓库根`experiments/dev-16/evidence/upgrade-point-management.json`。实际窗口交互、安装/升级/卸载/干净机及生产灾备仍由用户手动复核，not_run不变；保留3项本轮次要问题，本票仍in_progress。

@@ -73,3 +73,14 @@ One fresh independent review found1Critical/9Important/3Minor. All10material fin
 Recovered filesystem claims are released and the same workspace can be explicitly reassigned/restarted. Exact schema rejects lookalike reserved names; relationship/delivery and allocation boundaries refuse contradictions. Startup readiness validates all token material before migration commit, native progress supports a bounded five-minute upgrade window and preserves public reasons. Confirmed dead-PID private stage/target/upgrade-partial cleanup runs on next startup; active or ambiguous content is preserved. Readonly draft history survives a second backup/restore with new live drafts (combined8MiB/100snapshots/1000records; live file remains2MiB).
 
 Deferred minors: closing/reopening a dialog during an in-flight operation can require one more reopen to enable controls; non-hardlink/removable target compatibility has a generic failure and was not tested; database/draft snapshots lack individual capture-time intervals. Full decisions, their costs, and explicitly untested gates are archived in `docs/implementation-records/2026-12-05-consistent-backup.md`.
+
+
+## 升级恢复点管理接收（2026-12-07）
+
+五个活跃升级点不再只能阻塞启动：原生启动入口可显式归档选中点，保留逐字节一致的密文/原说明/独立回执后释放活跃位置；中断后复用已验证成员，只为缺少的成员暂存，完整已发布副本不需再次分配整份空间。释放原位置前重新验证来源及全部归档成员。没有自动删除恢复数据。
+
+私有升级点可用原系统保护密钥取回独立停用副本；schema1/26实际加密点均验证原冻结schema/描述符/身份后隔离迁移。它只含数据库，本地编辑草稿保留原处，不伪造历史草稿。取回后还要明确选择打开；本次启动可选择副本，不覆盖原工作区或持久切换默认目录。丢失的原密钥不会重建。专用SQLite内核锁只锁辅助文件，业务DB不跨原生交互持锁；不接受未知旁文件，崩溃释放仍可重入。
+
+一次独立审查中断后由同一审查者补完，0Critical/4Important/3Minor；4项实质问题的14个负例先失败再通过，无二次审查。相关API32、桌面31通过；修复源码`d1679b5`完整370 API/133 web/31 desktop、类型/构建/文档及10Python审计通过。证据[evidence/upgrade-point-management.json](evidence/upgrade-point-management.json)，完整裁决和3项保留次要问题见仓库根`docs/implementation-records/2026-12-06-upgrade-point-management.md`。
+
+原生管理窗口的真实交互、产品安装/升级/卸载/干净机、真实provider联合和生产灾备仍`not_run/user_manual_review`。局部接收不关闭整票。独立本地试用基准见仓库根`docs/2026-12-07-preview-baseline.md`。

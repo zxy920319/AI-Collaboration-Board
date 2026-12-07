@@ -1814,7 +1814,7 @@ M0：0.14规格/严格契约/票与支持矩阵一致；M1：双击安装启动�
 原件：[docs/15-implementation-progress.md](docs/15-implementation-progress.md)
 
 
-更新：2026-12-06，Europe/London。此页与票据机器索引同步；原始需求、依赖和验收责任不变。
+更新：2026-12-07，Europe/London。此页与票据机器索引同步；原始需求、依赖和验收责任不变。
 
 ### 如何读进度
 
@@ -1828,7 +1828,7 @@ M0：0.14规格/严格契约/票与支持矩阵一致；M1：双击安装启动�
 
 主要余量：DEV15共享升级验收收尾；DEV16安装与生产灾备剩余验收；DEV24/25真实Codex联合验收；DEV28整票独立验收与2项次要界面问题；DEV17/18/32整体安全、用户试跑、分发安装及发布交接。DEV19/20文档差异已独立接收；仅关闭文档责任，历史同步幂等运行差异明确交给DEV24/17。
 
-最近完整代码检查为345 API、133 web、18 desktop测试及类型/构建/文档检查。DEV28本地中英与无障碍阶段已通过一次独立审查及一轮修复，6项实质问题已关闭，53组实际应用窗口与6组受控场景通过，保留2项次要界面问题。此前DEV15逻辑恢复及DEV16一致备份本地成果已接收；共享升级、整票安装/provider与外部真实环境验收仍独立待完成。
+最近完整代码检查为370 API、133 web、31 desktop测试及类型/构建/文档检查。DEV28本地中英与无障碍阶段已通过一次独立审查及一轮修复，6项实质问题已关闭，53组实际应用窗口与6组受控场景通过，保留2项次要界面问题。此前DEV15逻辑恢复及DEV16一致备份本地成果已接收；共享升级、整票安装/provider与外部真实环境验收仍独立待完成。
 
 ### 每票实际状态
 
@@ -1849,7 +1849,7 @@ M0：0.14规格/严格契约/票与支持矩阵一致；M1：双击安装启动�
 | [DEV-13](docs/tickets/dev-13.md) | in_progress | Instructions、Spec 页面与接入说明已实现 | 票据验收汇总待关闭 | `docs/implementation-records/2026-12-02-authority-document-pages.md` |
 | [DEV-14](docs/tickets/dev-14.md) | in_progress | 搜索、活动记录与游标同步已实现 | 参考硬件性能、真实运行观察联合验收与汇总待关闭 | `experiments/dev-14/README.md` |
 | [DEV-15](docs/tickets/dev-15.md) | in_progress | 导出与逻辑恢复已完成独立审查修复和本地阶段验证 | 共享 AT078 的分发升级部分待 DEV16/发布验收；真实 provider、干净机和人工保存对话框仍独立未验证 | `experiments/dev-15/README.md` |
-| [DEV-16](docs/tickets/dev-16.md) | in_progress | 本机备份、隔离恢复、升级保护及审查修复已有38项专项、9项窗口和5项进程验证通过 | 安装包替换/卸载、干净机及生产级灾备验收仍未实测；3项次要问题保留 | `experiments/dev-16/README.md` |
+| [DEV-16](docs/tickets/dev-16.md) | in_progress | 一致备份/隔离恢复及升级点显式归档/取回经独立审查修复接收；完整370 API/133 web/31 desktop通过 | 原生窗口、安装/升级/卸载/干净机及生产灾备由用户手动复核；各阶段次要问题保留 | `experiments/dev-16/README.md` |
 | [DEV-17](docs/tickets/dev-17.md) | in_progress | 历史同步幂等经独立审查及一次修复接收，15项专项与完整回归通过 | 整体验收仍未关闭；真实provider及安装/干净机由用户手动复核（not_run） | `experiments/dev-17/README.md` |
 | [DEV-18](docs/tickets/dev-18.md) | planned | 安装用户试跑与发布交接尚未执行完成 | 依赖整体验收、安装包和用户试跑 | `AI-Collaboration-Board-Docs/docs/tickets/dev-18.md` |
 | [DEV-19](docs/tickets/dev-19.md) | done | 0.14文档差异及FR/AT代码责任经独立复核接收，5项审计漏检已修复 | 仅文档接收；2项次要问题保留，软件AT由code票独立验收，历史同步幂等交DEV24/17 | `docs/implementation-records/2026-12-06-contract-baseline-audit.md` |
@@ -1873,7 +1873,10 @@ M0：0.14规格/严格契约/票与支持矩阵一致；M1：双击安装启动�
 
 用户于2026-12-06明确将真实provider联合验收、安装与干净机验证移交手动复核。Agent继续代码修复、受控验证及必要交付材料；相关结果保持not_run/user_manual_review，不能写为通过。完整边界见仓库根`docs/2026-12-06-manual-verification-handoff.md`。
 
-2026-12-06本地可靠性阶段已接收：旧版加密备份先验证原版本再隔离迁移、草稿失败及并发新输入的保存屏障、干净源码构建顺序。无dist源码完整check345 API/133 web/18 desktop通过，保留4项次要问题。升级恢复点管理/取回仍待实现；真实provider及安装/干净机不由此通过。归档位于仓库根`docs/implementation-records/2026-12-06-review-reliability-fixes.md`。
+2026-12-06本地可靠性阶段已接收：旧版加密备份先验证原版本再隔离迁移、草稿失败及并发新输入的保存屏障、干净源码构建顺序。无dist源码完整check345 API/133 web/18 desktop通过，保留4项次要问题。升级恢复点显式归档/私有点取回已另阶段接收；真实provider及安装/干净机不由此通过。归档位于仓库根`docs/implementation-records/2026-12-06-review-reliability-fixes.md`。
+
+
+2026-12-07升级恢复点管理本地接收：显式归档保留、原密钥取回独立停用副本和明确打开/重试入口，经一次独立审查及一轮4项实质修复接收。源码d1679b5完整370 API/133 web/31 desktop及类型/构建/文档、10Python审计通过，保留3项次要问题。实际原生交互及用户手动分组仍not_run。独立试用快照已在自有临时数据上通过真实页面和重启持久化5项检查，供用户尽快开始迭代，详见仓库根docs/2026-12-07-preview-baseline.md；不代表安装版或整票完成。
 
 ## DEV-19 复盘、经验与权威原件契约差异接收
 
@@ -3175,7 +3178,12 @@ ready 表示依赖成果已接收、可开始；in_progress 表示已经实施�
 
 ### 可靠性修复接收（2026-12-06）
 
-历史schema1/26真实加密归档的隔离迁移、原件字节不变及篡改拒绝已通过28项相关测试，并经一次独立审查接收。无dist源码完整回归345 API/133 web/18 desktop通过，见仓库根`docs/implementation-records/2026-12-06-review-reliability-fixes.md`。本票仍in_progress：升级恢复点管理/私有点取回后续实现；真实安装/升级/卸载/干净机与生产灾备由用户手动复核（not_run），不能计pass。
+历史schema1/26真实加密归档的隔离迁移、原件字节不变及篡改拒绝已通过28项相关测试，并经一次独立审查接收。无dist源码完整回归345 API/133 web/18 desktop通过，见仓库根`docs/implementation-records/2026-12-06-review-reliability-fixes.md`。本票仍in_progress：升级恢复点管理/私有点取回已另阶段接收；真实安装/升级/卸载/干净机与生产灾备由用户手动复核（not_run），不能计pass。
+
+
+### 升级恢复点本地接收（2026-12-07）
+
+原生入口支持显式归档保留及原密钥取回独立停用副本，不自动删备份或覆盖当前工作区。一次独立审查及一轮实质修复接收，14个新故障负例RED→GREEN；完整370 API/133 web/31 desktop与类型/构建/文档、10Python审计通过。精确证据见仓库根`experiments/dev-16/evidence/upgrade-point-management.json`。实际窗口交互、安装/升级/卸载/干净机及生产灾备仍由用户手动复核，not_run不变；保留3项本轮次要问题，本票仍in_progress。
 
 ## DEV-17 本地安全、并发与端到端验收
 

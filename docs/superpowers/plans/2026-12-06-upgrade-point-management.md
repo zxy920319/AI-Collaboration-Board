@@ -51,6 +51,6 @@
 
 **Files:** `experiments/dev-16/README.md` and bounded point evidence, DEV16/17 progress, archive `docs/implementation-records/2026-12-06-upgrade-point-management.md`, plan/ledger.
 
-- [ ] Run full `npm run check`, 10Python contract tests and bounded point/desktop evidence; record actual source/counters/manual limits.
-- [ ] One fresh read-only phase review using all global constraints verbatim; re-grade findings, one RED→GREEN material fix pass if needed and green suite. No re-review. Preserve all rulings/minors/declined boundaries.
-- [ ] Commit local acceptance/archive and remove only this phase workspace. Retain branch and user audit. Continue remaining reproducible code/contract gaps; provider/install verification stays manual, no blanket software-ticket closure.
+- [x] Run full `npm run check`, 10Python contract tests and bounded point/desktop evidence; record actual source/counters/manual limits.
+- [x] One fresh read-only phase review using all global constraints verbatim; re-grade findings, one RED→GREEN material fix pass if needed and green suite. No re-review. Preserve all rulings/minors/declined boundaries.
+- [x] Commit local acceptance/archive and remove only this phase workspace. Retain branch and user audit. Continue remaining reproducible code/contract gaps; provider/install verification stays manual, no blanket software-ticket closure.

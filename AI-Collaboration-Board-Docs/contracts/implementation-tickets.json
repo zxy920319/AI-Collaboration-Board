@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "baseline_version": "0.14",
-  "updated_at": "2026-12-06",
+  "updated_at": "2026-12-07",
   "status": "implementation-in-progress",
   "readiness_definitions": {
     "ready": "Scope is clear and prerequisite evidence is accepted; work may begin, but is not completed.",
@@ -678,13 +678,15 @@
       ],
       "readiness_gate": "dependencies accepted with evidence; strict contract and target test directory confirmed before start",
       "implementation_progress": {
-        "updated_at": "2026-12-05",
-        "phase": "local_backup_restore_upgrade_reviewed",
-        "summary": "本机备份、隔离恢复、升级保护及审查修复已有38项专项、9项窗口和5项进程验证通过",
+        "updated_at": "2026-12-07",
+        "phase": "local_upgrade_point_management_received",
+        "summary": "本机一致备份/隔离恢复与升级保护已接收；升级恢复点显式归档和私有点取回经独立审查4项修复接收，完整370 API/133 web/31 desktop通过",
         "evidence_locations": [
-          "experiments/dev-16/README.md"
+          "experiments/dev-16/README.md",
+          "experiments/dev-16/evidence/upgrade-point-management.json",
+          "docs/implementation-records/2026-12-06-upgrade-point-management.md"
         ],
-        "remaining": "安装包替换/卸载、干净机及生产级灾备验收仍未实测；3项次要问题保留",
+        "remaining": "真实原生窗口、安装/升级/卸载/干净机及生产灾备由用户手动复核（not_run）；各阶段已记录次要问题保留",
         "ticket_acceptance": "not_closed"
       }
     },

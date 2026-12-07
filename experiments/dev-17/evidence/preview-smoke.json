@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-07",
+  "version": "0.1.0-preview.20261207",
+  "source_revision": "d1679b5d7267ec9da41db83f4d6a451f770b7772",
+  "bundle": "D:\\Personal Projects\\AI-Collaboration-Board\\dist\\previews\\acb-preview-2026-12-07-d1679b5",
+  "result": "pass",
+  "cases": [
+    "fixed_installed_runtime_and_isolated_snapshot_service_start",
+    "actual_built_workbench_loaded",
+    "project_written_through_authenticated_local_api",
+    "actual_workbench_displays_saved_project",
+    "close_reopen_retains_project"
+  ],
+  "provider_joint": "not_run/user_manual_review",
+  "installation_clean_machine": "not_run/user_manual_review",
+  "scope": "Fixed installed runtime loading snapshot, owned temporary database/profile and actual headless installed browser. No user-data/provider/installer operation.",
+  "screenshot": "experiments/dev-17/evidence/preview-projects.png"
+}

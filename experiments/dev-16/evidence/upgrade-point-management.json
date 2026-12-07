@@ -1,0 +1,114 @@
+{
+  "date": "2026-12-06",
+  "phase_base": "71c22ffd9dd5c628644548dd7f2fd6acb49db769",
+  "candidate_revision": "a5a70ba4d7720876bde344a3fbb5196d9c494f0f",
+  "status": "local_point_management_received",
+  "scope": "Owned encrypted fixtures, controlled native decisions and static native script parsing only",
+  "catalogue_lease": {
+    "tests": 11,
+    "log": "tmp/upgrade-points-task1-verified.log",
+    "result": "pass",
+    "crashed_owner_release": "pass",
+    "business_database_unlocked": "pass",
+    "released_methods_reject": "pass"
+  },
+  "archive": {
+    "tests": 16,
+    "log": "tmp/upgrade-points-archive-green.log",
+    "result": "pass",
+    "five_point_cap_then_explicit_archive": "pass",
+    "exact_ciphertext_report_retained": "pass",
+    "original_selection_receipt_retry": "pass"
+  },
+  "private_restore": {
+    "tests": 35,
+    "log": "tmp/upgrade-points-restore-green.log",
+    "result": "pass",
+    "historical_versions": [
+      1,
+      26
+    ],
+    "original_key_lazy_read_only": true,
+    "target_policy": "new_inactive_copy",
+    "draft_policy": "database_only_original_drafts_unchanged"
+  },
+  "native_controller": {
+    "tests": 11,
+    "log": "tmp/upgrade-points-native-boundaries-green.log",
+    "result": "pass",
+    "desktop_tests": 29,
+    "desktop_log": "tmp/upgrade-points-desktop-green.log",
+    "powershell_fragments_parsed": 4,
+    "actual_dialog_interaction": "not_run/user_manual_review"
+  },
+  "candidate_full_check": {
+    "source_revision": "a5a70ba4d7720876bde344a3fbb5196d9c494f0f",
+    "command": "npm run check",
+    "api_tests": 358,
+    "web_tests": 133,
+    "desktop_tests": 29,
+    "result": "pass",
+    "typecheck": "pass",
+    "build": "pass",
+    "docs": "pass",
+    "log": "tmp/upgrade-points-full-check.log"
+  },
+  "contract_audit_tests": {
+    "tests": 10,
+    "result": "pass",
+    "log": "tmp/upgrade-points-review-contract-tests.log"
+  },
+  "manual_acceptance": {
+    "provider_joint": "not_run/user_manual_review",
+    "installation_clean_machine": "not_run/user_manual_review",
+    "native_window_interaction": "not_run/user_manual_review",
+    "production_disaster_recovery": "not_run/user_manual_review"
+  },
+  "software_ticket_closed": false,
+  "review": {
+    "status": "received_after_one_material_pass",
+    "agent": "review_upgrade_point_management",
+    "model": "gpt-6.2-astra",
+    "reasoning_effort": "high",
+    "base": "71c22ffd9dd5c628644548dd7f2fd6acb49db769",
+    "head": "a5a70ba4d7720876bde344a3fbb5196d9c494f0f",
+    "interruption": "quota; same reviewer resumed on2026-12-07 before any production fix",
+    "critical": 0,
+    "important": 4,
+    "material_fixed": 4,
+    "minor_deferred": 3,
+    "repeat_review": false,
+    "new_regressions": 14,
+    "red_logs": [
+      "tmp/upgrade-points-review-archive-red.log",
+      "tmp/upgrade-points-review-lease-red.log",
+      "tmp/upgrade-points-review-space-red.log",
+      "tmp/upgrade-points-review-routing-red.log"
+    ],
+    "green_logs": [
+      "tmp/upgrade-points-review-api-green.log",
+      "tmp/upgrade-points-review-desktop-green.log"
+    ],
+    "related_api_tests": 32,
+    "desktop_tests": 31,
+    "deferred_minors": [
+      "Residual active report after interruption between source unlinks leaves catalogue warning; verified archive remains retained",
+      "Ready-copy selection binds folder, not displayed generation; externally replacing a valid child may open another validated inactive copy",
+      "Point rows lack stable identifier/schema; independently required warning visibility fixed under material source-access finding"
+    ]
+  },
+  "accepted_date": "2026-12-07",
+  "verified_revision": "d1679b5d7267ec9da41db83f4d6a451f770b7772",
+  "full_check": {
+    "source_revision": "d1679b5d7267ec9da41db83f4d6a451f770b7772",
+    "command": "npm run check",
+    "api_tests": 370,
+    "web_tests": 133,
+    "desktop_tests": 31,
+    "typecheck": "pass",
+    "build": "pass",
+    "docs": "pass",
+    "result": "pass",
+    "log": "tmp/upgrade-points-review-full-check.log"
+  }
+}
