@@ -60,3 +60,17 @@ start 成功返回 execution UUID。用 `progress <execution UUID> --from-file p
 ## 登录存储故障
 
 login/status 的 PROFILE_STORAGE_DENIED 表示当前终端无权写入 profile 目录（包括只读沙箱）；PROFILE_STORAGE_UNAVAILABLE 表示路径不可用，PROFILE_STORAGE_FULL 表示磁盘空间不足。CLI 不打印原始异常中的路径或凭据。先在自己的普通 PowerShell 核对运行环境及 WITCHUP_AGENT_DIR；需要自定义位置时选择长期保留、允许本地 AI 访问的目录，并让以后启动的 AI 继承同一配置。不要把每个新会话配置为不同 profile。
+
+
+### 解压位置运行时受限
+
+2026-12-08 用户实测：同一 CLI、同一 profile，解压目录的 runtime/node.exe 返回 EPERM 并无法确认监听服务，而系统 Node 和已安装版本目录的随包 Node 均通过服务、DPAPI 和 profile 写入诊断。系统策略根因尚未证实，不把此情况误判成 token 无效，也不要求用管理员权限扩大目录授权。
+
+已安装系统 Node 时，在原程序目录改用下面的前缀即可；既有 profile 无需重建：
+
+```powershell
+node .\apps\cli\dist\main.js --profile codex-local login
+node .\apps\cli\dist\main.js --profile codex-local status
+```
+
+未安装系统 Node 时，可从已安装版本目录使用其 runtime/node.exe 与 apps/cli/dist/main.js。不要把本轮用户成功登录扩大解释为所有解压路径均已验证。
