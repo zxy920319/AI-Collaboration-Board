@@ -5,7 +5,7 @@ import {profilePrincipal,type ProfileAccess} from './profile.ts';
 import {request,ProtocolError} from './protocol.ts';
 
 type TicketState={etag:string;epoch:number;snapshot:string;execution?:string};
-type Pending={ticketId:string;command:string;path:string;body:Record<string,unknown>;etag?:string;key:string};
+type Pending={method?:'POST'|'PATCH';reason?:string;ticketId:string;command:string;path:string;body:Record<string,unknown>;etag?:string;key:string};
 type State={principal:string;tickets:Record<string,TicketState>;pending?:Pending};
 
 export function loadState(access:ProfileAccess):State {
@@ -32,7 +32,7 @@ function fileInput(args:string[]):Record<string,unknown> {
 export async function runCommand(access:ProfileAccess,argv:string[]):Promise<unknown> {
   const [command,id,...args]=argv;
   if(command!=='retry'&&(!id||!/^\b[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(id)))throw Error('TICKET_OR_EXECUTION_UUID_REQUIRED');
-  if(!['context','claim','start','progress','complete','block','ack','resume','instruction-ack','retry'].includes(command!))throw Error('UNKNOWN_COMMAND');
+  if(!['context','claim','start','progress','complete','block','ack','resume','instruction-ack','retry','ticket','ticket-update','integration','integration-prepare','integration-verify','integration-revoke','pull-requests','pr-update'].includes(command!))throw Error('UNKNOWN_COMMAND');
   const state=loadState(access);
   async function context(ticket:string) {
     const data=await request(access,'GET','/tickets/'+ticket+'/context');
@@ -42,7 +42,7 @@ export async function runCommand(access:ProfileAccess,argv:string[]):Promise<unk
   }
   async function send(pending:Pending) {
     let result;
-    try {result=await request(access,'POST',pending.path,pending.body,pending.etag,pending.key);}
+    try {result=await request(access,pending.method??'POST',pending.path,pending.body,pending.etag,pending.key,{planningReason:pending.reason??'Report results of user-authorized work'});}
     catch(error) {
       if(error instanceof ProtocolError&&error.status>=400&&error.status<500&&error.status!==429&&error.status!==408) {
         delete state.pending;saveState(access,state);
@@ -50,12 +50,16 @@ export async function runCommand(access:ProfileAccess,argv:string[]):Promise<unk
       }
       throw error;
     }
-    const current=result.ticket??(pending.command==='claim'?result:null);
+    const current=result.ticket??(['claim','ticket-update','integration-revoke'].includes(pending.command)?result:null);
     const ticket=state.tickets[pending.ticketId];
     if(current&&ticket) {
       ticket.etag=current.etag;ticket.epoch=current.assignment_epoch;
       if(result.execution)ticket.execution=result.execution.id;
       if(pending.command==='complete')delete ticket.execution;
+    }
+    if(['ticket-update','integration-prepare','integration-verify','integration-revoke','pr-update'].includes(pending.command)){
+      const readback=await request(access,'GET','/tickets/'+pending.ticketId+(pending.command==='ticket-update'?'':pending.command==='pr-update'?'/pull-requests':'/integration'));
+      if(pending.command==='ticket-update'&&Object.entries(pending.body).some(([k,v])=>JSON.stringify(readback[k])!==JSON.stringify(v))||pending.command==='pr-update'&&!readback.some((record:any)=>record.id===result.id)||pending.command==='integration-prepare'&&readback.prepared?.id!==result.id||pending.command==='integration-verify'&&readback.receipt?.id!==result.id||pending.command==='integration-revoke'&&readback.receipt!==null)throw Error('READBACK_MISMATCH');
     }
     delete state.pending;saveState(access,state);return result;
   }
@@ -69,6 +73,25 @@ export async function runCommand(access:ProfileAccess,argv:string[]):Promise<unk
     if(args.length!==4||args[0]!=='--revision'||args[2]!=='--sha256'||!/^[1-9][0-9]*$/.test(args[1]!)||!/^[a-f0-9]{64}$/.test(args[3]!))throw Error('INVALID_ARGUMENTS');
     state.pending={ticketId:id!,command,path:'/projects/'+id+'/instruction/acks',body:{session_id:access.identity.session.id,revision:Number(args[1]),sha256:args[3]},key:randomUUID()};
     saveState(access,state);return send(state.pending);
+  }
+  if(['ticket','integration','pull-requests'].includes(command!)){
+    if(args.length)throw Error('INVALID_ARGUMENTS');return request(access,'GET','/tickets/'+id+(command==='ticket'?'':'/'+command));
+  }
+  if(['ticket-update','integration-prepare','integration-verify','integration-revoke','pr-update'].includes(command!)){
+    if(state.pending)throw Error('PENDING_OPERATION_REQUIRES_RETRY');
+    let reason='Report results of user-authorized work',inputArgs=args;
+    if(command==='ticket-update'){if(args.length!==4||args[2]!=='--reason'||!args[3]?.trim())throw Error('PLANNING_REASON_REQUIRED');reason=args[3]!;inputArgs=args.slice(0,2);}
+    const body=fileInput(inputArgs),current=await request(access,'GET','/tickets/'+id);
+    if(command==='ticket-update'&&Object.keys(body).some(k=>!['title','definition','completion_gate','priority','tags','work_branch'].includes(k)))throw Error('INVALID_INPUT_FIELD');
+    if(command==='ticket-update'&&body.definition)body.definition={...current.definition,...body.definition as object};
+    if(command==='integration-prepare'){const snapshot=await context(id!);body.snapshot_id=snapshot.snapshot_id;}
+    if(command==='pr-update'&&!Object.hasOwn(body,'expected_latest_id')){const records=await request(access,'GET','/tickets/'+id+'/pull-requests');body.expected_latest_id=records.at(-1)?.id??null;}
+    const suffix=command==='ticket-update'?'':command==='pr-update'?'/pull-request':'/integration/'+command!.slice('integration-'.length);
+    state.pending={ticketId:id!,command:command!,path:'/tickets/'+id+suffix,method:command==='ticket-update'?'PATCH':'POST',reason,body,key:randomUUID(),etag:current.etag};
+    saveState(access,state);const result=await send(state.pending);
+    const saved=await request(access,'GET','/tickets/'+id+(command==='ticket-update'?'':command==='pr-update'?'/pull-requests':'/integration'));
+    if(command==='ticket-update'&&Object.entries(body).some(([k,v])=>JSON.stringify(saved[k])!==JSON.stringify(v)))throw Error('READBACK_MISMATCH');
+    return {result,readback:saved};
   }
   if(command==='context') {
     if(args.length)throw Error('INVALID_ARGUMENTS');

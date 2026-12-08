@@ -31,7 +31,7 @@ export async function readCredential(input=process.stdin,output=process.stderr):
 
 export async function main(argv:string[]):Promise<number> {
   try {
-    if(argv.length<3||argv[0]!=='--profile'||!['login','status','context','claim','start','progress','complete','block','ack','resume','instruction-ack','retry'].includes(argv[2]!))throw Error('USAGE_ACB_PROFILE_NAME_LOGIN_OR_STATUS');
+    if(argv.length<3||argv[0]!=='--profile'||!['login','status','context','claim','start','progress','complete','block','ack','resume','instruction-ack','retry','ticket','ticket-update','integration','integration-prepare','integration-verify','integration-revoke','pull-requests','pr-update'].includes(argv[2]!))throw Error('USAGE_ACB_PROFILE_NAME_LOGIN_OR_STATUS');
     const options={directory:agentDirectory(process.env),dataDirectory:dataDirectory(process.env)};
     const basic=argv[2]==='login'||argv[2]==='status';
     if(basic&&argv.length!==3)throw Error('INVALID_ARGUMENTS');

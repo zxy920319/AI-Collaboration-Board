@@ -4,15 +4,9 @@ import {randomUUID} from 'node:crypto';
 import {localFixture} from './local-fixture.ts';
 const definition={description:'Read the source',scope:['Docs'],out_of_scope:[],acceptance:[{id:'AC-1',text:'Summary verified',required:true}],spec_ids:[],depends_on_ids:[],resource_scopes:[]};
 async function setup(t:Parameters<typeof localFixture>[0]){const f=await localFixture(t);const project=(await f.write('POST','/projects',{name:'Ready',key:'READY',default_ticket_type:'general'})).json().data;const create=(extra:object={})=>f.write('POST',`/projects/${project.id}/tickets`,{title:'Read',type:'general',definition,completion_gate:'work_completed',priority:'P2',...extra});return {...f,project,create};}
-test('prepare reports missing fields and code repository without partial writes',async t=>{
- const f=await setup(t);const card=(await f.create({definition:{...definition,description:'',acceptance:[]}})).json().data;
- const result=await f.write('POST',`/tickets/${card.id}/transition`,{action:'prepare'},card.etag);assert.equal(result.statusCode,422);assert.equal(result.json().error.details.field,'definition.description');
- assert.equal((await f.read(`/tickets/${card.id}`)).json().data.state,'backlog');
- const code=(await f.create({type:'code'})).json().data;const missing=await f.write('POST',`/tickets/${code.id}/transition`,{action:'prepare'},code.etag);assert.equal(missing.statusCode,422);assert.equal(missing.json().error.details.field,'repository');
- const current=(await f.read(`/projects/${f.project.id}`)).json().data;
- await f.write('PATCH',`/projects/${current.id}`,{repository:{canonical_url:'https://example.invalid/repo',integration_branch:'main'}},current.etag);
- assert.equal((await f.read(`/projects/${current.id}`)).json().data.repository.integration_branch,'main');
- assert.equal((await f.write('POST',`/tickets/${code.id}/transition`,{action:'prepare'},code.etag)).statusCode,200);
+test('legacy prepare remains compatible without requiring complete requirements',async t=>{
+ const f=await setup(t),card=(await f.create({definition:{...definition,description:'',acceptance:[]}})).json().data;
+ const result=await f.write('POST',`/tickets/${card.id}/transition`,{action:'prepare'},card.etag);assert.equal(result.statusCode,200);assert.equal(result.json().data.state,'todo');assert.deepEqual(result.json().data.definition,card.definition);
 });
 test('owner state commands preserve definitions and replay once; blocked origin and reopen reasons are enforced',async t=>{
  const f=await setup(t);let card=(await f.create()).json().data;const path=`/tickets/${card.id}/transition`;const original=card.etag,key=randomUUID();
@@ -25,7 +19,7 @@ test('owner state commands preserve definitions and replay once; blocked origin 
  card=(await f.write('POST',path,{action:'cancel',reason:'Scope changed'},card.etag)).json().data;assert.equal(card.state,'cancelled');
  assert.equal((await f.write('POST',path,{action:'reopen'},card.etag)).statusCode,422);
  card=(await f.write('POST',path,{action:'reopen',reason:'Needed again'},card.etag)).json().data;assert.equal(card.state,'todo');assert.equal(card.closure_valid,false);
- assert.equal((await f.write('POST',path,{action:'prepare'},card.etag)).statusCode,409);
+ card=(await f.write('POST',path,{action:'prepare'},card.etag)).json().data;
  f.store.db.prepare('UPDATE tickets SET active_execution_id=? WHERE id=?').run('reserved',card.id);
  assert.equal((await f.write('POST',path,{action:'cancel',reason:'Stop'},card.etag)).statusCode,409);
 });

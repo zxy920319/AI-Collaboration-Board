@@ -1,5 +1,5 @@
-// Baseline0.14 strict contract subset; extracted from contracts/openapi.json.
-export const contractSchemas: Record<string, object> = {
+// Strict runtime contract subset; synchronized with contracts/openapi.json.
+export const contractSchemas: Record<string, object> ={
   "AcceptanceItem": {
     "type": "object",
     "properties": {
@@ -673,6 +673,9 @@ export const contractSchemas: Record<string, object> = {
           "type": "string",
           "format": "uuid"
         }
+      },
+      "default_instruction": {
+        "$ref": "InstructionContent#"
       }
     },
     "required": [
@@ -853,6 +856,20 @@ export const contractSchemas: Record<string, object> = {
       "configuration_revision": {
         "type": "integer",
         "minimum": 0
+      },
+      "aliases": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 100
+      },
+      "merge_method": {
+        "enum": [
+          "merge",
+          "squash",
+          "rebase"
+        ]
       }
     },
     "required": [
@@ -1067,6 +1084,10 @@ export const contractSchemas: Record<string, object> = {
             "type": "null"
           }
         ]
+      },
+      "default_body": {
+        "type": "string",
+        "maxLength": 20000
       }
     },
     "required": [
@@ -1665,6 +1686,13 @@ export const contractSchemas: Record<string, object> = {
         "items": {
           "type": "string"
         }
+      },
+      "merge_method": {
+        "enum": [
+          "merge",
+          "squash",
+          "rebase"
+        ]
       }
     },
     "additionalProperties": false,
@@ -2495,6 +2523,14 @@ export const contractSchemas: Record<string, object> = {
           }
         ],
         "readOnly": true
+      },
+      "work_branch": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 200,
+        "description": "Optional integration work branch for this subproject; children target the nearest parent work branch."
       }
     },
     "required": [
@@ -2604,15 +2640,19 @@ export const contractSchemas: Record<string, object> = {
           "minLength": 1,
           "maxLength": 50
         }
+      },
+      "work_branch": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 200,
+        "description": "Optional integration work branch for this subproject; children target the nearest parent work branch."
       }
     },
     "additionalProperties": false,
     "required": [
-      "title",
-      "type",
-      "definition",
-      "completion_gate",
-      "priority"
+      "title"
     ],
     "description": "parent_ticket_id must be same-project and non-active; ordinary creation rejects active parent with ACTIVE_EXECUTION. Only the atomic split command can convert an active leaf into a parent.",
     "$id": "TicketCreate"
@@ -2710,13 +2750,23 @@ export const contractSchemas: Record<string, object> = {
           "minLength": 1,
           "maxLength": 50
         }
+      },
+      "work_branch": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 200,
+        "description": "Optional integration work branch for this subproject; children target the nearest parent work branch."
       }
     },
     "additionalProperties": false,
     "$id": "TicketPatch"
   },
   "TicketResponse": {
+    "$id": "TicketResponse",
     "type": "object",
+    "additionalProperties": false,
     "properties": {
       "data": {
         "$ref": "Ticket#"
@@ -2728,9 +2778,7 @@ export const contractSchemas: Record<string, object> = {
     "required": [
       "data",
       "meta"
-    ],
-    "additionalProperties": false,
-    "$id": "TicketResponse"
+    ]
   },
   "Token": {
     "type": "object",
@@ -5220,14 +5268,16 @@ export const contractSchemas: Record<string, object> = {
       "source_type": {
         "enum": [
           "report",
-          "confirmation"
+          "confirmation",
+          "git"
         ]
       },
       "source": {
         "enum": [
           "session_reported",
           "owner_reported",
-          "owner_confirmed"
+          "owner_confirmed",
+          "git_verified"
         ]
       },
       "created_at": {
@@ -9194,5 +9244,1115 @@ export const contractSchemas: Record<string, object> = {
       "meta"
     ],
     "$id": "AgentIdentityResponse"
+  },
+  "IntegrationPrepareRequest": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "snapshot_id",
+      "result_commit",
+      "tests"
+    ],
+    "properties": {
+      "snapshot_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "result_commit": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{40}([a-f0-9]{24})?$"
+      },
+      "tests": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 100,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "command",
+            "result",
+            "observed_at",
+            "evidence"
+          ],
+          "properties": {
+            "command": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "result": {
+              "enum": [
+                "pass",
+                "fail",
+                "not_run"
+              ]
+            },
+            "observed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "evidence": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 20000
+            }
+          }
+        }
+      },
+      "merge_method": {
+        "enum": [
+          "merge",
+          "squash",
+          "rebase"
+        ]
+      }
+    },
+    "$id": "IntegrationPrepareRequest"
+  },
+  "IntegrationVerifyRequest": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "lease_id",
+      "merge_commit"
+    ],
+    "properties": {
+      "lease_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "merge_commit": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{40}([a-f0-9]{24})?$"
+      }
+    },
+    "$id": "IntegrationVerifyRequest"
+  },
+  "IntegrationRevokeRequest": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "receipt_id",
+      "confirm_invalidated",
+      "reason",
+      "evidence"
+    ],
+    "properties": {
+      "receipt_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "confirm_invalidated": {
+        "const": true
+      },
+      "reason": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 4000
+      },
+      "evidence": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 20000
+      }
+    },
+    "$id": "IntegrationRevokeRequest"
+  },
+  "PullRequestUpdate": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "expected_latest_id",
+      "url",
+      "state",
+      "summary",
+      "tests",
+      "remaining"
+    ],
+    "properties": {
+      "expected_latest_id": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "uuid"
+      },
+      "url": {
+        "type": "string",
+        "format": "uri",
+        "maxLength": 2048
+      },
+      "state": {
+        "enum": [
+          "draft",
+          "open",
+          "merged",
+          "closed"
+        ]
+      },
+      "summary": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 20000
+      },
+      "tests": {
+        "type": "array",
+        "maxItems": 100,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "command",
+            "result",
+            "observed_at",
+            "evidence"
+          ],
+          "properties": {
+            "command": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "result": {
+              "enum": [
+                "pass",
+                "fail",
+                "not_run"
+              ]
+            },
+            "observed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "evidence": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 20000
+            }
+          }
+        }
+      },
+      "remaining": {
+        "type": "array",
+        "maxItems": 100,
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        }
+      }
+    },
+    "$id": "PullRequestUpdate"
+  },
+  "IntegrationLease": {
+    "$id": "IntegrationLease",
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "etag": {
+        "type": "string"
+      },
+      "ticket_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "execution_id": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "snapshot_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "repository_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "configuration_revision": {
+        "type": "integer"
+      },
+      "target_branch": {
+        "type": "string"
+      },
+      "result_commit": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{40}(?:[a-f0-9]{24})?$"
+      },
+      "merge_method": {
+        "enum": [
+          "merge",
+          "squash",
+          "rebase"
+        ]
+      },
+      "tests": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 100,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "command",
+            "result",
+            "observed_at",
+            "evidence"
+          ],
+          "properties": {
+            "command": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "result": {
+              "enum": [
+                "pass",
+                "fail",
+                "not_run"
+              ]
+            },
+            "observed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "evidence": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 20000
+            }
+          }
+        }
+      },
+      "target_before": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{40}(?:[a-f0-9]{24})?$"
+      },
+      "work_branch": {
+        "type": "string"
+      },
+      "remote": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "repository_url": {
+        "type": "string"
+      },
+      "expires_at": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "id",
+      "etag",
+      "ticket_id",
+      "execution_id",
+      "snapshot_id",
+      "repository_id",
+      "configuration_revision",
+      "target_branch",
+      "result_commit",
+      "merge_method",
+      "tests",
+      "target_before",
+      "work_branch",
+      "remote",
+      "repository_url",
+      "expires_at"
+    ]
+  },
+  "IntegrationReceipt": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "etag": {
+        "type": "string"
+      },
+      "ticket_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "execution_id": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "snapshot_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "repository_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "configuration_revision": {
+        "type": "integer"
+      },
+      "target_branch": {
+        "type": "string"
+      },
+      "result_commit": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{40}(?:[a-f0-9]{24})?$"
+      },
+      "merge_method": {
+        "enum": [
+          "merge",
+          "squash",
+          "rebase"
+        ]
+      },
+      "tests": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 100,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "command",
+            "result",
+            "observed_at",
+            "evidence"
+          ],
+          "properties": {
+            "command": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "result": {
+              "enum": [
+                "pass",
+                "fail",
+                "not_run"
+              ]
+            },
+            "observed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "evidence": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 20000
+            }
+          }
+        }
+      },
+      "created_at": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "verification": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "target_before": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{40}(?:[a-f0-9]{24})?$"
+          },
+          "target_commit": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{40}(?:[a-f0-9]{24})?$"
+          },
+          "remote": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source": {
+            "const": "git_verified"
+          }
+        },
+        "required": [
+          "target_before",
+          "target_commit",
+          "remote",
+          "source"
+        ]
+      }
+    },
+    "required": [
+      "id",
+      "etag",
+      "ticket_id",
+      "execution_id",
+      "snapshot_id",
+      "repository_id",
+      "configuration_revision",
+      "target_branch",
+      "result_commit",
+      "merge_method",
+      "tests",
+      "created_at",
+      "verification"
+    ],
+    "$id": "IntegrationReceipt"
+  },
+  "IntegrationView": {
+    "$id": "IntegrationView",
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "target": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "canonical_url": {
+            "type": "string"
+          },
+          "provider_repo_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "integration_branch": {
+            "type": "string"
+          },
+          "aliases": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "merge_method": {
+            "enum": [
+              "merge",
+              "squash",
+              "rebase"
+            ]
+          },
+          "configuration_revision": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "canonical_url",
+          "integration_branch"
+        ]
+      },
+      "receipt": {
+        "anyOf": [
+          {
+            "$ref": "IntegrationReceipt#"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "prepared": {
+        "anyOf": [
+          {
+            "$ref": "IntegrationLease#"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    "required": [
+      "target",
+      "receipt",
+      "prepared"
+    ]
+  },
+  "PullRequestRecord": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "expected_latest_id": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "uuid"
+      },
+      "url": {
+        "type": "string",
+        "format": "uri",
+        "maxLength": 2048
+      },
+      "state": {
+        "enum": [
+          "draft",
+          "open",
+          "merged",
+          "closed"
+        ]
+      },
+      "summary": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 20000
+      },
+      "tests": {
+        "type": "array",
+        "maxItems": 100,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "command",
+            "result",
+            "observed_at",
+            "evidence"
+          ],
+          "properties": {
+            "command": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "result": {
+              "enum": [
+                "pass",
+                "fail",
+                "not_run"
+              ]
+            },
+            "observed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "evidence": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 20000
+            }
+          }
+        }
+      },
+      "remaining": {
+        "type": "array",
+        "maxItems": 100,
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        }
+      },
+      "id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "etag": {
+        "type": "string"
+      },
+      "ticket_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "created_at": {
+        "type": "string",
+        "format": "date-time"
+      }
+    },
+    "required": [
+      "expected_latest_id",
+      "url",
+      "state",
+      "summary",
+      "tests",
+      "remaining",
+      "id",
+      "etag",
+      "ticket_id",
+      "created_at"
+    ],
+    "$id": "PullRequestRecord"
+  },
+  "IntegrationLeaseResponse": {
+    "$id": "IntegrationLeaseResponse",
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "data": {
+        "$ref": "IntegrationLease#"
+      },
+      "meta": {
+        "$ref": "Meta#"
+      }
+    },
+    "required": [
+      "data",
+      "meta"
+    ]
+  },
+  "IntegrationReceiptResponse": {
+    "$id": "IntegrationReceiptResponse",
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "data": {
+        "$ref": "IntegrationReceipt#"
+      },
+      "meta": {
+        "$ref": "Meta#"
+      }
+    },
+    "required": [
+      "data",
+      "meta"
+    ]
+  },
+  "IntegrationViewResponse": {
+    "$id": "IntegrationViewResponse",
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "data": {
+        "$ref": "IntegrationView#"
+      },
+      "meta": {
+        "$ref": "Meta#"
+      }
+    },
+    "required": [
+      "data",
+      "meta"
+    ]
+  },
+  "PullRequestRecordResponse": {
+    "$id": "PullRequestRecordResponse",
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "data": {
+        "$ref": "PullRequestRecord#"
+      },
+      "meta": {
+        "$ref": "Meta#"
+      }
+    },
+    "required": [
+      "data",
+      "meta"
+    ]
+  },
+  "PullRequestListResponse": {
+    "$id": "PullRequestListResponse",
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "PullRequestRecord#"
+        }
+      },
+      "meta": {
+        "$ref": "Meta#"
+      }
+    },
+    "required": [
+      "data",
+      "meta"
+    ]
+  },
+  "ExportHierarchyEvent": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "sequence": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "project_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "object_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "action": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "actor_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "created_at": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "payload": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "parent_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "before_parent": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "parent_ticket_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "node_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "session_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "execution_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "snapshot_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "completion_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "closure_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "dependency_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "descendant_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "progress_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "report_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "confirmation_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "new_session_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "task_version": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "previous_task_version": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "assignment_epoch": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 20000
+          },
+          "unblock_condition": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 20000
+          },
+          "next_step": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 20000
+          },
+          "handoff_text": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 20000
+          },
+          "handoff": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "summary": {
+                    "type": "string"
+                  },
+                  "source_refs": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "dirty_handling": {
+                    "type": "string"
+                  },
+                  "tests": {
+                    "type": "string"
+                  },
+                  "remaining": {
+                    "type": "string"
+                  },
+                  "external_actions": {
+                    "type": "string"
+                  },
+                  "next_step": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "summary",
+                  "source_refs",
+                  "dirty_handling",
+                  "tests",
+                  "remaining",
+                  "external_actions",
+                  "next_step"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "planning_reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 20000
+          },
+          "etag": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "source_etag": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 200
+          },
+          "descendant_signature": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "action": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "from": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "to": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "dimension": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "state": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "actor_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "source": {
+            "enum": [
+              "owner",
+              "session"
+            ]
+          },
+          "archived": {
+            "type": "boolean"
+          },
+          "context_stale": {
+            "type": "boolean"
+          },
+          "clear_assignee": {
+            "type": "boolean"
+          },
+          "children": {
+            "type": "array",
+            "maxItems": 10000,
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "new_assignee": {
+            "anyOf": [
+              {
+                "$ref": "PrincipalAssignment#"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "instruction_revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "change_note": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "spec_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "body_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "lease_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "receipt_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "confirm_invalidated": {
+            "type": "boolean"
+          },
+          "evidence": {
+            "type": "string",
+            "maxLength": 20000
+          },
+          "target_branch": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "target_before": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "receipt": {
+            "$ref": "IntegrationReceipt#"
+          },
+          "record": {
+            "$ref": "PullRequestRecord#"
+          },
+          "result_commit": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "target_session_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": []
+      }
+    },
+    "required": [
+      "sequence",
+      "project_id",
+      "object_id",
+      "action",
+      "actor_id",
+      "created_at",
+      "payload"
+    ],
+    "$id": "ExportHierarchyEvent"
   }
 };

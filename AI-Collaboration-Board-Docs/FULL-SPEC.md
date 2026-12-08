@@ -1080,6 +1080,28 @@ HTTP MCP通过仅原生持有随机capability的loopback出站桥：每次请求
 
 external provider 通过 managed 请求创建为 unbound，会话能力全关闭并标明 EXTERNAL_PARTICIPANT。GET /local/agent/whoami 返回 contract_version 0.14 与当前会话身份，不含秘密；沿用会话撤销、项目 read grant 与限流检查。
 
+
+### 待办、默认指令与分层集成增量（2026-12-08）
+
+新建和拆分的票据直接进入 todo，允许仅标题；旧 backlog 升级为 todo。编辑、认领和旧 prepare 兼容操作不检查描述/验收。实际 start 一次返回缺失的标题、描述、至少一条非空验收以及代码仓库配置；不评判要求质量。权限、依赖、工具和工作区检查继续独立执行。
+
+根目录默认 Instructions 随产品提供，项目已发布 Instructions 独立保存。用户明确要求同步本地讨论时，AI 无论是否使用 Spec/Ticket skills 都通过条件 PATCH 补齐已确认描述和验收，保留原有有效要求；不自动同步每句对话。Witchup 是要求 SSOT，扩票和改验收先取得用户同意，API 权限与 PR 说明不代表同意。
+
+work_branch 表示子项目自身工作分支；其子票据的目标取最近祖先 work_branch，子项目自身仍向上一级目标合并。没有祖先 work_branch 时取项目 repository.integration_branch。start 固定仓库配置和目标，目标变更需停止旧执行、明确核对后重启，不能通过 ack 悄悄改写历史目标。代码工作分支必须独立于目标和其他活动代码票据。
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| GET /tickets/{ticket_id}/integration | owner/授权agent | 读取有效目标、准备凭据和最新合并证据 |
+| POST /tickets/{ticket_id}/integration/prepare | owner/授权agent | 核对当前上下文、实际 Git 成果和目标，取得同目标串行凭据 |
+| POST /tickets/{ticket_id}/integration/verify | owner/授权agent | 核验指定目标实际包含成果，保存不可变合并证据 |
+| POST /tickets/{ticket_id}/integration/revoke | owner/授权agent | 明确确认成果失效，保留历史并重开原卡、标记依赖 |
+| GET /tickets/{ticket_id}/pull-requests | owner/授权agent | 读取不可变 PR 成果记录 |
+| POST /tickets/{ticket_id}/pull-request | owner/授权agent | 条件追加链接、实现摘要、测试、遗留问题和实际 PR 状态 |
+
+以上写入需要 If-Match 与 Idempotency-Key；会话还需对应项目 execution:report 授权，PR 成果 expected_latest_id 防止覆盖并发记录。Git 检查只读取已获原生授权的目录。prepare 有效期十分钟，同目标互斥，过期或目标移动必须重新整合、测试和准备。默认 merge commit，仓库显式策略才采用 squash/rebase，记录实际策略。有远端必须 fetch 后核验远端目标；本地 merge 但未 push 不算完成。纯本地使用实际本地目标。合并操作本身由 AI 执行，此 API 不启动后台 watcher，也不强推分支。
+
+代码 complete 必须有匹配执行、成果与固定目标的 Git 证据，人工声明不能替代。父项目需要全部有效子任务完成、整体验收通过和自身向上合并才能 closure。PR 成果写入不改变要求或自动完成票据。撤销不会删除完成/合并历史，也不会自动回滚其他代码。备份包含不可变审计证据，恢复不带回临时合并锁和旧授权。
+
 ## 本地安装与技术架构（0.14）
 
 原件：[docs/06-architecture.md](docs/06-architecture.md)
@@ -4437,7 +4459,7 @@ ready 表示依赖成果已接收、可开始；in_progress 表示已经实施�
 原件：[contracts/README.md](contracts/README.md)
 
 
-`openapi.json`与docs/05-api-contract.md是同一143项GET/POST/PATCH本地首版接口基线；`implementation-tickets.json`定义实施依赖及FR/AT映射。它们定义当前规格与实施责任，不代表全部软件、provider或安装场景已经验收。
+`openapi.json`与docs/05-api-contract.md是同一149项GET/POST/PATCH本地首版接口基线；`implementation-tickets.json`定义实施依赖及FR/AT映射。它们定义当前规格与实施责任，不代表全部软件、provider或安装场景已经验收。
 
 所有成功JSON响应使用命名严格schema，新增请求不接受自由对象；附件GET为受授权图片二进制。保留执行ETag、幂等、epoch、context与完成校验。Codex App Server适配是显式用户操作，发送/运行/验收独立；能力不可用时禁用，不假成功。
 

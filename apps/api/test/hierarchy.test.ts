@@ -86,7 +86,7 @@ test('nested backlog cards inherit node scope and reject active/cyclic/foreign s
   const node=(await f.write('POST',`/projects/${project.id}/nodes`,{title:'资料'})).json().data;
   const body={title:'卡片',type:'general',definition,completion_gate:'work_completed',priority:'P2'};
   const create=(extra:object={})=>f.write('POST',`/projects/${project.id}/tickets`,{...body,...extra});
-  const first=await create({node_id:node.id});assert.equal(first.statusCode,201);const parent=first.json().data;assert.equal(parent.key,'NEST-001');assert.equal(parent.state,'backlog');
+  const first=await create({node_id:node.id});assert.equal(first.statusCode,201);const parent=first.json().data;assert.equal(parent.key,'NEST-001');assert.equal(parent.state,'todo');
   const child=(await create({parent_ticket_id:parent.id})).json().data;assert.equal(child.node_id,node.id);
   const grandchild=(await create({parent_ticket_id:child.id})).json().data;
   parent.etag=(await f.read(`/tickets/${parent.id}`)).headers.etag;

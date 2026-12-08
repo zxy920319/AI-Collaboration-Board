@@ -1,3 +1,4 @@
+import {registerGitIntegration} from './git-integration.ts';
 import {registerBackgrounds} from './backgrounds.ts';
 import {localAppInfo,registerLocalPreferences} from './local-preferences.ts';
 import {registerExports} from './exports.ts';
@@ -155,7 +156,7 @@ export function buildLocalApp(options:LocalOptions) {
   const execution=registerExecutions(app,store,clock,hierarchy,context,tools);
   registerLifecycle(app,store,clock,hierarchy,context,execution);
   const completions=registerCompletions(app,store,clock,hierarchy,context,execution);
-  registerDelivery(app,store,clock,hierarchy,context,completions);
+  registerDelivery(app,store,clock,hierarchy,context,completions);registerGitIntegration(app,store,clock,hierarchy,context);
   registerExports(app,store,clock);
   registerImports(app,store);
   },{prefix:'/api/v1'});

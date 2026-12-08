@@ -6,13 +6,13 @@
     "requirements": 84,
     "acceptance_cases": 80,
     "implementation_tickets": 32,
-    "api_operations": 143
+    "api_operations": 149
   },
   "files": [
     {
       "file": "FULL-SPEC.md",
-      "bytes": 461726,
-      "sha256": "17e4d90d61debc8132f94c253ae99d4069e650a6b8acf86f58d7c668391a5efc"
+      "bytes": 464829,
+      "sha256": "9eb5a725e8e8dcf3245559b4872e8a134d82e1d13646f61f961d1a578dd063fc"
     },
     {
       "file": "GLOSSARY.md",
@@ -37,7 +37,7 @@
     {
       "file": "contracts/README.md",
       "bytes": 1148,
-      "sha256": "74d6f3560459ac798ce34c80873a313eadc776a0cae7f33305b1f7dc6614d75e"
+      "sha256": "5ad2817388114edff163aa023e30d0c12c83db2ead194501f692bef287c376bd"
     },
     {
       "file": "contracts/contract-audit-pre-reception.json",
@@ -61,8 +61,8 @@
     },
     {
       "file": "contracts/openapi.json",
-      "bytes": 1039765,
-      "sha256": "ead8c1eeb57e5696f44d5bf629d2ee49e8d77b37009ee3993bb7ee68efa98d0f"
+      "bytes": 1066905,
+      "sha256": "05a46d05880aa4d9fc6f0af7630f616eaeb39b7ad27c2dd279844f3c9fe12434"
     },
     {
       "file": "docs/00-product-brief.md",
@@ -91,8 +91,8 @@
     },
     {
       "file": "docs/05-api-contract.md",
-      "bytes": 55002,
-      "sha256": "b6835befe7bbdded406452bb564dcb60541cf91c773f9fd5dd2622e8969d5874"
+      "bytes": 58104,
+      "sha256": "74cbc5ffde63fa01472fe09ef21380ae2bfd9c4075e3664443d9c76f71214ce9"
     },
     {
       "file": "docs/06-architecture.md",

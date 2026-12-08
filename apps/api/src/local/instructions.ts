@@ -1,3 +1,4 @@
+import {defaultInstructions} from './default-instructions.ts';
 import {agentActor} from './agents.ts';
 import {randomUUID} from 'node:crypto';
 import type {FastifyInstance} from 'fastify';
@@ -19,7 +20,7 @@ export function registerInstructions(app:FastifyInstance,store:Store,clock:()=>n
   }
   function current(id:string){
     project(id);const row=db.prepare('SELECT * FROM instructions WHERE project_id=?').get(id)!;
-    return {project_id:id,etag:`"instruction-${id}-v${row.row_version}"`,draft_body:row.draft_body===null?null:String(row.draft_body),published:row.published_revision===null?null:revision(id,Number(row.published_revision))};
+    return {default_body:defaultInstructions,project_id:id,etag:`"instruction-${id}-v${row.row_version}"`,draft_body:row.draft_body===null?null:String(row.draft_body),published:row.published_revision===null?null:revision(id,Number(row.published_revision))};
   }
   function audit(id:string,objectId:string,action:string,payload:object){
     db.prepare('INSERT INTO hierarchy_events(project_id,object_id,action,actor_id,created_at,payload) VALUES (?,?,?,?,?,?)').run(id,objectId,action,auditIdentity(store).actor_id,new Date(clock()).toISOString(),JSON.stringify({...payload,...auditIdentity(store)}));

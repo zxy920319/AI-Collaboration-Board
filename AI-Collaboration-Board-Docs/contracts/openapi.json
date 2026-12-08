@@ -23750,6 +23750,244 @@
           }
         }
       }
+    },
+    "/tickets/{ticket_id}/integration/prepare": {
+      "post": {
+        "operationId": "postTicket_integration_prepare",
+        "summary": "Verify actual Git integration against a pinned target",
+        "parameters": [
+          {
+            "name": "ticket_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          },
+          {
+            "$ref": "#/components/parameters/IfMatch"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Current target and verified integration evidence",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntegrationLeaseResponse"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IntegrationPrepareRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tickets/{ticket_id}/integration/verify": {
+      "post": {
+        "operationId": "postTicket_integration_verify",
+        "summary": "Verify actual Git integration against a pinned target",
+        "parameters": [
+          {
+            "name": "ticket_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          },
+          {
+            "$ref": "#/components/parameters/IfMatch"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Current target and verified integration evidence",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntegrationReceiptResponse"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IntegrationVerifyRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tickets/{ticket_id}/integration": {
+      "get": {
+        "operationId": "getTicket_integration",
+        "summary": "Verify actual Git integration against a pinned target",
+        "parameters": [
+          {
+            "name": "ticket_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current target and verified integration evidence",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntegrationViewResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tickets/{ticket_id}/integration/revoke": {
+      "post": {
+        "operationId": "postTicket_integration_revoke",
+        "summary": "Append task integration or pull request results without editing requirements",
+        "parameters": [
+          {
+            "name": "ticket_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          },
+          {
+            "$ref": "#/components/parameters/IfMatch"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Persisted task result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketResponse"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IntegrationRevokeRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tickets/{ticket_id}/pull-request": {
+      "post": {
+        "operationId": "postTicket_pull-request",
+        "summary": "Append task integration or pull request results without editing requirements",
+        "parameters": [
+          {
+            "name": "ticket_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          },
+          {
+            "$ref": "#/components/parameters/IfMatch"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Persisted task result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PullRequestRecordResponse"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PullRequestUpdate"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tickets/{ticket_id}/pull-requests": {
+      "get": {
+        "operationId": "getTicket_pull-requests",
+        "summary": "Append task integration or pull request results without editing requirements",
+        "parameters": [
+          {
+            "name": "ticket_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Persisted task result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PullRequestListResponse"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -24034,6 +24272,13 @@
             "items": {
               "type": "string"
             }
+          },
+          "merge_method": {
+            "enum": [
+              "merge",
+              "squash",
+              "rebase"
+            ]
           }
         },
         "additionalProperties": false,
@@ -24208,15 +24453,19 @@
               "minLength": 1,
               "maxLength": 50
             }
+          },
+          "work_branch": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 200,
+            "description": "Optional integration work branch for this subproject; children target the nearest parent work branch."
           }
         },
         "additionalProperties": false,
         "required": [
-          "title",
-          "type",
-          "definition",
-          "completion_gate",
-          "priority"
+          "title"
         ],
         "description": "parent_ticket_id must be same-project and non-active; ordinary creation rejects active parent with ACTIVE_EXECUTION. Only the atomic split command can convert an active leaf into a parent."
       },
@@ -24289,6 +24538,14 @@
               "minLength": 1,
               "maxLength": 50
             }
+          },
+          "work_branch": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 200,
+            "description": "Optional integration work branch for this subproject; children target the nearest parent work branch."
           }
         },
         "additionalProperties": false
@@ -26654,6 +26911,14 @@
               }
             ],
             "readOnly": true
+          },
+          "work_branch": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 200,
+            "description": "Optional integration work branch for this subproject; children target the nearest parent work branch."
           }
         },
         "required": [
@@ -28217,6 +28482,20 @@
           "configuration_revision": {
             "type": "integer",
             "minimum": 0
+          },
+          "aliases": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100
+          },
+          "merge_method": {
+            "enum": [
+              "merge",
+              "squash",
+              "rebase"
+            ]
           }
         },
         "required": [
@@ -28313,6 +28592,9 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          "default_instruction": {
+            "$ref": "#/components/schemas/InstructionContent"
           }
         },
         "required": [
@@ -28641,6 +28923,7 @@
       },
       "TicketResponse": {
         "type": "object",
+        "additionalProperties": false,
         "properties": {
           "data": {
             "$ref": "#/components/schemas/Ticket"
@@ -28652,8 +28935,7 @@
         "required": [
           "data",
           "meta"
-        ],
-        "additionalProperties": false
+        ]
       },
       "ClosureResponse": {
         "type": "object",
@@ -29084,6 +29366,10 @@
                 "type": "null"
               }
             ]
+          },
+          "default_body": {
+            "type": "string",
+            "maxLength": 20000
           }
         },
         "required": [
@@ -32805,14 +33091,16 @@
           "source_type": {
             "enum": [
               "report",
-              "confirmation"
+              "confirmation",
+              "git"
             ]
           },
           "source": {
             "enum": [
               "session_reported",
               "owner_reported",
-              "owner_confirmed"
+              "owner_confirmed",
+              "git_verified"
             ]
           },
           "created_at": {
@@ -36335,6 +36623,43 @@
               "body_sha256": {
                 "type": "string",
                 "pattern": "^[a-f0-9]{64}$"
+              },
+              "lease_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "receipt_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "confirm_invalidated": {
+                "type": "boolean"
+              },
+              "evidence": {
+                "type": "string",
+                "maxLength": 20000
+              },
+              "target_branch": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "target_before": {
+                "type": "string",
+                "maxLength": 64
+              },
+              "receipt": {
+                "$ref": "#/components/schemas/IntegrationReceipt"
+              },
+              "record": {
+                "$ref": "#/components/schemas/PullRequestRecord"
+              },
+              "result_commit": {
+                "type": "string",
+                "maxLength": 64
+              },
+              "target_session_id": {
+                "type": "string",
+                "format": "uuid"
               }
             },
             "required": []
@@ -37539,6 +37864,13 @@
               "null"
             ],
             "format": "uuid"
+          },
+          "work_branch": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 200
           }
         },
         "required": [
@@ -39332,6 +39664,722 @@
               "scopes",
               "credential"
             ]
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "IntegrationPrepareRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "snapshot_id",
+          "result_commit",
+          "tests"
+        ],
+        "properties": {
+          "snapshot_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "result_commit": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{40}([a-f0-9]{24})?$"
+          },
+          "tests": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "command",
+                "result",
+                "observed_at",
+                "evidence"
+              ],
+              "properties": {
+                "command": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4000
+                },
+                "result": {
+                  "enum": [
+                    "pass",
+                    "fail",
+                    "not_run"
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "evidence": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 20000
+                }
+              }
+            }
+          },
+          "merge_method": {
+            "enum": [
+              "merge",
+              "squash",
+              "rebase"
+            ]
+          }
+        }
+      },
+      "IntegrationVerifyRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "lease_id",
+          "merge_commit"
+        ],
+        "properties": {
+          "lease_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "merge_commit": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{40}([a-f0-9]{24})?$"
+          }
+        }
+      },
+      "IntegrationRevokeRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "receipt_id",
+          "confirm_invalidated",
+          "reason",
+          "evidence"
+        ],
+        "properties": {
+          "receipt_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "confirm_invalidated": {
+            "const": true
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "evidence": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20000
+          }
+        }
+      },
+      "PullRequestUpdate": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "expected_latest_id",
+          "url",
+          "state",
+          "summary",
+          "tests",
+          "remaining"
+        ],
+        "properties": {
+          "expected_latest_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "maxLength": 2048
+          },
+          "state": {
+            "enum": [
+              "draft",
+              "open",
+              "merged",
+              "closed"
+            ]
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20000
+          },
+          "tests": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "command",
+                "result",
+                "observed_at",
+                "evidence"
+              ],
+              "properties": {
+                "command": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4000
+                },
+                "result": {
+                  "enum": [
+                    "pass",
+                    "fail",
+                    "not_run"
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "evidence": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 20000
+                }
+              }
+            }
+          },
+          "remaining": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            }
+          }
+        }
+      },
+      "IntegrationLease": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "etag": {
+            "type": "string"
+          },
+          "ticket_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "execution_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "snapshot_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "repository_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "configuration_revision": {
+            "type": "integer"
+          },
+          "target_branch": {
+            "type": "string"
+          },
+          "result_commit": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{40}(?:[a-f0-9]{24})?$"
+          },
+          "merge_method": {
+            "enum": [
+              "merge",
+              "squash",
+              "rebase"
+            ]
+          },
+          "tests": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "command",
+                "result",
+                "observed_at",
+                "evidence"
+              ],
+              "properties": {
+                "command": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4000
+                },
+                "result": {
+                  "enum": [
+                    "pass",
+                    "fail",
+                    "not_run"
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "evidence": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 20000
+                }
+              }
+            }
+          },
+          "target_before": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{40}(?:[a-f0-9]{24})?$"
+          },
+          "work_branch": {
+            "type": "string"
+          },
+          "remote": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "repository_url": {
+            "type": "string"
+          },
+          "expires_at": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "etag",
+          "ticket_id",
+          "execution_id",
+          "snapshot_id",
+          "repository_id",
+          "configuration_revision",
+          "target_branch",
+          "result_commit",
+          "merge_method",
+          "tests",
+          "target_before",
+          "work_branch",
+          "remote",
+          "repository_url",
+          "expires_at"
+        ]
+      },
+      "IntegrationReceipt": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "etag": {
+            "type": "string"
+          },
+          "ticket_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "execution_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "snapshot_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "repository_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "configuration_revision": {
+            "type": "integer"
+          },
+          "target_branch": {
+            "type": "string"
+          },
+          "result_commit": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{40}(?:[a-f0-9]{24})?$"
+          },
+          "merge_method": {
+            "enum": [
+              "merge",
+              "squash",
+              "rebase"
+            ]
+          },
+          "tests": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "command",
+                "result",
+                "observed_at",
+                "evidence"
+              ],
+              "properties": {
+                "command": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4000
+                },
+                "result": {
+                  "enum": [
+                    "pass",
+                    "fail",
+                    "not_run"
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "evidence": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 20000
+                }
+              }
+            }
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "verification": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "target_before": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{40}(?:[a-f0-9]{24})?$"
+              },
+              "target_commit": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{40}(?:[a-f0-9]{24})?$"
+              },
+              "remote": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "source": {
+                "const": "git_verified"
+              }
+            },
+            "required": [
+              "target_before",
+              "target_commit",
+              "remote",
+              "source"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "etag",
+          "ticket_id",
+          "execution_id",
+          "snapshot_id",
+          "repository_id",
+          "configuration_revision",
+          "target_branch",
+          "result_commit",
+          "merge_method",
+          "tests",
+          "created_at",
+          "verification"
+        ]
+      },
+      "IntegrationView": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "target": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "canonical_url": {
+                "type": "string"
+              },
+              "provider_repo_id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "integration_branch": {
+                "type": "string"
+              },
+              "aliases": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "merge_method": {
+                "enum": [
+                  "merge",
+                  "squash",
+                  "rebase"
+                ]
+              },
+              "configuration_revision": {
+                "type": "integer"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "canonical_url",
+              "integration_branch"
+            ]
+          },
+          "receipt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IntegrationReceipt"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "prepared": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IntegrationLease"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "target",
+          "receipt",
+          "prepared"
+        ]
+      },
+      "PullRequestRecord": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "expected_latest_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "maxLength": 2048
+          },
+          "state": {
+            "enum": [
+              "draft",
+              "open",
+              "merged",
+              "closed"
+            ]
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20000
+          },
+          "tests": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "command",
+                "result",
+                "observed_at",
+                "evidence"
+              ],
+              "properties": {
+                "command": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4000
+                },
+                "result": {
+                  "enum": [
+                    "pass",
+                    "fail",
+                    "not_run"
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "evidence": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 20000
+                }
+              }
+            }
+          },
+          "remaining": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            }
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "etag": {
+            "type": "string"
+          },
+          "ticket_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "expected_latest_id",
+          "url",
+          "state",
+          "summary",
+          "tests",
+          "remaining",
+          "id",
+          "etag",
+          "ticket_id",
+          "created_at"
+        ]
+      },
+      "IntegrationLeaseResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/IntegrationLease"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "IntegrationReceiptResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/IntegrationReceipt"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "IntegrationViewResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/IntegrationView"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "PullRequestRecordResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/PullRequestRecord"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "PullRequestListResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PullRequestRecord"
+            }
           },
           "meta": {
             "$ref": "#/components/schemas/Meta"

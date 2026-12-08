@@ -1,0 +1,32 @@
+import {contentHash} from '../src/local/canonical.ts';
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import {mkdtempSync,writeFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import {execFileSync} from 'node:child_process';
+import {localFixture} from './local-fixture.ts';
+import {grantDirectory} from '../src/local/files.ts';
+const definition={description:'Work',scope:[],out_of_scope:[],acceptance:[{id:'AC',text:'Proof',required:true}],spec_ids:[],depends_on_ids:[],resource_scopes:[]};
+test('only verified Git integration completes code work; stale target and fabricated reports cannot pass',async t=>{
+ const cwd=mkdtempSync(join(tmpdir(),'witchup-merge-')),git=(...args:string[])=>execFileSync('git',['-C',cwd,...args],{encoding:'utf8',windowsHide:true}).trim();
+ git('init','-b','main');git('config','user.name','Witchup Test');git('config','user.email','test@example.invalid');writeFileSync(join(cwd,'work.txt'),'base');git('add','.');git('commit','-m','base');const base=git('rev-parse','HEAD');git('checkout','-b','ticket/one');writeFileSync(join(cwd,'work.txt'),'result');git('commit','-am','result');const result=git('rev-parse','HEAD');
+ const f=await localFixture(t);let p=(await f.write('POST','/projects',{name:'Merge',key:'MERGE',default_ticket_type:'code'})).json().data;
+ const grant=grantDirectory(f.store,cwd,'read_write');p=(await f.write('PATCH','/projects/'+p.id,{directory_grant_id:grant,repository:{canonical_url:pathToFileURL(cwd).href,integration_branch:'main'}},p.etag)).json().data;
+ let c=(await f.write('POST','/projects/'+p.id+'/tickets',{title:'Merge work',type:'code',definition,completion_gate:'work_completed',priority:'P2'})).json().data;
+ c=(await f.write('PATCH','/tickets/'+c.id,{assignee:{kind:'owner',id:f.store.identity.owner_id},session_id:null},c.etag)).json().data;
+ let snapshot=(await f.read('/tickets/'+c.id+'/context')).json().data;
+ const started=await f.write('POST','/tickets/'+c.id+'/start',{snapshot_id:snapshot.snapshot_id,expected_assignment_epoch:c.assignment_epoch,workspace_report:{host_label:'host',workspace_label:cwd,repository_id:p.repository.id,repository_identity_match:true,branch:'ticket/one',base_commit:base,dirty:false,checks_summary:'Tests pass'}},c.etag);assert.equal(started.statusCode,201,started.body);c=started.json().data.ticket;const e=started.json().data.execution;
+ const complete={snapshot_id:snapshot.snapshot_id,expected_assignment_epoch:c.assignment_epoch,summary:'Done',acceptance_results:[{id:'AC',status:'pass',evidence:'Verified work'}],result:{repository_id:p.repository.id,base_commit:base,result_commit:result,changed_paths:['work.txt'],artifact_refs:[],tests:[{command:'test',result:'pass',observed_at:new Date().toISOString(),evidence:'Pass'}],unverified:[],handoff_summary:'Ready'}};
+ assert.equal((await f.write('POST','/executions/'+e.id+'/complete',complete,c.etag)).statusCode,409);
+ const prepare=await f.write('POST','/tickets/'+c.id+'/integration/prepare',{snapshot_id:snapshot.snapshot_id,result_commit:result,tests:complete.result.tests},c.etag);assert.equal(prepare.statusCode,201,prepare.body);const lease=prepare.json().data;
+ const fake=await f.write('POST','/tickets/'+c.id+'/integration/verify',{lease_id:lease.id,merge_commit:result},c.etag);assert.equal(fake.statusCode,409,fake.body);
+ git('checkout','main');git('merge','--no-ff','ticket/one','-m','merge ticket');const merged=git('rev-parse','HEAD');
+ const verified=await f.write('POST','/tickets/'+c.id+'/integration/verify',{lease_id:lease.id,merge_commit:merged},c.etag);assert.equal(verified.statusCode,201,verified.body);assert.equal(verified.json().data.verification.target_commit,merged);
+ const latest=(await f.read('/tickets/'+c.id)).json().data;const done=await f.write('POST','/executions/'+e.id+'/complete',complete,latest.etag);assert.equal(done.statusCode,200,done.body);assert.equal(done.json().data.ticket.state,'done');
+ const finished=(await f.read('/tickets/'+c.id)).json().data;
+ const revoke=await f.write('POST','/tickets/'+c.id+'/integration/revoke',{receipt_id:verified.json().data.id,confirm_invalidated:true,reason:'Result was reverted',evidence:'Regression confirmed after revert'},finished.etag);assert.equal(revoke.statusCode,200,revoke.body);assert.equal(revoke.json().data.state,'todo');
+ assert.equal((await f.read('/tickets/'+c.id+'/completions')).json().data.length,1);const exported=await f.read('/workspace/export');assert.equal(exported.statusCode,200,exported.body);const target=await localFixture(t),bundle=exported.json().data,restored=await target.write('POST','/workspace/import/apply',{preview_hash:contentHash(bundle),import_bundle:bundle});assert.equal(restored.statusCode,200,restored.body);assert.equal(target.store.db.prepare('SELECT count(*) n FROM merge_leases').get()!.n,0);
+
+});

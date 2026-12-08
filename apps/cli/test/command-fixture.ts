@@ -20,7 +20,7 @@ export async function commandFixture(t:TestContext,configure?:(app:FastifyInstan
   await f.write('POST',instruction+'/publish',{change_note:'Fixture'},draft.etag);
   const agent=(await f.write('POST','/agents',{name:'Fixture participant'})).json().data;
   const session=(await f.write('POST',`/projects/${project.id}/sessions`,{agent_id:agent.id,provider:'external',binding_mode:'managed',directory_grant_id:null})).json().data;
-  const parent=(await f.write('POST',`/agents/${agent.id}/tokens`,{project_grants:[{project_id:project.id,scopes:['read','claim','execution:start','execution:report','execution:complete']}]})).json().data;
+  const parent=(await f.write('POST',`/agents/${agent.id}/tokens`,{project_grants:[{project_id:project.id,scopes:['plan:write','read','claim','execution:start','execution:report','execution:complete']}]})).json().data;
   const credential=(await f.write('POST',`/sessions/${session.id}/credentials`,{token_id:parent.id})).json().data;
   const definition={description:'Work',scope:[],out_of_scope:[],acceptance:[{id:'AC',text:'Proof',required:true}],spec_ids:[],depends_on_ids:[],resource_scopes:[]};
   const created=(await f.write('POST',`/projects/${project.id}/tickets`,{title:'Fixture work',type:'general',definition,completion_gate:'work_completed',priority:'P2'})).json().data;
