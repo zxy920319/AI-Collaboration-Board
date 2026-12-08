@@ -1,16 +1,22 @@
 name: CI
 on:
   push:
+    branches: [main]
   pull_request:
 permissions:
   contents: read
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 jobs:
   checks:
     runs-on: windows-latest
     timeout-minutes: 30
     strategy:
+      fail-fast: false
       matrix:
         node: [24, 26]
+        suite: [api-1, api-2, clients]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -21,8 +27,25 @@ jobs:
         with:
           python-version: '3.13'
       - run: npm ci --ignore-scripts
-      - run: npm run check
+      - run: npm run docs:check
+      - run: npm run typecheck
+      - run: npm run build
+      - name: Run test group
+        shell: pwsh
         env:
-          # Recovery checks require a canonical path, including every parent directory.
           TEMP: ${{ runner.temp }}
           TMP: ${{ runner.temp }}
+          TEST_SUITE: ${{ matrix.suite }}
+        run: |
+          if ($env:TEST_SUITE -eq 'api-1') {
+            node --experimental-strip-types --test --test-shard=1/2 apps/api/test/*.test.ts
+          } elseif ($env:TEST_SUITE -eq 'api-2') {
+            node --experimental-strip-types --test --test-shard=2/2 apps/api/test/*.test.ts
+          } else {
+            npm run test -w @collaboration/web
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            npm run test -w @collaboration/desktop
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            npm run test -w @collaboration/agent-cli
+          }
+          exit $LASTEXITCODE
