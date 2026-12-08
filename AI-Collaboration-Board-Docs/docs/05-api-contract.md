@@ -73,6 +73,7 @@
 | GET /agents/{agent_id} | owner | 读取agent与当前ETag |
 | PATCH /agents/{agent_id} | owner | 启用、停用或改名agent，不自动停止外部执行 |
 | GET /local/app | owner | 本地生命周期、安装与能力发现 |
+| GET /local/agent/whoami | session + read | 当前会话、项目、权限与过期时间；父令牌返回409 SESSION_CREDENTIAL_REQUIRED |
 | POST /local/bootstrap | 本机配对/无 | 安装器一次性回环配对建立 owner cookie |
 | GET /local/codex/auth | owner | 读取独立受管Codex认证观察，不启动provider |
 | POST /local/codex/login | owner | 明确启动原生设备登录，认证材料留在受保护本机存储 |
@@ -419,3 +420,5 @@ Extraction uses one synchronous SQLite read snapshot, bounded row/object collect
 native_observed与owner_confirmed/session_reported分别保留。安装入缓存不等于ready；原生配置、固定字节、当前manifest/grant、MCP实际状态分别核对。撤销/清单变更在异步准备后、原生dispatch前及完成记录前复核；空选择刷新也生成missing观察，不能复活旧报告。重开、断线、缓存改变不会沿用原生ready。
 
 HTTP MCP通过仅原生持有随机capability的loopback出站桥：每次请求解析并拒绝所有私网/混合DNS，固定连接IP和TLS主机名，拒绝重定向，剥离Cookie/Authorization，限制请求1MiB、响应16MiB与30秒总时限。超限或中断不能被正常结束为成功截断流。不把原始第三方endpoint直接交给Codex联网。auth=oauth的静态定义可保存，但此版本不自动建立该连接、不传递登录凭据，明确显示auth_required；真实OAuth授权成功未验收。
+
+external provider 通过 managed 请求创建为 unbound，会话能力全关闭并标明 EXTERNAL_PARTICIPANT。GET /local/agent/whoami 返回 contract_version 0.14 与当前会话身份，不含秘密；沿用会话撤销、项目 read grant 与限流检查。

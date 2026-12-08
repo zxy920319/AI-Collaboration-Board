@@ -23,7 +23,8 @@ await mkdir(stage,{recursive:true});
 // Only distribution inputs enter staging. Private data and development output stay outside it.
 for(const name of ['package.json','package-lock.json','LICENSE','THIRD_PARTY_NOTICES.md'])await cp(join(repository,name),join(stage,name));
 for(const name of ['windows-user-guide.zh-CN.md','windows-user-guide.en.md'])await cp(join(repository,'docs',name),join(stage,'docs',name));
-for(const name of ['apps/api/package.json','apps/api/dist','apps/web/package.json','apps/web/dist','apps/desktop/package.json','packages/contracts/package.json'])await cp(join(repository,name),join(stage,name),{recursive:true});
+for(const name of ['apps/cli/package.json','apps/cli/dist','integrations','docs/external-agent-login.zh-CN.md','apps/api/package.json','apps/api/dist','apps/web/package.json','apps/web/dist','apps/desktop/package.json','packages/contracts/package.json'])await cp(join(repository,name),join(stage,name),{recursive:true});
+await cp(join(repository,'packages/native-runtime'),join(stage,'node_modules/@collaboration/native-runtime'),{recursive:true});
 for(const name of await readdir(join(repository,'apps/desktop')))if(name.endsWith('.mjs'))await cp(join(repository,'apps/desktop',name),join(stage,'apps/desktop',name));
 for(const name of ['fonts','backgrounds','icons'])await cp(join(repository,'prototypes/collaboration-hifi/assets',name),join(stage,'prototypes/collaboration-hifi/assets',name),{recursive:true});
 await mkdir(join(stage,'runtime'));

@@ -1,0 +1,12 @@
+{
+  "name": "@collaboration/native-runtime",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./lease": {
+      "types": "./lease.d.ts",
+      "default": "./lease.mjs"
+    }
+  }
+}

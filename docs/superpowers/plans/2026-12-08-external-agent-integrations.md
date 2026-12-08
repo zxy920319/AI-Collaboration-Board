@@ -1,5 +1,8 @@
 # DeepSeek Harness → Antigravity → Claude Code Implementation Plan
 
+> 执行范围更新（2026-12-08）：用户明确豁免 Claude Code 真实客户端验收，且无安装计划。原 Task 7 中安装/登录客户端及第三次真实模型运行的要求，由独立 claude profile 对真实临时 API 的读取、完整流程和撤销自动化验证替代。DSH 与 Antigravity 仍要求真实客户端证据。此调整已记录在看板009/010的当前验收标准和最终实现记录中。
+
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** 用户在三个本机工具中分别打开会话，指定一张看板票后，能看到正确的参与者认领、上报和完成这张票。

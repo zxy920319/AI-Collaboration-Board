@@ -1,0 +1,14 @@
+{
+  "peer": {
+    "client_version": "0.2.2-rc.5",
+    "permission_mode": "danger-full-access, explicitly authorized isolated acceptance only"
+  },
+  "client": "agy",
+  "observed_at": "2026-12-08T12:33:33.451Z",
+  "credential_scan": true,
+  "model_summary_matches_identity": true,
+  "mode": "real-client-lifecycle",
+  "final_state": "done",
+  "dsh_permission": null,
+  "client_version": "1.5.26"
+}

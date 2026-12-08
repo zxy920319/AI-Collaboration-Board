@@ -2,6 +2,18 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import * as conversation from '../src/conversations.js';
 import {setLocale} from '../src/locale.js';
+test('external sessions never enter conversation selection even when assigned or first',()=>{
+ const external={id:'external-session',agent_id:'external-agent',provider:'external'};
+ const codex={id:'codex-session',agent_id:'codex-agent',provider:'codex'};
+ const view={parent:{id:'ticket',session_id:external.id},project:{id:'project'},sessions:[external,codex],agents:[]};
+ const html=conversation.conversationPanel(view,'http://127.0.0.1/?conversation=external-session');
+ assert.ok(!html.includes('value="external-session"'));
+ assert.ok(!html.includes('value="codex-session" selected'));
+ const assigned=conversation.conversationPanel(view,'http://127.0.0.1/');assert.ok(!assigned.includes('value="codex-session" selected'));
+ const explicit=conversation.conversationPanel(view,'http://127.0.0.1/?conversation=codex-session');assert.ok(explicit.includes('value="codex-session" selected'));
+ const empty=conversation.conversationPanel({...view,sessions:[external]},'http://127.0.0.1/');
+ assert.ok(!empty.includes('value="external-session"'));
+});
 test('conversation controls translate independently from original session names and preserve explicit send and read-only history qualifications',()=>{
  assert.equal(typeof conversation.conversationPanel,'function');setLocale('en');const view={parent:{id:'ticket'},project:{id:'project'},sessions:[{id:'session',agent_id:'agent'}],agents:[{id:'agent',name:'核对本机对话 <literal> / Original'}]};const html=conversation.conversationPanel(view,'http://127.0.0.1/projects/project/tickets/ticket?pane=chat');
  for(const text of ['Codex conversation','Check local conversation','Sync original history (no message)','Message for current task','Send and start a turn','核对本机对话 &lt;literal&gt; / Original'])assert.ok(html.includes(text),text);

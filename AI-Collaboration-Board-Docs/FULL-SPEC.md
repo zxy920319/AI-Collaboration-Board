@@ -648,6 +648,10 @@ AI 可在规划 grant 内建立父/子卡和更新 Spec，来源、理由与版�
 
 父卡收口由owner或持本项目execution:complete grant的session显式提交closure；核对最新context和有效叶子证据/后代签名，不创建父execution，不自行发布Instructions或替代owner的合并确认。普通建子卡遇active parent必须拒绝并改用同事务split，任一子卡失败保留旧执行/epoch/claim整体原状。
 
+### 外部参与者身份
+
+本机外部会话可登记 external provider，以独立会话凭据调用 GET /local/agent/whoami 核对 agent、project、session、scopes 和 expires_at。父令牌在此接口返回 SESSION_CREDENTIAL_REQUIRED。owner 在终端交互登录 acb CLI，status 每次校验当前 bridge 实例并重新读取身份。多会话使用独立 profile，凭据保存在当前 Windows 用户的 DPAPI 存储。
+
 ## HTTP API 契约（0.14）
 
 原件：[docs/05-api-contract.md](docs/05-api-contract.md)
@@ -726,6 +730,7 @@ AI 可在规划 grant 内建立父/子卡和更新 Spec，来源、理由与版�
 | GET /agents/{agent_id} | owner | 读取agent与当前ETag |
 | PATCH /agents/{agent_id} | owner | 启用、停用或改名agent，不自动停止外部执行 |
 | GET /local/app | owner | 本地生命周期、安装与能力发现 |
+| GET /local/agent/whoami | session + read | 当前会话、项目、权限与过期时间；父令牌返回409 SESSION_CREDENTIAL_REQUIRED |
 | POST /local/bootstrap | 本机配对/无 | 安装器一次性回环配对建立 owner cookie |
 | GET /local/codex/auth | owner | 读取独立受管Codex认证观察，不启动provider |
 | POST /local/codex/login | owner | 明确启动原生设备登录，认证材料留在受保护本机存储 |
@@ -1072,6 +1077,8 @@ Extraction uses one synchronous SQLite read snapshot, bounded row/object collect
 native_observed与owner_confirmed/session_reported分别保留。安装入缓存不等于ready；原生配置、固定字节、当前manifest/grant、MCP实际状态分别核对。撤销/清单变更在异步准备后、原生dispatch前及完成记录前复核；空选择刷新也生成missing观察，不能复活旧报告。重开、断线、缓存改变不会沿用原生ready。
 
 HTTP MCP通过仅原生持有随机capability的loopback出站桥：每次请求解析并拒绝所有私网/混合DNS，固定连接IP和TLS主机名，拒绝重定向，剥离Cookie/Authorization，限制请求1MiB、响应16MiB与30秒总时限。超限或中断不能被正常结束为成功截断流。不把原始第三方endpoint直接交给Codex联网。auth=oauth的静态定义可保存，但此版本不自动建立该连接、不传递登录凭据，明确显示auth_required；真实OAuth授权成功未验收。
+
+external provider 通过 managed 请求创建为 unbound，会话能力全关闭并标明 EXTERNAL_PARTICIPANT。GET /local/agent/whoami 返回 contract_version 0.14 与当前会话身份，不含秘密；沿用会话撤销、项目 read grant 与限流检查。
 
 ## 本地安装与技术架构（0.14）
 
@@ -4430,7 +4437,7 @@ ready 表示依赖成果已接收、可开始；in_progress 表示已经实施�
 原件：[contracts/README.md](contracts/README.md)
 
 
-`openapi.json`与docs/05-api-contract.md是同一142项GET/POST/PATCH本地首版接口基线；`implementation-tickets.json`定义实施依赖及FR/AT映射。它们定义当前规格与实施责任，不代表全部软件、provider或安装场景已经验收。
+`openapi.json`与docs/05-api-contract.md是同一143项GET/POST/PATCH本地首版接口基线；`implementation-tickets.json`定义实施依赖及FR/AT映射。它们定义当前规格与实施责任，不代表全部软件、provider或安装场景已经验收。
 
 所有成功JSON响应使用命名严格schema，新增请求不接受自由对象；附件GET为受授权图片二进制。保留执行ETag、幂等、epoch、context与完成校验。Codex App Server适配是显式用户操作，发送/运行/验收独立；能力不可用时禁用，不假成功。
 

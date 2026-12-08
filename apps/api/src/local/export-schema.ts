@@ -1551,7 +1551,8 @@ export const exportSchemas:Record<string,object>={
         "type": "string",
         "enum": [
           "codex",
-          "link_only"
+          "link_only",
+          "external"
         ]
       },
       "binding_mode": {

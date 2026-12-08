@@ -1,0 +1,11 @@
+{
+  "client": "agy",
+  "observed_at": "2026-12-08T11:50:34.226Z",
+  "credential_scan": true,
+  "model_summary_matches_identity": true,
+  "mode": "real-client-read-only",
+  "final_state": "todo",
+  "dsh_permission": null,
+  "client_version": "1.5.26",
+  "binary_sha256": "e138fae489e8a44b1ea1f77f6c2f33de0b30c5223580ab099f9f657445497ae1"
+}

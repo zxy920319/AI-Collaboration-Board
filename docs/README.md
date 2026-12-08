@@ -2,6 +2,8 @@ Current ticket closeout is [32 done](implementation-records/2026-12-08-ticket-cl
 
 # Documentation map
 
+[外部会话登录与身份核对](external-agent-login.zh-CN.md) describes the external participant CLI login and status workflow.
+
 This round is [archived and stopped](implementation-records/2026-12-07-round-archive.md).
 
 Current execution boundary: [2026-12-07全项目范围冻结与归档](implementation-records/2026-12-07-scope-freeze-and-archive.md). All existing tickets are frozen against scope expansion; no new ticket or feature work. Finish only this round's verification and archive, then stop. Later features require a new explicit user instruction.
