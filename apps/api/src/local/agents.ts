@@ -5,7 +5,7 @@ import type {FastifyInstance,FastifyRequest} from 'fastify';
 import type {Store} from './store.ts';
 import {command,CommandError,digest,match,reject} from './commands.ts';
 
-type AgentActor={id:string;tokenId:string;projects:string[];sessionId?:string;planningReason?:string;sourceEtag?:string};
+type AgentActor={id:string;tokenId:string;projects:string[];sessionId?:string;planningReason?:string;sourceEtag?:string;identity?:object};
 const actors=new WeakMap<FastifyRequest,AgentActor>();
 export const agentActor=(request:FastifyRequest)=>actors.get(request);
 const params={type:'object',additionalProperties:false,required:['id'],properties:{id:{type:'string',format:'uuid'}}};
@@ -34,6 +34,17 @@ export function agentAuthority(store:Store,pepper:string,clock:()=>number){
     const grants=db.prepare('SELECT project_id,scopes FROM token_grants WHERE token_id=?').all(String(row.id)).filter(g=>!session||g.project_id===row.session_project).map(g=>({id:String(g.project_id),scopes:JSON.parse(String(g.scopes)) as string[]}));
     const projects=grants.filter(g=>g.scopes.includes('read')).map(g=>g.id);
     const actor:AgentActor={id,tokenId:String(row.id),projects,...(session?{sessionId:String(row.session_id)}:{})};
+    if(path==='/local/agent/whoami'&&!write){
+      if(!session)throw new CommandError(409,'SESSION_CREDENTIAL_REQUIRED');
+      const grant=grants.find(g=>g.id===row.session_project&&g.scopes.includes('read'));
+      if(!grant)throw new CommandError(403,'FORBIDDEN');
+      const s=db.prepare('SELECT record FROM collaboration_sessions WHERE id=?').get(String(row.session_id))!;
+      const record=JSON.parse(String(s.record));
+      const project=db.prepare('SELECT id,key,name FROM projects WHERE id=?').get(String(row.session_project))!;
+      const agent=db.prepare('SELECT id,name FROM agents WHERE id=?').get(id)!;
+      actor.identity={contract_version:'0.14',agent,project,session:{id:record.id,binding_mode:record.binding_mode,capabilities:record.capabilities},scopes:grant.scopes,credential:{expires_at:new Date(Math.min(Number(row.expires_at),Number(row.credential_expires))).toISOString()}};
+      actors.set(request,actor);registerAuthorityCheck(request,()=>authorizeRead(request,path,false));return;
+    }
     if(path==='/projects'&&!write){actors.set(request,actor);registerAuthorityCheck(request,()=>{authorizeRead(request,path,false);checkFields(request);});return;}
     if(!write&&(/^\/projects\/[a-f0-9-]{36}\/sessions$/.test(path)||path.startsWith('/sessions/')&&!/^\/sessions\/[a-f0-9-]{36}\/(?:tool-reports|capabilities)$/.test(path)))throw new CommandError(403,'FORBIDDEN');
     let projectId:string|undefined;
@@ -86,6 +97,11 @@ export function agentAuthority(store:Store,pepper:string,clock:()=>number){
   function audit(id:string,action:string,payload:object){db.prepare('INSERT INTO identity_events(object_id,actor_id,action,created_at,payload) VALUES (?,?,?,?,?)').run(id,identity.owner_id,action,new Date(clock()).toISOString(),JSON.stringify(payload));}
   function name(value:string){if(!value.trim()||value.length>200)throw new CommandError(422,'VALIDATION_FAILED',{field:'name'});}
   function register(app:FastifyInstance){
+    app.get('/local/agent/whoami',{schema:{response:{200:{$ref:'AgentIdentityResponse#'}}}},async(request,reply)=>{
+      const actor=agentActor(request);
+      if(!actor?.identity)return reject(reply,403,'FORBIDDEN');
+      return {data:actor.identity,meta:{request_id:request.id}};
+    });
     app.post<{Body:{name:string}}>('/agents',{schema:{body:{$ref:'AgentCreate#'},response:{201:{$ref:'AgentResponse#'}}}},async(request,reply)=>command(store,request,reply,201,()=>{
       name(request.body.name);const id=randomUUID();db.prepare('INSERT INTO agents(id,workspace_id,name) VALUES (?,?,?)').run(id,identity.workspace_id,request.body.name);audit(id,'agent.created',{});return agent(id);
     }));

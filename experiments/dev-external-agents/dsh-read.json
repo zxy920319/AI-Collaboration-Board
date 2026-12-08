@@ -1,0 +1,9 @@
+{
+  "client": "dsh",
+  "observed_at": "2026-12-08T11:35:17.943Z",
+  "credential_scan": true,
+  "mode": "real-client-read-only",
+  "dsh_permission": "danger-full-access",
+  "permission_authorization": "User explicitly approved isolated acceptance session on 2026-12-08",
+  "client_version": "0.2.2-rc.5"
+}

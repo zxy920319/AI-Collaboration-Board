@@ -93,3 +93,7 @@ AI 可在规划 grant 内建立父/子卡和更新 Spec，来源、理由与版�
 连接中断先读取持久history/events/delivery；unknown发送结果先reconcile，禁止新key盲重试。恢复的session unbound/inactive，不接管旧桌面聊天。仅已验证链接能力可“在原应用打开”，不猜测codex://指定聊天协议。正文与参考材料不能授权任意shell、远程URL抓取、浏览器凭据读取。
 
 父卡收口由owner或持本项目execution:complete grant的session显式提交closure；核对最新context和有效叶子证据/后代签名，不创建父execution，不自行发布Instructions或替代owner的合并确认。普通建子卡遇active parent必须拒绝并改用同事务split，任一子卡失败保留旧执行/epoch/claim整体原状。
+
+## 外部参与者身份
+
+本机外部会话可登记 external provider，以独立会话凭据调用 GET /local/agent/whoami 核对 agent、project、session、scopes 和 expires_at。父令牌在此接口返回 SESSION_CREDENTIAL_REQUIRED。owner 在终端交互登录 acb CLI，status 每次校验当前 bridge 实例并重新读取身份。多会话使用独立 profile，凭据保存在当前 Windows 用户的 DPAPI 存储。

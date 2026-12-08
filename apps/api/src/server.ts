@@ -1,3 +1,4 @@
+import {publishBridge} from './local/bridge-file.ts';
 import {codexExecutable} from './local/codex/broker.ts';
 import {pickNativeDirectory} from './local/codex/picker.ts';
 import {randomBytes} from 'node:crypto';
@@ -51,10 +52,13 @@ try {
   const close=()=>void app.close().catch(()=>{process.exitCode=1;});
   for(const signal of ['SIGINT','SIGTERM'] as const) process.once(signal,close);
   process.stdin.once('end',close);
+  let removeBridge:(()=>void)|undefined;
+  app.addHook('onClose',async()=>removeBridge?.());
   try {
     await app.listen({host:config.host,port:config.port});
     const address=app.server.address();
     if(!address||typeof address==='string') throw new Error('INVALID_LISTENER');
+    removeBridge=publishBridge(config.dataDirectory,`http://127.0.0.1:${address.port}`);
     process.stdout.write(JSON.stringify({event:'listening',host:config.host,port:address.port,owner_id:store.identity.owner_id,locale:String(store.db.prepare('SELECT locale FROM local_identity WHERE singleton=1').get()!.locale)})+'\n');
     process.stdin.resume();
   } catch(error) {await app.close();throw error;}

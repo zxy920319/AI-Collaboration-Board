@@ -1,0 +1,8 @@
+{
+  "kind": "automated-public-CLI",
+  "real_claude_client": "explicitly waived by user on 2026-12-08",
+  "observed_at": "2026-12-08T12:37:40.529Z",
+  "final_state": "done",
+  "revoked_status": 401,
+  "other_profiles_readable": true
+}

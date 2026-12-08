@@ -364,7 +364,8 @@ export const contractSchemas: Record<string, object> = {
         "type": "string",
         "enum": [
           "codex",
-          "link_only"
+          "link_only",
+          "external"
         ]
       },
       "binding_mode": {
@@ -1906,7 +1907,8 @@ export const contractSchemas: Record<string, object> = {
         "type": "string",
         "enum": [
           "codex",
-          "link_only"
+          "link_only",
+          "external"
         ]
       },
       "binding_mode": {
@@ -9080,5 +9082,117 @@ export const contractSchemas: Record<string, object> = {
     "properties": {},
     "additionalProperties": false,
     "$id": "NativeToolSyncReconcileRequest"
+  },
+  "AgentIdentityResponse": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "data": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "contract_version": {
+            "type": "string",
+            "enum": [
+              "0.14"
+            ]
+          },
+          "agent": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ]
+          },
+          "project": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "key": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "key",
+              "name"
+            ]
+          },
+          "session": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "binding_mode": {
+                "type": "string"
+              },
+              "capabilities": {
+                "$ref": "SessionCapabilities#"
+              }
+            },
+            "required": [
+              "id",
+              "binding_mode",
+              "capabilities"
+            ]
+          },
+          "scopes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "credential": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "expires_at": {
+                "type": "string",
+                "format": "date-time"
+              }
+            },
+            "required": [
+              "expires_at"
+            ]
+          }
+        },
+        "required": [
+          "contract_version",
+          "agent",
+          "project",
+          "session",
+          "scopes",
+          "credential"
+        ]
+      },
+      "meta": {
+        "$ref": "Meta#"
+      }
+    },
+    "required": [
+      "data",
+      "meta"
+    ],
+    "$id": "AgentIdentityResponse"
   }
 };

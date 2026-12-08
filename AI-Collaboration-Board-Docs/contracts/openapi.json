@@ -23726,6 +23726,30 @@
           }
         }
       }
+    },
+    "/local/agent/whoami": {
+      "get": {
+        "summary": "Read the authenticated collaboration session identity",
+        "operationId": "getAgentIdentity",
+        "responses": {
+          "200": {
+            "description": "Session identity without secrets",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentIdentityResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Session lacks project read grant"
+          },
+          "409": {
+            "description": "SESSION_CREDENTIAL_REQUIRED"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -25552,7 +25576,8 @@
             "type": "string",
             "enum": [
               "codex",
-              "link_only"
+              "link_only",
+              "external"
             ]
           },
           "binding_mode": {
@@ -25702,7 +25727,8 @@
             "type": "string",
             "enum": [
               "codex",
-              "link_only"
+              "link_only",
+              "external"
             ]
           },
           "binding_mode": {
@@ -39204,6 +39230,117 @@
         "type": "object",
         "properties": {},
         "additionalProperties": false
+      },
+      "AgentIdentityResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "contract_version": {
+                "type": "string",
+                "enum": [
+                  "0.14"
+                ]
+              },
+              "agent": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "name": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "name"
+                ]
+              },
+              "project": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "key": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "key",
+                  "name"
+                ]
+              },
+              "session": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "binding_mode": {
+                    "type": "string"
+                  },
+                  "capabilities": {
+                    "$ref": "#/components/schemas/SessionCapabilities"
+                  }
+                },
+                "required": [
+                  "id",
+                  "binding_mode",
+                  "capabilities"
+                ]
+              },
+              "scopes": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "credential": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "expires_at": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                },
+                "required": [
+                  "expires_at"
+                ]
+              }
+            },
+            "required": [
+              "contract_version",
+              "agent",
+              "project",
+              "session",
+              "scopes",
+              "credential"
+            ]
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
       }
     }
   }
