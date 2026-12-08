@@ -20,7 +20,9 @@ export function gitAt(cwd:string,...args:string[]){try{return execFileSync('git'
 function normalizedUrl(url:string){if(url.startsWith('file:')||isAbsolute(url)){try{const path=realpathSync(url.startsWith('file:')?fileURLToPath(url):url).replace(/\\/g,'/');return process.platform==='win32'?path.toLowerCase():path;}catch{throw new CommandError(409,'REPOSITORY_MISMATCH');}}return url.replace(/\/$/,'').replace(/\.git$/,'');}
 function workingDirectory(store:Store,c:Card){
  const session=c.session_id?store.db.prepare('SELECT record FROM collaboration_sessions WHERE id=? AND project_id=? AND active=1').get(c.session_id,c.project_id):null;
- const grantId=session?JSON.parse(String(session.record)).directory_grant_id:store.db.prepare('SELECT directory_grant_id FROM projects WHERE id=?').get(c.project_id)?.directory_grant_id;
+ const binding=session?JSON.parse(String(session.record)):null;
+ // External agents use the project's explicit directory authorization; managed sessions keep their own boundary.
+ const grantId=binding?.directory_grant_id??(!session||binding.provider==='external'?store.db.prepare('SELECT directory_grant_id FROM projects WHERE id=?').get(c.project_id)?.directory_grant_id:null);
  const grant=grantId?store.db.prepare('SELECT canonical_root,access FROM directory_grants WHERE id=? AND revoked=0').get(grantId):null;
  if(!grant||grant.access!=='read_write')throw new CommandError(403,'DIRECTORY_DENIED');
  try{const root=realpathSync(String(grant.canonical_root));if(root.toLowerCase()!==String(grant.canonical_root).toLowerCase())throw Error();return root;}catch{throw new CommandError(403,'DIRECTORY_DENIED');}

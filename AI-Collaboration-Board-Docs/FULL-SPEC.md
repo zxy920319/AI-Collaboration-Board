@@ -1110,6 +1110,8 @@ work_branch 表示子项目自身工作分支；其子票据的目标取最近�
 
 绑定只存客户端 session_key 哈希。CLI 优先使用原生会话 ID；没有时复用 profile 默认绑定，无需人工配置 session。独立会话状态分别加密存储。手动注册会话和签发会话凭据界面已移除，保留旧 API 供既有客户端兼容；应用内受管对话仍由 Witchup 绑定。
 
+自动绑定的外部 session 在 Git 集成时使用项目已明确授权且未撤销的 read_write 目录；缺失或只读仍拒绝。受管 Codex session 保持自身目录授权边界，不因项目目录存在而自动回退。代理请求不能自行指定路径或创建原生授权。
+
 ## 本地安装与技术架构（0.14）
 
 原件：[docs/06-architecture.md](docs/06-architecture.md)
