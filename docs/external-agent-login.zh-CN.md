@@ -55,3 +55,8 @@ start 成功返回 execution UUID。用 `progress <execution UUID> --from-file p
 每个写请求先将完整操作、原键及 ETag 加密落盘。429 按 Retry-After 原键重试一次；412 刷新 context 后返回冲突，用户再次决定。未知送达或服务端错误保留待确认操作，使用 `retry` 原样重放；未对账前同一 profile 的新写操作会被拒绝。profile 被撤销时先由 owner 核对原业务结果，再处理新的登录和授权。服务离线应报告“本地完成、平台待同步”，以服务端回读状态确认最终结果。
 
 为每个本地 AI 配置一次 WITCHUP_PROFILE，值为 owner 已登录的 profile 名称，例如 dsh。后续所有会话沿用该配置，不逐 session 创建 profile。共享 skill 使用该变量，未设置时停止。同一工作区可以同时安装 DSH 与 Antigravity，共用同一协议 skill。Windows 发行目录内包含 runtime/node.exe、apps/cli/dist/main.js 和 integrations/install-skill.mjs，可用随包 Node 运行登录和安装。
+
+
+## 登录存储故障
+
+login/status 的 PROFILE_STORAGE_DENIED 表示当前终端无权写入 profile 目录（包括只读沙箱）；PROFILE_STORAGE_UNAVAILABLE 表示路径不可用，PROFILE_STORAGE_FULL 表示磁盘空间不足。CLI 不打印原始异常中的路径或凭据。先在自己的普通 PowerShell 核对运行环境及 WITCHUP_AGENT_DIR；需要自定义位置时选择长期保留、允许本地 AI 访问的目录，并让以后启动的 AI 继承同一配置。不要把每个新会话配置为不同 profile。

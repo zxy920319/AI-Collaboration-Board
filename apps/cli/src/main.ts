@@ -38,7 +38,10 @@ export async function main(argv:string[]):Promise<number> {
     const identity=basic?await useProfile(options,argv[1]!,argv[2]==='login'?await readCredential():undefined):await useProfile(options,argv[1]!,undefined,access=>runCommand(access,argv.slice(2)));
     process.stdout.write(JSON.stringify(identity)+'\n');return 0;
   } catch(error) {
-    const code=error instanceof Error&&/^[A-Z_]{1,80}$/.test(error.message)?error.message:'CLI_UNAVAILABLE';
+    const systemCode=error instanceof Error&&'code' in error&&typeof error.code==='string'?error.code:'';
+    const storageErrors:Record<string,string>={EACCES:'PROFILE_STORAGE_DENIED',EPERM:'PROFILE_STORAGE_DENIED',EROFS:'PROFILE_STORAGE_DENIED',ENOSPC:'PROFILE_STORAGE_FULL',ENOTDIR:'PROFILE_STORAGE_UNAVAILABLE',EEXIST:'PROFILE_STORAGE_UNAVAILABLE',ENOENT:'PROFILE_STORAGE_UNAVAILABLE',EIO:'PROFILE_STORAGE_UNAVAILABLE'};
+    const storageCode=['login','status'].includes(argv[2]??'')&&Object.hasOwn(storageErrors,systemCode)?storageErrors[systemCode]:undefined;
+    const code=storageCode??(error instanceof Error&&/^[A-Z_]{1,80}$/.test(error.message)?error.message:'CLI_UNAVAILABLE');
     process.stdout.write(JSON.stringify({code,status:error instanceof IdentityError||error instanceof ProtocolError?error.status:0,request_id:error instanceof ProtocolError?error.requestId:null})+'\n');
     process.stderr.write(code+'\n');return 1;
   }
