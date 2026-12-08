@@ -1,0 +1,10 @@
+{
+  "date": "2026-12-07",
+  "installation": "current Windows user defaults",
+  "root": "C:\\Users\\zxy92\\AppData\\Local\\Programs\\AI-Collaboration-Board",
+  "selected_package": "C:\\Users\\zxy92\\AppData\\Local\\Programs\\AI-Collaboration-Board\\versions\\0.1.0-candidate.924f4c7.dirty-8aac468519cc",
+  "data_directory": "C:\\Users\\zxy92\\AppData\\Local\\AI-Collaboration-Board\\data",
+  "manifest_sha256": "8aac468519cc1d44e747223961499b5b9542be9a1c2b56357c5d08e65328a87e",
+  "result": "installed",
+  "existing_default_installation_before": false
+}

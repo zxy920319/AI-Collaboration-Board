@@ -1,0 +1,2021 @@
+{
+  "metrics": {
+    "date": "2026-12-07",
+    "package_directory": "C:\\ACBAcceptance\\extracted-8901ac931b1a7c4c\\0.1.0-candidate.924f4c7.dirty-39d1d685",
+    "package_manifest_sha256": "9b1ef69eea9ff55f7dcdb1598ac574737a1c6cdb0a6d4df393295b47374dad85",
+    "fixture": {
+      "projects": 10,
+      "tickets_per_project": 10000,
+      "nodes_per_project": 2000,
+      "authorized_agents": 5,
+      "browser_windows": 2,
+      "synthetic": true,
+      "events": 120040,
+      "tickets": 100000,
+      "nodes": 20000
+    },
+    "host": {
+      "logical_cpus": 4,
+      "cpu_model": "13th Gen Intel(R) Core(TM) i9-13900K",
+      "total_memory_gib": 8,
+      "node": "v26.13.1"
+    },
+    "targets": {
+      "reference_hardware": "4vCPU /8GiB /SSD",
+      "read_p95_ms": 500,
+      "write_p95_ms": 800,
+      "first_screen_ms": 2500
+    },
+    "reference_hardware_validation": "constrained_4vcpu_8gib_vm",
+    "observed_samples": [
+      {
+        "phase": "interleaved",
+        "kind": "write",
+        "ms": 18.933
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "project",
+        "ms": 38.613
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "summary100",
+        "ms": 81.243
+      },
+      {
+        "phase": "interleaved",
+        "kind": "write",
+        "ms": 45.907
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "chinese_search",
+        "ms": 1871.178
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "activity50",
+        "ms": 34.938
+      },
+      {
+        "phase": "interleaved",
+        "kind": "write",
+        "ms": 7.505
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "context",
+        "ms": 10.985
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "project",
+        "ms": 38.094
+      },
+      {
+        "phase": "interleaved",
+        "kind": "write",
+        "ms": 7.565
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "summary100",
+        "ms": 47.725
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "chinese_search",
+        "ms": 14.499
+      },
+      {
+        "phase": "interleaved",
+        "kind": "write",
+        "ms": 9.446
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "activity50",
+        "ms": 3.327
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "context",
+        "ms": 2.471
+      },
+      {
+        "phase": "interleaved",
+        "kind": "write",
+        "ms": 6.707
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "project",
+        "ms": 37.75
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "summary100",
+        "ms": 57.691
+      },
+      {
+        "phase": "interleaved",
+        "kind": "write",
+        "ms": 10.345
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "chinese_search",
+        "ms": 44.944
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "activity50",
+        "ms": 4.021
+      },
+      {
+        "phase": "interleaved",
+        "kind": "write",
+        "ms": 7.832
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "context",
+        "ms": 2.154
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "project",
+        "ms": 36.16
+      },
+      {
+        "phase": "interleaved",
+        "kind": "write",
+        "ms": 6.634
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "summary100",
+        "ms": 40.124
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "chinese_search",
+        "ms": 13.302
+      },
+      {
+        "phase": "interleaved",
+        "kind": "write",
+        "ms": 6.658
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "activity50",
+        "ms": 2.935
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "context",
+        "ms": 1.891
+      },
+      {
+        "phase": "interleaved",
+        "kind": "write",
+        "ms": 4.581
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "project",
+        "ms": 35.847
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "summary100",
+        "ms": 54.935
+      },
+      {
+        "phase": "interleaved",
+        "kind": "write",
+        "ms": 5.785
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "chinese_search",
+        "ms": 41.876
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "activity50",
+        "ms": 13.303
+      },
+      {
+        "phase": "interleaved",
+        "kind": "write",
+        "ms": 5.273
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "context",
+        "ms": 2.598
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "project",
+        "ms": 37.35
+      },
+      {
+        "phase": "interleaved",
+        "kind": "write",
+        "ms": 13.823
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "summary100",
+        "ms": 43.986
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "chinese_search",
+        "ms": 14.179
+      },
+      {
+        "phase": "interleaved",
+        "kind": "write",
+        "ms": 6.543
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "activity50",
+        "ms": 3.109
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "context",
+        "ms": 2.114
+      },
+      {
+        "phase": "interleaved",
+        "kind": "write",
+        "ms": 6.036
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "project",
+        "ms": 36.818
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "summary100",
+        "ms": 41.021
+      },
+      {
+        "phase": "interleaved",
+        "kind": "write",
+        "ms": 5.469
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "chinese_search",
+        "ms": 44.025
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "activity50",
+        "ms": 4.454
+      },
+      {
+        "phase": "interleaved",
+        "kind": "write",
+        "ms": 20.951
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "context",
+        "ms": 2.362
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "project",
+        "ms": 35.578
+      },
+      {
+        "phase": "interleaved",
+        "kind": "write",
+        "ms": 6.602
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "summary100",
+        "ms": 40.595
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "chinese_search",
+        "ms": 13.118
+      },
+      {
+        "phase": "interleaved",
+        "kind": "write",
+        "ms": 5.337
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "activity50",
+        "ms": 2.391
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "context",
+        "ms": 1.749
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "project",
+        "ms": 36.179
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "summary100",
+        "ms": 79.729
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "chinese_search",
+        "ms": 91.256
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "activity50",
+        "ms": 92.138
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "context",
+        "ms": 93.351
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "summary100",
+        "ms": 61.023
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "chinese_search",
+        "ms": 18.343
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "activity50",
+        "ms": 10.49
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "context",
+        "ms": 10.572
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "project",
+        "ms": 45.168
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "write",
+        "ms": 142.482
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "chinese_search",
+        "ms": 86.701
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "activity50",
+        "ms": 87.378
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "context",
+        "ms": 84.458
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "project",
+        "ms": 118.885
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "summary100",
+        "ms": 93.465
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "activity50",
+        "ms": 49.48
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "context",
+        "ms": 48.584
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "project",
+        "ms": 83.672
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "summary100",
+        "ms": 51.795
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "chinese_search",
+        "ms": 42.727
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "write",
+        "ms": 135.164
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "context",
+        "ms": 45.209
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "project",
+        "ms": 78.888
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "summary100",
+        "ms": 83.467
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "chinese_search",
+        "ms": 92.063
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "activity50",
+        "ms": 92.678
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "project",
+        "ms": 125.49
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "summary100",
+        "ms": 94.939
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "chinese_search",
+        "ms": 57.281
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "activity50",
+        "ms": 45.948
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "context",
+        "ms": 44.733
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "write",
+        "ms": 136.947
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "summary100",
+        "ms": 50.942
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "chinese_search",
+        "ms": 58.677
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "activity50",
+        "ms": 57.577
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "context",
+        "ms": 57.763
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "project",
+        "ms": 94.773
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "chinese_search",
+        "ms": 53.175
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "activity50",
+        "ms": 45.23
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "context",
+        "ms": 44.415
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "project",
+        "ms": 78.75
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "summary100",
+        "ms": 44.417
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "write",
+        "ms": 139.704
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "activity50",
+        "ms": 47.808
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "context",
+        "ms": 45.045
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "project",
+        "ms": 82.616
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "summary100",
+        "ms": 91.035
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "chinese_search",
+        "ms": 99.525
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "context",
+        "ms": 97.519
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "project",
+        "ms": 133.684
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "summary100",
+        "ms": 98.818
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "chinese_search",
+        "ms": 55.973
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "activity50",
+        "ms": 45.747
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "write",
+        "ms": 145.135
+      }
+    ],
+    "seed_ms": 16010,
+    "cold_runtime_ready_ms": 8628,
+    "native_home_first_screen_ms": 11541,
+    "cold_browser_and_home_ms": 2914,
+    "initial_requests": [
+      {
+        "path": "/projects/897d0144-e445-4a40-a282-3d087a51459d",
+        "cursor": false,
+        "bytes": 2794,
+        "response_ms": 4
+      },
+      {
+        "path": "/assets/fonts/dm-mono.css",
+        "cursor": false,
+        "bytes": 316,
+        "response_ms": 12
+      },
+      {
+        "path": "/styles.css",
+        "cursor": false,
+        "bytes": 58027,
+        "response_ms": 13
+      },
+      {
+        "path": "/live.css",
+        "cursor": false,
+        "bytes": 31943,
+        "response_ms": 13
+      },
+      {
+        "path": "/app.js",
+        "cursor": false,
+        "bytes": 27483,
+        "response_ms": 14
+      },
+      {
+        "path": "/assets/fonts/dm-mono-0.ttf",
+        "cursor": false,
+        "bytes": 44784,
+        "response_ms": 8
+      },
+      {
+        "path": "/assets/fonts/dm-mono-1.ttf",
+        "cursor": false,
+        "bytes": 45308,
+        "response_ms": 10
+      },
+      {
+        "path": "/document-model.js",
+        "cursor": false,
+        "bytes": 3430,
+        "response_ms": 14
+      },
+      {
+        "path": "/locale.js",
+        "cursor": false,
+        "bytes": 1786,
+        "response_ms": 14
+      },
+      {
+        "path": "/accessibility.js",
+        "cursor": false,
+        "bytes": 8107,
+        "response_ms": 16
+      },
+      {
+        "path": "/locale-controller.js",
+        "cursor": false,
+        "bytes": 2061,
+        "response_ms": 16
+      },
+      {
+        "path": "/locale-ui.js",
+        "cursor": false,
+        "bytes": 2703,
+        "response_ms": 17
+      },
+      {
+        "path": "/polling.js",
+        "cursor": false,
+        "bytes": 1087,
+        "response_ms": 17
+      },
+      {
+        "path": "/activity.js",
+        "cursor": false,
+        "bytes": 10933,
+        "response_ms": 17
+      },
+      {
+        "path": "/api.js",
+        "cursor": false,
+        "bytes": 18611,
+        "response_ms": 18
+      },
+      {
+        "path": "/recovery.js",
+        "cursor": false,
+        "bytes": 12949,
+        "response_ms": 18
+      },
+      {
+        "path": "/backup.js",
+        "cursor": false,
+        "bytes": 8915,
+        "response_ms": 18
+      },
+      {
+        "path": "/drafts.js",
+        "cursor": false,
+        "bytes": 1440,
+        "response_ms": 19
+      },
+      {
+        "path": "/hierarchy.js",
+        "cursor": false,
+        "bytes": 36214,
+        "response_ms": 20
+      },
+      {
+        "path": "/backgrounds.js",
+        "cursor": false,
+        "bytes": 17815,
+        "response_ms": 21
+      },
+      {
+        "path": "/locales.js",
+        "cursor": false,
+        "bytes": 171880,
+        "response_ms": 18
+      },
+      {
+        "path": "/locale-model.js",
+        "cursor": false,
+        "bytes": 1109,
+        "response_ms": 22
+      },
+      {
+        "path": "/reference-model.js",
+        "cursor": false,
+        "bytes": 1717,
+        "response_ms": 19
+      },
+      {
+        "path": "/recovery-model.js",
+        "cursor": false,
+        "bytes": 4884,
+        "response_ms": 19
+      },
+      {
+        "path": "/retrospectives.js",
+        "cursor": false,
+        "bytes": 17146,
+        "response_ms": 18
+      },
+      {
+        "path": "/candidates.js",
+        "cursor": false,
+        "bytes": 35384,
+        "response_ms": 18
+      },
+      {
+        "path": "/attention.js",
+        "cursor": false,
+        "bytes": 11885,
+        "response_ms": 18
+      },
+      {
+        "path": "/references.js",
+        "cursor": false,
+        "bytes": 23266,
+        "response_ms": 19
+      },
+      {
+        "path": "/conversations.js",
+        "cursor": false,
+        "bytes": 30991,
+        "response_ms": 19
+      },
+      {
+        "path": "/card-editor.js",
+        "cursor": false,
+        "bytes": 2715,
+        "response_ms": 22
+      },
+      {
+        "path": "/document-pages.js",
+        "cursor": false,
+        "bytes": 14273,
+        "response_ms": 23
+      },
+      {
+        "path": "/delivery.js",
+        "cursor": false,
+        "bytes": 15004,
+        "response_ms": 23
+      },
+      {
+        "path": "/board-view.js",
+        "cursor": false,
+        "bytes": 24087,
+        "response_ms": 23
+      },
+      {
+        "path": "/completions.js",
+        "cursor": false,
+        "bytes": 13994,
+        "response_ms": 24
+      },
+      {
+        "path": "/lifecycle.js",
+        "cursor": false,
+        "bytes": 12952,
+        "response_ms": 24
+      },
+      {
+        "path": "/executions.js",
+        "cursor": false,
+        "bytes": 12776,
+        "response_ms": 26
+      },
+      {
+        "path": "/tools.js",
+        "cursor": false,
+        "bytes": 13686,
+        "response_ms": 28
+      },
+      {
+        "path": "/background-model.js",
+        "cursor": false,
+        "bytes": 1654,
+        "response_ms": 27
+      },
+      {
+        "path": "/specs.js",
+        "cursor": false,
+        "bytes": 13062,
+        "response_ms": 28
+      },
+      {
+        "path": "/context.js",
+        "cursor": false,
+        "bytes": 6539,
+        "response_ms": 28
+      },
+      {
+        "path": "/identities.js",
+        "cursor": false,
+        "bytes": 16323,
+        "response_ms": 28
+      },
+      {
+        "path": "/attention-model.js",
+        "cursor": false,
+        "bytes": 1943,
+        "response_ms": 24
+      },
+      {
+        "path": "/board-loading.js",
+        "cursor": false,
+        "bytes": 873,
+        "response_ms": 22
+      },
+      {
+        "path": "/conversation-model.js",
+        "cursor": false,
+        "bytes": 2778,
+        "response_ms": 24
+      },
+      {
+        "path": "/decisions.js",
+        "cursor": false,
+        "bytes": 14988,
+        "response_ms": 24
+      },
+      {
+        "path": "/board-scope.js",
+        "cursor": false,
+        "bytes": 1715,
+        "response_ms": 23
+      },
+      {
+        "path": "/api/v1/local/app",
+        "cursor": false,
+        "bytes": 530,
+        "response_ms": 7
+      },
+      {
+        "path": "/api/v1/projects",
+        "cursor": false,
+        "bytes": 7166,
+        "response_ms": 390
+      },
+      {
+        "path": "/api/v1/projects/897d0144-e445-4a40-a282-3d087a51459d/activity",
+        "cursor": false,
+        "bytes": 47915,
+        "response_ms": 6
+      },
+      {
+        "path": "/api/v1/projects/897d0144-e445-4a40-a282-3d087a51459d",
+        "cursor": false,
+        "bytes": 774,
+        "response_ms": 45
+      },
+      {
+        "path": "/api/v1/agents",
+        "cursor": false,
+        "bytes": 961,
+        "response_ms": 5
+      },
+      {
+        "path": "/api/v1/projects/897d0144-e445-4a40-a282-3d087a51459d/sessions",
+        "cursor": false,
+        "bytes": 117,
+        "response_ms": 7
+      },
+      {
+        "path": "/api/v1/projects/897d0144-e445-4a40-a282-3d087a51459d/instruction/acks",
+        "cursor": false,
+        "bytes": 117,
+        "response_ms": 8
+      },
+      {
+        "path": "/api/v1/projects/897d0144-e445-4a40-a282-3d087a51459d/instruction",
+        "cursor": false,
+        "bytes": 563,
+        "response_ms": 13
+      },
+      {
+        "path": "/api/v1/projects/897d0144-e445-4a40-a282-3d087a51459d/specs",
+        "cursor": false,
+        "bytes": 117,
+        "response_ms": 16
+      },
+      {
+        "path": "/api/v1/projects/897d0144-e445-4a40-a282-3d087a51459d/nodes",
+        "cursor": false,
+        "bytes": 24456,
+        "response_ms": 22
+      },
+      {
+        "path": "/api/v1/projects/897d0144-e445-4a40-a282-3d087a51459d/ticket-outline",
+        "cursor": false,
+        "bytes": 602047,
+        "response_ms": 55
+      },
+      {
+        "path": "/api/v1/agents/3eabf547-72da-4bad-91d3-8a5361c378cb/tokens",
+        "cursor": false,
+        "bytes": 1142,
+        "response_ms": 49
+      },
+      {
+        "path": "/api/v1/agents/4cc03bd1-0460-4d52-9949-90c295af618f/tokens",
+        "cursor": false,
+        "bytes": 1142,
+        "response_ms": 51
+      },
+      {
+        "path": "/api/v1/agents/9ad3aa75-fc74-4723-8ce3-0f6ea3debcbd/tokens",
+        "cursor": false,
+        "bytes": 1142,
+        "response_ms": 53
+      },
+      {
+        "path": "/api/v1/agents/cbd228d8-83c0-41cd-8fac-96af66cd6d4d/tokens",
+        "cursor": false,
+        "bytes": 1142,
+        "response_ms": 54
+      },
+      {
+        "path": "/api/v1/agents/fcb0898b-e86b-4091-a037-012b035077e4/tokens",
+        "cursor": false,
+        "bytes": 1142,
+        "response_ms": 56
+      },
+      {
+        "path": "/api/v1/projects/897d0144-e445-4a40-a282-3d087a51459d/nodes",
+        "cursor": true,
+        "bytes": 24677,
+        "response_ms": 48
+      },
+      {
+        "path": "/api/v1/projects/897d0144-e445-4a40-a282-3d087a51459d/ticket-outline",
+        "cursor": true,
+        "bytes": 604401,
+        "response_ms": 18
+      },
+      {
+        "path": "/api/v1/projects/897d0144-e445-4a40-a282-3d087a51459d/tools",
+        "cursor": false,
+        "bytes": 284,
+        "response_ms": 17
+      },
+      {
+        "path": "/api/v1/projects/897d0144-e445-4a40-a282-3d087a51459d/nodes",
+        "cursor": true,
+        "bytes": 24677,
+        "response_ms": 19
+      },
+      {
+        "path": "/api/v1/projects/897d0144-e445-4a40-a282-3d087a51459d/ticket-outline",
+        "cursor": true,
+        "bytes": 604302,
+        "response_ms": 16
+      },
+      {
+        "path": "/api/v1/projects/897d0144-e445-4a40-a282-3d087a51459d/tools/sync-grants",
+        "cursor": false,
+        "bytes": 117,
+        "response_ms": 11
+      },
+      {
+        "path": "/api/v1/projects/897d0144-e445-4a40-a282-3d087a51459d/nodes",
+        "cursor": true,
+        "bytes": 24677,
+        "response_ms": 17
+      },
+      {
+        "path": "/api/v1/projects/897d0144-e445-4a40-a282-3d087a51459d/nodes",
+        "cursor": true,
+        "bytes": 24677,
+        "response_ms": 12
+      },
+      {
+        "path": "/api/v1/projects/897d0144-e445-4a40-a282-3d087a51459d/ticket-outline",
+        "cursor": true,
+        "bytes": 604302,
+        "response_ms": 23
+      },
+      {
+        "path": "/api/v1/projects/897d0144-e445-4a40-a282-3d087a51459d/nodes",
+        "cursor": true,
+        "bytes": 24677,
+        "response_ms": 11
+      },
+      {
+        "path": "/api/v1/projects/897d0144-e445-4a40-a282-3d087a51459d/ticket-outline",
+        "cursor": true,
+        "bytes": 604302,
+        "response_ms": 15
+      },
+      {
+        "path": "/api/v1/projects/897d0144-e445-4a40-a282-3d087a51459d/nodes",
+        "cursor": true,
+        "bytes": 24677,
+        "response_ms": 36
+      },
+      {
+        "path": "/api/v1/projects/897d0144-e445-4a40-a282-3d087a51459d/ticket-outline",
+        "cursor": true,
+        "bytes": 604401,
+        "response_ms": 30
+      },
+      {
+        "path": "/api/v1/projects/897d0144-e445-4a40-a282-3d087a51459d/nodes",
+        "cursor": true,
+        "bytes": 24677,
+        "response_ms": 15
+      },
+      {
+        "path": "/api/v1/projects/897d0144-e445-4a40-a282-3d087a51459d/ticket-outline",
+        "cursor": true,
+        "bytes": 604095,
+        "response_ms": 17
+      },
+      {
+        "path": "/api/v1/projects/897d0144-e445-4a40-a282-3d087a51459d/nodes",
+        "cursor": true,
+        "bytes": 24677,
+        "response_ms": 20
+      },
+      {
+        "path": "/api/v1/projects/897d0144-e445-4a40-a282-3d087a51459d/ticket-outline",
+        "cursor": true,
+        "bytes": 604203,
+        "response_ms": 17
+      },
+      {
+        "path": "/api/v1/projects/897d0144-e445-4a40-a282-3d087a51459d/nodes",
+        "cursor": true,
+        "bytes": 24700,
+        "response_ms": 21
+      },
+      {
+        "path": "/api/v1/projects/897d0144-e445-4a40-a282-3d087a51459d/ticket-outline",
+        "cursor": true,
+        "bytes": 604302,
+        "response_ms": 19
+      },
+      {
+        "path": "/api/v1/projects/897d0144-e445-4a40-a282-3d087a51459d/nodes",
+        "cursor": true,
+        "bytes": 24877,
+        "response_ms": 30
+      },
+      {
+        "path": "/api/v1/projects/897d0144-e445-4a40-a282-3d087a51459d/ticket-outline",
+        "cursor": true,
+        "bytes": 604244,
+        "response_ms": 35
+      },
+      {
+        "path": "/api/v1/projects/897d0144-e445-4a40-a282-3d087a51459d/nodes",
+        "cursor": true,
+        "bytes": 24877,
+        "response_ms": 18
+      },
+      {
+        "path": "/api/v1/projects/897d0144-e445-4a40-a282-3d087a51459d/nodes",
+        "cursor": true,
+        "bytes": 24877,
+        "response_ms": 14
+      },
+      {
+        "path": "/api/v1/projects/897d0144-e445-4a40-a282-3d087a51459d/nodes",
+        "cursor": true,
+        "bytes": 24877,
+        "response_ms": 14
+      },
+      {
+        "path": "/api/v1/projects/897d0144-e445-4a40-a282-3d087a51459d/nodes",
+        "cursor": true,
+        "bytes": 24877,
+        "response_ms": 11
+      },
+      {
+        "path": "/api/v1/projects/897d0144-e445-4a40-a282-3d087a51459d/nodes",
+        "cursor": true,
+        "bytes": 24877,
+        "response_ms": 11
+      },
+      {
+        "path": "/api/v1/projects/897d0144-e445-4a40-a282-3d087a51459d/nodes",
+        "cursor": true,
+        "bytes": 24877,
+        "response_ms": 11
+      },
+      {
+        "path": "/api/v1/projects/897d0144-e445-4a40-a282-3d087a51459d/nodes",
+        "cursor": true,
+        "bytes": 24877,
+        "response_ms": 12
+      },
+      {
+        "path": "/api/v1/projects/897d0144-e445-4a40-a282-3d087a51459d/nodes",
+        "cursor": true,
+        "bytes": 24877,
+        "response_ms": 13
+      },
+      {
+        "path": "/api/v1/projects/897d0144-e445-4a40-a282-3d087a51459d/nodes",
+        "cursor": true,
+        "bytes": 24816,
+        "response_ms": 11
+      },
+      {
+        "path": "/api/v1/projects/897d0144-e445-4a40-a282-3d087a51459d/progress",
+        "cursor": false,
+        "bytes": 165,
+        "response_ms": 24
+      },
+      {
+        "path": "/api/v1/projects/897d0144-e445-4a40-a282-3d087a51459d/ticket-index",
+        "cursor": false,
+        "bytes": 147504,
+        "response_ms": 23
+      }
+    ],
+    "project_first_screen_ms": 1713,
+    "project_first_screen_response_body_bytes": 7552250,
+    "rendered_card_rows": 100,
+    "rendered_node_rows": 120,
+    "second_initial_requests": [
+      {
+        "path": "/projects/897d0144-e445-4a40-a282-3d087a51459d",
+        "cursor": false,
+        "bytes": 2794,
+        "response_ms": 130
+      },
+      {
+        "path": "/assets/fonts/dm-mono.css",
+        "cursor": false,
+        "bytes": 316,
+        "response_ms": 11
+      },
+      {
+        "path": "/styles.css",
+        "cursor": false,
+        "bytes": 58027,
+        "response_ms": 12
+      },
+      {
+        "path": "/live.css",
+        "cursor": false,
+        "bytes": 31943,
+        "response_ms": 12
+      },
+      {
+        "path": "/app.js",
+        "cursor": false,
+        "bytes": 27483,
+        "response_ms": 13
+      },
+      {
+        "path": "/assets/fonts/dm-mono-0.ttf",
+        "cursor": false,
+        "bytes": 44784,
+        "response_ms": 25
+      },
+      {
+        "path": "/assets/fonts/dm-mono-1.ttf",
+        "cursor": false,
+        "bytes": 45308,
+        "response_ms": 19
+      },
+      {
+        "path": "/document-model.js",
+        "cursor": false,
+        "bytes": 3430,
+        "response_ms": 7
+      },
+      {
+        "path": "/accessibility.js",
+        "cursor": false,
+        "bytes": 8107,
+        "response_ms": 7
+      },
+      {
+        "path": "/locale.js",
+        "cursor": false,
+        "bytes": 1786,
+        "response_ms": 7
+      },
+      {
+        "path": "/locale-controller.js",
+        "cursor": false,
+        "bytes": 2061,
+        "response_ms": 10
+      },
+      {
+        "path": "/locale-ui.js",
+        "cursor": false,
+        "bytes": 2703,
+        "response_ms": 14
+      },
+      {
+        "path": "/activity.js",
+        "cursor": false,
+        "bytes": 10933,
+        "response_ms": 14
+      },
+      {
+        "path": "/polling.js",
+        "cursor": false,
+        "bytes": 1087,
+        "response_ms": 16
+      },
+      {
+        "path": "/api.js",
+        "cursor": false,
+        "bytes": 18611,
+        "response_ms": 16
+      },
+      {
+        "path": "/recovery.js",
+        "cursor": false,
+        "bytes": 12949,
+        "response_ms": 17
+      },
+      {
+        "path": "/drafts.js",
+        "cursor": false,
+        "bytes": 1440,
+        "response_ms": 17
+      },
+      {
+        "path": "/backup.js",
+        "cursor": false,
+        "bytes": 8915,
+        "response_ms": 18
+      },
+      {
+        "path": "/backgrounds.js",
+        "cursor": false,
+        "bytes": 17815,
+        "response_ms": 18
+      },
+      {
+        "path": "/hierarchy.js",
+        "cursor": false,
+        "bytes": 36214,
+        "response_ms": 18
+      },
+      {
+        "path": "/locale-model.js",
+        "cursor": false,
+        "bytes": 1109,
+        "response_ms": 11
+      },
+      {
+        "path": "/locales.js",
+        "cursor": false,
+        "bytes": 171880,
+        "response_ms": 11
+      },
+      {
+        "path": "/reference-model.js",
+        "cursor": false,
+        "bytes": 1717,
+        "response_ms": 11
+      },
+      {
+        "path": "/recovery-model.js",
+        "cursor": false,
+        "bytes": 4884,
+        "response_ms": 12
+      },
+      {
+        "path": "/background-model.js",
+        "cursor": false,
+        "bytes": 1654,
+        "response_ms": 10
+      },
+      {
+        "path": "/candidates.js",
+        "cursor": false,
+        "bytes": 35384,
+        "response_ms": 13
+      },
+      {
+        "path": "/retrospectives.js",
+        "cursor": false,
+        "bytes": 17146,
+        "response_ms": 13
+      },
+      {
+        "path": "/attention.js",
+        "cursor": false,
+        "bytes": 11885,
+        "response_ms": 14
+      },
+      {
+        "path": "/references.js",
+        "cursor": false,
+        "bytes": 23266,
+        "response_ms": 14
+      },
+      {
+        "path": "/document-pages.js",
+        "cursor": false,
+        "bytes": 14273,
+        "response_ms": 14
+      },
+      {
+        "path": "/conversations.js",
+        "cursor": false,
+        "bytes": 30991,
+        "response_ms": 14
+      },
+      {
+        "path": "/card-editor.js",
+        "cursor": false,
+        "bytes": 2715,
+        "response_ms": 18
+      },
+      {
+        "path": "/board-view.js",
+        "cursor": false,
+        "bytes": 24087,
+        "response_ms": 17
+      },
+      {
+        "path": "/delivery.js",
+        "cursor": false,
+        "bytes": 15004,
+        "response_ms": 18
+      },
+      {
+        "path": "/completions.js",
+        "cursor": false,
+        "bytes": 13994,
+        "response_ms": 18
+      },
+      {
+        "path": "/lifecycle.js",
+        "cursor": false,
+        "bytes": 12952,
+        "response_ms": 18
+      },
+      {
+        "path": "/executions.js",
+        "cursor": false,
+        "bytes": 12776,
+        "response_ms": 18
+      },
+      {
+        "path": "/context.js",
+        "cursor": false,
+        "bytes": 6539,
+        "response_ms": 21
+      },
+      {
+        "path": "/tools.js",
+        "cursor": false,
+        "bytes": 13686,
+        "response_ms": 20
+      },
+      {
+        "path": "/specs.js",
+        "cursor": false,
+        "bytes": 13062,
+        "response_ms": 21
+      },
+      {
+        "path": "/identities.js",
+        "cursor": false,
+        "bytes": 16323,
+        "response_ms": 21
+      },
+      {
+        "path": "/attention-model.js",
+        "cursor": false,
+        "bytes": 1943,
+        "response_ms": 9
+      },
+      {
+        "path": "/conversation-model.js",
+        "cursor": false,
+        "bytes": 2778,
+        "response_ms": 10
+      },
+      {
+        "path": "/decisions.js",
+        "cursor": false,
+        "bytes": 14988,
+        "response_ms": 10
+      },
+      {
+        "path": "/board-loading.js",
+        "cursor": false,
+        "bytes": 873,
+        "response_ms": 9
+      },
+      {
+        "path": "/board-scope.js",
+        "cursor": false,
+        "bytes": 1715,
+        "response_ms": 10
+      },
+      {
+        "path": "/api/v1/local/app",
+        "cursor": false,
+        "bytes": 530,
+        "response_ms": 30
+      },
+      {
+        "path": "/assets/favicon.svg",
+        "cursor": false,
+        "bytes": 310,
+        "response_ms": 15
+      },
+      {
+        "path": "/api/v1/projects",
+        "cursor": false,
+        "bytes": 7166,
+        "response_ms": 556
+      },
+      {
+        "path": "/api/v1/projects/897d0144-e445-4a40-a282-3d087a51459d/activity",
+        "cursor": false,
+        "bytes": 47915,
+        "response_ms": 20
+      },
+      {
+        "path": "/api/v1/projects/897d0144-e445-4a40-a282-3d087a51459d",
+        "cursor": false,
+        "bytes": 774,
+        "response_ms": 50
+      },
+      {
+        "path": "/api/v1/agents",
+        "cursor": false,
+        "bytes": 961,
+        "response_ms": 5
+      },
+      {
+        "path": "/api/v1/projects/897d0144-e445-4a40-a282-3d087a51459d/sessions",
+        "cursor": false,
+        "bytes": 117,
+        "response_ms": 6
+      },
+      {
+        "path": "/api/v1/projects/897d0144-e445-4a40-a282-3d087a51459d/instruction/acks",
+        "cursor": false,
+        "bytes": 117,
+        "response_ms": 7
+      },
+      {
+        "path": "/api/v1/projects/897d0144-e445-4a40-a282-3d087a51459d/instruction",
+        "cursor": false,
+        "bytes": 563,
+        "response_ms": 8
+      },
+      {
+        "path": "/api/v1/projects/897d0144-e445-4a40-a282-3d087a51459d/specs",
+        "cursor": false,
+        "bytes": 117,
+        "response_ms": 9
+      },
+      {
+        "path": "/api/v1/projects/897d0144-e445-4a40-a282-3d087a51459d/nodes",
+        "cursor": false,
+        "bytes": 24456,
+        "response_ms": 14
+      },
+      {
+        "path": "/api/v1/projects/897d0144-e445-4a40-a282-3d087a51459d/ticket-outline",
+        "cursor": false,
+        "bytes": 602047,
+        "response_ms": 19
+      },
+      {
+        "path": "/api/v1/agents/3eabf547-72da-4bad-91d3-8a5361c378cb/tokens",
+        "cursor": false,
+        "bytes": 1142,
+        "response_ms": 13
+      },
+      {
+        "path": "/api/v1/agents/4cc03bd1-0460-4d52-9949-90c295af618f/tokens",
+        "cursor": false,
+        "bytes": 1142,
+        "response_ms": 14
+      },
+      {
+        "path": "/api/v1/agents/9ad3aa75-fc74-4723-8ce3-0f6ea3debcbd/tokens",
+        "cursor": false,
+        "bytes": 1142,
+        "response_ms": 15
+      },
+      {
+        "path": "/api/v1/agents/cbd228d8-83c0-41cd-8fac-96af66cd6d4d/tokens",
+        "cursor": false,
+        "bytes": 1142,
+        "response_ms": 17
+      },
+      {
+        "path": "/api/v1/agents/fcb0898b-e86b-4091-a037-012b035077e4/tokens",
+        "cursor": false,
+        "bytes": 1142,
+        "response_ms": 18
+      },
+      {
+        "path": "/api/v1/projects/897d0144-e445-4a40-a282-3d087a51459d/nodes",
+        "cursor": true,
+        "bytes": 24677,
+        "response_ms": 20
+      },
+      {
+        "path": "/api/v1/projects/897d0144-e445-4a40-a282-3d087a51459d/ticket-outline",
+        "cursor": true,
+        "bytes": 604401,
+        "response_ms": 12
+      },
+      {
+        "path": "/api/v1/projects/897d0144-e445-4a40-a282-3d087a51459d/tools",
+        "cursor": false,
+        "bytes": 284,
+        "response_ms": 16
+      },
+      {
+        "path": "/api/v1/projects/897d0144-e445-4a40-a282-3d087a51459d/nodes",
+        "cursor": true,
+        "bytes": 24677,
+        "response_ms": 16
+      },
+      {
+        "path": "/api/v1/projects/897d0144-e445-4a40-a282-3d087a51459d/ticket-outline",
+        "cursor": true,
+        "bytes": 604302,
+        "response_ms": 17
+      },
+      {
+        "path": "/api/v1/projects/897d0144-e445-4a40-a282-3d087a51459d/tools/sync-grants",
+        "cursor": false,
+        "bytes": 117,
+        "response_ms": 10
+      },
+      {
+        "path": "/api/v1/projects/897d0144-e445-4a40-a282-3d087a51459d/nodes",
+        "cursor": true,
+        "bytes": 24677,
+        "response_ms": 11
+      },
+      {
+        "path": "/api/v1/projects/897d0144-e445-4a40-a282-3d087a51459d/ticket-outline",
+        "cursor": true,
+        "bytes": 604302,
+        "response_ms": 15
+      },
+      {
+        "path": "/api/v1/projects/897d0144-e445-4a40-a282-3d087a51459d/nodes",
+        "cursor": true,
+        "bytes": 24677,
+        "response_ms": 15
+      },
+      {
+        "path": "/api/v1/projects/897d0144-e445-4a40-a282-3d087a51459d/ticket-outline",
+        "cursor": true,
+        "bytes": 604302,
+        "response_ms": 6
+      },
+      {
+        "path": "/api/v1/projects/897d0144-e445-4a40-a282-3d087a51459d/nodes",
+        "cursor": true,
+        "bytes": 24677,
+        "response_ms": 14
+      },
+      {
+        "path": "/api/v1/projects/897d0144-e445-4a40-a282-3d087a51459d/nodes",
+        "cursor": true,
+        "bytes": 24677,
+        "response_ms": 12
+      },
+      {
+        "path": "/api/v1/projects/897d0144-e445-4a40-a282-3d087a51459d/ticket-outline",
+        "cursor": true,
+        "bytes": 604401,
+        "response_ms": 28
+      },
+      {
+        "path": "/api/v1/projects/897d0144-e445-4a40-a282-3d087a51459d/nodes",
+        "cursor": true,
+        "bytes": 24677,
+        "response_ms": 7
+      },
+      {
+        "path": "/api/v1/projects/897d0144-e445-4a40-a282-3d087a51459d/ticket-outline",
+        "cursor": true,
+        "bytes": 604095,
+        "response_ms": 13
+      },
+      {
+        "path": "/api/v1/projects/897d0144-e445-4a40-a282-3d087a51459d/nodes",
+        "cursor": true,
+        "bytes": 24677,
+        "response_ms": 13
+      },
+      {
+        "path": "/api/v1/projects/897d0144-e445-4a40-a282-3d087a51459d/ticket-outline",
+        "cursor": true,
+        "bytes": 604203,
+        "response_ms": 12
+      },
+      {
+        "path": "/api/v1/projects/897d0144-e445-4a40-a282-3d087a51459d/nodes",
+        "cursor": true,
+        "bytes": 24700,
+        "response_ms": 13
+      },
+      {
+        "path": "/api/v1/projects/897d0144-e445-4a40-a282-3d087a51459d/ticket-outline",
+        "cursor": true,
+        "bytes": 604302,
+        "response_ms": 10
+      },
+      {
+        "path": "/api/v1/projects/897d0144-e445-4a40-a282-3d087a51459d/nodes",
+        "cursor": true,
+        "bytes": 24877,
+        "response_ms": 12
+      },
+      {
+        "path": "/api/v1/projects/897d0144-e445-4a40-a282-3d087a51459d/ticket-outline",
+        "cursor": true,
+        "bytes": 604244,
+        "response_ms": 11
+      },
+      {
+        "path": "/api/v1/projects/897d0144-e445-4a40-a282-3d087a51459d/nodes",
+        "cursor": true,
+        "bytes": 24877,
+        "response_ms": 13
+      },
+      {
+        "path": "/api/v1/projects/897d0144-e445-4a40-a282-3d087a51459d/nodes",
+        "cursor": true,
+        "bytes": 24877,
+        "response_ms": 12
+      },
+      {
+        "path": "/api/v1/projects/897d0144-e445-4a40-a282-3d087a51459d/nodes",
+        "cursor": true,
+        "bytes": 24877,
+        "response_ms": 6
+      },
+      {
+        "path": "/api/v1/projects/897d0144-e445-4a40-a282-3d087a51459d/nodes",
+        "cursor": true,
+        "bytes": 24877,
+        "response_ms": 6
+      },
+      {
+        "path": "/api/v1/projects/897d0144-e445-4a40-a282-3d087a51459d/nodes",
+        "cursor": true,
+        "bytes": 24877,
+        "response_ms": 7
+      },
+      {
+        "path": "/api/v1/projects/897d0144-e445-4a40-a282-3d087a51459d/nodes",
+        "cursor": true,
+        "bytes": 24877,
+        "response_ms": 6
+      },
+      {
+        "path": "/api/v1/projects/897d0144-e445-4a40-a282-3d087a51459d/nodes",
+        "cursor": true,
+        "bytes": 24877,
+        "response_ms": 6
+      },
+      {
+        "path": "/api/v1/projects/897d0144-e445-4a40-a282-3d087a51459d/nodes",
+        "cursor": true,
+        "bytes": 24877,
+        "response_ms": 6
+      },
+      {
+        "path": "/api/v1/projects/897d0144-e445-4a40-a282-3d087a51459d/nodes",
+        "cursor": true,
+        "bytes": 24816,
+        "response_ms": 6
+      },
+      {
+        "path": "/api/v1/projects/897d0144-e445-4a40-a282-3d087a51459d/progress",
+        "cursor": false,
+        "bytes": 165,
+        "response_ms": 28
+      },
+      {
+        "path": "/api/v1/projects/897d0144-e445-4a40-a282-3d087a51459d/ticket-index",
+        "cursor": false,
+        "bytes": 147504,
+        "response_ms": 8
+      }
+    ],
+    "second_window_first_screen_ms": 1692,
+    "concurrent_reads": {
+      "samples": 50,
+      "min_ms": 10,
+      "p50_ms": 59,
+      "p95_ms": 119,
+      "max_ms": 134
+    },
+    "concurrent_writes": {
+      "samples": 5,
+      "min_ms": 135,
+      "p50_ms": 140,
+      "p95_ms": 145,
+      "max_ms": 145
+    },
+    "reads": {
+      "samples": 40,
+      "min_ms": 2,
+      "p50_ms": 35,
+      "p95_ms": 58,
+      "max_ms": 1871
+    },
+    "writes": {
+      "samples": 20,
+      "min_ms": 5,
+      "p50_ms": 7,
+      "p95_ms": 21,
+      "max_ms": 46
+    },
+    "by_endpoint": {
+      "project": {
+        "samples": 8,
+        "min_ms": 36,
+        "p50_ms": 37,
+        "p95_ms": 39,
+        "max_ms": 39
+      },
+      "summary100": {
+        "samples": 8,
+        "min_ms": 40,
+        "p50_ms": 44,
+        "p95_ms": 81,
+        "max_ms": 81
+      },
+      "chinese_search": {
+        "samples": 8,
+        "min_ms": 13,
+        "p50_ms": 14,
+        "p95_ms": 1871,
+        "max_ms": 1871
+      },
+      "activity50": {
+        "samples": 8,
+        "min_ms": 2,
+        "p50_ms": 3,
+        "p95_ms": 35,
+        "max_ms": 35
+      },
+      "context": {
+        "samples": 8,
+        "min_ms": 2,
+        "p50_ms": 2,
+        "p95_ms": 11,
+        "max_ms": 11
+      }
+    },
+    "observed_targets": {
+      "read_p95_met": true,
+      "write_p95_met": true,
+      "project_first_screen_met": true,
+      "concurrent_read_p95_met": true,
+      "concurrent_write_p95_met": true,
+      "reference_hardware": "constrained_4vcpu_8gib_vm"
+    },
+    "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+    "api_process_working_set_bytes": 325771264,
+    "database_bytes": 653647872,
+    "cold_sql_diagnostics": {
+      "current": {
+        "ms": 255,
+        "matches": 11,
+        "plan": [
+          "SEARCH tickets USING INDEX ticket_metadata (project_id=?)"
+        ]
+      },
+      "rowid": {
+        "ms": 229,
+        "matches": 11,
+        "plan": [
+          "SEARCH tickets USING INTEGER PRIMARY KEY (rowid=?)",
+          "LIST SUBQUERY 1",
+          "SEARCH tickets USING COVERING INDEX ticket_metadata (project_id=?)"
+        ]
+      },
+      "scan": {
+        "ms": 4365,
+        "matches": 11,
+        "plan": [
+          "SCAN tickets"
+        ]
+      }
+    },
+    "fresh_project_sql_diagnostics": [
+      {
+        "project_index": 1,
+        "query": "current",
+        "ms": 1317,
+        "matches": 11,
+        "entries": 10000
+      },
+      {
+        "project_index": 2,
+        "query": "rowid",
+        "ms": 1367,
+        "matches": 11,
+        "entries": 10000
+      },
+      {
+        "project_index": 3,
+        "query": "current",
+        "ms": 1494,
+        "matches": 11,
+        "entries": 10000
+      },
+      {
+        "project_index": 4,
+        "query": "rowid",
+        "ms": 1369,
+        "matches": 11,
+        "entries": 10000
+      },
+      {
+        "project_index": 5,
+        "query": "current",
+        "ms": 1314,
+        "matches": 11,
+        "entries": 10000
+      },
+      {
+        "project_index": 6,
+        "query": "rowid",
+        "ms": 1357,
+        "matches": 11,
+        "entries": 10000
+      }
+    ],
+    "fresh_project_cache_diagnostics": {
+      "ms": 1360,
+      "matches": 11
+    },
+    "snapshot_validation_ms": 18589,
+    "provider_invoked": false,
+    "fixture_states": "Synthetic complete definitions in todo; no fabricated execution, completion or deployment"
+  },
+  "results": [
+    {
+      "scenario": "target-shape persistent dataset with five real granted Agents and two sandboxed browser windows",
+      "status": "pass",
+      "observed": "100000 tickets /20000nodes /120040 committed metadata events; counters/queries/DOM bounds verified"
+    },
+    {
+      "scenario": "observed host latency and bytes",
+      "status": "pass",
+      "observed": {
+        "read_p95_met": true,
+        "write_p95_met": true,
+        "project_first_screen_met": true,
+        "concurrent_read_p95_met": true,
+        "concurrent_write_p95_met": true,
+        "reference_hardware": "constrained_4vcpu_8gib_vm"
+      }
+    },
+    {
+      "scenario": "4vCPU /8GiB constrained VM workload",
+      "status": "pass",
+      "observed": "constrained_4vcpu_8gib_vm; virtual disk backed by recorded host storage; target flags are recorded individually"
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "date": "2026-12-07",
+  "historical_evidence_preserved": true,
+  "checks": [
+    {
+      "ticket": "DEV-02",
+      "command": "node experiments/dev-02/verify-ui.mjs",
+      "exit_code": 0,
+      "elapsed_seconds": 10,
+      "evidence": "experiments\\dev-32\\evidence\\domain-regression-2026-12-07\\dev-02"
+    },
+    {
+      "ticket": "DEV-03",
+      "command": "node experiments/dev-03/verify-ui.mjs",
+      "exit_code": 0,
+      "elapsed_seconds": 10,
+      "evidence": "experiments\\dev-32\\evidence\\domain-regression-2026-12-07\\dev-03"
+    },
+    {
+      "ticket": "DEV-05",
+      "command": "node experiments/dev-05/verify-ui.mjs",
+      "exit_code": 0,
+      "elapsed_seconds": 8,
+      "evidence": "experiments\\dev-32\\evidence\\domain-regression-2026-12-07\\dev-05"
+    },
+    {
+      "ticket": "DEV-06",
+      "command": "node experiments/dev-06/verify-ui.mjs",
+      "exit_code": 0,
+      "elapsed_seconds": 10,
+      "evidence": "experiments\\dev-32\\evidence\\domain-regression-2026-12-07\\dev-06"
+    },
+    {
+      "ticket": "DEV-07",
+      "command": "node experiments/dev-07/verify-ui.mjs",
+      "exit_code": 0,
+      "elapsed_seconds": 9,
+      "evidence": "experiments\\dev-32\\evidence\\domain-regression-2026-12-07\\dev-07"
+    },
+    {
+      "ticket": "DEV-08",
+      "command": "node experiments/dev-08/verify-ui.mjs",
+      "exit_code": 0,
+      "elapsed_seconds": 9,
+      "evidence": "experiments\\dev-32\\evidence\\domain-regression-2026-12-07\\dev-08"
+    },
+    {
+      "ticket": "DEV-09",
+      "command": "node experiments/dev-09/verify-ui.mjs",
+      "exit_code": 0,
+      "elapsed_seconds": 34,
+      "evidence": "experiments\\dev-32\\evidence\\domain-regression-2026-12-07\\dev-09"
+    },
+    {
+      "ticket": "DEV-10",
+      "command": "node experiments/dev-10/verify-ui.mjs",
+      "exit_code": 1,
+      "elapsed_seconds": 15,
+      "evidence": "experiments\\dev-32\\evidence\\domain-regression-2026-12-07\\dev-10"
+    },
+    {
+      "ticket": "DEV-11",
+      "command": "node experiments/dev-11/verify-ui.mjs",
+      "exit_code": 1,
+      "elapsed_seconds": 14,
+      "evidence": "experiments\\dev-32\\evidence\\domain-regression-2026-12-07\\dev-11"
+    },
+    {
+      "ticket": "DEV-27",
+      "command": "node experiments/dev-27/verify-ui.mjs",
+      "exit_code": 0,
+      "elapsed_seconds": 13,
+      "evidence": "experiments\\dev-32\\evidence\\domain-regression-2026-12-07\\dev-27"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-07",
+  "command": "npm run check",
+  "exit_code": 0,
+  "api_tests": 385,
+  "web_tests": 143,
+  "desktop_tests": 33,
+  "typecheck": "pass",
+  "build": "pass",
+  "documentation_audit": "pass",
+  "api_operations": 139,
+  "named_schemas": 298,
+  "log": "sqlite-mapping-check-2026-12-07.log",
+  "execution": "outside filesystem sandbox; isolated test data",
+  "candidate": "received-final-package-2026-12-07.json",
+  "scope": "bounded mapped reads; source bytes/readonly/WAL/rollback/recovery/lease/security tests retained",
+  "initial_failure": "New test used cwd-relative scratch parent; corrected to test-file-relative repository scratch root; same2 behavior tests passed from actual npm workspace cwd",
+  "documentation_only_followup": "Final-distribution-verification proves identical application/installer/dependency/asset bytes. Guide links and contract-audit test counts fixed; actual packaged Python tests10 pass. No additional full runtime test run is claimed."
+}

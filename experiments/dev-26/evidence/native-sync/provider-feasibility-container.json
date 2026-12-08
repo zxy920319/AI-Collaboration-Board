@@ -1,0 +1,48 @@
+{
+  "date": "2026-12-07",
+  "provider": "codex-cli 0.172.0",
+  "static_skill_outside_workspace": true,
+  "tool_artifact_root_read_only": true,
+  "private_data_root_still_denied": true,
+  "global_config_written": false,
+  "thread_id": "01a25211-475f-7ed2-bf3a-75bef1687a81",
+  "turn_id": "01a25211-48cc-7f03-a14c-4e5e02eeeb5f",
+  "turn_completed": true,
+  "exact_private_skill_token_received": true,
+  "private_skill_token_present": true,
+  "answer_excerpt": "SKILL_53b9f59e1794496d833dc7870d9671bc",
+  "provider_requests": [],
+  "notification_methods": [
+    "remoteControl/status/changed",
+    "account/updated",
+    "thread/started",
+    "warning",
+    "mcpServer/startupStatus/updated",
+    "thread/status/changed",
+    "turn/started",
+    "item/started",
+    "item/completed",
+    "item/agentMessage/delta",
+    "turn/moderationMetadata",
+    "thread/tokenUsage/updated",
+    "account/rateLimits/updated",
+    "thread/readState/changed",
+    "turn/completed"
+  ],
+  "warnings": [
+    "Under-development features enabled: default_mode_request_user_input, executor_capability_discovery. Under-development features are incomplete and may behave unpredictably. To suppress this warning, set `suppress_unstable_features_warning = true` in C:\\Users\\zxy92\\AppData\\Local\\Temp\\acb-provider-read",
+    "Under-development features enabled: default_mode_request_user_input. Under-development features are incomplete and may behave unpredictably. To suppress this warning, set `suppress_unstable_features_warning = true` in C:\\Users\\zxy92\\AppData\\Local\\Temp\\acb-provider-readiness-sDiNKr\\codex-home\\config."
+  ],
+  "mcp_thread_id": "01a25211-578b-7563-9820-5d4c7f32814b",
+  "mcp_status": [
+    {
+      "name": "acb_tool_probe",
+      "authStatus": "unsupported",
+      "runtimeStatus": "connected",
+      "tools_count": 5,
+      "httpOrigin": "https://developers.openai.com",
+      "tools_error": false
+    }
+  ],
+  "result": "pass"
+}

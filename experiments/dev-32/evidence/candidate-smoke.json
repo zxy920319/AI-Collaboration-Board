@@ -1,0 +1,21 @@
+{
+  "package_directory": "D:\\Personal Projects\\AI-Collaboration-Board\\tmp\\final-candidate-review-install\\versions\\0.1.0-candidate.924f4c7.dirty-6b3d89c77a7b",
+  "version": "0.1.0-candidate.924f4c7.dirty",
+  "source_commit": "924f4c717c5938a60629acfc0654a91f97918360",
+  "source_dirty": true,
+  "runtime": "v26.13.1",
+  "runtime_executable": "D:\\Personal Projects\\AI-Collaboration-Board\\tmp\\final-candidate-review-install\\versions\\0.1.0-candidate.924f4c7.dirty-6b3d89c77a7b\\runtime\\node.exe",
+  "bundled_runtime_used": true,
+  "platform": "win32",
+  "checks": [
+    "candidate code and production dependencies start actual local workbench using recorded runtime executable",
+    "actual conversation renders controlled unknown approvals and exact answers without an approval form",
+    "unchanged history polling preserves keyboard focus on older records",
+    "attention error visible with details collapsed in actual browser",
+    "repeated checkbox validation keeps its original label and stable error message",
+    "actual candidate shutdown and restart retain created project"
+  ],
+  "real_provider": "not_evaluated_by_this_script",
+  "real_installation": "not_evaluated_by_this_script",
+  "result": "pass"
+}

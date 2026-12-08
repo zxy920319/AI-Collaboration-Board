@@ -20,3 +20,11 @@ test('production shell and project deep links are public static assets on strict
   assert.equal((await app.inject({url:'/package.json',headers:{host:'127.0.0.1:3210'}})).statusCode,404);
   assert.equal((await app.inject({url:'/assets/%2e%2e/%2e%2e/.env',headers:{host:'127.0.0.1:3210'}})).statusCode,404);
 });
+
+
+test('every reachable built workbench module is served through the fixed public manifest',async t=>{
+ const {fileURLToPath}=await import('node:url'),directory=fileURLToPath(new URL('../../web/dist/',import.meta.url)),app=Fastify();registerWeb(app,directory,3210);t.after(()=>app.close());
+ const pending=['/app.js'],seen=new Set<string>();while(pending.length){const path=pending.pop()!;if(seen.has(path))continue;seen.add(path);const response=await app.inject({url:path,headers:{host:'127.0.0.1:3210'}});assert.equal(response.statusCode,200,'Module unavailable: '+path);assert.match(String(response.headers['content-type']),/javascript/);
+  for(const match of response.body.matchAll(/(?:import|export)\s+(?:[^;'"]*?\s+from\s*)?['"](\.[^'"]+)['"]/g))pending.push(new URL(match[1]!, 'http://127.0.0.1:3210'+path).pathname);
+ }assert.ok(seen.size>20);
+});

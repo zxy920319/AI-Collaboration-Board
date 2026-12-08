@@ -93,6 +93,7 @@ export function createBoardUI({api,drafts,dialog,formContent,onSaved,announce,me
     const parentChain=parent?[parent,...parentPath(parent,cards)]:[];
     const suspended=parentChain.some(c=>c.state==='cancelled'),readOnly=project.archived||parentChain.some(c=>c.archived)||nodeAncestors(node,nodes).some(n=>n.archived);
     const browseView={project,parent,node,nodeId,nodes,cards,cancelled,progress,readOnly:readOnly||suspended,...browsing,...identityData};
+    await browser.prepare(browseView);
     const direct=cards.filter(card=>parent?card.parent_ticket_id===parent.id:!card.parent_ticket_id&&(!nodeId||card.node_id===nodeId));
     const backlog=direct.filter(card=>card.state==='backlog');
     const breadcrumbs=[];let cursor=parent;const seen=new Set();while(cursor){if(seen.has(cursor.id))break;seen.add(cursor.id);breadcrumbs.unshift(cursor);cursor=cards.find(card=>card.id===cursor.parent_ticket_id);}

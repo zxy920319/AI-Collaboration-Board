@@ -3,6 +3,40 @@ import {test} from 'node:test';
 import {localFixture} from './local-fixture.ts';
 
 const definition={description:'',scope:[],out_of_scope:[],acceptance:[],spec_ids:[],depends_on_ids:[],resource_scopes:[]};
+test('Projects derives counts and work summary from one bounded structural read per project',async t=>{
+ const f=await localFixture(t),project=(await f.write('POST','/projects',{name:'One overview',key:'OVERVIEW',default_ticket_type:'general'})).json().data;
+ let scans=0;const prepare=f.store.db.prepare.bind(f.store.db);
+ f.store.db.prepare=sql=>{if(/FROM tickets INDEXED BY ticket_metadata WHERE project_id=/.test(sql))scans++;return prepare(sql);};
+ try{
+  const response=await f.read('/projects/'+project.id);assert.equal(response.statusCode,200);assert.deepEqual(response.json().data.counts,{todo:0,in_progress:0,done:0});assert.equal(response.json().data.work_summary.effective_leaves,0);
+  assert.equal(scans,1,'counts and summary must share their effective-leaf read');
+ }finally{f.store.db.prepare=prepare;}
+});
+test('eight nested cards retain stable deep links, ninth refuses and archived ancestor blocks every descendant write',async t=>{
+ const f=await localFixture(t),project=(await f.write('POST','/projects',{name:'Depth',key:'DEPTH',default_ticket_type:'general'})).json().data;
+ const create=(parent_ticket_id:string|null)=>f.write('POST','/projects/'+project.id+'/tickets',{title:'Nested',type:'general',definition,parent_ticket_id,completion_gate:'work_completed',priority:'P2'});
+ const cards:any[]=[];let parent:string|null=null;
+ for(let depth=1;depth<=8;depth++){const response=await create(parent);assert.equal(response.statusCode,201,response.body);cards.push(response.json().data);parent=cards.at(-1).id;}
+ assert.equal((await create(parent)).statusCode,422);assert.equal(f.store.db.prepare('SELECT count(*) n FROM tickets').get()!.n,8);
+ const root=(await f.read('/tickets/'+cards[0].id)).json().data;assert.equal((await f.write('PATCH','/tickets/'+root.id,{archived:true},root.etag)).statusCode,200);
+ const leaf=(await f.read('/tickets/'+parent)).json().data;
+ for(const body of [{title:'Blocked'},{priority:'P1'},{definition:{...definition,description:'Blocked'}}])assert.equal((await f.write('PATCH','/tickets/'+leaf.id,body,leaf.etag)).statusCode,409);
+ assert.equal((await create(parent)).statusCode,409);
+ for(const original of cards)assert.equal((await f.read('/tickets/'+original.id)).json().data.id,original.id);
+});
+test('subtree move rolls back every descendant and audit event on a late failure, then moves the same stable IDs',async t=>{
+ const f=await localFixture(t),p=(await f.write('POST','/projects',{name:'Atomic move',key:'MOVE',default_ticket_type:'general'})).json().data;
+ const a=(await f.write('POST','/projects/'+p.id+'/nodes',{title:'A'})).json().data,b=(await f.write('POST','/projects/'+p.id+'/nodes',{title:'B'})).json().data;
+ const create=async(parent_ticket_id:string|null)=>{const response=await f.write('POST','/projects/'+p.id+'/tickets',{title:'Nested',type:'general',definition,node_id:a.id,parent_ticket_id,completion_gate:'work_completed',priority:'P2'});assert.equal(response.statusCode,201,response.body);return response.json().data;};
+ const root=await create(null),child=await create(root.id),leaf=await create(child.id);
+ root.etag=(await f.read('/tickets/'+root.id)).json().data.etag;
+ const rows=()=>f.store.db.prepare('SELECT id,node_id,record FROM tickets ORDER BY id').all(),before=rows(),eventCount=f.store.db.prepare('SELECT count(*) n FROM hierarchy_events').get()!.n;
+ f.store.db.exec("CREATE TRIGGER fail_descendant_move BEFORE UPDATE OF node_id ON tickets WHEN OLD.id='"+leaf.id+"' BEGIN SELECT RAISE(ABORT,'INJECTED_MOVE_FAILURE'); END;");
+ const failed=await f.write('PATCH','/tickets/'+root.id,{node_id:b.id},root.etag);assert.equal(failed.statusCode,503,failed.body);assert.deepEqual(rows(),before);assert.equal(f.store.db.prepare('SELECT count(*) n FROM hierarchy_events').get()!.n,eventCount);
+ f.store.db.exec('DROP TRIGGER fail_descendant_move');
+ const moved=await f.write('PATCH','/tickets/'+root.id,{node_id:b.id},root.etag);assert.equal(moved.statusCode,200,moved.body);
+ for(const original of [root,child,leaf]){const card=(await f.read('/tickets/'+original.id)).json().data;assert.equal(card.id,original.id);assert.equal(card.node_id,b.id);assert.equal(card.parent_ticket_id,original.parent_ticket_id);}
+});
 test('classification nodes enforce same-project tree, depth, archive and stable conditional writes',async t=>{
   const f=await localFixture(t);
   const a=(await f.write('POST','/projects',{name:'A',key:'ALPHA',default_ticket_type:'general'})).json().data;

@@ -1,0 +1,8 @@
+{"phase":"module_loaded","elapsed_ms":2.3355999999999995,"phase_ms":2.3355999999999995}
+{"phase":"data_acl","elapsed_ms":248.7153,"phase_ms":246.3797}
+{"phase":"cleanup","elapsed_ms":254.6343,"phase_ms":5.918999999999983}
+{"phase":"vault","elapsed_ms":254.89759999999995,"phase_ms":0.26329999999995835}
+{"phase":"preflight","elapsed_ms":3142.529,"phase_ms":2887.6314}
+{"phase":"open_store","elapsed_ms":3147.3914,"phase_ms":4.86239999999998}
+{"phase":"app_and_backup","elapsed_ms":3173.2172,"phase_ms":25.825800000000072}
+{"phase":"listen","elapsed_ms":5150.5207,"phase_ms":1977.3035}

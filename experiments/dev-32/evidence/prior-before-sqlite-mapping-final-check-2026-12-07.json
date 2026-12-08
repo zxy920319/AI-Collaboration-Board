@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-07",
+  "command": "npm run check",
+  "exit_code": 0,
+  "api_tests": 383,
+  "web_tests": 143,
+  "desktop_tests": 33,
+  "typecheck": "pass",
+  "build": "pass",
+  "documentation_audit": "pass",
+  "api_operations": 139,
+  "named_schemas": 298,
+  "log": "outline-reviewed-check-2026-12-07.log",
+  "execution": "outside filesystem sandbox; isolated test data",
+  "scope": "outline read model, exact visible summaries, generation-safe hydration and bilingual packaged guides",
+  "real_browser_red_green": "board-loading-race-red/result.json -> board-loading-race-green/result.json",
+  "candidate": "outline-reviewed-package-2026-12-07.json"
+}

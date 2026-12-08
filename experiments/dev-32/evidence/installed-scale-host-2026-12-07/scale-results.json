@@ -1,0 +1,38 @@
+{
+  "metrics": {
+    "date": "2026-12-07",
+    "fixture": {
+      "projects": 10,
+      "tickets_per_project": 10000,
+      "nodes_per_project": 2000,
+      "authorized_agents": 5,
+      "browser_windows": 2,
+      "synthetic": true,
+      "events": 120040,
+      "tickets": 100000,
+      "nodes": 20000
+    },
+    "host": {
+      "logical_cpus": 32,
+      "cpu_model": "13th Gen Intel(R) Core(TM) i9-13900K",
+      "total_memory_gib": 128,
+      "node": "v26.13.1"
+    },
+    "targets": {
+      "reference_hardware": "4vCPU /8GiB /SSD",
+      "read_p95_ms": 500,
+      "write_p95_ms": 800,
+      "first_screen_ms": 2500
+    },
+    "reference_hardware_validation": "host_measurement_only",
+    "observed_samples": [],
+    "seed_ms": 15379
+  },
+  "results": [
+    {
+      "scenario": "execution stopped",
+      "status": "fail",
+      "observed": "BACKUP_GRAPH_LIMIT"
+    }
+  ]
+}

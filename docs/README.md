@@ -1,9 +1,15 @@
+Current ticket closeout is [32 done](implementation-records/2026-12-08-ticket-closeout.md). The following archived-round boundaries are historical.
+
 # Documentation map
+
+This round is [archived and stopped](implementation-records/2026-12-07-round-archive.md).
+
+Current execution boundary: [2026-12-07全项目范围冻结与归档](implementation-records/2026-12-07-scope-freeze-and-archive.md). All existing tickets are frozen against scope expansion; no new ticket or feature work. Finish only this round's verification and archive, then stop. Later features require a new explicit user instruction.
 
 ## Read current sources first
 
 1. Root [PRODUCT.md](../PRODUCT.md) explains the current product boundaries.
-   The [2026-12-01 local application and session design](2026-12-01-local-session-design.md) records the confirmed double-click installer, embedded Codex conversation and user-triggered continuation of the same AI session. These directions supersede historical hosted-service prerequisites; packaging and integration are not implemented yet.
+   The [2026-12-01 local application and session design](2026-12-01-local-session-design.md) records the confirmed double-click installer, embedded Codex conversation and user-triggered continuation of the same AI session. These directions supersede historical hosted-service prerequisites; their implementation and remaining acceptance are tracked in the current ticket ledger and scope-freeze record.
 2. Root [DESIGN.md](../DESIGN.md), the [prototype README](../prototypes/collaboration-hifi/README.md), [screens](../prototypes/collaboration-hifi/SCREENS.md) and [interactions](../prototypes/collaboration-hifi/INTERACTIONS.md) describe the latest UI. Projects and nested boards use To do / In progress / Done; retrospective work remains attached to its source and indexed as documents.
 3. [ADR-0006](../AI-Collaboration-Board-Docs/docs/adr/0006-scoped-retrospective-documents.md) and [ADR-0007](../AI-Collaboration-Board-Docs/docs/adr/0007-platform-project-instruction-authority.md) amend earlier retrospective and instruction-authority assumptions.
 4. The [MVP source](../AI-Collaboration-Board-Docs/docs/15-collaboration-mvp.md), [UX design](superpowers/specs/2026-11-30-collaboration-workspace-ux-design.md), [architecture](../AI-Collaboration-Board-Docs/docs/06-architecture.md) and historical specification package supply the full context. Read older conflicting details as history, not as overrides of newer decisions.
@@ -32,3 +38,7 @@ Projects、嵌套卡与owner任务准备已连接实际SQLite；运行 `npm run 
 ## Current development snapshot · 2026-12-03
 
 [Implemented scope, verification and remaining acceptance gates](2026-12-03-development-snapshot.md) supersede earlier foundation-only implementation statements. Preserved [phase execution records](implementation-records/) distinguish local implementation evidence from live provider, clean-machine and release acceptance. The user explicitly requested committing this development snapshot and merging it locally into main; this does not change incomplete ticket/release gates.
+
+## Current acceptance work · 2026-12-07
+
+[Candidate identity and measured limitations](2026-12-07-candidate-handoff.md), [per-ticket acceptance ledger](implementation-records/2026-12-07-acceptance-ledger.md) and [reference performance diagnosis](implementation-records/2026-12-07-reference-performance.md) supersede earlier unexecuted-installation/provider statements. The candidate contains a bundled runtime and bilingual user guides; actual standard-user clean Windows installation and real host Codex have evidence. Publication, combined acceptance and remaining latency/accessibility gaps remain explicit.

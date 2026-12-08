@@ -1,0 +1,16 @@
+{
+  "date": "2026-12-07",
+  "real_provider": true,
+  "isolated_home": true,
+  "model_invoked": false,
+  "checks": [
+    {
+      "scenario": "pinned native App Server initialize",
+      "status": "pass",
+      "connected": true
+    }
+  ],
+  "auth": "auth_required",
+  "authenticated_turn": "blocked_login_required",
+  "home": "C:\\Users\\zxy92\\AppData\\Local\\Temp\\acb-provider-readiness-sDiNKr"
+}

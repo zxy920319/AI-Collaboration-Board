@@ -1,0 +1,42 @@
+{
+  "date": "2026-12-07",
+  "real_provider": true,
+  "checks": [
+    {
+      "scenario": "restart resumes the original authenticated provider thread",
+      "status": "pass"
+    },
+    {
+      "scenario": "actual native approval request and reply",
+      "status": "pass",
+      "runtime": "turn_ended"
+    },
+    {
+      "scenario": "actual native input request and reply",
+      "status": "pass",
+      "runtime": "turn_ended"
+    },
+    {
+      "scenario": "same-key replay and new-key duplicate never repeat actual native reply writes",
+      "status": "pass"
+    }
+  ],
+  "requests": [
+    {
+      "scenario": "approval",
+      "kind": "command_approval",
+      "can_approve": true,
+      "operation_display": "工作目录：C:\\Users\\zxy92\\AppData\\Local\\Temp\\acb-real-workspace-5IJWBb\n\"C:\\\\Program Files\\\\WindowsApps\\\\OpenAI.CodexPrimaryRuntime.v26-1123-915-0_26.1123.915.0_x64__3k8sg7r9htsxt\\\\dependencies\\\\native\\\\powershell\\\\pwsh.exe\" -Command \"Write-Output 'LIVE-APPROVAL-ACK'\"",
+      "summary": "Allow this one-time PowerShell command to print the acceptance-test acknowledgement?"
+    },
+    {
+      "scenario": "input",
+      "kind": "user_input",
+      "can_approve": false,
+      "operation_display": null,
+      "summary": "Codex 请求用户回答"
+    }
+  ],
+  "transport_reply_writes": 2,
+  "result": "completed_with_recorded_boundaries"
+}

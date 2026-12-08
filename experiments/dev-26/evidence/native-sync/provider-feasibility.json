@@ -1,0 +1,52 @@
+{
+  "date": "2026-12-07",
+  "provider": "codex-cli 0.172.0",
+  "static_skill_outside_workspace": true,
+  "tool_artifact_root_read_only": true,
+  "private_data_root_still_denied": true,
+  "global_config_written": false,
+  "thread_id": "01a2522b-98ed-71a3-8d8e-377533bd86a2",
+  "turn_id": "01a2522b-9a76-7e70-95c2-021718532e0d",
+  "turn_completed": true,
+  "exact_private_skill_token_received": true,
+  "private_skill_token_present": true,
+  "answer_excerpt": "SKILL_117d1fb2b71045fc94b1a463697a9ce5",
+  "provider_requests": [],
+  "notification_methods": [
+    "remoteControl/status/changed",
+    "account/updated",
+    "thread/started",
+    "warning",
+    "mcpServer/startupStatus/updated",
+    "thread/status/changed",
+    "turn/started",
+    "item/started",
+    "item/completed",
+    "item/agentMessage/delta",
+    "turn/moderationMetadata",
+    "thread/tokenUsage/updated",
+    "account/rateLimits/updated",
+    "thread/readState/changed",
+    "turn/completed"
+  ],
+  "warnings": [
+    "Under-development features enabled: default_mode_request_user_input, executor_capability_discovery. Under-development features are incomplete and may behave unpredictably. To suppress this warning, set `suppress_unstable_features_warning = true` in C:\\Users\\zxy92\\AppData\\Local\\Temp\\acb-provider-read",
+    "Under-development features enabled: default_mode_request_user_input, executor_capability_discovery. Under-development features are incomplete and may behave unpredictably. To suppress this warning, set `suppress_unstable_features_warning = true` in C:\\Users\\zxy92\\AppData\\Local\\Temp\\acb-provider-read",
+    "Under-development features enabled: default_mode_request_user_input. Under-development features are incomplete and may behave unpredictably. To suppress this warning, set `suppress_unstable_features_warning = true` in C:\\Users\\zxy92\\AppData\\Local\\Temp\\acb-provider-readiness-sDiNKr\\codex-home\\config."
+  ],
+  "same_thread_updated_skill_received": true,
+  "updated_turn_id": "01a2522b-a9c0-7bd1-8865-e3f02564dbbf",
+  "updated_answer_excerpt": "SKILL_88b7a0c160ce41ed872c5dde6b1a399d",
+  "mcp_thread_id": "01a2522b-b7b3-7413-9260-5eb079b3037c",
+  "mcp_status": [
+    {
+      "name": "acb_tool_probe",
+      "authStatus": "unsupported",
+      "runtimeStatus": "connected",
+      "tools_count": 5,
+      "httpOrigin": "https://developers.openai.com",
+      "tools_error": false
+    }
+  ],
+  "result": "pass"
+}

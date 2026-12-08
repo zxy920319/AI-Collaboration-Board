@@ -20,3 +20,13 @@ test('owner preference uses strict existing contract, conditional version and or
 test('revocation immediately before the conditional locale command leaves the preference and receipt unchanged',async t=>{
  let revoke=false;const f=await localFixture(t,Date.now,app=>app.addHook('preHandler',async request=>{if(revoke&&request.method==='PATCH'&&request.url==='/api/v1/local/preferences')f.store.db.exec('UPDATE owner_sessions SET revoked=1');})),current=(await f.read('/local/app')).json().data,before=f.store.db.prepare('SELECT count(*) n FROM idempotency').get()!.n;revoke=true;const response=await f.write('PATCH','/local/preferences',{locale:'zh-CN'},current.etag);assert.equal(response.statusCode,401,response.body);assert.equal(f.store.db.prepare('SELECT locale FROM local_identity').get()!.locale,current.locale);assert.equal(f.store.db.prepare('SELECT count(*) n FROM idempotency').get()!.n,before);
 });
+
+test('installer metadata remains consistent across authoritative reads and locale writes',async t=>{
+ const f=await localFixture(t,Date.now,undefined,{installation:'installer'});
+ const original=(await f.read('/local/app')).json().data;
+ assert.equal(original.installation,'installer');
+ const result=await f.write('PATCH','/local/preferences',{locale:'zh-CN'},original.etag);
+ assert.equal(result.statusCode,200,result.body);
+ assert.equal(result.json().data.installation,'installer');
+ assert.equal((await f.read('/local/app')).json().data.etag,result.json().data.etag);
+});

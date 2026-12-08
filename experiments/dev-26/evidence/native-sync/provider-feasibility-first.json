@@ -1,0 +1,41 @@
+{
+  "date": "2026-12-07",
+  "provider": "codex-cli 0.172.0",
+  "static_skill_outside_workspace": true,
+  "global_config_written": false,
+  "thread_id": "01a25209-ed80-7e52-b7d6-fa3b7f3b24e3",
+  "turn_id": "01a25209-ef72-7f42-9148-f0fa65357b47",
+  "turn_completed": true,
+  "exact_private_skill_token_received": false,
+  "provider_requests": [],
+  "notification_methods": [
+    "remoteControl/status/changed",
+    "account/updated",
+    "thread/started",
+    "warning",
+    "mcpServer/startupStatus/updated",
+    "thread/status/changed",
+    "turn/started",
+    "item/started",
+    "item/completed",
+    "item/agentMessage/delta",
+    "turn/moderationMetadata",
+    "thread/tokenUsage/updated",
+    "account/rateLimits/updated",
+    "thread/readState/changed",
+    "turn/completed"
+  ],
+  "mcp_thread_id": "01a25209-f982-7530-88f9-c41bb4557cf4",
+  "mcp_status": [
+    {
+      "name": "acb_tool_probe",
+      "authStatus": "unsupported",
+      "runtimeStatus": "connected",
+      "tools_count": 5,
+      "httpOrigin": "https://developers.openai.com",
+      "tools_error": false
+    }
+  ],
+  "result": "fail",
+  "error": "native explicit Skill input must deliver the private pinned artifact without broadening workspace permission\n\nfalse !== true\n"
+}

@@ -1,0 +1,42 @@
+[
+  {
+    "repeat": 0,
+    "name": "integrity",
+    "ms": 967.4909
+  },
+  {
+    "repeat": 0,
+    "name": "foreign_keys",
+    "ms": 48.51710000000003
+  },
+  {
+    "repeat": 0,
+    "name": "graph",
+    "ms": 901.9229
+  },
+  {
+    "repeat": 0,
+    "name": "all_schema",
+    "ms": 2597.3934
+  },
+  {
+    "repeat": 1,
+    "name": "integrity",
+    "ms": 844.7541000000001
+  },
+  {
+    "repeat": 1,
+    "name": "foreign_keys",
+    "ms": 47.507799999999406
+  },
+  {
+    "repeat": 1,
+    "name": "graph",
+    "ms": 880.5853999999999
+  },
+  {
+    "repeat": 1,
+    "name": "all_schema",
+    "ms": 1794.0841
+  }
+]

@@ -1,0 +1,10 @@
+{
+  "date": "2026-12-07",
+  "real_provider": true,
+  "model_invoked": false,
+  "checks": [
+    "second actual App Server writer is denied while original holds the dedicated product home",
+    "after original closes a new actual writer acquires the same authenticated product home"
+  ],
+  "result": "pass"
+}

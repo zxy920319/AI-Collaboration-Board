@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-07",
+  "historical_evidence_preserved": true,
+  "checks": [
+    {
+      "ticket": "DEV-14",
+      "command": "node experiments/dev-14/verify-ui.mjs",
+      "exit_code": 1,
+      "elapsed_seconds": 51,
+      "evidence": "experiments\\dev-32\\evidence\\core-regression-corrected-2026-12-07\\dev-14"
+    }
+  ]
+}

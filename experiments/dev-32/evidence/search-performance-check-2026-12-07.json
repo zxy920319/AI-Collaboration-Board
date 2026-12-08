@@ -1,0 +1,15 @@
+{
+  "date": "2026-12-07",
+  "command": "npm run check",
+  "exit_code": 0,
+  "api_tests": 381,
+  "web_tests": 139,
+  "desktop_tests": 33,
+  "typecheck": "pass",
+  "build": "pass",
+  "documentation_audit": "pass",
+  "log": "search-performance-check-2026-12-07.log",
+  "execution": "outside filesystem sandbox; isolated test data",
+  "scope": "bounded normalized search index and summary excerpt batch; performance measured separately",
+  "prior_sandbox_run": "EPERM creating native junction/symlink fixtures; not treated as product pass"
+}

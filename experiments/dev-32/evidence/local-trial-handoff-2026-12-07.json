@@ -1,0 +1,32 @@
+{
+  "checked_at": "2026-12-07T17:52:10.4178605Z",
+  "decision": "local unsigned trial",
+  "launch_exists": true,
+  "observed_processes": [
+    {
+      "ProcessId": 21240,
+      "ParentProcessId": 62768,
+      "SessionId": 1,
+      "Name": "node.exe"
+    },
+    {
+      "ProcessId": 48404,
+      "ParentProcessId": 21240,
+      "SessionId": 1,
+      "Name": "node.exe"
+    },
+    {
+      "ProcessId": 59060,
+      "ParentProcessId": 21240,
+      "SessionId": 1,
+      "Name": "msedge.exe"
+    }
+  ],
+  "vm_status": {
+    "phase": "stopped",
+    "updated_at": "2026-12-07T17:45:02.4679831Z",
+    "error": ""
+  },
+  "final_zip_vm_rerun": "not_run",
+  "manual_user_trial": "awaiting feedback"
+}

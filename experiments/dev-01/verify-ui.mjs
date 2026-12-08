@@ -33,7 +33,7 @@ try {
   const firstCard=page.locator('a.project-card').filter({has:page.getByRole('heading',{name:first,exact:true})});
   const projectPath=await firstCard.getAttribute('href');await firstCard.click();
   await page.getByRole('heading',{name:first,exact:true}).waitFor();
-  for(const name of ['To do','In progress','Done'])await page.getByRole('heading',{name,exact:true}).waitFor();
+  for(const name of ['待办','进行中','完成'])await page.getByRole('heading',{name,exact:true}).waitFor();
   assert.equal(await page.locator('.column').count(),3);assert.equal(await page.locator('.card').count(),0);pass('project card and stable deep link open empty three-column board',projectPath);
   await page.getByRole('button',{name:'项目设置',exact:true}).click();await page.getByLabel('项目名称（必填）').fill(renamed);await page.getByRole('button',{name:'取消',exact:true}).click();
   await page.getByRole('link',{name:'← 所有项目'}).click();await page.getByRole('button',{name:'设置 '+second,exact:true}).click();await waitDialog(page,true);

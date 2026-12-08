@@ -1,0 +1,8 @@
+{
+  "date": "2026-12-07T19:24:19.822Z",
+  "source": "D:\\Personal Projects\\AI-Collaboration-Board\\experiments\\dev-09\\verify-ui.mjs",
+  "source_sha256": "c7a0d11415fcc487850c7d2a280684d367d4dcea86da693db885090bbb077a91",
+  "driver_sha256": "06ae854c24fd323472a9e82a62d07e15459790f8ad302b83dd3157df9ec8672c",
+  "exit_code": 0,
+  "scope": "actual browser with isolated synthetic workspace; original evidence preserved"
+}

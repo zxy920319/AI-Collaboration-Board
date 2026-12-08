@@ -1,0 +1,32 @@
+[
+  {
+    "repeat": 0,
+    "version": "before",
+    "ms": 1048.7972
+  },
+  {
+    "repeat": 0,
+    "version": "after",
+    "ms": 471.89700000000016
+  },
+  {
+    "repeat": 1,
+    "version": "before",
+    "ms": 877.1384999999998
+  },
+  {
+    "repeat": 1,
+    "version": "after",
+    "ms": 483.7342000000003
+  },
+  {
+    "repeat": 2,
+    "version": "before",
+    "ms": 916.1412
+  },
+  {
+    "repeat": 2,
+    "version": "after",
+    "ms": 464.1617000000001
+  }
+]

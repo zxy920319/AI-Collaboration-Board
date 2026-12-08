@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-07",
+  "source_base": "924f4c7",
+  "command": "npm run check",
+  "exit_code": 0,
+  "tests": {
+    "api": 372,
+    "web": 134,
+    "desktop": 31
+  },
+  "controlled_transport": true,
+  "fault": "transport.reply throws after pending request consumption",
+  "approval_and_answer_reopen": "pass",
+  "duplicate_dispatch_attempts_per_request": 1,
+  "original_answers_preserved": "pass",
+  "browser_and_screen_reader": "not_run",
+  "real_provider": "not_run/user_manual_review",
+  "full_log_sha256": "78a3adba802458c365cca50947b572d7e765e1add415313885722b25197a63ff"
+}

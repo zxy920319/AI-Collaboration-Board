@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-07",
+  "previous_package": "4f6008a4",
+  "candidate": "dbd1d389",
+  "changed_paths": [
+    "docs/windows-user-guide.en.md",
+    "docs/windows-user-guide.zh-CN.md",
+    "source-snapshot/docs/windows-user-guide.en.md",
+    "source-snapshot/docs/windows-user-guide.zh-CN.md"
+  ],
+  "executable_installer_dependency_asset_identity": "all identical bytes",
+  "guide_internal_links": [
+    {
+      "guide": "windows-user-guide.en.md",
+      "target": "windows-user-guide.zh-CN.md",
+      "exists": true
+    },
+    {
+      "guide": "windows-user-guide.zh-CN.md",
+      "target": "windows-user-guide.en.md",
+      "exists": true
+    }
+  ],
+  "scope": "Only bilingual guide copy and its exact source/patch provenance changed; functional tests from same executable code retained; actual new package lifecycle measured separately"
+}

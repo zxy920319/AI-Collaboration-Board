@@ -36,7 +36,12 @@ export function inactivateBackup(store:Store){
   for(const row of db.prepare('SELECT id,state,record FROM provider_requests ORDER BY rowid').iterate()){const r=JSON.parse(String(row.record)),state=row.state==='pending'?'expired':String(row.state);Object.assign(r,{state,can_approve:false,approval_unavailable_reason:'IMPORTED_THREAD_READ_ONLY'});delete r.connection_id;delete r.reject_decision;db.prepare("UPDATE provider_requests SET state=?,connection_id='',provider_key=?,record=? WHERE id=?").run(state,'historical:'+row.id,JSON.stringify(r),String(row.id));}
   db.exec('UPDATE agents SET disabled=1,historical_only=1,row_version=row_version+1; UPDATE projects SET directory_grant_id=NULL,row_version=row_version+1; UPDATE conversation_messages SET native_connection_id=\'\';');
   for(const row of db.prepare('SELECT id,record FROM project_references ORDER BY rowid').iterate()){const r=JSON.parse(String(row.record));if(r.local_source){r.availability='unavailable';r.checked_at=null;r.source_byte_length=null;r.source_modified_at=null;db.prepare('UPDATE project_references SET record=? WHERE id=?').run(JSON.stringify(r),String(row.id));}}
+  db.exec('DELETE FROM native_tool_thread_roots');
   // The clone's exact immutable guard is restored in the same transaction, before validation/publication.
+  for(const row of db.prepare('SELECT id,row_version,record FROM native_tool_sync_intents').all()){
+   const r=JSON.parse(String(row.record));r.state='inactive';r.version=increment(Number(row.row_version));r.etag=`"native-tool-sync-${r.id}-v${r.version}"`;r.updated_at=at;r.error_code='IMPORTED_THREAD_READ_ONLY';
+   db.prepare("UPDATE native_tool_sync_intents SET state='inactive',row_version=?,updated_at=?,record=? WHERE id=?").run(r.version,at,JSON.stringify(r),String(row.id));
+  }
   const guard=String(db.prepare("SELECT sql FROM sqlite_schema WHERE name='managed_bindings_no_delete'").get()!.sql);db.exec('DROP TRIGGER managed_bindings_no_delete; DELETE FROM managed_bindings;');db.exec(guard);
   for(const table of ['workspace_claims','managed_threads','provider_effects','conversation_history_sync','session_credentials','token_grants','agent_tokens','tool_sync_grants','owner_sessions','directory_grants','idempotency','activity_cursors','conversation_cursors','hierarchy_cursors','project_cursors'])db.exec('DELETE FROM '+table);
   if(db.prepare('PRAGMA foreign_key_check').get())throw Error('BACKUP_DATABASE_INVALID');

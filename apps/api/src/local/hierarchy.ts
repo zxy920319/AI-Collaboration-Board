@@ -1,4 +1,4 @@
-import {tags as normalizeTags,cancelledAncestor,blockage} from './ticket-meta.ts';
+import {tags as normalizeTags,cancelledAncestor,blockage,searchTicketIds} from './ticket-meta.ts';
 import {randomBytes,randomUUID} from 'node:crypto';
 import type {FastifyInstance,FastifyRequest,FastifyReply} from 'fastify';
 import type {Store} from './store.ts';
@@ -114,7 +114,8 @@ export function registerHierarchy(app:FastifyInstance,store:Store,clock:()=>numb
   const ticketQuery={type:'object',additionalProperties:false,properties:{...pageProperties,node_id:{type:'string',format:'uuid'},include_descendants:{type:'string',enum:['true','false']},state:{type:'string',enum:['backlog','todo','in_progress','blocked','done','cancelled']},q:{type:'string',maxLength:200}}};
   app.get<{Params:{id:string};Querystring:{node_id?:string;include_descendants?:string;state?:string;q?:string}}>('/projects/:id/tickets',{schema:{params,querystring:ticketQuery,response:{200:{$ref:'TicketListResponse#'}}}},async(request,reply)=>{
     try{const id=request.params.id;project(id);const all=cards(id),tree=nodes(id),query=request.query;if(query.node_id&&!tree.has(query.node_id))throw new CommandError(404,'NOT_FOUND');const nodeIds=query.node_id?subtree(query.node_id,tree,nodeParent):null;
-      const items=ordered([...all.values()].filter(card=>visibleCard(card,all,tree)&&(query.include_descendants==='true'||!card.parent_ticket_id)&&(!query.node_id||(query.include_descendants==='true'?nodeIds!.has(card.node_id??''):card.node_id===query.node_id))&&(!query.state?card.state!=='cancelled':card.state===query.state)&&(!query.q||card.title.toLocaleLowerCase().includes(query.q.toLocaleLowerCase()))));
+      const search=searchTicketIds(store,request.params.id,query.q);
+      const items=ordered([...all.values()].filter(card=>visibleCard(card,all,tree)&&(query.include_descendants==='true'||!card.parent_ticket_id)&&(!query.node_id||(query.include_descendants==='true'?nodeIds!.has(card.node_id??''):card.node_id===query.node_id))&&(!query.state?card.state!=='cancelled':card.state===query.state)&&(!search||search.has(card.id))));
       return list(request,reply,items,{node_id:query.node_id??null,include_descendants:query.include_descendants==='true',state:query.state??null,q:query.q??null});
     }catch(error){if(error instanceof CommandError)return reject(reply,error.status,error.message);throw error;}
   });

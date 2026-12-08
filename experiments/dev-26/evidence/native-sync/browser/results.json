@@ -1,0 +1,49 @@
+{
+  "date": "2026-12-07",
+  "scope": "real browser, real native drafts and isolated SQLite; controlled afterPublish fault and injected directory chooser; no real provider or manual folder-dialog claim",
+  "adapters": [
+    {
+      "original": "D:\\Personal Projects\\AI-Collaboration-Board\\apps\\api\\dist\\local\\tools.js",
+      "original_sha256": "84886f7ed94c71bb3fca71a4ca1367709063ebe4da04a083854262ebdcb6970b",
+      "adapter_sha256": "5f158bfb94e3229b519e0e2d19ebf06650ab19a14d518947e5b2d52a62615b00"
+    },
+    {
+      "original": "D:\\Personal Projects\\AI-Collaboration-Board\\apps\\api\\dist\\local\\app.js",
+      "original_sha256": "01de5e852ae6e2a0dfa1e91b0634cc57c5dac3a0d505d4dc3c11cb647908ccf4",
+      "adapter_sha256": "4f2ddfd960e09d4c2ac8f03336f65c22346de610091b7bb00812b642e05c66fd"
+    },
+    {
+      "original": "D:\\Personal Projects\\AI-Collaboration-Board\\apps\\api\\dist\\server.js",
+      "original_sha256": "83c1ae2338c0fe4a45fec059dc018b2d79d43d5241e7a4c1faef76e6403590c0",
+      "adapter_sha256": "b0dfcf8950b3357b62ffbd95e155e3bbf55bc80f75af55623854ec81f32f2d93"
+    }
+  ],
+  "results": [
+    {
+      "scenario": "connection loss after controlled cache publication preserves original request and forbids another install",
+      "observed": "actual backend intent is unknown; original source/hash visible and no rebase/submit action",
+      "status": "pass"
+    },
+    {
+      "scenario": "service and browser restart retain original unknown intent and fixed pins",
+      "observed": "no automatic POST or new request key",
+      "status": "pass"
+    },
+    {
+      "scenario": "keyboard readonly reconciliation checks existing cache without a download or fake ready state",
+      "observed": "one original sync POST; completed receipt, runtime remains unobserved",
+      "status": "pass"
+    },
+    {
+      "scenario": "locale change translates readonly receipt without changing original content",
+      "observed": "Chinese status; exact source/SHA retained",
+      "status": "pass"
+    },
+    {
+      "scenario": "completed original is discoverable in project history at390px",
+      "observed": "readonly original receipt and pins, no horizontal overflow",
+      "status": "pass"
+    }
+  ],
+  "errors": []
+}

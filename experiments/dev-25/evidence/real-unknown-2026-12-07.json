@@ -1,0 +1,41 @@
+{
+  "date": "2026-12-07",
+  "real_provider": true,
+  "fault": "drop actual turn/start receipt after provider returns it",
+  "checks": [
+    "actual send receipt loss becomes unknown and repeated same/new keys make zero additional native sends",
+    "service and database reopening retain the immutable original decision and unknown delivery",
+    "real read-only reconciliation returns its observed state without another model send"
+  ],
+  "reconcile_http": 200,
+  "reconcile_result": {
+    "data": {
+      "id": "2c647caf-0f6e-4f2f-9377-2db06a99f281",
+      "etag": "\"delivery-2c647caf-0f6e-4f2f-9377-2db06a99f281-55c540ed146dfee1ba9ffb010b82844f54eadeefda612dac253d3b215f89c77f\"",
+      "session_id": "58071747-c334-4f91-a2d1-68b4b7197bd5",
+      "ticket_id": "c0cb892a-7c5c-4c45-bb49-70a19f85a68d",
+      "decision_id": "72be7435-f1b7-4fe2-ac05-60e84f32a5b6",
+      "mode": "start",
+      "status": "accepted",
+      "thread_id": "01a25074-36d9-77a1-8629-203f5c7374cb",
+      "turn_id": "01a25083-b4c5-74a0-aa28-b178e9fdad03",
+      "provider_request_id": null,
+      "failure_code": null,
+      "retry_policy": "none",
+      "created_at": "2026-12-07T12:38:58.494Z",
+      "updated_at": "2026-12-07T12:39:07.053Z",
+      "text": "Reply with exactly LIVE-UNKNOWN-ACK on one short line.",
+      "snapshot_id": "ac6883a7-b31b-456c-a721-89f07483a807",
+      "expected_turn_id": null,
+      "expected_assignment_epoch": 1,
+      "command_sha256": "3537ada737f707719fb6485458af13f97abfa24ebce8574d364e98526a6e76c5",
+      "idempotency_key": "6b73705c-4df6-4de8-baeb-502ed8074c9c",
+      "provider_reply": null
+    },
+    "meta": {
+      "request_id": "04b5643d-8c0d-4b13-be08-105570abd756"
+    }
+  },
+  "native_turn_start_calls": 1,
+  "result": "pass"
+}

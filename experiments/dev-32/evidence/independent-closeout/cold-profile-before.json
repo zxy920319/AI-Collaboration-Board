@@ -1,0 +1,61 @@
+{
+  "package_directory": "D:\\Personal Projects\\AI-Collaboration-Board\\dist\\packages\\0.1.0-candidate.924f4c7.dirty-4dbd65f6",
+  "fixture": {
+    "projects": 10,
+    "tickets_per_project": 10000,
+    "nodes_per_project": 2000,
+    "authorized_agents": 5,
+    "browser_windows": 2,
+    "synthetic": true,
+    "events": 120040,
+    "tickets": 100000,
+    "nodes": 20000
+  },
+  "outer_acl_ms": 159.83490000000165,
+  "runtime_ms": 4264.120200000001,
+  "browser_home_ms": 1385.7108999999982,
+  "total_ms": 5649.8325,
+  "phases": [
+    {
+      "phase": "module_loaded",
+      "elapsed_ms": 0.056100000000000705,
+      "phase_ms": 0.056100000000000705
+    },
+    {
+      "phase": "data_acl",
+      "elapsed_ms": 166.66879999999998,
+      "phase_ms": 166.6127
+    },
+    {
+      "phase": "cleanup",
+      "elapsed_ms": 168.81109999999995,
+      "phase_ms": 2.1422999999999774
+    },
+    {
+      "phase": "vault",
+      "elapsed_ms": 169.06099999999998,
+      "phase_ms": 0.2499000000000251
+    },
+    {
+      "phase": "preflight",
+      "elapsed_ms": 2898.9532,
+      "phase_ms": 2729.8922
+    },
+    {
+      "phase": "open_store",
+      "elapsed_ms": 2901.8706,
+      "phase_ms": 2.9174000000002707
+    },
+    {
+      "phase": "app_and_backup",
+      "elapsed_ms": 2932.779,
+      "phase_ms": 30.9083999999998
+    },
+    {
+      "phase": "listen",
+      "elapsed_ms": 3828.067,
+      "phase_ms": 895.288
+    }
+  ],
+  "scope": "host diagnostic, not reference VM acceptance"
+}

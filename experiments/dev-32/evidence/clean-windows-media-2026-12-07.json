@@ -1,0 +1,24 @@
+{
+  "source": "https://go.microsoft.com/fwlink/?LinkId=2382700&clcid=0x409&country=us&culture=en-us",
+  "resolved_source": "https://software-static.download.prss.microsoft.com/dbazure/26300.9457.260913-1737.26h2_ge_release_svc_refresh_CLIENTENTERPRISEEVAL_OEMRET_x64FRE_en-gb.iso",
+  "bytes": 8237156352,
+  "sha256": "1573a94603148e468fb0d8036376283265cd23f3681757895eb80d165b292040",
+  "official_sha256_match": true,
+  "date": "2026-12-07",
+  "official_hash_source": "https://go.microsoft.com/fwlink/?LinkId=2382606",
+  "evaluation_media_not_in_product_package": true,
+  "vm_name": "ACB-Acceptance-20261207",
+  "vm_processors": 4,
+  "vm_memory_bytes": 8589934592,
+  "vm_disk_capacity_bytes": 85899345920,
+  "host_vm_storage": {
+    "disk_number": 0,
+    "model": "XPG GAMMIX S70 BLADE",
+    "media_type": "SSD",
+    "bus": "NVMe"
+  },
+  "controller_sha256": "c389af03e72884f97a91c4c5abf3e595ecdb60a245412a067b4ffa97183866d8",
+  "guest_verifier_sha256": "8ecec6fc790d114acfda2d51ab95786011f8448bbacff8303de694dbcf8902fe",
+  "lifecycle_driver_sha256": "442c67dc58d292d6c1d99ad7ba1a03a99d3f06f0aae4307936ffaaaa53a006e7",
+  "controller_source": "experiments/dev-32/provision-clean-vm-2026-12-07.ps1"
+}

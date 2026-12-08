@@ -1,0 +1,16 @@
+{
+  "date": "2026-12-07",
+  "command": "npm run check",
+  "exit_code": 0,
+  "api_tests": 376,
+  "web_tests": 138,
+  "desktop_tests": 33,
+  "typecheck": "pass",
+  "build": "pass",
+  "documentation_audit": "pass",
+  "api_operations": 138,
+  "named_schemas": 296,
+  "log": "experiments/dev-32/evidence/final-check-2026-12-07.log",
+  "execution": "outside filesystem sandbox; isolated test data",
+  "graph_scale_regression": "120000 vertices accepted; 120001 refused; red/green observed"
+}

@@ -11,7 +11,9 @@ const id=(value:unknown):value is string=>typeof value==='string'&&value.length>
 const requestKey=(value:string|number)=>typeof value+':'+value;
 function commandApprovalReason(p:Record<string,unknown>,root:string){
  if(typeof p.command!=='string'||!p.command.trim())return 'OPERATION_DETAILS_UNAVAILABLE';
- if(p.environmentId!=null||p.additionalPermissions!=null||p.networkApprovalContext!=null||p.proposedExecpolicyAmendment!=null||p.proposedNetworkPolicyAmendments!=null)return 'APPROVAL_SCOPE_UNSUPPORTED';
+ if((p.environmentId!=null&&p.environmentId!=='local')||p.additionalPermissions!=null||p.networkApprovalContext!=null||p.proposedNetworkPolicyAmendments!=null)return 'APPROVAL_SCOPE_UNSUPPORTED';
+ // The optional execpolicy proposal is not applied by the single-use 'accept' reply.
+ if(p.proposedExecpolicyAmendment!=null&&(!Array.isArray(p.proposedExecpolicyAmendment)||p.proposedExecpolicyAmendment.some(value=>typeof value!=='string')))return 'APPROVAL_SCOPE_UNSUPPORTED';
  if(p.availableDecisions!=null&&(!Array.isArray(p.availableDecisions)||!p.availableDecisions.includes('accept')))return 'APPROVAL_DECISION_UNSUPPORTED';
  if(typeof p.cwd!=='string'||!win32.isAbsolute(p.cwd))return 'COMMAND_CONTEXT_UNAVAILABLE';
  try{const cwd=realpathSync(p.cwd),relative=win32.relative(root,cwd);if(!statSync(cwd).isDirectory()||relative==='..'||relative.startsWith('..\\')||win32.isAbsolute(relative))return 'COMMAND_DIRECTORY_DENIED';}catch{return 'COMMAND_DIRECTORY_DENIED';}

@@ -217,3 +217,5 @@ input[aria-invalid=true],textarea[aria-invalid=true],select[aria-invalid=true]{b
 .page-head{flex-wrap:wrap;min-inline-size:0}.page-head>div{min-inline-size:0;max-inline-size:100%}.page-head .row{flex-wrap:wrap;max-inline-size:100%}
 summary{min-block-size:44px;box-sizing:border-box}.board-filters select{min-block-size:44px}.order-controls .drag-handle{min-inline-size:44px}
 .topbar{block-size:auto;min-block-size:56px;padding-block:12px}.topbar>.row{min-inline-size:0;justify-content:flex-end}
+
+.tool-sync-record,.tool-sync-pin{min-inline-size:0;overflow-wrap:anywhere}.tool-sync-record .live-actions{flex-wrap:wrap}

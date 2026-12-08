@@ -1,0 +1,91 @@
+{
+  "date": "2026-12-07",
+  "round_state": "archived_and_stopped",
+  "scope_freeze": "all existing tickets; no expansion/new tickets/features",
+  "continued_work_authorized": false,
+  "future_work": "requires a new explicit user instruction",
+  "ticket_counts": {
+    "done": 26,
+    "in_progress": 6
+  },
+  "open_tickets": [
+    "DEV-14",
+    "DEV-17",
+    "DEV-18",
+    "DEV-21",
+    "DEV-26",
+    "DEV-32"
+  ],
+  "final_gate": {
+    "exit_code": 0,
+    "api_tests": 415,
+    "web_tests": 146,
+    "desktop_tests": 39,
+    "api_operations": 142,
+    "named_schemas": 302,
+    "log": "experiments/dev-32/evidence/independent-closeout/final-check.log"
+  },
+  "package": {
+    "date": "2026-12-07",
+    "package_zip": "D:\\Personal Projects\\AI-Collaboration-Board\\dist\\packages\\AI-Collaboration-Board-0.1.0-candidate-20261207-f44a61c1-win-x64.zip",
+    "package_sha256": "c324580a8b3a6f559c31d75cd5400f15d68ce5bfe0dac2535567eae14eb0979a",
+    "package_bytes": 281760001,
+    "candidate": "D:\\Personal Projects\\AI-Collaboration-Board\\dist\\packages\\0.1.0-candidate.924f4c7.dirty-f44a61c1",
+    "manifest_sha256": "3129778e95268a04ebc6644dc98689b1e89c6d5e82e4777f83249e49f498e195",
+    "unsigned": true,
+    "archive_crc": "pass",
+    "packaged_file_checks": 3102,
+    "source_snapshot_checks": 398
+  },
+  "source_files_still_match": 398,
+  "withdrawn_serializer_artifacts_absent": true,
+  "isolated_installed_lifecycle": {
+    "result": "pass",
+    "checks": 8,
+    "project_id": "c8165047-7993-4814-9474-113c65367af7",
+    "ticket_id": "32ce4b3a-0a8f-4258-bc22-5a6a91c6d6f0",
+    "report": "experiments/dev-32/evidence/independent-closeout/archive-installed-lifecycle.json",
+    "scope": "isolated custom root; installed bundled Node/real browser; no physical double-click or clean-machine claim"
+  },
+  "unpacked_bundled_node_smoke": {
+    "result": "failed",
+    "code": "EPERM",
+    "scope": "direct extracted executable could not create evidence directories in these execution contexts; not counted as passed",
+    "installed_bundle_runtime_separately_verified": true
+  },
+  "bundled_and_system_node_sha256_equal": true,
+  "runtime_node_sha256": "f5109dc868ec38703ad8f305e0aceece717cb60d4889873f434017af4e96cccb",
+  "real_provider_scope": "Codex0.172.0: pinned static Skill token, unauthenticated MCP through restricted egress, same original thread v2 refresh, removed MCP absent; OAuth not implemented/passed",
+  "browser_recovery_checks": 5,
+  "performance": "graph-only matched samples improved; full startup2500ms/referenceVM acceptance remains open",
+  "existing_trial_replaced": false,
+  "vm_started": false,
+  "public_release_created": false,
+  "git_commit_or_push": false,
+  "ticket_counts_at_package_archive": {
+    "done": 15,
+    "in_progress": 17
+  },
+  "post_archive_owner_closure": {
+    "date": "2026-12-07",
+    "status": "closed_by_user_acceptance_waiver",
+    "tickets": [
+      "DEV-07",
+      "DEV-12",
+      "DEV-15",
+      "DEV-16",
+      "DEV-23",
+      "DEV-24",
+      "DEV-27",
+      "DEV-28",
+      "DEV-29",
+      "DEV-30",
+      "DEV-31"
+    ],
+    "ticket_state": "done",
+    "remaining_acceptance_required": false,
+    "counts_as_test_pass": false,
+    "automatic_follow_up_authorized": false,
+    "record": "docs/implementation-records/2026-12-07-acceptance-deferral.md"
+  }
+}

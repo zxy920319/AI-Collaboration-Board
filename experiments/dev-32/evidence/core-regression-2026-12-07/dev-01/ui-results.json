@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-01",
+  "results": [
+    {
+      "scenario": "first launch empty and already paired",
+      "status": "pass",
+      "observed": "no signup/payment/seed tasks"
+    },
+    {
+      "scenario": "create stays on Projects home",
+      "status": "pass",
+      "observed": "real project POST; explicit card navigation"
+    },
+    {
+      "scenario": "refresh retains real project",
+      "status": "pass",
+      "observed": "家庭 AI 资料库"
+    },
+    {
+      "scenario": "execution stopped",
+      "status": "fail",
+      "observed": "locator.waitFor: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('heading', { name: 'To do', exact: true }) to be visible\u001b[22m\n"
+    }
+  ]
+}

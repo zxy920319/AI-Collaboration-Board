@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-02",
+  "results": [
+    {
+      "scenario": "activity panel reads actual committed metadata and source identities",
+      "observed": "bounded unique events; no full task body or credential payload",
+      "status": "pass"
+    },
+    {
+      "scenario": "ordinary ten-second refresh merges another client change without replacing focused card DOM",
+      "observed": "no modal or provider invoked",
+      "status": "pass"
+    },
+    {
+      "scenario": "incremental metadata refresh re-evaluates full-body search membership",
+      "observed": "new deep-body match appears once; filtering never changes saved position",
+      "status": "pass"
+    },
+    {
+      "scenario": "unrelated task update preserves current context preview and does not create an acknowledgement",
+      "observed": "no preview reset on background activity",
+      "status": "pass"
+    },
+    {
+      "scenario": "execution stopped",
+      "status": "fail",
+      "observed": "The expression evaluated to a falsy value:\n\n  assert.ok((await page.locator('[data-progress-id=\"'+progress.id+'\"]').innerText()).includes(progress.created_at))\n"
+    }
+  ]
+}

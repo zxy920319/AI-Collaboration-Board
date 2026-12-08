@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-07",
+  "real_provider": true,
+  "directory_selection": "controlled dedicated workspace path",
+  "checks": [
+    {
+      "scenario": "actual authenticated App Server with verified workspace scope and managed binding",
+      "status": "pass"
+    },
+    {
+      "scenario": "real model send, trusted response projection and unchanged task state",
+      "status": "pass",
+      "thread_id": "01a25074-36d9-77a1-8629-203f5c7374cb",
+      "turn_id": "01a25074-37f0-7a83-8b72-913f5e3e9ae0"
+    }
+  ],
+  "workspace": "C:\\Users\\zxy92\\AppData\\Local\\Temp\\acb-real-workspace-5IJWBb",
+  "session_id": "58071747-c334-4f91-a2d1-68b4b7197bd5",
+  "ticket_id": "c0cb892a-7c5c-4c45-bb49-70a19f85a68d",
+  "project_id": "f7f8cfed-e402-4b1a-8fe9-2d8ed4557317",
+  "data_directory": "C:\\Users\\zxy92\\AppData\\Local\\Temp\\acb-provider-readiness-sDiNKr",
+  "result": "pass"
+}

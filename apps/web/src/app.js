@@ -50,6 +50,7 @@ const activity=createActivityUI({api,onDelta:async events=>{await boards.applyAc
 api.setBeforeMutation(()=>activity.beforeMutation());
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const statusMessages={"MERGE_CONFIRMATION_REQUIRED":"error.MERGE_CONFIRMATION_REQUIRED","ANCESTOR_CLOSURE_STALE":"error.ANCESTOR_CLOSURE_STALE","EXECUTION_ENDED":"error.EXECUTION_ENDED","TOOLS_NOT_READY":"error.TOOLS_NOT_READY","WORKSPACE_BUSY":"error.WORKSPACE_BUSY","ASSIGNMENT_CHANGED":"error.ASSIGNMENT_CHANGED","ACTIVE_EXECUTION":"error.ACTIVE_EXECUTION","PARENT_NOT_EXECUTABLE":"error.PARENT_NOT_EXECUTABLE","VALIDATION_FAILED":"error.VALIDATION_FAILED","VERSION_MISMATCH":"error.VERSION_MISMATCH","ARCHIVED":"error.ARCHIVED","IDEMPOTENCY_KEY_REUSED":"error.IDEMPOTENCY_KEY_REUSED","DELIVERY_UNKNOWN":"error.DELIVERY_UNKNOWN","UNAUTHENTICATED":"error.UNAUTHENTICATED","SERVICE_UNAVAILABLE":"error.SERVICE_UNAVAILABLE","CAPABILITY_UNAVAILABLE":"error.CAPABILITY_UNAVAILABLE","CONTEXT_TOO_LARGE":"error.CONTEXT_TOO_LARGE","DEPENDENCY_NOT_DONE":"error.DEPENDENCY_NOT_DONE","CONTEXT_STALE":"error.CONTEXT_STALE","CONNECTION_STALE":"error.CONNECTION_STALE","SYNC_CATCHING_UP":"error.SYNC_CATCHING_UP","CURSOR_EXPIRED":"error.CURSOR_EXPIRED","RATE_LIMITED":"error.RATE_LIMITED","PAYLOAD_TOO_LARGE":"error.PAYLOAD_TOO_LARGE"};
+for(const code of ['TOOL_SYNC_UNKNOWN','TOOL_SYNC_IN_PROGRESS','TOOL_SOURCE_DENIED','TOOL_FORMAT_UNSUPPORTED','TOOL_CHECKSUM_MISMATCH','TOOL_SOURCE_LIMIT','TOOL_SOURCE_TIMEOUT','TOOL_SOURCE_REDIRECT','TOOL_SOURCE_UNAVAILABLE','TOOL_AUTHORIZATION_REQUIRED','TOOL_SYNC_ATTEMPT_CHANGED','TOOL_SYNC_FAILED','TOOL_CACHE_MISSING','TOOL_CACHE_DENIED','TOOL_NAME_CONFLICT','TOOL_CONTEXT_CHANGED','TOOL_RUNTIME_CHANGED','TOOL_THREAD_REBIND_REQUIRED','TOOL_REFRESH_IN_PROGRESS','TOOL_REFRESH_PENDING'])statusMessages[code]='error.'+code;
 function message(error){if(error.details?.field==='instruction')return t('error.instruction');const fields={"acceptance_results":"field.acceptance_results","result":"field.result","result.body":"field.result.body","definition.description":"field.definition.description","definition.acceptance":"field.definition.acceptance","repository":"field.repository","reason":"field.reason","unblock_condition":"field.unblock_condition","depends_on_ids":"field.depends_on_ids"};if(error.code==='VALIDATION_FAILED'&&fields[error.details?.field])return t('error.required',{field:t(fields[error.details.field])});return t(statusMessages[error.code]??'error.generic');}
 function draftKey(id){return prefix+(id??'new-project');}
 function readDraft(id){try{return JSON.parse(drafts.get(draftKey(id))??'null');}catch{return null;}}
@@ -85,6 +86,26 @@ function home(){
   paintBackground(main,null,null);const visible=projects.filter(project=>project.archived===archived);
   main.innerHTML=`<header class="page-head"><div><h1>${t(archived?'project.archivedTitle':'project.title')}</h1><p>${t('project.subtitle')}</p></div><div class="row"><button type="button" data-action="backup">${t('project.backup')}</button><button type="button" data-action="recovery">${t('project.recovery')}</button><button type="button" data-action="archive-list">${t(archived?'project.return':'project.archived')}</button><button type="button" class="primary" data-action="create">${t('project.createShortcut')}</button></div></header>${visible.length?`<div class="section-title"><h2>${t(archived?'project.recoverable':'project.all')}</h2><span class="meta">${t('project.count',{count:visible.length})}</span></div><div class="project-grid">${visible.map(project=>`<article class="live-project"><a class="project-card" href="/projects/${project.id}" data-project="${project.id}"><div class="project-cover live-cover" data-project-color="${esc(project.background.color)}"><span aria-hidden="true">▦</span><span class="cover-corner">${t(project.archived?'project.archived':'project.private')}</span></div><div class="project-meta"><span class="project-key">${esc(project.key)}</span><h2>${esc(project.name)}</h2><p>${project.description?esc(project.description):t('project.noDescription')}</p><small>${esc(t('project.latest',{time:project.work_summary?.last_report_at?formatDate(project.work_summary.last_report_at):t('project.noProgress')}))}</small><div class="project-card-foot"><span>${t('project.progress',{done:project.work_summary?.done_leaves??project.counts.done,total:project.work_summary?.effective_leaves??(project.counts.todo+project.counts.in_progress+project.counts.done),blocked:project.work_summary?.blocked_leaves??0})}</span><span aria-hidden="true">↗</span></div></div></a><button type="button" class="project-settings" data-action="edit" data-id="${project.id}" aria-label="${esc(t('project.settingsFor',{name:project.name}))}">···</button></article>`).join('')}</div>`:`<section class="live-empty"><div class="live-empty-art" aria-hidden="true">＋</div><h2>${t(archived?'project.emptyArchived':'project.first')}</h2><p>${t(archived?'project.archiveHelp':'project.firstHelp')}</p>${archived?'':`<button type="button" class="primary" data-action="create">${t('project.createShortcut')}</button>`}</section>`}`;
   paintColors();for(const project of visible){const cover=main.querySelector('[data-project="'+project.id+'"] .project-cover');if(cover)cover.insertAdjacentHTML('afterbegin',coverImage(project.background,project.id));}
+}
+
+async function refreshHomeCovers(){
+ const version=navigation,next=[];let cursor;
+ do{
+  const response=await api.read('/projects?limit=100'+(cursor?'&cursor='+encodeURIComponent(cursor):''));
+  if(version!==navigation||current)return;
+  next.push(...response.data);cursor=response.page.next_cursor;
+ }while(cursor);
+ const previous=new Map(projects.map(project=>[project.id,project.background]));
+ projects=next;setConnection('connection.connected');
+ for(const project of next){
+  if(JSON.stringify(previous.get(project.id))===JSON.stringify(project.background))continue;
+  const cover=main.querySelector('[data-project="'+project.id+'"] .project-cover');
+  if(!cover)continue;
+  cover.dataset.projectColor=project.background.color??'';
+  cover.style.backgroundColor=project.background.color??'';
+  cover.querySelector('.background-cover-image')?.remove();
+  cover.insertAdjacentHTML('afterbegin',coverImage(project.background,project.id));
+ }
 }
 
 function mountProjectChrome(project,ticketId){
@@ -215,7 +236,8 @@ async function start(){
 }
 const polling=startPolling({enabled:()=>!!current&&!dialog.open&&!backgrounds.interacting()&&!main.inert&&!boards.interacting()&&navigator.onLine!==false&&document.visibilityState==='visible',refresh:()=>activity.refresh(),onError:error=>{activity.offline();if(error.status===401)lock();}});
 const localePolling=startPolling({enabled:()=>!loading&&!localeController.busy()&&!formState?.busy&&navigator.onLine!==false&&document.visibilityState==='visible',refresh:()=>localeController.load(),onError:error=>{if(authorityExpired(error))lock();}});
-window.addEventListener('pagehide',()=>localePolling());
+const homePolling=startPolling({enabled:()=>!current&&!loading&&!dialog.open&&!backgrounds.interacting()&&!main.inert&&navigator.onLine!==false&&document.visibilityState==='visible',refresh:refreshHomeCovers,onError:error=>{if(authorityExpired(error))lock();else setConnection('connection.offline');}});
+window.addEventListener('pagehide',()=>{localePolling();homePolling();});
 
 document.addEventListener('click',event=>{if(event.target.closest('[data-sync-now]'))void polling.refresh();});
 document.addEventListener('change',event=>{if(event.target.matches('[data-sync-fast]'))polling.setFast(event.target.checked);});

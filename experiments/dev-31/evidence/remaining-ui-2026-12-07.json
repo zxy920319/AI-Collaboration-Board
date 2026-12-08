@@ -1,0 +1,10 @@
+{
+  "date": "2026-12-07",
+  "checks": [
+    "visibility return refreshes changed home cover without replacing the focused card",
+    "home refresh failure reports stale connection while preserving cover and successful retry restores status",
+    "source credit copies its exact original URL inside the restricted workbench"
+  ],
+  "provider_invoked": false,
+  "result": "pass"
+}

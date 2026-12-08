@@ -11,3 +11,12 @@ test('background credit translates only its prefix and preserves photographer sp
 test('active photographic board attribution preserves its source and never creates an unsafe or fabricated link',()=>{
  assert.equal(typeof backgrounds.backgroundAttribution,'function');const photo={kind:'bundled_photo',photographer:'原始摄影师 <literal>',source_url:'https://unsplash.com/photos/73F4pKoUkM0'},before=JSON.stringify(photo);setLocale('en');let html=backgrounds.backgroundAttribution(photo);assert.ok(html.includes('Photo: 原始摄影师 &lt;literal&gt;'));assert.ok(html.includes('href="'+photo.source_url+'"'));assert.ok(html.includes('rel="noopener noreferrer"'));setLocale('zh-CN');assert.ok(backgrounds.backgroundAttribution(photo).includes('摄影：'));assert.equal(JSON.stringify(photo),before);for(const source_url of ['javascript:alert(1)','https://unsplash.com.evil.invalid/photos/id',null])assert.equal(backgrounds.backgroundAttribution({...photo,source_url}),'');assert.equal(backgrounds.backgroundAttribution({kind:'local_photo'}),'');assert.equal(backgrounds.backgroundAttribution(null),'');
 });
+
+test('background credit offers a local copy action for the original source',()=>{
+ setLocale('en');
+ const photo={kind:'bundled_photo',photographer:'Original',source_url:'https://unsplash.com/photos/73F4pKoUkM0'};
+ const html=backgrounds.backgroundAttribution(photo);
+ assert.ok(html.includes('data-background-copy-source="'+photo.source_url+'"'));
+ assert.ok(html.includes('Copy source link'));
+ assert.ok(html.includes('data-background-credit-status'));
+});

@@ -1,0 +1,11 @@
+{
+  "browser_pid": 42368,
+  "service_pid": 9788,
+  "vm": "not_run",
+  "result": "pass",
+  "isolated_default_paths": true,
+  "shell_verb": "open",
+  "candidate": "D:\\Personal Projects\\AI-Collaboration-Board\\dist\\packages\\0.1.0-candidate.924f4c7.dirty-a34f9913",
+  "physical_mouse_click": "not_run",
+  "date": "2026-12-08"
+}

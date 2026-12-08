@@ -1,0 +1,7 @@
+{
+  "date": "2026-12-07",
+  "scenario": "Older page-two summary response completes before latest page-three response",
+  "result": "fail",
+  "cards": 250,
+  "error": "page.waitForFunction: Timeout 15000ms exceeded."
+}

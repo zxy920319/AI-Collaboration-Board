@@ -1,0 +1,27 @@
+{
+  "date": "2026-12-07",
+  "historical_evidence_preserved": true,
+  "checks": [
+    {
+      "ticket": "DEV-04",
+      "command": "node experiments/dev-04/verify-ui.mjs",
+      "exit_code": 0,
+      "elapsed_seconds": 9,
+      "evidence": "experiments\\dev-32\\evidence\\outline-regression-complete-2026-12-07\\dev-04"
+    },
+    {
+      "ticket": "DEV-13",
+      "command": "node experiments/dev-13/verify-ui.mjs",
+      "exit_code": 0,
+      "elapsed_seconds": 48,
+      "evidence": "experiments\\dev-32\\evidence\\outline-regression-complete-2026-12-07\\dev-13"
+    },
+    {
+      "ticket": "DEV-14",
+      "command": "node experiments/dev-14/verify-ui.mjs",
+      "exit_code": 0,
+      "elapsed_seconds": 54,
+      "evidence": "experiments\\dev-32\\evidence\\outline-regression-complete-2026-12-07\\dev-14"
+    }
+  ]
+}

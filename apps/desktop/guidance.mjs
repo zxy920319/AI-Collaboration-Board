@@ -1,5 +1,6 @@
 // Startup may fail before the private locale can be read. Both languages remain available.
 const reasons={
+ LOCAL_WORKBENCH_BUSY:['这份数据已有工作台正在运行，请返回原窗口或关闭后重试。','A workbench is already using this data. Return to its window or close it before retrying.'],
  TOKEN_PEPPER_MISSING:['原本机登录密钥缺失，请保留原数据和密钥，不要反复重建。','The original local sign-in key is missing. Keep the original data and key; do not repeatedly recreate them.'],
  INVALID_TOKEN_PEPPER:['原本机登录密钥格式不正确，数据升级未提交。','The original local sign-in key format is invalid. No data upgrade was committed.'],
  OS_SECRET_STORE_UNAVAILABLE:['无法读取本机系统保护的密钥，请使用原 Windows 用户环境。','Cannot read the system-protected local key. Use the original Windows user environment.'],

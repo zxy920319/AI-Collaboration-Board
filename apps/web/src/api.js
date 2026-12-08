@@ -1,3 +1,4 @@
+import {validToolIntent} from './tool-sync-recovery.js';
 import {attachmentBytes} from './reference-model.js';
 import {matchRecoveryFile,validRecoveryReport,validRecoveryPreview} from './recovery-model.js';
 import {validLocalApp} from './locale-model.js';
@@ -58,6 +59,7 @@ export function createApi(fetcher=globalThis.fetch.bind(globalThis)) {
       const result=await request(operation.path,{method:operation.method,headers,body:operation.body},true);
       {
         const data=result.data;
+        if(/^\/tool-sync-intents\/[a-f0-9-]{36}\/reconcile$/.test(operation.path)){if(!validToolIntent(data))throw new ApiError(200,'DELIVERY_UNKNOWN');return result;}
         if(operation.path==='/local/preferences'){if(!validLocalApp(data))throw new ApiError(200,'DELIVERY_UNKNOWN');return result;}
         if(operation.path==='/workspace/import/preview'){if(!validRecoveryPreview(data))throw new ApiError(200,'INVALID_RESPONSE');return result;}
         const uuid=value=>typeof value==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(value);

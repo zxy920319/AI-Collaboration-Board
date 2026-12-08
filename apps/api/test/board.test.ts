@@ -14,3 +14,23 @@ test('incremental metadata ID reads include real last-report time and version ch
 
 test('rolled-back cached rank reads cannot survive sequence reuse by a later committed title edit',async t=>{const f=await setup(t),a=await f.prepare(await f.card('A')),b=await f.prepare(await f.card('B')),path=f.base+'/ticket-order',order=(await f.read(path+'?state=todo&board_column=todo')).json().data;f.store.db.exec("CREATE TRIGGER fail_order_idempotency BEFORE INSERT ON idempotency WHEN NEW.scope LIKE '%/ticket-order' BEGIN SELECT RAISE(ABORT,'AFTER_CACHED_READ_FAILURE'); END;");assert.equal((await f.write('POST',path,{parent_ticket_id:null,node_id:null,state:'todo',board_column:'todo',ordered_ids:[b.id,a.id]},order.etag)).statusCode,503);f.store.db.exec('DROP TRIGGER fail_order_idempotency');const edit=await f.write('PATCH','/tickets/'+a.id,{title:'Committed after rollback'},a.etag);assert.equal(edit.statusCode,200,edit.body);const index=(await f.read(f.base+'/ticket-index?ids='+a.id)).json().data[0];assert.equal(index.title,'Committed after rollback');assert.equal(index.position,a.position);assert.equal(index.ticket_etag,edit.json().data.etag);});
 test('priority/tag metadata cannot bypass archived classification or project guards',async t=>{const f=await setup(t),node=(await f.write('POST',f.base+'/nodes',{title:'Restricted'})).json().data,c=await f.card('Guarded',{node_id:node.id});const archived=await f.write('PATCH','/nodes/'+node.id,{archived:true},node.etag);assert.equal(archived.statusCode,200,archived.body);const before=(await f.read('/tickets/'+c.id)).json().data,events=f.store.db.prepare('SELECT count(*) n FROM project_activity').get()!.n;assert.equal((await f.write('PATCH','/tickets/'+c.id,{priority:'P0',tags:['No bypass']},c.etag)).statusCode,409);assert.deepEqual((await f.read('/tickets/'+c.id)).json().data,before);assert.equal(f.store.db.prepare('SELECT count(*) n FROM project_activity').get()!.n,events);const restored=await f.write('PATCH','/nodes/'+node.id,{archived:false},archived.json().data.etag);assert.equal(restored.statusCode,200);const project=(await f.read(f.base)).json().data;assert.equal((await f.write('PATCH',f.base,{archived:true},project.etag)).statusCode,200);assert.equal((await f.write('PATCH','/tickets/'+c.id,{tags:['No bypass']},c.etag)).statusCode,409);});
+
+
+test('board outline is bounded metadata with exact ticket etags and scoped version cursors',async t=>{
+ const f=await setup(t),a=await f.card('Outline A'),b=await f.card('Outline B'),url=f.base+'/ticket-outline';
+ const first=await f.read(url+'?limit=1');assert.equal(first.statusCode,200,first.body);const row=first.json().data[0],cursor=first.json().page.next_cursor;
+ assert.equal(row.ticket_etag,a.etag);assert.equal(row.title,a.title);assert.equal(Object.hasOwn(row,'description_excerpt'),false);assert.equal(Object.hasOwn(row,'definition'),false);assert.equal(Object.hasOwn(row,'ancestor_path'),false);
+ const second=await f.read(url+'?limit=1&cursor='+cursor);assert.equal(second.statusCode,200,second.body);assert.deepEqual(second.json().data.map((c:any)=>c.id),[b.id]);
+ assert.equal((await f.read(url+'?limit=1000')).statusCode,200);assert.equal((await f.read(url+'?limit=1001')).statusCode,400);assert.equal((await f.read(f.base+'/ticket-index?limit=1000')).statusCode,400);
+ const other=(await f.write('POST','/projects',{name:'Other outline',key:'OUTLINEOTHER',default_ticket_type:'general'})).json().data;
+ assert.equal((await f.read('/projects/'+other.id+'/ticket-outline?limit=1&cursor='+cursor)).statusCode,409);
+ assert.equal((await f.app.inject({url:'/api/v1'+url,headers:{host:'127.0.0.1:3210'}})).statusCode,401);
+ await f.write('PATCH','/tickets/'+a.id,{title:'Changed outline'},a.etag);assert.equal((await f.read(url+'?limit=1&cursor='+cursor)).statusCode,409);
+ assert.equal((await f.read('/projects/'+randomUUID()+'/ticket-outline')).statusCode,404);
+ const agent=(await f.write('POST','/agents',{name:'Outline reader'})).json().data,token=(await f.write('POST','/agents/'+agent.id+'/tokens',{project_grants:[{project_id:f.p.id,scopes:['read']}]})).json().data;
+ const agentRead=(path:string)=>f.app.inject({url:'/api/v1'+path,headers:{host:f.headers.host,origin:f.headers.origin,authorization:'Bearer '+token.token_secret,cookie:f.headers.cookie}});
+ assert.equal((await agentRead(url)).statusCode,200);assert.equal((await agentRead('/projects/'+other.id+'/ticket-outline')).statusCode,404);
+ assert.deepEqual((await f.read(url+'?q='+encodeURIComponent('Body Outline B'))).json().data.map((c:any)=>c.id),[b.id]);
+ await f.write('PATCH','/agents/'+agent.id,{disabled:true},agent.etag);assert.equal((await agentRead(url)).statusCode,403);
+
+});

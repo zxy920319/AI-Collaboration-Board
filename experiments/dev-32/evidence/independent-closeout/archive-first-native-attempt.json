@@ -1,0 +1,12 @@
+﻿{
+    "finished_at":  "2026-12-07T21:57:16.1118522Z",
+    "session_id":  1,
+    "result":  "failed",
+    "process_id":  47132,
+    "manifest_sha256":  "3129778e95268a04ebc6644dc98689b1e89c6d5e82e4777f83249e49f498e195",
+    "started_at":  "2026-12-07T21:57:15.9315111Z",
+    "candidate":  "D:\\Personal Projects\\AI-Collaboration-Board\\dist\\packages\\0.1.0-candidate.924f4c7.dirty-f44a61c1",
+    "phase":  "bundled_browser_smoke",
+    "scope":  "frozen round verification/archive only; isolated data, no existing trial or VM changes",
+    "error":  "node:internal/fs/promises:1719"
+}

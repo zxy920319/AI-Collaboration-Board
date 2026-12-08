@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-08",
+  "base_commit": "3eec67a48b620365490274f524564608fcffdf40",
+  "result_a": "e40df210c6a2cd9a63dd704984b234747e7ff5cb",
+  "result_b": "97ec32788c4ba7739d455f0ab79f70180897a36a",
+  "a_bundle_sha256": "8c0df7ef42389f8ab041828ee8ffbc21e316f1c8e81b0ff0fc633b1ae8864531",
+  "b_bundle_sha256": "75e4d6392c227815052e4a984113448d0a400ddb2b07935ed3f6fc235abfa880",
+  "distinct_checkouts_verified": true,
+  "ancestry_verified": true,
+  "provider_invoked": false
+}

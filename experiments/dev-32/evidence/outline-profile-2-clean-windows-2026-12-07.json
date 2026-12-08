@@ -1,0 +1,1978 @@
+{
+    "system_node_available":  false,
+    "system_postgresql_available":  false,
+    "result":  "pass",
+    "memory_bytes":  8588775424,
+    "run_id":  "d77b82e61bf24386ba1a406643937ae5",
+    "logical_processors":  4,
+    "checks":  [
+                   "Fresh Windows has no system Node, Docker or PostgreSQL command"
+               ],
+    "source_commit":  "924f4c717c5938a60629acfc0654a91f97918360",
+    "performance_scope":  "Synthetic target workload; measured separately from installed lifecycle result",
+    "package_zip_sha256":  "8901ac931b1a7c4c08156f1c4b1dcc9dc838f880917af9ad943495e216e10f6d",
+    "version":  "0.1.0-candidate.924f4c7.dirty",
+    "performance_script_sha256":  "2fe6ee55aa312b147c3b7f725f8e951fadb0fff5dddb2964b3b9c45b0f8c9d1d",
+    "date":  "2026-12-07",
+    "clean_guest":  true,
+    "shell_double_click":  "not_run",
+    "system_docker_available":  false,
+    "archive_transfer":  "Hyper-V PowerShell Direct; no web Zone.Identifier applied",
+    "source_dirty":  true,
+    "performance":  {
+                        "metrics":  {
+                                        "date":  "2026-12-07",
+                                        "package_directory":  "C:\\ACBAcceptance\\extracted-8901ac931b1a7c4c\\0.1.0-candidate.924f4c7.dirty-39d1d685",
+                                        "package_manifest_sha256":  "9b1ef69eea9ff55f7dcdb1598ac574737a1c6cdb0a6d4df393295b47374dad85",
+                                        "fixture":  {
+                                                        "projects":  10,
+                                                        "tickets_per_project":  10000,
+                                                        "nodes_per_project":  2000,
+                                                        "authorized_agents":  5,
+                                                        "browser_windows":  2,
+                                                        "synthetic":  true,
+                                                        "events":  120040,
+                                                        "tickets":  100000,
+                                                        "nodes":  20000
+                                                    },
+                                        "host":  {
+                                                     "logical_cpus":  4,
+                                                     "cpu_model":  "13th Gen Intel(R) Core(TM) i9-13900K",
+                                                     "total_memory_gib":  8,
+                                                     "node":  "v26.13.1"
+                                                 },
+                                        "targets":  {
+                                                        "reference_hardware":  "4vCPU /8GiB /SSD",
+                                                        "read_p95_ms":  500,
+                                                        "write_p95_ms":  800,
+                                                        "first_screen_ms":  2500
+                                                    },
+                                        "reference_hardware_validation":  "constrained_4vcpu_8gib_vm",
+                                        "observed_samples":  [
+                                                                 {
+                                                                     "phase":  "interleaved",
+                                                                     "kind":  "write",
+                                                                     "ms":  21.31
+                                                                 },
+                                                                 {
+                                                                     "phase":  "interleaved",
+                                                                     "kind":  "read",
+                                                                     "endpoint":  "project",
+                                                                     "ms":  36.988
+                                                                 },
+                                                                 {
+                                                                     "phase":  "interleaved",
+                                                                     "kind":  "read",
+                                                                     "endpoint":  "summary100",
+                                                                     "ms":  56.295
+                                                                 },
+                                                                 {
+                                                                     "phase":  "interleaved",
+                                                                     "kind":  "write",
+                                                                     "ms":  5.662
+                                                                 },
+                                                                 {
+                                                                     "phase":  "interleaved",
+                                                                     "kind":  "read",
+                                                                     "endpoint":  "chinese_search",
+                                                                     "ms":  2188.032
+                                                                 },
+                                                                 {
+                                                                     "phase":  "interleaved",
+                                                                     "kind":  "read",
+                                                                     "endpoint":  "activity50",
+                                                                     "ms":  48.356
+                                                                 },
+                                                                 {
+                                                                     "phase":  "interleaved",
+                                                                     "kind":  "write",
+                                                                     "ms":  19.497
+                                                                 },
+                                                                 {
+                                                                     "phase":  "interleaved",
+                                                                     "kind":  "read",
+                                                                     "endpoint":  "context",
+                                                                     "ms":  65.38
+                                                                 },
+                                                                 {
+                                                                     "phase":  "interleaved",
+                                                                     "kind":  "read",
+                                                                     "endpoint":  "project",
+                                                                     "ms":  42.363
+                                                                 },
+                                                                 {
+                                                                     "phase":  "interleaved",
+                                                                     "kind":  "write",
+                                                                     "ms":  20.118
+                                                                 },
+                                                                 {
+                                                                     "phase":  "interleaved",
+                                                                     "kind":  "read",
+                                                                     "endpoint":  "summary100",
+                                                                     "ms":  44.38
+                                                                 },
+                                                                 {
+                                                                     "phase":  "interleaved",
+                                                                     "kind":  "read",
+                                                                     "endpoint":  "chinese_search",
+                                                                     "ms":  16.584
+                                                                 },
+                                                                 {
+                                                                     "phase":  "interleaved",
+                                                                     "kind":  "write",
+                                                                     "ms":  6.195
+                                                                 },
+                                                                 {
+                                                                     "phase":  "interleaved",
+                                                                     "kind":  "read",
+                                                                     "endpoint":  "activity50",
+                                                                     "ms":  2.606
+                                                                 },
+                                                                 {
+                                                                     "phase":  "interleaved",
+                                                                     "kind":  "read",
+                                                                     "endpoint":  "context",
+                                                                     "ms":  1.771
+                                                                 },
+                                                                 {
+                                                                     "phase":  "interleaved",
+                                                                     "kind":  "write",
+                                                                     "ms":  6.042
+                                                                 },
+                                                                 {
+                                                                     "phase":  "interleaved",
+                                                                     "kind":  "read",
+                                                                     "endpoint":  "project",
+                                                                     "ms":  36.868
+                                                                 },
+                                                                 {
+                                                                     "phase":  "interleaved",
+                                                                     "kind":  "read",
+                                                                     "endpoint":  "summary100",
+                                                                     "ms":  39.566
+                                                                 },
+                                                                 {
+                                                                     "phase":  "interleaved",
+                                                                     "kind":  "write",
+                                                                     "ms":  21.939
+                                                                 },
+                                                                 {
+                                                                     "phase":  "interleaved",
+                                                                     "kind":  "read",
+                                                                     "endpoint":  "chinese_search",
+                                                                     "ms":  41.175
+                                                                 },
+                                                                 {
+                                                                     "phase":  "interleaved",
+                                                                     "kind":  "read",
+                                                                     "endpoint":  "activity50",
+                                                                     "ms":  4.352
+                                                                 },
+                                                                 {
+                                                                     "phase":  "interleaved",
+                                                                     "kind":  "write",
+                                                                     "ms":  6.066
+                                                                 },
+                                                                 {
+                                                                     "phase":  "interleaved",
+                                                                     "kind":  "read",
+                                                                     "endpoint":  "context",
+                                                                     "ms":  1.973
+                                                                 },
+                                                                 {
+                                                                     "phase":  "interleaved",
+                                                                     "kind":  "read",
+                                                                     "endpoint":  "project",
+                                                                     "ms":  36.064
+                                                                 },
+                                                                 {
+                                                                     "phase":  "interleaved",
+                                                                     "kind":  "write",
+                                                                     "ms":  43.631
+                                                                 },
+                                                                 {
+                                                                     "phase":  "interleaved",
+                                                                     "kind":  "read",
+                                                                     "endpoint":  "summary100",
+                                                                     "ms":  40.728
+                                                                 },
+                                                                 {
+                                                                     "phase":  "interleaved",
+                                                                     "kind":  "read",
+                                                                     "endpoint":  "chinese_search",
+                                                                     "ms":  13.879
+                                                                 },
+                                                                 {
+                                                                     "phase":  "interleaved",
+                                                                     "kind":  "write",
+                                                                     "ms":  6.284
+                                                                 },
+                                                                 {
+                                                                     "phase":  "interleaved",
+                                                                     "kind":  "read",
+                                                                     "endpoint":  "activity50",
+                                                                     "ms":  3.52
+                                                                 },
+                                                                 {
+                                                                     "phase":  "interleaved",
+                                                                     "kind":  "read",
+                                                                     "endpoint":  "context",
+                                                                     "ms":  2.153
+                                                                 },
+                                                                 {
+                                                                     "phase":  "interleaved",
+                                                                     "kind":  "write",
+                                                                     "ms":  5.579
+                                                                 },
+                                                                 {
+                                                                     "phase":  "interleaved",
+                                                                     "kind":  "read",
+                                                                     "endpoint":  "project",
+                                                                     "ms":  37.576
+                                                                 },
+                                                                 {
+                                                                     "phase":  "interleaved",
+                                                                     "kind":  "read",
+                                                                     "endpoint":  "summary100",
+                                                                     "ms":  43.717
+                                                                 },
+                                                                 {
+                                                                     "phase":  "interleaved",
+                                                                     "kind":  "write",
+                                                                     "ms":  6.956
+                                                                 },
+                                                                 {
+                                                                     "phase":  "interleaved",
+                                                                     "kind":  "read",
+                                                                     "endpoint":  "chinese_search",
+                                                                     "ms":  40.923
+                                                                 },
+                                                                 {
+                                                                     "phase":  "interleaved",
+                                                                     "kind":  "read",
+                                                                     "endpoint":  "activity50",
+                                                                     "ms":  4.065
+                                                                 },
+                                                                 {
+                                                                     "phase":  "interleaved",
+                                                                     "kind":  "write",
+                                                                     "ms":  5.558
+                                                                 },
+                                                                 {
+                                                                     "phase":  "interleaved",
+                                                                     "kind":  "read",
+                                                                     "endpoint":  "context",
+                                                                     "ms":  1.846
+                                                                 },
+                                                                 {
+                                                                     "phase":  "interleaved",
+                                                                     "kind":  "read",
+                                                                     "endpoint":  "project",
+                                                                     "ms":  35.672
+                                                                 },
+                                                                 {
+                                                                     "phase":  "interleaved",
+                                                                     "kind":  "write",
+                                                                     "ms":  5.762
+                                                                 },
+                                                                 {
+                                                                     "phase":  "interleaved",
+                                                                     "kind":  "read",
+                                                                     "endpoint":  "summary100",
+                                                                     "ms":  40.802
+                                                                 },
+                                                                 {
+                                                                     "phase":  "interleaved",
+                                                                     "kind":  "read",
+                                                                     "endpoint":  "chinese_search",
+                                                                     "ms":  12.519
+                                                                 },
+                                                                 {
+                                                                     "phase":  "interleaved",
+                                                                     "kind":  "write",
+                                                                     "ms":  6.076
+                                                                 },
+                                                                 {
+                                                                     "phase":  "interleaved",
+                                                                     "kind":  "read",
+                                                                     "endpoint":  "activity50",
+                                                                     "ms":  2.544
+                                                                 },
+                                                                 {
+                                                                     "phase":  "interleaved",
+                                                                     "kind":  "read",
+                                                                     "endpoint":  "context",
+                                                                     "ms":  2.198
+                                                                 },
+                                                                 {
+                                                                     "phase":  "interleaved",
+                                                                     "kind":  "write",
+                                                                     "ms":  5.27
+                                                                 },
+                                                                 {
+                                                                     "phase":  "interleaved",
+                                                                     "kind":  "read",
+                                                                     "endpoint":  "project",
+                                                                     "ms":  35.068
+                                                                 },
+                                                                 {
+                                                                     "phase":  "interleaved",
+                                                                     "kind":  "read",
+                                                                     "endpoint":  "summary100",
+                                                                     "ms":  39.732
+                                                                 },
+                                                                 {
+                                                                     "phase":  "interleaved",
+                                                                     "kind":  "write",
+                                                                     "ms":  5.028
+                                                                 },
+                                                                 {
+                                                                     "phase":  "interleaved",
+                                                                     "kind":  "read",
+                                                                     "endpoint":  "chinese_search",
+                                                                     "ms":  43.2
+                                                                 },
+                                                                 {
+                                                                     "phase":  "interleaved",
+                                                                     "kind":  "read",
+                                                                     "endpoint":  "activity50",
+                                                                     "ms":  5.689
+                                                                 },
+                                                                 {
+                                                                     "phase":  "interleaved",
+                                                                     "kind":  "write",
+                                                                     "ms":  5.688
+                                                                 },
+                                                                 {
+                                                                     "phase":  "interleaved",
+                                                                     "kind":  "read",
+                                                                     "endpoint":  "context",
+                                                                     "ms":  1.985
+                                                                 },
+                                                                 {
+                                                                     "phase":  "interleaved",
+                                                                     "kind":  "read",
+                                                                     "endpoint":  "project",
+                                                                     "ms":  40.574
+                                                                 },
+                                                                 {
+                                                                     "phase":  "interleaved",
+                                                                     "kind":  "write",
+                                                                     "ms":  25.792
+                                                                 },
+                                                                 {
+                                                                     "phase":  "interleaved",
+                                                                     "kind":  "read",
+                                                                     "endpoint":  "summary100",
+                                                                     "ms":  40.894
+                                                                 },
+                                                                 {
+                                                                     "phase":  "interleaved",
+                                                                     "kind":  "read",
+                                                                     "endpoint":  "chinese_search",
+                                                                     "ms":  12.664
+                                                                 },
+                                                                 {
+                                                                     "phase":  "interleaved",
+                                                                     "kind":  "write",
+                                                                     "ms":  5.864
+                                                                 },
+                                                                 {
+                                                                     "phase":  "interleaved",
+                                                                     "kind":  "read",
+                                                                     "endpoint":  "activity50",
+                                                                     "ms":  2.384
+                                                                 },
+                                                                 {
+                                                                     "phase":  "interleaved",
+                                                                     "kind":  "read",
+                                                                     "endpoint":  "context",
+                                                                     "ms":  1.789
+                                                                 },
+                                                                 {
+                                                                     "phase":  "five_concurrent_agents",
+                                                                     "kind":  "read",
+                                                                     "endpoint":  "project",
+                                                                     "ms":  36.04
+                                                                 },
+                                                                 {
+                                                                     "phase":  "five_concurrent_agents",
+                                                                     "kind":  "read",
+                                                                     "endpoint":  "summary100",
+                                                                     "ms":  76.432
+                                                                 },
+                                                                 {
+                                                                     "phase":  "five_concurrent_agents",
+                                                                     "kind":  "read",
+                                                                     "endpoint":  "chinese_search",
+                                                                     "ms":  87.823
+                                                                 },
+                                                                 {
+                                                                     "phase":  "five_concurrent_agents",
+                                                                     "kind":  "read",
+                                                                     "endpoint":  "activity50",
+                                                                     "ms":  88.735
+                                                                 },
+                                                                 {
+                                                                     "phase":  "five_concurrent_agents",
+                                                                     "kind":  "read",
+                                                                     "endpoint":  "context",
+                                                                     "ms":  89.857
+                                                                 },
+                                                                 {
+                                                                     "phase":  "five_concurrent_agents",
+                                                                     "kind":  "read",
+                                                                     "endpoint":  "summary100",
+                                                                     "ms":  56.965
+                                                                 },
+                                                                 {
+                                                                     "phase":  "five_concurrent_agents",
+                                                                     "kind":  "read",
+                                                                     "endpoint":  "chinese_search",
+                                                                     "ms":  16.963
+                                                                 },
+                                                                 {
+                                                                     "phase":  "five_concurrent_agents",
+                                                                     "kind":  "read",
+                                                                     "endpoint":  "activity50",
+                                                                     "ms":  9.013
+                                                                 },
+                                                                 {
+                                                                     "phase":  "five_concurrent_agents",
+                                                                     "kind":  "read",
+                                                                     "endpoint":  "context",
+                                                                     "ms":  8.889
+                                                                 },
+                                                                 {
+                                                                     "phase":  "five_concurrent_agents",
+                                                                     "kind":  "read",
+                                                                     "endpoint":  "project",
+                                                                     "ms":  42.256
+                                                                 },
+                                                                 {
+                                                                     "phase":  "five_concurrent_agents",
+                                                                     "kind":  "write",
+                                                                     "ms":  147.159
+                                                                 },
+                                                                 {
+                                                                     "phase":  "five_concurrent_agents",
+                                                                     "kind":  "read",
+                                                                     "endpoint":  "chinese_search",
+                                                                     "ms":  94.668
+                                                                 },
+                                                                 {
+                                                                     "phase":  "five_concurrent_agents",
+                                                                     "kind":  "read",
+                                                                     "endpoint":  "activity50",
+                                                                     "ms":  96.684
+                                                                 },
+                                                                 {
+                                                                     "phase":  "five_concurrent_agents",
+                                                                     "kind":  "read",
+                                                                     "endpoint":  "context",
+                                                                     "ms":  94.112
+                                                                 },
+                                                                 {
+                                                                     "phase":  "five_concurrent_agents",
+                                                                     "kind":  "read",
+                                                                     "endpoint":  "project",
+                                                                     "ms":  129.383
+                                                                 },
+                                                                 {
+                                                                     "phase":  "five_concurrent_agents",
+                                                                     "kind":  "read",
+                                                                     "endpoint":  "summary100",
+                                                                     "ms":  105.582
+                                                                 },
+                                                                 {
+                                                                     "phase":  "five_concurrent_agents",
+                                                                     "kind":  "read",
+                                                                     "endpoint":  "activity50",
+                                                                     "ms":  51.667
+                                                                 },
+                                                                 {
+                                                                     "phase":  "five_concurrent_agents",
+                                                                     "kind":  "read",
+                                                                     "endpoint":  "context",
+                                                                     "ms":  49.653
+                                                                 },
+                                                                 {
+                                                                     "phase":  "five_concurrent_agents",
+                                                                     "kind":  "read",
+                                                                     "endpoint":  "project",
+                                                                     "ms":  86.043
+                                                                 },
+                                                                 {
+                                                                     "phase":  "five_concurrent_agents",
+                                                                     "kind":  "read",
+                                                                     "endpoint":  "summary100",
+                                                                     "ms":  53.237
+                                                                 },
+                                                                 {
+                                                                     "phase":  "five_concurrent_agents",
+                                                                     "kind":  "read",
+                                                                     "endpoint":  "chinese_search",
+                                                                     "ms":  43.962
+                                                                 },
+                                                                 {
+                                                                     "phase":  "five_concurrent_agents",
+                                                                     "kind":  "write",
+                                                                     "ms":  138.368
+                                                                 },
+                                                                 {
+                                                                     "phase":  "five_concurrent_agents",
+                                                                     "kind":  "read",
+                                                                     "endpoint":  "context",
+                                                                     "ms":  46.85
+                                                                 },
+                                                                 {
+                                                                     "phase":  "five_concurrent_agents",
+                                                                     "kind":  "read",
+                                                                     "endpoint":  "project",
+                                                                     "ms":  80.176
+                                                                 },
+                                                                 {
+                                                                     "phase":  "five_concurrent_agents",
+                                                                     "kind":  "read",
+                                                                     "endpoint":  "summary100",
+                                                                     "ms":  83.548
+                                                                 },
+                                                                 {
+                                                                     "phase":  "five_concurrent_agents",
+                                                                     "kind":  "read",
+                                                                     "endpoint":  "chinese_search",
+                                                                     "ms":  91.382
+                                                                 },
+                                                                 {
+                                                                     "phase":  "five_concurrent_agents",
+                                                                     "kind":  "read",
+                                                                     "endpoint":  "activity50",
+                                                                     "ms":  92.065
+                                                                 },
+                                                                 {
+                                                                     "phase":  "five_concurrent_agents",
+                                                                     "kind":  "read",
+                                                                     "endpoint":  "project",
+                                                                     "ms":  125.196
+                                                                 },
+                                                                 {
+                                                                     "phase":  "five_concurrent_agents",
+                                                                     "kind":  "read",
+                                                                     "endpoint":  "summary100",
+                                                                     "ms":  95.219
+                                                                 },
+                                                                 {
+                                                                     "phase":  "five_concurrent_agents",
+                                                                     "kind":  "read",
+                                                                     "endpoint":  "chinese_search",
+                                                                     "ms":  56.138
+                                                                 },
+                                                                 {
+                                                                     "phase":  "five_concurrent_agents",
+                                                                     "kind":  "read",
+                                                                     "endpoint":  "activity50",
+                                                                     "ms":  46.469
+                                                                 },
+                                                                 {
+                                                                     "phase":  "five_concurrent_agents",
+                                                                     "kind":  "read",
+                                                                     "endpoint":  "context",
+                                                                     "ms":  45.084
+                                                                 },
+                                                                 {
+                                                                     "phase":  "five_concurrent_agents",
+                                                                     "kind":  "write",
+                                                                     "ms":  135.796
+                                                                 },
+                                                                 {
+                                                                     "phase":  "five_concurrent_agents",
+                                                                     "kind":  "read",
+                                                                     "endpoint":  "summary100",
+                                                                     "ms":  49.781
+                                                                 },
+                                                                 {
+                                                                     "phase":  "five_concurrent_agents",
+                                                                     "kind":  "read",
+                                                                     "endpoint":  "chinese_search",
+                                                                     "ms":  58.279
+                                                                 },
+                                                                 {
+                                                                     "phase":  "five_concurrent_agents",
+                                                                     "kind":  "read",
+                                                                     "endpoint":  "activity50",
+                                                                     "ms":  58.143
+                                                                 },
+                                                                 {
+                                                                     "phase":  "five_concurrent_agents",
+                                                                     "kind":  "read",
+                                                                     "endpoint":  "context",
+                                                                     "ms":  57.462
+                                                                 },
+                                                                 {
+                                                                     "phase":  "five_concurrent_agents",
+                                                                     "kind":  "read",
+                                                                     "endpoint":  "project",
+                                                                     "ms":  92.954
+                                                                 },
+                                                                 {
+                                                                     "phase":  "five_concurrent_agents",
+                                                                     "kind":  "read",
+                                                                     "endpoint":  "chinese_search",
+                                                                     "ms":  52.2
+                                                                 },
+                                                                 {
+                                                                     "phase":  "five_concurrent_agents",
+                                                                     "kind":  "read",
+                                                                     "endpoint":  "activity50",
+                                                                     "ms":  43.069
+                                                                 },
+                                                                 {
+                                                                     "phase":  "five_concurrent_agents",
+                                                                     "kind":  "read",
+                                                                     "endpoint":  "context",
+                                                                     "ms":  42.469
+                                                                 },
+                                                                 {
+                                                                     "phase":  "five_concurrent_agents",
+                                                                     "kind":  "read",
+                                                                     "endpoint":  "project",
+                                                                     "ms":  76.412
+                                                                 },
+                                                                 {
+                                                                     "phase":  "five_concurrent_agents",
+                                                                     "kind":  "read",
+                                                                     "endpoint":  "summary100",
+                                                                     "ms":  43.547
+                                                                 },
+                                                                 {
+                                                                     "phase":  "five_concurrent_agents",
+                                                                     "kind":  "write",
+                                                                     "ms":  136.609
+                                                                 },
+                                                                 {
+                                                                     "phase":  "five_concurrent_agents",
+                                                                     "kind":  "read",
+                                                                     "endpoint":  "activity50",
+                                                                     "ms":  45.97
+                                                                 },
+                                                                 {
+                                                                     "phase":  "five_concurrent_agents",
+                                                                     "kind":  "read",
+                                                                     "endpoint":  "context",
+                                                                     "ms":  43.584
+                                                                 },
+                                                                 {
+                                                                     "phase":  "five_concurrent_agents",
+                                                                     "kind":  "read",
+                                                                     "endpoint":  "project",
+                                                                     "ms":  78.761
+                                                                 },
+                                                                 {
+                                                                     "phase":  "five_concurrent_agents",
+                                                                     "kind":  "read",
+                                                                     "endpoint":  "summary100",
+                                                                     "ms":  85.582
+                                                                 },
+                                                                 {
+                                                                     "phase":  "five_concurrent_agents",
+                                                                     "kind":  "read",
+                                                                     "endpoint":  "chinese_search",
+                                                                     "ms":  93.702
+                                                                 },
+                                                                 {
+                                                                     "phase":  "five_concurrent_agents",
+                                                                     "kind":  "read",
+                                                                     "endpoint":  "context",
+                                                                     "ms":  92.314
+                                                                 },
+                                                                 {
+                                                                     "phase":  "five_concurrent_agents",
+                                                                     "kind":  "read",
+                                                                     "endpoint":  "project",
+                                                                     "ms":  126.05
+                                                                 },
+                                                                 {
+                                                                     "phase":  "five_concurrent_agents",
+                                                                     "kind":  "read",
+                                                                     "endpoint":  "summary100",
+                                                                     "ms":  93.353
+                                                                 },
+                                                                 {
+                                                                     "phase":  "five_concurrent_agents",
+                                                                     "kind":  "read",
+                                                                     "endpoint":  "chinese_search",
+                                                                     "ms":  52.561
+                                                                 },
+                                                                 {
+                                                                     "phase":  "five_concurrent_agents",
+                                                                     "kind":  "read",
+                                                                     "endpoint":  "activity50",
+                                                                     "ms":  42.808
+                                                                 },
+                                                                 {
+                                                                     "phase":  "five_concurrent_agents",
+                                                                     "kind":  "write",
+                                                                     "ms":  137.033
+                                                                 }
+                                                             ],
+                                        "seed_ms":  15838,
+                                        "cold_runtime_ready_ms":  8365,
+                                        "native_home_first_screen_ms":  12262,
+                                        "cold_browser_and_home_ms":  3897,
+                                        "initial_requests":  [
+                                                                 {
+                                                                     "path":  "/projects/3b36b786-1884-45fa-b7ad-f9c0c72b943f",
+                                                                     "cursor":  false,
+                                                                     "bytes":  2794,
+                                                                     "response_ms":  3
+                                                                 },
+                                                                 {
+                                                                     "path":  "/assets/fonts/dm-mono.css",
+                                                                     "cursor":  false,
+                                                                     "bytes":  316,
+                                                                     "response_ms":  11
+                                                                 },
+                                                                 {
+                                                                     "path":  "/styles.css",
+                                                                     "cursor":  false,
+                                                                     "bytes":  58027,
+                                                                     "response_ms":  12
+                                                                 },
+                                                                 {
+                                                                     "path":  "/live.css",
+                                                                     "cursor":  false,
+                                                                     "bytes":  31943,
+                                                                     "response_ms":  12
+                                                                 },
+                                                                 {
+                                                                     "path":  "/app.js",
+                                                                     "cursor":  false,
+                                                                     "bytes":  27483,
+                                                                     "response_ms":  12
+                                                                 },
+                                                                 {
+                                                                     "path":  "/assets/fonts/dm-mono-0.ttf",
+                                                                     "cursor":  false,
+                                                                     "bytes":  44784,
+                                                                     "response_ms":  7
+                                                                 },
+                                                                 {
+                                                                     "path":  "/assets/fonts/dm-mono-1.ttf",
+                                                                     "cursor":  false,
+                                                                     "bytes":  45308,
+                                                                     "response_ms":  7
+                                                                 },
+                                                                 {
+                                                                     "path":  "/document-model.js",
+                                                                     "cursor":  false,
+                                                                     "bytes":  3430,
+                                                                     "response_ms":  9
+                                                                 },
+                                                                 {
+                                                                     "path":  "/locale.js",
+                                                                     "cursor":  false,
+                                                                     "bytes":  1786,
+                                                                     "response_ms":  11
+                                                                 },
+                                                                 {
+                                                                     "path":  "/accessibility.js",
+                                                                     "cursor":  false,
+                                                                     "bytes":  8107,
+                                                                     "response_ms":  11
+                                                                 },
+                                                                 {
+                                                                     "path":  "/locale-controller.js",
+                                                                     "cursor":  false,
+                                                                     "bytes":  2061,
+                                                                     "response_ms":  11
+                                                                 },
+                                                                 {
+                                                                     "path":  "/locale-ui.js",
+                                                                     "cursor":  false,
+                                                                     "bytes":  2703,
+                                                                     "response_ms":  12
+                                                                 },
+                                                                 {
+                                                                     "path":  "/activity.js",
+                                                                     "cursor":  false,
+                                                                     "bytes":  10933,
+                                                                     "response_ms":  13
+                                                                 },
+                                                                 {
+                                                                     "path":  "/polling.js",
+                                                                     "cursor":  false,
+                                                                     "bytes":  1087,
+                                                                     "response_ms":  13
+                                                                 },
+                                                                 {
+                                                                     "path":  "/api.js",
+                                                                     "cursor":  false,
+                                                                     "bytes":  18611,
+                                                                     "response_ms":  13
+                                                                 },
+                                                                 {
+                                                                     "path":  "/recovery.js",
+                                                                     "cursor":  false,
+                                                                     "bytes":  12949,
+                                                                     "response_ms":  16
+                                                                 },
+                                                                 {
+                                                                     "path":  "/drafts.js",
+                                                                     "cursor":  false,
+                                                                     "bytes":  1440,
+                                                                     "response_ms":  16
+                                                                 },
+                                                                 {
+                                                                     "path":  "/backup.js",
+                                                                     "cursor":  false,
+                                                                     "bytes":  8915,
+                                                                     "response_ms":  16
+                                                                 },
+                                                                 {
+                                                                     "path":  "/hierarchy.js",
+                                                                     "cursor":  false,
+                                                                     "bytes":  36214,
+                                                                     "response_ms":  17
+                                                                 },
+                                                                 {
+                                                                     "path":  "/backgrounds.js",
+                                                                     "cursor":  false,
+                                                                     "bytes":  17815,
+                                                                     "response_ms":  17
+                                                                 },
+                                                                 {
+                                                                     "path":  "/locales.js",
+                                                                     "cursor":  false,
+                                                                     "bytes":  171880,
+                                                                     "response_ms":  17
+                                                                 },
+                                                                 {
+                                                                     "path":  "/locale-model.js",
+                                                                     "cursor":  false,
+                                                                     "bytes":  1109,
+                                                                     "response_ms":  17
+                                                                 },
+                                                                 {
+                                                                     "path":  "/reference-model.js",
+                                                                     "cursor":  false,
+                                                                     "bytes":  1717,
+                                                                     "response_ms":  15
+                                                                 },
+                                                                 {
+                                                                     "path":  "/recovery-model.js",
+                                                                     "cursor":  false,
+                                                                     "bytes":  4884,
+                                                                     "response_ms":  15
+                                                                 },
+                                                                 {
+                                                                     "path":  "/candidates.js",
+                                                                     "cursor":  false,
+                                                                     "bytes":  35384,
+                                                                     "response_ms":  16
+                                                                 },
+                                                                 {
+                                                                     "path":  "/retrospectives.js",
+                                                                     "cursor":  false,
+                                                                     "bytes":  17146,
+                                                                     "response_ms":  16
+                                                                 },
+                                                                 {
+                                                                     "path":  "/document-pages.js",
+                                                                     "cursor":  false,
+                                                                     "bytes":  14273,
+                                                                     "response_ms":  17
+                                                                 },
+                                                                 {
+                                                                     "path":  "/attention.js",
+                                                                     "cursor":  false,
+                                                                     "bytes":  11885,
+                                                                     "response_ms":  17
+                                                                 },
+                                                                 {
+                                                                     "path":  "/board-view.js",
+                                                                     "cursor":  false,
+                                                                     "bytes":  24087,
+                                                                     "response_ms":  17
+                                                                 },
+                                                                 {
+                                                                     "path":  "/references.js",
+                                                                     "cursor":  false,
+                                                                     "bytes":  23266,
+                                                                     "response_ms":  17
+                                                                 },
+                                                                 {
+                                                                     "path":  "/conversations.js",
+                                                                     "cursor":  false,
+                                                                     "bytes":  30991,
+                                                                     "response_ms":  17
+                                                                 },
+                                                                 {
+                                                                     "path":  "/card-editor.js",
+                                                                     "cursor":  false,
+                                                                     "bytes":  2715,
+                                                                     "response_ms":  20
+                                                                 },
+                                                                 {
+                                                                     "path":  "/delivery.js",
+                                                                     "cursor":  false,
+                                                                     "bytes":  15004,
+                                                                     "response_ms":  20
+                                                                 },
+                                                                 {
+                                                                     "path":  "/completions.js",
+                                                                     "cursor":  false,
+                                                                     "bytes":  13994,
+                                                                     "response_ms":  20
+                                                                 },
+                                                                 {
+                                                                     "path":  "/tools.js",
+                                                                     "cursor":  false,
+                                                                     "bytes":  13686,
+                                                                     "response_ms":  20
+                                                                 },
+                                                                 {
+                                                                     "path":  "/executions.js",
+                                                                     "cursor":  false,
+                                                                     "bytes":  12776,
+                                                                     "response_ms":  21
+                                                                 },
+                                                                 {
+                                                                     "path":  "/lifecycle.js",
+                                                                     "cursor":  false,
+                                                                     "bytes":  12952,
+                                                                     "response_ms":  21
+                                                                 },
+                                                                 {
+                                                                     "path":  "/context.js",
+                                                                     "cursor":  false,
+                                                                     "bytes":  6539,
+                                                                     "response_ms":  24
+                                                                 },
+                                                                 {
+                                                                     "path":  "/identities.js",
+                                                                     "cursor":  false,
+                                                                     "bytes":  16323,
+                                                                     "response_ms":  24
+                                                                 },
+                                                                 {
+                                                                     "path":  "/background-model.js",
+                                                                     "cursor":  false,
+                                                                     "bytes":  1654,
+                                                                     "response_ms":  23
+                                                                 },
+                                                                 {
+                                                                     "path":  "/specs.js",
+                                                                     "cursor":  false,
+                                                                     "bytes":  13062,
+                                                                     "response_ms":  25
+                                                                 },
+                                                                 {
+                                                                     "path":  "/board-loading.js",
+                                                                     "cursor":  false,
+                                                                     "bytes":  873,
+                                                                     "response_ms":  18
+                                                                 },
+                                                                 {
+                                                                     "path":  "/board-scope.js",
+                                                                     "cursor":  false,
+                                                                     "bytes":  1715,
+                                                                     "response_ms":  18
+                                                                 },
+                                                                 {
+                                                                     "path":  "/attention-model.js",
+                                                                     "cursor":  false,
+                                                                     "bytes":  1943,
+                                                                     "response_ms":  19
+                                                                 },
+                                                                 {
+                                                                     "path":  "/conversation-model.js",
+                                                                     "cursor":  false,
+                                                                     "bytes":  2778,
+                                                                     "response_ms":  19
+                                                                 },
+                                                                 {
+                                                                     "path":  "/decisions.js",
+                                                                     "cursor":  false,
+                                                                     "bytes":  14988,
+                                                                     "response_ms":  19
+                                                                 },
+                                                                 {
+                                                                     "path":  "/api/v1/local/app",
+                                                                     "cursor":  false,
+                                                                     "bytes":  530,
+                                                                     "response_ms":  4
+                                                                 },
+                                                                 {
+                                                                     "path":  "/api/v1/projects",
+                                                                     "cursor":  false,
+                                                                     "bytes":  7166,
+                                                                     "response_ms":  365
+                                                                 },
+                                                                 {
+                                                                     "path":  "/api/v1/projects/3b36b786-1884-45fa-b7ad-f9c0c72b943f/activity",
+                                                                     "cursor":  false,
+                                                                     "bytes":  47915,
+                                                                     "response_ms":  8
+                                                                 },
+                                                                 {
+                                                                     "path":  "/api/v1/projects/3b36b786-1884-45fa-b7ad-f9c0c72b943f",
+                                                                     "cursor":  false,
+                                                                     "bytes":  774,
+                                                                     "response_ms":  45
+                                                                 },
+                                                                 {
+                                                                     "path":  "/api/v1/agents",
+                                                                     "cursor":  false,
+                                                                     "bytes":  961,
+                                                                     "response_ms":  4
+                                                                 },
+                                                                 {
+                                                                     "path":  "/api/v1/projects/3b36b786-1884-45fa-b7ad-f9c0c72b943f/sessions",
+                                                                     "cursor":  false,
+                                                                     "bytes":  117,
+                                                                     "response_ms":  5
+                                                                 },
+                                                                 {
+                                                                     "path":  "/api/v1/projects/3b36b786-1884-45fa-b7ad-f9c0c72b943f/instruction/acks",
+                                                                     "cursor":  false,
+                                                                     "bytes":  117,
+                                                                     "response_ms":  7
+                                                                 },
+                                                                 {
+                                                                     "path":  "/api/v1/projects/3b36b786-1884-45fa-b7ad-f9c0c72b943f/instruction",
+                                                                     "cursor":  false,
+                                                                     "bytes":  563,
+                                                                     "response_ms":  9
+                                                                 },
+                                                                 {
+                                                                     "path":  "/api/v1/projects/3b36b786-1884-45fa-b7ad-f9c0c72b943f/specs",
+                                                                     "cursor":  false,
+                                                                     "bytes":  117,
+                                                                     "response_ms":  11
+                                                                 },
+                                                                 {
+                                                                     "path":  "/api/v1/projects/3b36b786-1884-45fa-b7ad-f9c0c72b943f/nodes",
+                                                                     "cursor":  false,
+                                                                     "bytes":  24456,
+                                                                     "response_ms":  17
+                                                                 },
+                                                                 {
+                                                                     "path":  "/api/v1/projects/3b36b786-1884-45fa-b7ad-f9c0c72b943f/ticket-outline",
+                                                                     "cursor":  false,
+                                                                     "bytes":  602146,
+                                                                     "response_ms":  48
+                                                                 },
+                                                                 {
+                                                                     "path":  "/api/v1/agents/1b231e51-4603-497c-8db0-e24ec59c372f/tokens",
+                                                                     "cursor":  false,
+                                                                     "bytes":  1142,
+                                                                     "response_ms":  43
+                                                                 },
+                                                                 {
+                                                                     "path":  "/api/v1/agents/5dbcf15d-ef18-4f4f-92db-fd2a409f9ce0/tokens",
+                                                                     "cursor":  false,
+                                                                     "bytes":  1142,
+                                                                     "response_ms":  44
+                                                                 },
+                                                                 {
+                                                                     "path":  "/api/v1/agents/65b9e3cc-4dd5-4483-af9a-e9a080578051/tokens",
+                                                                     "cursor":  false,
+                                                                     "bytes":  1142,
+                                                                     "response_ms":  45
+                                                                 },
+                                                                 {
+                                                                     "path":  "/api/v1/agents/821b6d5e-fd73-45e5-9aca-b44b5ec12449/tokens",
+                                                                     "cursor":  false,
+                                                                     "bytes":  1142,
+                                                                     "response_ms":  46
+                                                                 },
+                                                                 {
+                                                                     "path":  "/api/v1/agents/c7ba8934-6646-4d87-901f-268d68ecbbd0/tokens",
+                                                                     "cursor":  false,
+                                                                     "bytes":  1142,
+                                                                     "response_ms":  47
+                                                                 },
+                                                                 {
+                                                                     "path":  "/api/v1/projects/3b36b786-1884-45fa-b7ad-f9c0c72b943f/nodes",
+                                                                     "cursor":  true,
+                                                                     "bytes":  24677,
+                                                                     "response_ms":  46
+                                                                 },
+                                                                 {
+                                                                     "path":  "/api/v1/projects/3b36b786-1884-45fa-b7ad-f9c0c72b943f/ticket-outline",
+                                                                     "cursor":  true,
+                                                                     "bytes":  604283,
+                                                                     "response_ms":  17
+                                                                 },
+                                                                 {
+                                                                     "path":  "/api/v1/projects/3b36b786-1884-45fa-b7ad-f9c0c72b943f/tools",
+                                                                     "cursor":  false,
+                                                                     "bytes":  284,
+                                                                     "response_ms":  12
+                                                                 },
+                                                                 {
+                                                                     "path":  "/api/v1/projects/3b36b786-1884-45fa-b7ad-f9c0c72b943f/nodes",
+                                                                     "cursor":  true,
+                                                                     "bytes":  24677,
+                                                                     "response_ms":  12
+                                                                 },
+                                                                 {
+                                                                     "path":  "/api/v1/projects/3b36b786-1884-45fa-b7ad-f9c0c72b943f/ticket-outline",
+                                                                     "cursor":  true,
+                                                                     "bytes":  604114,
+                                                                     "response_ms":  11
+                                                                 },
+                                                                 {
+                                                                     "path":  "/api/v1/projects/3b36b786-1884-45fa-b7ad-f9c0c72b943f/tools/sync-grants",
+                                                                     "cursor":  false,
+                                                                     "bytes":  117,
+                                                                     "response_ms":  11
+                                                                 },
+                                                                 {
+                                                                     "path":  "/api/v1/projects/3b36b786-1884-45fa-b7ad-f9c0c72b943f/nodes",
+                                                                     "cursor":  true,
+                                                                     "bytes":  24677,
+                                                                     "response_ms":  18
+                                                                 },
+                                                                 {
+                                                                     "path":  "/api/v1/projects/3b36b786-1884-45fa-b7ad-f9c0c72b943f/ticket-outline",
+                                                                     "cursor":  true,
+                                                                     "bytes":  604203,
+                                                                     "response_ms":  20
+                                                                 },
+                                                                 {
+                                                                     "path":  "/api/v1/projects/3b36b786-1884-45fa-b7ad-f9c0c72b943f/nodes",
+                                                                     "cursor":  true,
+                                                                     "bytes":  24677,
+                                                                     "response_ms":  9
+                                                                 },
+                                                                 {
+                                                                     "path":  "/api/v1/projects/3b36b786-1884-45fa-b7ad-f9c0c72b943f/ticket-outline",
+                                                                     "cursor":  true,
+                                                                     "bytes":  604401,
+                                                                     "response_ms":  10
+                                                                 },
+                                                                 {
+                                                                     "path":  "/api/v1/projects/3b36b786-1884-45fa-b7ad-f9c0c72b943f/nodes",
+                                                                     "cursor":  true,
+                                                                     "bytes":  24677,
+                                                                     "response_ms":  15
+                                                                 },
+                                                                 {
+                                                                     "path":  "/api/v1/projects/3b36b786-1884-45fa-b7ad-f9c0c72b943f/ticket-outline",
+                                                                     "cursor":  true,
+                                                                     "bytes":  604401,
+                                                                     "response_ms":  15
+                                                                 },
+                                                                 {
+                                                                     "path":  "/api/v1/projects/3b36b786-1884-45fa-b7ad-f9c0c72b943f/nodes",
+                                                                     "cursor":  true,
+                                                                     "bytes":  24677,
+                                                                     "response_ms":  17
+                                                                 },
+                                                                 {
+                                                                     "path":  "/api/v1/projects/3b36b786-1884-45fa-b7ad-f9c0c72b943f/ticket-outline",
+                                                                     "cursor":  true,
+                                                                     "bytes":  604302,
+                                                                     "response_ms":  18
+                                                                 },
+                                                                 {
+                                                                     "path":  "/api/v1/projects/3b36b786-1884-45fa-b7ad-f9c0c72b943f/nodes",
+                                                                     "cursor":  true,
+                                                                     "bytes":  24677,
+                                                                     "response_ms":  8
+                                                                 },
+                                                                 {
+                                                                     "path":  "/api/v1/projects/3b36b786-1884-45fa-b7ad-f9c0c72b943f/nodes",
+                                                                     "cursor":  true,
+                                                                     "bytes":  24677,
+                                                                     "response_ms":  13
+                                                                 },
+                                                                 {
+                                                                     "path":  "/api/v1/projects/3b36b786-1884-45fa-b7ad-f9c0c72b943f/ticket-outline",
+                                                                     "cursor":  true,
+                                                                     "bytes":  604302,
+                                                                     "response_ms":  27
+                                                                 },
+                                                                 {
+                                                                     "path":  "/api/v1/projects/3b36b786-1884-45fa-b7ad-f9c0c72b943f/nodes",
+                                                                     "cursor":  true,
+                                                                     "bytes":  24700,
+                                                                     "response_ms":  7
+                                                                 },
+                                                                 {
+                                                                     "path":  "/api/v1/projects/3b36b786-1884-45fa-b7ad-f9c0c72b943f/ticket-outline",
+                                                                     "cursor":  true,
+                                                                     "bytes":  604401,
+                                                                     "response_ms":  7
+                                                                 },
+                                                                 {
+                                                                     "path":  "/api/v1/projects/3b36b786-1884-45fa-b7ad-f9c0c72b943f/nodes",
+                                                                     "cursor":  true,
+                                                                     "bytes":  24877,
+                                                                     "response_ms":  18
+                                                                 },
+                                                                 {
+                                                                     "path":  "/api/v1/projects/3b36b786-1884-45fa-b7ad-f9c0c72b943f/ticket-outline",
+                                                                     "cursor":  true,
+                                                                     "bytes":  604046,
+                                                                     "response_ms":  14
+                                                                 },
+                                                                 {
+                                                                     "path":  "/api/v1/projects/3b36b786-1884-45fa-b7ad-f9c0c72b943f/nodes",
+                                                                     "cursor":  true,
+                                                                     "bytes":  24877,
+                                                                     "response_ms":  8
+                                                                 },
+                                                                 {
+                                                                     "path":  "/api/v1/projects/3b36b786-1884-45fa-b7ad-f9c0c72b943f/nodes",
+                                                                     "cursor":  true,
+                                                                     "bytes":  24877,
+                                                                     "response_ms":  12
+                                                                 },
+                                                                 {
+                                                                     "path":  "/api/v1/projects/3b36b786-1884-45fa-b7ad-f9c0c72b943f/nodes",
+                                                                     "cursor":  true,
+                                                                     "bytes":  24877,
+                                                                     "response_ms":  7
+                                                                 },
+                                                                 {
+                                                                     "path":  "/api/v1/projects/3b36b786-1884-45fa-b7ad-f9c0c72b943f/nodes",
+                                                                     "cursor":  true,
+                                                                     "bytes":  24877,
+                                                                     "response_ms":  7
+                                                                 },
+                                                                 {
+                                                                     "path":  "/api/v1/projects/3b36b786-1884-45fa-b7ad-f9c0c72b943f/nodes",
+                                                                     "cursor":  true,
+                                                                     "bytes":  24877,
+                                                                     "response_ms":  8
+                                                                 },
+                                                                 {
+                                                                     "path":  "/api/v1/projects/3b36b786-1884-45fa-b7ad-f9c0c72b943f/nodes",
+                                                                     "cursor":  true,
+                                                                     "bytes":  24877,
+                                                                     "response_ms":  7
+                                                                 },
+                                                                 {
+                                                                     "path":  "/api/v1/projects/3b36b786-1884-45fa-b7ad-f9c0c72b943f/nodes",
+                                                                     "cursor":  true,
+                                                                     "bytes":  24877,
+                                                                     "response_ms":  7
+                                                                 },
+                                                                 {
+                                                                     "path":  "/api/v1/projects/3b36b786-1884-45fa-b7ad-f9c0c72b943f/nodes",
+                                                                     "cursor":  true,
+                                                                     "bytes":  24877,
+                                                                     "response_ms":  7
+                                                                 },
+                                                                 {
+                                                                     "path":  "/api/v1/projects/3b36b786-1884-45fa-b7ad-f9c0c72b943f/nodes",
+                                                                     "cursor":  true,
+                                                                     "bytes":  24816,
+                                                                     "response_ms":  6
+                                                                 },
+                                                                 {
+                                                                     "path":  "/api/v1/projects/3b36b786-1884-45fa-b7ad-f9c0c72b943f/progress",
+                                                                     "cursor":  false,
+                                                                     "bytes":  165,
+                                                                     "response_ms":  19
+                                                                 },
+                                                                 {
+                                                                     "path":  "/api/v1/projects/3b36b786-1884-45fa-b7ad-f9c0c72b943f/ticket-index",
+                                                                     "cursor":  false,
+                                                                     "bytes":  147504,
+                                                                     "response_ms":  42
+                                                                 }
+                                                             ],
+                                        "project_first_screen_ms":  1412,
+                                        "project_first_screen_response_body_bytes":  7552250,
+                                        "rendered_card_rows":  100,
+                                        "rendered_node_rows":  120,
+                                        "second_initial_requests":  [
+                                                                        {
+                                                                            "path":  "/projects/3b36b786-1884-45fa-b7ad-f9c0c72b943f",
+                                                                            "cursor":  false,
+                                                                            "bytes":  2794,
+                                                                            "response_ms":  6
+                                                                        },
+                                                                        {
+                                                                            "path":  "/assets/fonts/dm-mono.css",
+                                                                            "cursor":  false,
+                                                                            "bytes":  316,
+                                                                            "response_ms":  12
+                                                                        },
+                                                                        {
+                                                                            "path":  "/styles.css",
+                                                                            "cursor":  false,
+                                                                            "bytes":  58027,
+                                                                            "response_ms":  13
+                                                                        },
+                                                                        {
+                                                                            "path":  "/live.css",
+                                                                            "cursor":  false,
+                                                                            "bytes":  31943,
+                                                                            "response_ms":  14
+                                                                        },
+                                                                        {
+                                                                            "path":  "/app.js",
+                                                                            "cursor":  false,
+                                                                            "bytes":  27483,
+                                                                            "response_ms":  14
+                                                                        },
+                                                                        {
+                                                                            "path":  "/assets/fonts/dm-mono-0.ttf",
+                                                                            "cursor":  false,
+                                                                            "bytes":  44784,
+                                                                            "response_ms":  22
+                                                                        },
+                                                                        {
+                                                                            "path":  "/assets/fonts/dm-mono-1.ttf",
+                                                                            "cursor":  false,
+                                                                            "bytes":  45308,
+                                                                            "response_ms":  17
+                                                                        },
+                                                                        {
+                                                                            "path":  "/document-model.js",
+                                                                            "cursor":  false,
+                                                                            "bytes":  3430,
+                                                                            "response_ms":  9
+                                                                        },
+                                                                        {
+                                                                            "path":  "/locale.js",
+                                                                            "cursor":  false,
+                                                                            "bytes":  1786,
+                                                                            "response_ms":  9
+                                                                        },
+                                                                        {
+                                                                            "path":  "/locale-controller.js",
+                                                                            "cursor":  false,
+                                                                            "bytes":  2061,
+                                                                            "response_ms":  9
+                                                                        },
+                                                                        {
+                                                                            "path":  "/accessibility.js",
+                                                                            "cursor":  false,
+                                                                            "bytes":  8107,
+                                                                            "response_ms":  9
+                                                                        },
+                                                                        {
+                                                                            "path":  "/locale-ui.js",
+                                                                            "cursor":  false,
+                                                                            "bytes":  2703,
+                                                                            "response_ms":  9
+                                                                        },
+                                                                        {
+                                                                            "path":  "/activity.js",
+                                                                            "cursor":  false,
+                                                                            "bytes":  10933,
+                                                                            "response_ms":  10
+                                                                        },
+                                                                        {
+                                                                            "path":  "/polling.js",
+                                                                            "cursor":  false,
+                                                                            "bytes":  1087,
+                                                                            "response_ms":  11
+                                                                        },
+                                                                        {
+                                                                            "path":  "/api.js",
+                                                                            "cursor":  false,
+                                                                            "bytes":  18611,
+                                                                            "response_ms":  11
+                                                                        },
+                                                                        {
+                                                                            "path":  "/recovery.js",
+                                                                            "cursor":  false,
+                                                                            "bytes":  12949,
+                                                                            "response_ms":  12
+                                                                        },
+                                                                        {
+                                                                            "path":  "/drafts.js",
+                                                                            "cursor":  false,
+                                                                            "bytes":  1440,
+                                                                            "response_ms":  12
+                                                                        },
+                                                                        {
+                                                                            "path":  "/backup.js",
+                                                                            "cursor":  false,
+                                                                            "bytes":  8915,
+                                                                            "response_ms":  12
+                                                                        },
+                                                                        {
+                                                                            "path":  "/backgrounds.js",
+                                                                            "cursor":  false,
+                                                                            "bytes":  17815,
+                                                                            "response_ms":  13
+                                                                        },
+                                                                        {
+                                                                            "path":  "/hierarchy.js",
+                                                                            "cursor":  false,
+                                                                            "bytes":  36214,
+                                                                            "response_ms":  13
+                                                                        },
+                                                                        {
+                                                                            "path":  "/locales.js",
+                                                                            "cursor":  false,
+                                                                            "bytes":  171880,
+                                                                            "response_ms":  12
+                                                                        },
+                                                                        {
+                                                                            "path":  "/locale-model.js",
+                                                                            "cursor":  false,
+                                                                            "bytes":  1109,
+                                                                            "response_ms":  13
+                                                                        },
+                                                                        {
+                                                                            "path":  "/reference-model.js",
+                                                                            "cursor":  false,
+                                                                            "bytes":  1717,
+                                                                            "response_ms":  10
+                                                                        },
+                                                                        {
+                                                                            "path":  "/recovery-model.js",
+                                                                            "cursor":  false,
+                                                                            "bytes":  4884,
+                                                                            "response_ms":  10
+                                                                        },
+                                                                        {
+                                                                            "path":  "/background-model.js",
+                                                                            "cursor":  false,
+                                                                            "bytes":  1654,
+                                                                            "response_ms":  10
+                                                                        },
+                                                                        {
+                                                                            "path":  "/retrospectives.js",
+                                                                            "cursor":  false,
+                                                                            "bytes":  17146,
+                                                                            "response_ms":  13
+                                                                        },
+                                                                        {
+                                                                            "path":  "/candidates.js",
+                                                                            "cursor":  false,
+                                                                            "bytes":  35384,
+                                                                            "response_ms":  13
+                                                                        },
+                                                                        {
+                                                                            "path":  "/attention.js",
+                                                                            "cursor":  false,
+                                                                            "bytes":  11885,
+                                                                            "response_ms":  13
+                                                                        },
+                                                                        {
+                                                                            "path":  "/references.js",
+                                                                            "cursor":  false,
+                                                                            "bytes":  23266,
+                                                                            "response_ms":  13
+                                                                        },
+                                                                        {
+                                                                            "path":  "/conversations.js",
+                                                                            "cursor":  false,
+                                                                            "bytes":  30991,
+                                                                            "response_ms":  13
+                                                                        },
+                                                                        {
+                                                                            "path":  "/document-pages.js",
+                                                                            "cursor":  false,
+                                                                            "bytes":  14273,
+                                                                            "response_ms":  18
+                                                                        },
+                                                                        {
+                                                                            "path":  "/board-view.js",
+                                                                            "cursor":  false,
+                                                                            "bytes":  24087,
+                                                                            "response_ms":  19
+                                                                        },
+                                                                        {
+                                                                            "path":  "/card-editor.js",
+                                                                            "cursor":  false,
+                                                                            "bytes":  2715,
+                                                                            "response_ms":  18
+                                                                        },
+                                                                        {
+                                                                            "path":  "/delivery.js",
+                                                                            "cursor":  false,
+                                                                            "bytes":  15004,
+                                                                            "response_ms":  19
+                                                                        },
+                                                                        {
+                                                                            "path":  "/completions.js",
+                                                                            "cursor":  false,
+                                                                            "bytes":  13994,
+                                                                            "response_ms":  19
+                                                                        },
+                                                                        {
+                                                                            "path":  "/lifecycle.js",
+                                                                            "cursor":  false,
+                                                                            "bytes":  12952,
+                                                                            "response_ms":  19
+                                                                        },
+                                                                        {
+                                                                            "path":  "/executions.js",
+                                                                            "cursor":  false,
+                                                                            "bytes":  12776,
+                                                                            "response_ms":  20
+                                                                        },
+                                                                        {
+                                                                            "path":  "/tools.js",
+                                                                            "cursor":  false,
+                                                                            "bytes":  13686,
+                                                                            "response_ms":  20
+                                                                        },
+                                                                        {
+                                                                            "path":  "/context.js",
+                                                                            "cursor":  false,
+                                                                            "bytes":  6539,
+                                                                            "response_ms":  21
+                                                                        },
+                                                                        {
+                                                                            "path":  "/specs.js",
+                                                                            "cursor":  false,
+                                                                            "bytes":  13062,
+                                                                            "response_ms":  21
+                                                                        },
+                                                                        {
+                                                                            "path":  "/identities.js",
+                                                                            "cursor":  false,
+                                                                            "bytes":  16323,
+                                                                            "response_ms":  21
+                                                                        },
+                                                                        {
+                                                                            "path":  "/attention-model.js",
+                                                                            "cursor":  false,
+                                                                            "bytes":  1943,
+                                                                            "response_ms":  11
+                                                                        },
+                                                                        {
+                                                                            "path":  "/decisions.js",
+                                                                            "cursor":  false,
+                                                                            "bytes":  14988,
+                                                                            "response_ms":  13
+                                                                        },
+                                                                        {
+                                                                            "path":  "/conversation-model.js",
+                                                                            "cursor":  false,
+                                                                            "bytes":  2778,
+                                                                            "response_ms":  13
+                                                                        },
+                                                                        {
+                                                                            "path":  "/board-loading.js",
+                                                                            "cursor":  false,
+                                                                            "bytes":  873,
+                                                                            "response_ms":  8
+                                                                        },
+                                                                        {
+                                                                            "path":  "/board-scope.js",
+                                                                            "cursor":  false,
+                                                                            "bytes":  1715,
+                                                                            "response_ms":  9
+                                                                        },
+                                                                        {
+                                                                            "path":  "/api/v1/local/app",
+                                                                            "cursor":  false,
+                                                                            "bytes":  530,
+                                                                            "response_ms":  5
+                                                                        },
+                                                                        {
+                                                                            "path":  "/assets/favicon.svg",
+                                                                            "cursor":  false,
+                                                                            "bytes":  310,
+                                                                            "response_ms":  7
+                                                                        },
+                                                                        {
+                                                                            "path":  "/api/v1/projects",
+                                                                            "cursor":  false,
+                                                                            "bytes":  7166,
+                                                                            "response_ms":  403
+                                                                        },
+                                                                        {
+                                                                            "path":  "/api/v1/projects/3b36b786-1884-45fa-b7ad-f9c0c72b943f/activity",
+                                                                            "cursor":  false,
+                                                                            "bytes":  47915,
+                                                                            "response_ms":  6
+                                                                        },
+                                                                        {
+                                                                            "path":  "/api/v1/projects/3b36b786-1884-45fa-b7ad-f9c0c72b943f",
+                                                                            "cursor":  false,
+                                                                            "bytes":  774,
+                                                                            "response_ms":  38
+                                                                        },
+                                                                        {
+                                                                            "path":  "/api/v1/agents",
+                                                                            "cursor":  false,
+                                                                            "bytes":  961,
+                                                                            "response_ms":  4
+                                                                        },
+                                                                        {
+                                                                            "path":  "/api/v1/projects/3b36b786-1884-45fa-b7ad-f9c0c72b943f/sessions",
+                                                                            "cursor":  false,
+                                                                            "bytes":  117,
+                                                                            "response_ms":  5
+                                                                        },
+                                                                        {
+                                                                            "path":  "/api/v1/projects/3b36b786-1884-45fa-b7ad-f9c0c72b943f/instruction/acks",
+                                                                            "cursor":  false,
+                                                                            "bytes":  117,
+                                                                            "response_ms":  5
+                                                                        },
+                                                                        {
+                                                                            "path":  "/api/v1/projects/3b36b786-1884-45fa-b7ad-f9c0c72b943f/instruction",
+                                                                            "cursor":  false,
+                                                                            "bytes":  563,
+                                                                            "response_ms":  6
+                                                                        },
+                                                                        {
+                                                                            "path":  "/api/v1/projects/3b36b786-1884-45fa-b7ad-f9c0c72b943f/specs",
+                                                                            "cursor":  false,
+                                                                            "bytes":  117,
+                                                                            "response_ms":  7
+                                                                        },
+                                                                        {
+                                                                            "path":  "/api/v1/projects/3b36b786-1884-45fa-b7ad-f9c0c72b943f/nodes",
+                                                                            "cursor":  false,
+                                                                            "bytes":  24456,
+                                                                            "response_ms":  11
+                                                                        },
+                                                                        {
+                                                                            "path":  "/api/v1/projects/3b36b786-1884-45fa-b7ad-f9c0c72b943f/ticket-outline",
+                                                                            "cursor":  false,
+                                                                            "bytes":  602146,
+                                                                            "response_ms":  15
+                                                                        },
+                                                                        {
+                                                                            "path":  "/api/v1/agents/1b231e51-4603-497c-8db0-e24ec59c372f/tokens",
+                                                                            "cursor":  false,
+                                                                            "bytes":  1142,
+                                                                            "response_ms":  11
+                                                                        },
+                                                                        {
+                                                                            "path":  "/api/v1/agents/5dbcf15d-ef18-4f4f-92db-fd2a409f9ce0/tokens",
+                                                                            "cursor":  false,
+                                                                            "bytes":  1142,
+                                                                            "response_ms":  12
+                                                                        },
+                                                                        {
+                                                                            "path":  "/api/v1/agents/65b9e3cc-4dd5-4483-af9a-e9a080578051/tokens",
+                                                                            "cursor":  false,
+                                                                            "bytes":  1142,
+                                                                            "response_ms":  14
+                                                                        },
+                                                                        {
+                                                                            "path":  "/api/v1/agents/821b6d5e-fd73-45e5-9aca-b44b5ec12449/tokens",
+                                                                            "cursor":  false,
+                                                                            "bytes":  1142,
+                                                                            "response_ms":  15
+                                                                        },
+                                                                        {
+                                                                            "path":  "/api/v1/agents/c7ba8934-6646-4d87-901f-268d68ecbbd0/tokens",
+                                                                            "cursor":  false,
+                                                                            "bytes":  1142,
+                                                                            "response_ms":  17
+                                                                        },
+                                                                        {
+                                                                            "path":  "/api/v1/projects/3b36b786-1884-45fa-b7ad-f9c0c72b943f/nodes",
+                                                                            "cursor":  true,
+                                                                            "bytes":  24677,
+                                                                            "response_ms":  19
+                                                                        },
+                                                                        {
+                                                                            "path":  "/api/v1/projects/3b36b786-1884-45fa-b7ad-f9c0c72b943f/ticket-outline",
+                                                                            "cursor":  true,
+                                                                            "bytes":  604283,
+                                                                            "response_ms":  19
+                                                                        },
+                                                                        {
+                                                                            "path":  "/api/v1/projects/3b36b786-1884-45fa-b7ad-f9c0c72b943f/tools",
+                                                                            "cursor":  false,
+                                                                            "bytes":  284,
+                                                                            "response_ms":  12
+                                                                        },
+                                                                        {
+                                                                            "path":  "/api/v1/projects/3b36b786-1884-45fa-b7ad-f9c0c72b943f/nodes",
+                                                                            "cursor":  true,
+                                                                            "bytes":  24677,
+                                                                            "response_ms":  10
+                                                                        },
+                                                                        {
+                                                                            "path":  "/api/v1/projects/3b36b786-1884-45fa-b7ad-f9c0c72b943f/ticket-outline",
+                                                                            "cursor":  true,
+                                                                            "bytes":  604114,
+                                                                            "response_ms":  6
+                                                                        },
+                                                                        {
+                                                                            "path":  "/api/v1/projects/3b36b786-1884-45fa-b7ad-f9c0c72b943f/tools/sync-grants",
+                                                                            "cursor":  false,
+                                                                            "bytes":  117,
+                                                                            "response_ms":  10
+                                                                        },
+                                                                        {
+                                                                            "path":  "/api/v1/projects/3b36b786-1884-45fa-b7ad-f9c0c72b943f/nodes",
+                                                                            "cursor":  true,
+                                                                            "bytes":  24677,
+                                                                            "response_ms":  17
+                                                                        },
+                                                                        {
+                                                                            "path":  "/api/v1/projects/3b36b786-1884-45fa-b7ad-f9c0c72b943f/nodes",
+                                                                            "cursor":  true,
+                                                                            "bytes":  24677,
+                                                                            "response_ms":  12
+                                                                        },
+                                                                        {
+                                                                            "path":  "/api/v1/projects/3b36b786-1884-45fa-b7ad-f9c0c72b943f/nodes",
+                                                                            "cursor":  true,
+                                                                            "bytes":  24677,
+                                                                            "response_ms":  7
+                                                                        },
+                                                                        {
+                                                                            "path":  "/api/v1/projects/3b36b786-1884-45fa-b7ad-f9c0c72b943f/ticket-outline",
+                                                                            "cursor":  true,
+                                                                            "bytes":  604203,
+                                                                            "response_ms":  35
+                                                                        },
+                                                                        {
+                                                                            "path":  "/api/v1/projects/3b36b786-1884-45fa-b7ad-f9c0c72b943f/nodes",
+                                                                            "cursor":  true,
+                                                                            "bytes":  24677,
+                                                                            "response_ms":  7
+                                                                        },
+                                                                        {
+                                                                            "path":  "/api/v1/projects/3b36b786-1884-45fa-b7ad-f9c0c72b943f/ticket-outline",
+                                                                            "cursor":  true,
+                                                                            "bytes":  604401,
+                                                                            "response_ms":  6
+                                                                        },
+                                                                        {
+                                                                            "path":  "/api/v1/projects/3b36b786-1884-45fa-b7ad-f9c0c72b943f/nodes",
+                                                                            "cursor":  true,
+                                                                            "bytes":  24677,
+                                                                            "response_ms":  16
+                                                                        },
+                                                                        {
+                                                                            "path":  "/api/v1/projects/3b36b786-1884-45fa-b7ad-f9c0c72b943f/ticket-outline",
+                                                                            "cursor":  true,
+                                                                            "bytes":  604401,
+                                                                            "response_ms":  10
+                                                                        },
+                                                                        {
+                                                                            "path":  "/api/v1/projects/3b36b786-1884-45fa-b7ad-f9c0c72b943f/nodes",
+                                                                            "cursor":  true,
+                                                                            "bytes":  24677,
+                                                                            "response_ms":  10
+                                                                        },
+                                                                        {
+                                                                            "path":  "/api/v1/projects/3b36b786-1884-45fa-b7ad-f9c0c72b943f/ticket-outline",
+                                                                            "cursor":  true,
+                                                                            "bytes":  604302,
+                                                                            "response_ms":  13
+                                                                        },
+                                                                        {
+                                                                            "path":  "/api/v1/projects/3b36b786-1884-45fa-b7ad-f9c0c72b943f/nodes",
+                                                                            "cursor":  true,
+                                                                            "bytes":  24700,
+                                                                            "response_ms":  8
+                                                                        },
+                                                                        {
+                                                                            "path":  "/api/v1/projects/3b36b786-1884-45fa-b7ad-f9c0c72b943f/ticket-outline",
+                                                                            "cursor":  true,
+                                                                            "bytes":  604302,
+                                                                            "response_ms":  6
+                                                                        },
+                                                                        {
+                                                                            "path":  "/api/v1/projects/3b36b786-1884-45fa-b7ad-f9c0c72b943f/nodes",
+                                                                            "cursor":  true,
+                                                                            "bytes":  24877,
+                                                                            "response_ms":  14
+                                                                        },
+                                                                        {
+                                                                            "path":  "/api/v1/projects/3b36b786-1884-45fa-b7ad-f9c0c72b943f/ticket-outline",
+                                                                            "cursor":  true,
+                                                                            "bytes":  604401,
+                                                                            "response_ms":  17
+                                                                        },
+                                                                        {
+                                                                            "path":  "/api/v1/projects/3b36b786-1884-45fa-b7ad-f9c0c72b943f/nodes",
+                                                                            "cursor":  true,
+                                                                            "bytes":  24877,
+                                                                            "response_ms":  9
+                                                                        },
+                                                                        {
+                                                                            "path":  "/api/v1/projects/3b36b786-1884-45fa-b7ad-f9c0c72b943f/ticket-outline",
+                                                                            "cursor":  true,
+                                                                            "bytes":  604046,
+                                                                            "response_ms":  11
+                                                                        },
+                                                                        {
+                                                                            "path":  "/api/v1/projects/3b36b786-1884-45fa-b7ad-f9c0c72b943f/nodes",
+                                                                            "cursor":  true,
+                                                                            "bytes":  24877,
+                                                                            "response_ms":  13
+                                                                        },
+                                                                        {
+                                                                            "path":  "/api/v1/projects/3b36b786-1884-45fa-b7ad-f9c0c72b943f/nodes",
+                                                                            "cursor":  true,
+                                                                            "bytes":  24877,
+                                                                            "response_ms":  12
+                                                                        },
+                                                                        {
+                                                                            "path":  "/api/v1/projects/3b36b786-1884-45fa-b7ad-f9c0c72b943f/nodes",
+                                                                            "cursor":  true,
+                                                                            "bytes":  24877,
+                                                                            "response_ms":  6
+                                                                        },
+                                                                        {
+                                                                            "path":  "/api/v1/projects/3b36b786-1884-45fa-b7ad-f9c0c72b943f/nodes",
+                                                                            "cursor":  true,
+                                                                            "bytes":  24877,
+                                                                            "response_ms":  6
+                                                                        },
+                                                                        {
+                                                                            "path":  "/api/v1/projects/3b36b786-1884-45fa-b7ad-f9c0c72b943f/nodes",
+                                                                            "cursor":  true,
+                                                                            "bytes":  24877,
+                                                                            "response_ms":  6
+                                                                        },
+                                                                        {
+                                                                            "path":  "/api/v1/projects/3b36b786-1884-45fa-b7ad-f9c0c72b943f/nodes",
+                                                                            "cursor":  true,
+                                                                            "bytes":  24877,
+                                                                            "response_ms":  6
+                                                                        },
+                                                                        {
+                                                                            "path":  "/api/v1/projects/3b36b786-1884-45fa-b7ad-f9c0c72b943f/nodes",
+                                                                            "cursor":  true,
+                                                                            "bytes":  24877,
+                                                                            "response_ms":  6
+                                                                        },
+                                                                        {
+                                                                            "path":  "/api/v1/projects/3b36b786-1884-45fa-b7ad-f9c0c72b943f/nodes",
+                                                                            "cursor":  true,
+                                                                            "bytes":  24816,
+                                                                            "response_ms":  6
+                                                                        },
+                                                                        {
+                                                                            "path":  "/api/v1/projects/3b36b786-1884-45fa-b7ad-f9c0c72b943f/progress",
+                                                                            "cursor":  false,
+                                                                            "bytes":  165,
+                                                                            "response_ms":  18
+                                                                        },
+                                                                        {
+                                                                            "path":  "/api/v1/projects/3b36b786-1884-45fa-b7ad-f9c0c72b943f/ticket-index",
+                                                                            "cursor":  false,
+                                                                            "bytes":  147504,
+                                                                            "response_ms":  6
+                                                                        }
+                                                                    ],
+                                        "second_window_first_screen_ms":  1354,
+                                        "concurrent_reads":  {
+                                                                 "samples":  50,
+                                                                 "min_ms":  9,
+                                                                 "p50_ms":  58,
+                                                                 "p95_ms":  125,
+                                                                 "max_ms":  129
+                                                             },
+                                        "concurrent_writes":  {
+                                                                  "samples":  5,
+                                                                  "min_ms":  136,
+                                                                  "p50_ms":  137,
+                                                                  "p95_ms":  147,
+                                                                  "max_ms":  147
+                                                              },
+                                        "reads":  {
+                                                      "samples":  40,
+                                                      "min_ms":  2,
+                                                      "p50_ms":  36,
+                                                      "p95_ms":  56,
+                                                      "max_ms":  2188
+                                                  },
+                                        "writes":  {
+                                                       "samples":  20,
+                                                       "min_ms":  5,
+                                                       "p50_ms":  6,
+                                                       "p95_ms":  26,
+                                                       "max_ms":  44
+                                                   },
+                                        "by_endpoint":  {
+                                                            "project":  {
+                                                                            "samples":  8,
+                                                                            "min_ms":  35,
+                                                                            "p50_ms":  37,
+                                                                            "p95_ms":  42,
+                                                                            "max_ms":  42
+                                                                        },
+                                                            "summary100":  {
+                                                                               "samples":  8,
+                                                                               "min_ms":  40,
+                                                                               "p50_ms":  41,
+                                                                               "p95_ms":  56,
+                                                                               "max_ms":  56
+                                                                           },
+                                                            "chinese_search":  {
+                                                                                   "samples":  8,
+                                                                                   "min_ms":  13,
+                                                                                   "p50_ms":  17,
+                                                                                   "p95_ms":  2188,
+                                                                                   "max_ms":  2188
+                                                                               },
+                                                            "activity50":  {
+                                                                               "samples":  8,
+                                                                               "min_ms":  2,
+                                                                               "p50_ms":  4,
+                                                                               "p95_ms":  48,
+                                                                               "max_ms":  48
+                                                                           },
+                                                            "context":  {
+                                                                            "samples":  8,
+                                                                            "min_ms":  2,
+                                                                            "p50_ms":  2,
+                                                                            "p95_ms":  65,
+                                                                            "max_ms":  65
+                                                                        }
+                                                        },
+                                        "observed_targets":  {
+                                                                 "read_p95_met":  true,
+                                                                 "write_p95_met":  true,
+                                                                 "project_first_screen_met":  true,
+                                                                 "concurrent_read_p95_met":  true,
+                                                                 "concurrent_write_p95_met":  true,
+                                                                 "reference_hardware":  "constrained_4vcpu_8gib_vm"
+                                                             },
+                                        "browser":  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+                                        "api_process_working_set_bytes":  388124672,
+                                        "database_bytes":  653713408,
+                                        "provider_invoked":  false,
+                                        "fixture_states":  "Synthetic complete definitions in todo; no fabricated execution, completion or deployment"
+                                    },
+                        "results":  [
+                                        {
+                                            "scenario":  "target-shape persistent dataset with five real granted Agents and two sandboxed browser windows",
+                                            "status":  "pass",
+                                            "observed":  "100000 tickets /20000nodes /120040 committed metadata events; counters/queries/DOM bounds verified"
+                                        },
+                                        {
+                                            "scenario":  "observed host latency and bytes",
+                                            "status":  "pass",
+                                            "observed":  {
+                                                             "read_p95_met":  true,
+                                                             "write_p95_met":  true,
+                                                             "project_first_screen_met":  true,
+                                                             "concurrent_read_p95_met":  true,
+                                                             "concurrent_write_p95_met":  true,
+                                                             "reference_hardware":  "constrained_4vcpu_8gib_vm"
+                                                         }
+                                        },
+                                        {
+                                            "scenario":  "4vCPU /8GiB constrained VM workload",
+                                            "status":  "pass",
+                                            "observed":  "constrained_4vcpu_8gib_vm; virtual disk backed by recorded host storage; target flags are recorded individually"
+                                        }
+                                    ]
+                    },
+    "is_administrator":  false,
+    "package_manifest_sha256":  "9b1ef69eea9ff55f7dcdb1598ac574737a1c6cdb0a6d4df393295b47374dad85",
+    "result_scope":  "performance measurement only",
+    "os":  {
+               "Caption":  "Microsoft Windows 11 Enterprise Evaluation",
+               "Version":  "10.0.26300",
+               "BuildNumber":  "26300"
+           },
+    "performance_exit_code":  0
+}

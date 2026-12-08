@@ -1,0 +1,12 @@
+{
+  "date": "2026-12-07",
+  "real_provider": true,
+  "fault": "terminate only this verifier owned App Server while approval is pending",
+  "checks": [
+    "actual native crash expires the old approval and a stale approve request makes zero native reply writes",
+    "a new actual App Server resumes the same original thread and accepts an explicit new message after crash"
+  ],
+  "result": "pass",
+  "native_reply_writes": 0,
+  "new_threads": 0
+}

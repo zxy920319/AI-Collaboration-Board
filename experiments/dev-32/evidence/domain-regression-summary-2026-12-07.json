@@ -1,0 +1,100 @@
+{
+  "date": "2026-12-07",
+  "historical_evidence_preserved": true,
+  "checks": [
+    {
+      "ticket": "DEV-02",
+      "command": "node experiments/dev-02/verify-ui.mjs",
+      "exit_code": 0,
+      "elapsed_seconds": 10,
+      "evidence": "experiments\\dev-32\\evidence\\domain-regression-2026-12-07\\dev-02",
+      "observed_pass_scenarios": 8,
+      "verification_script_sha256": "8fe2605206635809f0ee5ad12cf92957790c1e955b1e28972060c6fcacfb8605"
+    },
+    {
+      "ticket": "DEV-03",
+      "command": "node experiments/dev-03/verify-ui.mjs",
+      "exit_code": 0,
+      "elapsed_seconds": 10,
+      "evidence": "experiments\\dev-32\\evidence\\domain-regression-2026-12-07\\dev-03",
+      "observed_pass_scenarios": 6,
+      "verification_script_sha256": "d335c048a30c75d16096abc0b4547683c4e55ad1d47de5a29cd4ed57cc274e4b"
+    },
+    {
+      "ticket": "DEV-05",
+      "command": "node experiments/dev-05/verify-ui.mjs",
+      "exit_code": 0,
+      "elapsed_seconds": 8,
+      "evidence": "experiments\\dev-32\\evidence\\domain-regression-2026-12-07\\dev-05",
+      "observed_pass_scenarios": 3,
+      "verification_script_sha256": "e6f77283b9573576d303bf40c8a57bf9ff15070dd28958fe278922edbd250dd0"
+    },
+    {
+      "ticket": "DEV-06",
+      "command": "node experiments/dev-06/verify-ui.mjs",
+      "exit_code": 0,
+      "elapsed_seconds": 10,
+      "evidence": "experiments\\dev-32\\evidence\\domain-regression-2026-12-07\\dev-06",
+      "observed_pass_scenarios": 8,
+      "verification_script_sha256": "9551f9d5453014d2fe4193712569d7508c6bbe7f7d36ef118362cce63da557bb"
+    },
+    {
+      "ticket": "DEV-07",
+      "command": "node experiments/dev-07/verify-ui.mjs",
+      "exit_code": 0,
+      "elapsed_seconds": 9,
+      "evidence": "experiments\\dev-32\\evidence\\domain-regression-2026-12-07\\dev-07",
+      "observed_pass_scenarios": 8,
+      "verification_script_sha256": "70f67ea2257a810b7f78cc5638f252d55c1c3c86403e328ea2422df6b78090fa"
+    },
+    {
+      "ticket": "DEV-08",
+      "command": "node experiments/dev-08/verify-ui.mjs",
+      "exit_code": 0,
+      "elapsed_seconds": 9,
+      "evidence": "experiments\\dev-32\\evidence\\domain-regression-2026-12-07\\dev-08",
+      "observed_pass_scenarios": 6,
+      "verification_script_sha256": "af35058d7fa360b4dbd64935cf8f2af0e1bce30c1b2f44c910844fa194d2d6a6"
+    },
+    {
+      "ticket": "DEV-09",
+      "command": "node experiments/dev-09/verify-ui.mjs",
+      "exit_code": 0,
+      "elapsed_seconds": 34,
+      "evidence": "experiments\\dev-32\\evidence\\domain-regression-2026-12-07\\dev-09",
+      "observed_pass_scenarios": 11,
+      "verification_script_sha256": "c7a0d11415fcc487850c7d2a280684d367d4dcea86da693db885090bbb077a91"
+    },
+    {
+      "ticket": "DEV-10",
+      "command": "node experiments/dev-10/verify-ui.mjs",
+      "exit_code": 0,
+      "elapsed_seconds": 11,
+      "evidence": "experiments\\dev-32\\evidence\\domain-regression-fixed-2026-12-07\\dev-10",
+      "observed_pass_scenarios": 6,
+      "verification_script_sha256": "f82bfc1e983c6e5caeed1261407a9a852ef4d76ae9437638b6bf6b3a27a48147"
+    },
+    {
+      "ticket": "DEV-11",
+      "command": "node experiments/dev-11/verify-ui.mjs",
+      "exit_code": 0,
+      "elapsed_seconds": 43,
+      "evidence": "experiments\\dev-32\\evidence\\domain-regression-fixed-2026-12-07\\dev-11",
+      "observed_pass_scenarios": 14,
+      "verification_script_sha256": "dd06a13aeba1c25aaaf38410b1985badce9b0e6dd554c9fa1b6e37272b9bf692"
+    },
+    {
+      "ticket": "DEV-27",
+      "command": "node experiments/dev-27/verify-ui.mjs",
+      "exit_code": 0,
+      "elapsed_seconds": 13,
+      "evidence": "experiments\\dev-32\\evidence\\domain-regression-2026-12-07\\dev-27",
+      "observed_pass_scenarios": 10,
+      "verification_script_sha256": "a87ebb791bba132bfb33626be16fb4edc05e9a6a6c973125a54b4e97016f3b1b"
+    }
+  ],
+  "initial_attempts_preserved": "domain-regression-2026-12-07",
+  "pass_commands": 10,
+  "passed_scenarios": 80,
+  "fixed_product_bug": "test_result option values were implicitly translated labels; canonical value attribute restored; bilingual RED/GREEN and real code completion pass"
+}

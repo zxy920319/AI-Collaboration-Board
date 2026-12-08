@@ -2391,7 +2391,8 @@ export const exportSchemas:Record<string,object>={
         "enum": [
           "unobserved",
           "session_reported",
-          "owner_confirmed"
+          "owner_confirmed",
+          "native_observed"
         ]
       },
       "source_report_id": {
@@ -4785,7 +4786,8 @@ export const exportSchemas:Record<string,object>={
               "enum": [
                 "unobserved",
                 "session_reported",
-                "owner_confirmed"
+                "owner_confirmed",
+                "native_observed"
               ]
             }
           },
@@ -5771,7 +5773,8 @@ export const exportSchemas:Record<string,object>={
       "source": {
         "enum": [
           "session_reported",
-          "owner_confirmed"
+          "owner_confirmed",
+          "native_observed"
         ]
       },
       "reported_at": {
@@ -6411,7 +6414,8 @@ export const exportSchemas:Record<string,object>={
           "source": {
             "enum": [
               "owner_confirmed",
-              "session_reported"
+              "session_reported",
+              "native_observed"
             ]
           },
           "entry_ids": {

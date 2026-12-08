@@ -43,7 +43,7 @@ function cookie(request:FastifyRequest,name:string):string {
   const found=(request.headers.cookie??'').split(';').map(x=>x.trim()).filter(x=>x.startsWith(name+'='));
   return found.length===1 ? found[0]!.slice(name.length+1) : '';
 }
-export type LocalOptions={store:Store;pairingCode:string;clock?:()=>number;testPort?:number;tokenPepper?:string;native?:ConversationNativeOptions;nativeBackup?:boolean};
+export type LocalOptions={store:Store;pairingCode:string;clock?:()=>number;testPort?:number;tokenPepper?:string;native?:ConversationNativeOptions;nativeBackup?:boolean;installation?:'development'|'installer'};
 
 export function buildLocalApp(options:LocalOptions) {
   if(!/^[a-f0-9]{64}$/.test(options.pairingCode)) throw new Error('PAIRING_CODE_INVALID');
@@ -131,12 +131,12 @@ export function buildLocalApp(options:LocalOptions) {
     const challenge=request.headers['x-local-challenge'];
     if(typeof challenge==='string'&&/^[a-f0-9]{64}$/.test(challenge))
       reply.header('X-Local-Proof',createHmac('sha256',options.pairingCode).update('native:'+challenge+':'+store.identity.owner_id).digest('hex'));
-    const data=localAppInfo(store,options.nativeBackup===true);reply.header('ETag',data.etag);
+    const data=localAppInfo(store,options.nativeBackup===true,{installation:options.installation??'development',native:!!options.native,nativeDirectoryPicker:typeof options.native?.pickDirectory==='function'});reply.header('ETag',data.etag);
     if(request.headers['if-none-match']===data.etag)return reply.code(304).send();
     return wrap(request,data);
   });
   registerProjects(app,store,clock);
-  registerLocalPreferences(app,store,options.nativeBackup===true);
+  registerLocalPreferences(app,store,options.nativeBackup===true,{installation:options.installation??'development',native:!!options.native,nativeDirectoryPicker:typeof options.native?.pickDirectory==='function'});
   registerBackgrounds(app,store);
   const hierarchy=registerHierarchy(app,store,clock);
   registerRetrospectives(app,store,clock,hierarchy);
@@ -150,8 +150,8 @@ export function buildLocalApp(options:LocalOptions) {
   const context=registerContext(app,store,clock);
   registerAttention(app,store,clock);
   const decisions=registerDecisions(app,store,clock,hierarchy,context);
-  registerConversationNative(app,store,clock,hierarchy,context,conversations,decisions,options.native);
-  const tools=registerProjectTools(app,store,clock);
+  const tools=registerProjectTools(app,store,clock,options.native);
+  registerConversationNative(app,store,clock,hierarchy,context,conversations,decisions,options.native,tools);
   const execution=registerExecutions(app,store,clock,hierarchy,context,tools);
   registerLifecycle(app,store,clock,hierarchy,context,execution);
   const completions=registerCompletions(app,store,clock,hierarchy,context,execution);

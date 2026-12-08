@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-02",
+  "results": [
+    {
+      "scenario": "explicit owner UI claim and start bind one session and current snapshot",
+      "observed": "business state active; external provider remains unknown",
+      "status": "pass"
+    },
+    {
+      "scenario": "actual UI requires explicit mandatory acceptance before general Done",
+      "observed": "default not_run fails; independently reviewable body is retained",
+      "status": "pass"
+    },
+    {
+      "scenario": "explicit parent closure creates no execution and child reopen invalidates it",
+      "observed": "old acceptance remains readable; last child completion never auto-closes parent",
+      "status": "pass"
+    },
+    {
+      "scenario": "controlled real Git commits and dependency ancestry exist independently of API claims",
+      "observed": "baseline/A/B retained in verified bundles; dependency context references actual completion ID",
+      "status": "pass"
+    },
+    {
+      "scenario": "execution stopped",
+      "status": "fail",
+      "observed": "locator.selectOption: Timeout 7000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByLabel('验证结果', { exact: true })\u001b[22m\n\u001b[2m    - locator resolved to <select name=\"test_result\" id=\"finish-test-result\">…</select>\u001b[22m\n\u001b[2m  - attempting select option action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible and enabled\u001b[22m\n\u001b[2m      - did not find some options\u001b[22m\n\u001b[2m    - retrying select option action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible and enabled\u001b[22m\n\u001b[2m      - did not find some options\u001b[22m\n\u001b[2m    - retrying select option action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    14 × waiting for element to be visible and enabled\u001b[22m\n\u001b[2m       - did not find some options\u001b[22m\n\u001b[2m     - retrying select option action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n"
+    }
+  ]
+}

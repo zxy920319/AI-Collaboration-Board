@@ -15,7 +15,7 @@ const builtInNames={tekapo:'background.tekapo',basong:'background.basong',valley
 const choiceName=value=>value?(builtInNames[value.id]?t(builtInNames[value.id]):value.name):'';
 function describe(background,s){const name=background.kind==='solid'?choiceName(s.options.colors.find(c=>c.color===background.color))||background.color:background.kind==='bundled_photo'?choiceName(s.options.photos.find(p=>p.id===background.asset_id))||background.asset_id:t('background.localName',{id:background.asset_id?.slice(0,8)??t('background.notSelected')});return t('background.description',{name,shade:background.shade_percent});}
 export const backgroundCredit=photo=>t('background.credit',{name:photo.photographer});
-export function backgroundAttribution(background){if(background?.kind!=='bundled_photo'||typeof background.photographer!=='string'||typeof background.source_url!=='string'||!/^https:\/\/unsplash\.com\/photos\/[A-Za-z0-9_-]+$/.test(background.source_url))return '';return `<p class="project-background-credit" data-project-background-credit><a href="${esc(background.source_url)}" target="_blank" rel="noopener noreferrer">${esc(backgroundCredit(background))}</a></p>`;}
+export function backgroundAttribution(background){if(background?.kind!=='bundled_photo'||typeof background.photographer!=='string'||typeof background.source_url!=='string'||!/^https:\/\/unsplash\.com\/photos\/[A-Za-z0-9_-]+$/.test(background.source_url))return '';return `<p class="project-background-credit" data-project-background-credit><a href="${esc(background.source_url)}" target="_blank" rel="noopener noreferrer">${esc(backgroundCredit(background))}</a> <button type="button" data-background-copy-source="${esc(background.source_url)}">${esc(t('background.copySource'))}</button><span data-background-credit-status role="status" aria-live="polite"></span></p>`;}
 export function backgroundForm(s,message=()=>s.error??''){
   const pending=!!s.pending,binary=!!s.pending?.binary;
   const photoChoice=p=>`<label class="background-choice"><input type="radio" name="background-choice" value="photo:${esc(p.id)}" data-background-photo="${esc(p.id)}" aria-label="${esc(choiceName(p))}" ${s.choice.kind==='bundled_photo'&&s.choice.asset_id===p.id?'checked':''}><img src="${esc(p.thumbnail_url)}" alt=""><span>${esc(choiceName(p))}</span></label>`;
@@ -32,7 +32,7 @@ export function createBackgroundUI({api,drafts,onSaved,announce,message,onUnauth
   const src=s.previewURL??backgroundImage(s.choice,s.id);if(src){const img=document.createElement('img');img.src=src;img.alt=t('background.preview');node.append(img);const shade=document.createElement('span');shade.dataset.backgroundShade='';shade.style.opacity=String(s.choice.shade_percent/100);node.append(shade);}
   else if(/^#[a-f0-9]{6}$/i.test(s.choice?.color))node.style.backgroundColor=s.choice.color;
   const credit=dialog.querySelector('[data-background-credit]');credit.replaceChildren();
-  if(s.choice.kind==='bundled_photo'){const photo=s.options.photos.find(p=>p.id===s.choice.asset_id);if(photo){const a=document.createElement('a');a.textContent=backgroundCredit(photo);a.href=photo.source_url;a.target='_blank';a.rel='noopener noreferrer';credit.append(a);}}
+  if(s.choice.kind==='bundled_photo'){const photo=s.options.photos.find(p=>p.id===s.choice.asset_id);if(photo){const a=document.createElement('a');a.textContent=backgroundCredit(photo);a.href=photo.source_url;a.target='_blank';a.rel='noopener noreferrer';credit.append(a);const copy=document.createElement('button');copy.type='button';copy.dataset.backgroundCopySource=photo.source_url;copy.textContent=t('background.copySource');const result=document.createElement('span');result.dataset.backgroundCreditStatus='';result.setAttribute('role','status');result.setAttribute('aria-live','polite');credit.append(copy,result);}}
   else credit.textContent=s.choice.kind==='local_photo'?t('background.localCredit'):t('background.solidCredit');
  }
  function controls(s){
@@ -119,6 +119,15 @@ export function createBackgroundUI({api,drafts,onSaved,announce,message,onUnauth
  dialog.addEventListener('cancel',event=>{event.preventDefault();void close();});
  function invalidate(){opening++;const s=state;if(!s)return;s.closing=true;s.fileVersion++;revoke(s);state=null;if(dialog.open)dialog.close();}
  onLocaleChange(()=>{if(state&&dialog.open&&!state.closing)render(state);});
+ document.addEventListener('click',async event=>{
+  const button=event.target.closest('[data-background-copy-source]');
+  if(!button)return;
+  const source=button.dataset.backgroundCopySource;
+  if(!/^https:\/\/unsplash\.com\/photos\/[A-Za-z0-9_-]+$/.test(source))return;
+  const result=button.parentElement.querySelector('[data-background-credit-status]');
+  try{await navigator.clipboard.writeText(source);if(result?.isConnected)result.textContent=t('background.sourceCopied');}
+  catch{if(result?.isConnected)result.textContent=t('background.copySourceFailed',{url:source});}
+ });
  document.addEventListener('workspace-locked',invalidate);
  return {open,interacting:()=>dialog.open,invalidate};
 }

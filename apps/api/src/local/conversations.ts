@@ -19,6 +19,17 @@ export function registerConversations(app:FastifyInstance,store:Store,clock:()=>
   return {data:rows.slice(0,limit).map(r=>({...JSON.parse(String(r.record)),...(suffix==='history'?{sort_order:Number(r.sequence)}:{})})),meta:{request_id:request.id},page:{has_more:more,next_cursor:next}};
  }catch(error){if(error instanceof CommandError)return reject(reply,error.status,error.message);throw error;}});
  }
+ // Reply outcomes remain available after the pending request has been consumed or expired.
+ app.get<{Params:{id:string}}>('/sessions/:id/reply-history',{schema:{params,querystring:pageQuery,response:{200:{$ref:'ProviderReplyHistoryListResponse#'}}}},async(request,reply)=>{
+  try{
+   session(request.params.id);
+   const records=db.prepare("SELECT e.id,e.kind,e.status,e.record,r.record request_record FROM provider_effects e JOIN provider_requests r ON e.kind='reply:'||r.id AND e.session_id=r.session_id WHERE e.session_id=? ORDER BY e.rowid DESC").all(request.params.id).map(row=>{
+    const effect=JSON.parse(String(row.record)),original=JSON.parse(String(row.request_record)),input=effect.payload;
+    return {id:String(row.id),etag:'"reply-'+digest(String(row.record))+'"',request_id:original.id,provider_request_id:original.provider_request_id,thread_id:original.thread_id,turn_id:original.turn_id,kind:original.kind,summary:original.summary,operation_display:original.operation_display??null,questions:original.questions??[],local_write_recorded:row.status==='accepted'||effect.receipt!=null,decision:input.decision,answers:input.answers,status:row.status==='accepted'?'unknown':String(row.status),created_at:effect.created_at,updated_at:effect.updated_at};
+   });
+   return stablePage(store,clock,request,'provider-reply-history:'+request.params.id,records);
+  }catch(error){if(error instanceof CommandError)return reject(reply,error.status,error.message);throw error;}
+ });
  app.get<{Params:{id:string}}>('/sessions/:id/requests',{schema:{params,querystring:pageQuery,response:{200:{$ref:'ProviderRequestListResponse#'}}}},async(request,reply)=>{try{session(request.params.id);return stablePage(store,clock,request,'provider-requests:'+request.params.id,projection.pending(request.params.id).map(r=>({...r,etag:r.etag??digest(JSON.stringify(r))})));}catch(error){if(error instanceof CommandError)return reject(reply,error.status,error.message);throw error;}});
  return projection;
 }

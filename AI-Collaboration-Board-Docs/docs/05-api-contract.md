@@ -95,6 +95,7 @@
 | GET /deliveries/{delivery_id} | owner | 读取持久送达状态 |
 | POST /deliveries/{delivery_id}/reconcile | owner | 不确定结果先与 provider 对账 |
 | GET /sessions/{session_id}/requests | owner | 待处理 provider 请求 |
+| GET /sessions/{session_id}/reply-history | owner | 分页读取已消费审批/回答的原决定、原答案和本地发送状态 |
 | POST /sessions/{session_id}/requests/{request_id}/reply | owner | 精确 request 与 turn 的审批或回答 |
 | GET /tickets/{ticket_id}/decision-context | owner | 读取当前任务与已发布上下文、原 thread/目录/问题/轮次的绑定摘要；仅本地读取，不调用 provider |
 | GET /tickets/{ticket_id}/decisions | owner | 独立任务决定历史 |
@@ -141,6 +142,9 @@
 | POST /projects/{project_id}/specs/import | owner | 导入外部 Spec 为草稿并保留来源 |
 | POST /projects/{project_id}/tools/sync | owner | 按授权可信源同步锁定工具版本并记录结果 |
 | GET /tool-syncs/{sync_id} | owner | 读取工具同步安装认证分离结果 |
+| GET /projects/{project_id}/tool-sync-intents | owner | 分页读取原始同步意图，重开后按原operation_key核对，不执行同步 |
+| GET /tool-sync-intents/{intent_id} | owner | 原始固定条目、修订、结果未知状态与原结果 |
+| POST /tool-sync-intents/{intent_id}/reconcile | owner | If-Match条件只读对账原缓存，禁止重新下载/安装 |
 | PATCH /local/preferences | owner | 持久保存界面语言，不改写输入正文 |
 | POST /tickets/{ticket_id}/split | owner/授权agent | 显式确认后单事务停止活跃叶子并创建子卡 |
 
@@ -335,6 +339,7 @@ DEV-11视图版本同时覆盖is_current及轻量分页签名；重开使旧curs
 
 | GET /projects/{project_id}/attention | owner | 本地派生关注匹配、去重计数与当前直接卡祖先承载提示；不调用provider或读取文件正文 |
 | GET /projects/{project_id}/ticket-index | owner/授权agent | 轻量摘要与完整正文检索，不返回完整定义 |
+| GET /projects/{project_id}/ticket-outline | owner/授权agent | 只读看板结构，每页1–1000，q沿用完整正文匹配；不含正文摘要、祖先路径或执行详情 |
 | GET /projects/{project_id}/ticket-order | owner/授权agent | 同父级、分类、状态及列的完整顺序和集合ETag |
 | POST /projects/{project_id}/ticket-order | owner | If-Match条件整体排序，幂等且不改变业务状态 |
 
@@ -396,3 +401,21 @@ GET /workspace/export and GET /projects/{project_id}/export are owner-only, no-s
 Export-specific source DTOs preserve project numbering, active/current completion/closure pointers, immutable change notes, original Spec published title, row versions and execution session identity. Context rows retain their exact content/hash. Immutable decisions/completions/closures/confirmations carry source_sha256 and omit derived current-delivery fields where those are not part of the stored original. ExportActivityEvent includes exact retrospective/candidate source links; typed hierarchy history retains original publication hashes/notes. No field is guessed from an opaque ETag or the last history record.
 
 Extraction uses one synchronous SQLite read snapshot, bounded row/object collection and image byte copies, then image validation outside that transaction with authority rechecked before responding. Maximum logical output is10MiB and100000 total collection objects; oversized or corrupt source fails explicitly with no partial package and no source mutation. The export has its own authenticated conditional ETag. Provider history includes session-scoped observations and all original binding/resume/send/reply input correlation; live connection/attempt/cursor/native receipt data is excluded. Historical idempotency metadata extracts safe identifiers and never copies a raw replay response into the package. Export does not reconcile or resend any effect. Preview/Apply and UI/recovery acceptance remain separate implementation steps, not implied by these read routes.
+
+
+2026-12-07 增量：ProviderReplyHistoryListResponse 使用严格命名 schema。reply-history 在请求消费/过期或服务重开后仍可读，按原session授权和稳定游标分页；原答案保持原文。仅保存/正在发送/结果未知/发送前失败来自本地持久效果记录。本地已写出的reply没有协议采纳回执，仍展示unknown，记录不提供重新批准或盲目重发。该接口只读，不调用provider。普通决定投递的只读对账仍通过deliveries接口按原thread验证。
+
+记录同时包含原operation_display、原questions与local_write_recorded，配合provider_request_id、thread_id及turn_id供用户核对原审批/回答上下文；local_write_recorded仅证明本地写出，不代表provider已采纳。
+
+看板首屏使用TicketOutline/ListResponse建立完整作用域及计数，再以现有ticket-index的ids（每批最多100）获取可见摘要。outline的ticket_etag保留原条件写版本；cursor绑定授权项目、查询、页大小及不可变活动版本，版本变化或跨范围复用返回CURSOR_EXPIRED。原ticket-index分页上限100不变。此新增只读投影不更改业务数据或数据库schema。
+
+
+原生工具同步的当前实现边界（2026-12-07）：owner逐项选择当前entry/source/version/SHA256并明确授权，支持1MiB内静态单文件SKILL.md与不含凭据的HTTP MCP定义；HTTPS固定对象或当前session实际目录grant内的file来源。source协议元数据可描述其他生态，但不会运行npm/pip/shell/stdio安装器。SHA不符、格式/路径/网络边界失败均保留缺口。
+
+同步在I/O前持久化native_tool_sync_intents（迁移28）。GET项目历史/单条原意图保留原entries与operation_key；saved/downloading/published在进程重开后成为unknown，换key仍不能绕过。只读reconcile需要幂等键与原意图ETag，仅复核原pin缓存；不会读取新来源、执行安装或自动发送消息。物理恢复保留inactive原记录，逻辑导出排除机器本地重放授权，保留既有最终ToolSync历史DTO。
+
+固定内容保存在产品私有项目版本缓存；只有当前项目/session的生成静态容器可被原生模型只读访问，数据库、账号凭据和其他项目缓存仍拒绝。新thread显式选择稳定容器；已有支持根的空闲thread通过unsubscribe/closed后resume原ID刷新，忙碌/待审批时不卸载。旧协议不能向不带selectedCapabilityRoots的legacy thread补加Skill根，返回TOOL_THREAD_REBIND_REQUIRED并保留历史，不静默换thread。
+
+native_observed与owner_confirmed/session_reported分别保留。安装入缓存不等于ready；原生配置、固定字节、当前manifest/grant、MCP实际状态分别核对。撤销/清单变更在异步准备后、原生dispatch前及完成记录前复核；空选择刷新也生成missing观察，不能复活旧报告。重开、断线、缓存改变不会沿用原生ready。
+
+HTTP MCP通过仅原生持有随机capability的loopback出站桥：每次请求解析并拒绝所有私网/混合DNS，固定连接IP和TLS主机名，拒绝重定向，剥离Cookie/Authorization，限制请求1MiB、响应16MiB与30秒总时限。超限或中断不能被正常结束为成功截断流。不把原始第三方endpoint直接交给Codex联网。auth=oauth的静态定义可保存，但此版本不自动建立该连接、不传递登录凭据，明确显示auth_required；真实OAuth授权成功未验收。

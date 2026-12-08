@@ -1,0 +1,18 @@
+﻿{
+    "updated_at":  "2026-12-07T15:18:48.6185717Z",
+    "memory_bytes":  8589934592,
+    "os":  {
+               "caption":  "Microsoft Windows 11 Enterprise Evaluation",
+               "build":  "26300",
+               "version":  "10.0.26300"
+           },
+    "image_name":  "Windows 11 Enterprise Evaluation",
+    "disk_capacity_bytes":  85899345920,
+    "vm_name":  "ACB-Acceptance-20261207",
+    "error":  "The background process reported an error with the following message: \"The Hyper-V socket target process has ended.\".",
+    "area":  "D:\\Personal Projects\\AI-Collaboration-Board\\tmp\\clean-windows-vm",
+    "phase":  "failed",
+    "date":  "2026-12-07",
+    "processors":  4,
+    "image_index":  1
+}

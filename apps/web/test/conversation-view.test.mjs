@@ -19,3 +19,13 @@ test('only known conversation error codes translate and unknown provider text re
  for(const code of ['constructor','__proto__','UNKNOWN'])assert.equal(conversation.conversationError({code},()=> '原始错误 <literal>'),'原始错误 <literal>');
  setLocale('zh-CN');assert.ok(conversation.conversationError({code:'DIRECTORY_SCOPE_UNVERIFIED'},()=> '').includes('发送和回答能力已关闭'));
 });
+
+test('reply outcome history is discoverable in both locales after opening a conversation',()=>{
+ const view={parent:{id:'ticket'},project:{id:'project'},sessions:[],agents:[]};
+ for(const [locale,label]of [['en','Approval and answer history'],['zh-CN','审批与回答记录']]){
+  setLocale(locale);
+  const html=conversation.conversationPanel(view,'http://127.0.0.1/');
+  assert.ok(html.includes('class="conversation-reply-history" aria-label="'+label+'"'));
+ }
+ setLocale('en');
+});

@@ -1,0 +1,52 @@
+{
+  "date": "2026-12-07",
+  "provider": "codex-cli 0.172.0",
+  "static_skill_outside_workspace": true,
+  "tool_artifact_root_read_only": true,
+  "private_data_root_still_denied": true,
+  "global_config_written": false,
+  "thread_id": "01a25226-afc0-7f33-887a-918d33f9d006",
+  "turn_id": "01a25226-b13b-7171-b7e7-4b66a9befd00",
+  "turn_completed": true,
+  "exact_private_skill_token_received": true,
+  "private_skill_token_present": true,
+  "answer_excerpt": "SKILL_f25d8f83c5c04728981c3a61d273a867",
+  "provider_requests": [],
+  "notification_methods": [
+    "remoteControl/status/changed",
+    "account/updated",
+    "thread/started",
+    "warning",
+    "mcpServer/startupStatus/updated",
+    "thread/status/changed",
+    "turn/started",
+    "item/started",
+    "item/completed",
+    "item/agentMessage/delta",
+    "turn/moderationMetadata",
+    "thread/tokenUsage/updated",
+    "account/rateLimits/updated",
+    "thread/readState/changed",
+    "turn/completed"
+  ],
+  "warnings": [
+    "Under-development features enabled: default_mode_request_user_input, executor_capability_discovery. Under-development features are incomplete and may behave unpredictably. To suppress this warning, set `suppress_unstable_features_warning = true` in C:\\Users\\zxy92\\AppData\\Local\\Temp\\acb-provider-read",
+    "Under-development features enabled: default_mode_request_user_input. Under-development features are incomplete and may behave unpredictably. To suppress this warning, set `suppress_unstable_features_warning = true` in C:\\Users\\zxy92\\AppData\\Local\\Temp\\acb-provider-readiness-sDiNKr\\codex-home\\config."
+  ],
+  "same_thread_updated_skill_received": false,
+  "updated_turn_id": "01a25226-c32f-7fa0-804e-96bb47e65c31",
+  "updated_answer_excerpt": "SKILL_f25d8f83c5c04728981c3a61d273a867",
+  "mcp_thread_id": "01a25226-cc6a-7572-b35c-2c4229be7374",
+  "mcp_status": [
+    {
+      "name": "acb_tool_probe",
+      "authStatus": "unsupported",
+      "runtimeStatus": "connected",
+      "tools_count": 5,
+      "httpOrigin": "https://developers.openai.com",
+      "tools_error": false
+    }
+  ],
+  "result": "fail",
+  "error": "explicit same-thread resume must load the changed approved Skill\n\nfalse !== true\n"
+}

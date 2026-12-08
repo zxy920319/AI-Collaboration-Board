@@ -3,6 +3,27 @@ import {test} from 'node:test';
 import {randomUUID} from 'node:crypto';
 import {localFixture} from './local-fixture.ts';
 const definition={description:'Work',scope:[],out_of_scope:[],acceptance:[{id:'AC-1',text:'Proof',required:true}],spec_ids:[],depends_on_ids:[],resource_scopes:[]};
+test('three sessions sharing one Agent token concurrently claim distinct tasks without crossing session authority',async t=>{
+ const f=await setup(t),agentId=f.session.agent_id,token=(await f.write('POST','/agents/'+agentId+'/tokens',{project_grants:[{project_id:f.project.id,scopes:['read','claim','execution:start','execution:report']}]})).json().data;
+ const sessions=[f.session];for(let i=1;i<3;i++)sessions.push((await f.write('POST','/projects/'+f.project.id+'/sessions',{agent_id:agentId,provider:'codex',binding_mode:'managed',directory_grant_id:null})).json().data);
+ const credentials:{token_secret:string}[]=[];for(const session of sessions)credentials.push((await f.write('POST','/sessions/'+session.id+'/credentials',{token_id:token.id})).json().data);
+ const send=(index:number,path:string,body:object,etag?:string)=>f.app.inject({method:'POST',url:'/api/v1'+path,headers:{host:f.headers.host,origin:f.headers.origin,authorization:'Bearer '+credentials[index]!.token_secret,'idempotency-key':randomUUID(),...(etag?{'if-match':etag}:{})},payload:body});
+ const cards=[];for(let i=0;i<3;i++)cards.push(await f.card('Independent '+i));
+ const starts=await Promise.all(cards.map(async(card,index)=>{
+  const snapshot=(await f.read('/tickets/'+card.id+'/context')).json().data;
+  const claim=await send(index,'/tickets/'+card.id+'/claim',{session_id:sessions[index]!.id,expected_assignment_epoch:card.assignment_epoch,snapshot_id:snapshot.snapshot_id},card.etag);assert.equal(claim.statusCode,201,claim.body);
+  const current=claim.json().data,start=await send(index,'/tickets/'+card.id+'/start',await f.input(current),current.etag);assert.equal(start.statusCode,201,start.body);return start.json().data;
+ }));
+ assert.equal(new Set(starts.map(start=>start.execution.id)).size,3);
+ for(let i=0;i<3;i++){
+  assert.equal(starts[i].ticket.session_id,sessions[i]!.id);
+  const path='/executions/'+starts[i].execution.id+'/progress',body={expected_assignment_epoch:starts[i].ticket.assignment_epoch,summary:'Explicit session progress'};
+  assert.equal((await send((i+1)%3,path,body)).statusCode,403);assert.equal((await send(i,path,body)).statusCode,201);
+ }
+ assert.equal((await f.write('POST','/tokens/'+token.id+'/revoke',{reason:'Revoke shared parent'},token.etag)).statusCode,200);
+ for(let i=0;i<3;i++)assert.equal((await send(i,'/executions/'+starts[i].execution.id+'/progress',{expected_assignment_epoch:starts[i].ticket.assignment_epoch,summary:'Revoked'})).statusCode,401);
+ assert.equal(f.store.db.prepare("SELECT count(*) n FROM executions WHERE state='active'").get()!.n,3);
+});
 async function setup(t:Parameters<typeof localFixture>[0]){const f=await localFixture(t),project=(await f.write('POST','/projects',{name:'Execution',key:'EXEC',default_ticket_type:'general'})).json().data,base='/projects/'+project.id;let instruction=(await f.read(base+'/instruction')).json().data;instruction=(await f.write('PATCH',base+'/instruction',{body:'Current rules'},instruction.etag)).json().data;await f.write('POST',base+'/instruction/publish',{change_note:'v1'},instruction.etag);const agent=(await f.write('POST','/agents',{name:'Worker'})).json().data,session=(await f.write('POST',base+'/sessions',{agent_id:agent.id,provider:'codex',binding_mode:'managed',directory_grant_id:null})).json().data;
  async function card(title='Work'){let c=(await f.write('POST',base+'/tickets',{title,type:'general',definition,completion_gate:'work_completed',priority:'P2'})).json().data;c=(await f.write('POST','/tickets/'+c.id+'/transition',{action:'prepare'},c.etag)).json().data;return c;}
  async function claim(c:any){const snapshot=(await f.read('/tickets/'+c.id+'/context')).json().data;const r=await f.write('POST','/tickets/'+c.id+'/claim',{session_id:session.id,expected_assignment_epoch:c.assignment_epoch,snapshot_id:snapshot.snapshot_id},c.etag);assert.equal(r.statusCode,201,r.body);return r.json().data;}

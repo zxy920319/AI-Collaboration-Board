@@ -1,0 +1,47 @@
+{
+  "scope": "owned temporary desktop process/browser; native chooser injected to owned paths only",
+  "not_run": [
+    "manual Windows file dialog interaction",
+    "real provider",
+    "clean Windows machine",
+    "installer binary replacement"
+  ],
+  "cases": [
+    {
+      "scenario": "native backup dialog provides explicit password and cancellation without saving a password draft",
+      "status": "pass"
+    },
+    {
+      "scenario": "actual encrypted backup saves exact owned source and never exposes password in native drafts or browser storage",
+      "status": "pass"
+    },
+    {
+      "scenario": "wrong password refuses and never creates an isolated workspace",
+      "status": "pass"
+    },
+    {
+      "scenario": "valid backup restores into an inactive isolated workspace while current nonempty work remains unchanged",
+      "status": "pass"
+    },
+    {
+      "scenario": "reload clears ephemeral password and presents completed isolated recovery for manual review",
+      "status": "pass"
+    },
+    {
+      "scenario": "existing backup destination is preserved and file chooser cancellation writes no new recovery",
+      "status": "pass"
+    },
+    {
+      "scenario": "opening the independent copy requires an explicit click and keeps restored pending drafts inactive",
+      "status": "pass"
+    },
+    {
+      "scenario": "actual process restart keeps the completed recovery report and no passphrase in the app browser preferences",
+      "status": "pass"
+    },
+    {
+      "scenario": "expired owner session rejects native backup before the chooser or file operation",
+      "status": "pass"
+    }
+  ]
+}

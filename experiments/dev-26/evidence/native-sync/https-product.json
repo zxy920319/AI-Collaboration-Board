@@ -1,0 +1,9 @@
+{
+  "date": "2026-12-07",
+  "source": "https://raw.githubusercontent.com/openai/codex/3d86e43b075adeba2193ec5c22ac92f55afd82e6/codex-rs/skills/src/assets/samples/review-agent/SKILL.md",
+  "git_blob": "c694020c1c5de0e8fee4e933f55e0f6b3d055d8a",
+  "expected_sha256": "07079efd0dc76f05fade424e5dfb048dce1de2df7626e1a4f56292a4f3f92228",
+  "scope": "actual owner API + public pinned HTTPS download + static parser + native cache; no model invocation or global installation",
+  "sync_id": "a53cc029-b764-47da-8b50-cccc8ba1b5c6",
+  "result": "pass"
+}

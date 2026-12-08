@@ -1,0 +1,13 @@
+﻿{
+    "finished_at":  "2026-12-07T21:59:40.6255415Z",
+    "session_id":  1,
+    "result":  "failed",
+    "process_id":  27136,
+    "manifest_sha256":  "3129778e95268a04ebc6644dc98689b1e89c6d5e82e4777f83249e49f498e195",
+    "started_at":  "2026-12-07T21:59:39.4713622Z",
+    "test_root":  "C:\\Users\\zxy92\\AppData\\Local\\Temp\\acb-frozen-round-verify-a1f2f299-5604-4334-ad30-127bb24d3c44",
+    "candidate":  "D:\\Personal Projects\\AI-Collaboration-Board\\dist\\packages\\0.1.0-candidate.924f4c7.dirty-f44a61c1",
+    "phase":  "bundled_browser_smoke",
+    "scope":  "frozen round verification/archive only; isolated data, no existing trial or VM changes",
+    "error":  "archive-smoke-native exited 1"
+}

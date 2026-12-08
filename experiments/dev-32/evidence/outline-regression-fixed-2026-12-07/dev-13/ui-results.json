@@ -1,0 +1,10 @@
+{
+  "date": "2026-12-02",
+  "results": [
+    {
+      "scenario": "execution stopped",
+      "status": "fail",
+      "observed": "locator.waitFor: Timeout 9000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: '＋ 创建项目', exact: true }).first() to be visible\u001b[22m\n"
+    }
+  ]
+}

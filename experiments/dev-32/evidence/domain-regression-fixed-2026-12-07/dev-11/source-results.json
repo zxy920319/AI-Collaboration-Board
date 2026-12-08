@@ -1,0 +1,12 @@
+{
+  "date": "2026-12-02",
+  "result_b": "96c85c4cd59cbd8b875304b8beb1010c79be66ed",
+  "result_c": "2ea370f01398764743cfddba3501bf42820416de",
+  "local_preview_body_sha256": "7e2eee87ce3dde645173e9466adc536d1543913704918ef212515943cb3001c3",
+  "c_bundle_sha256": "060dec42483a67ae3207b3f79b62db0c860edc2532a0e69a270cd3a419dbdb65",
+  "preview_stopped": true,
+  "preview_received_cookie": false,
+  "secrets_in_drafts": false,
+  "remote_production_deployment": "not_run",
+  "provider_invoked": false
+}

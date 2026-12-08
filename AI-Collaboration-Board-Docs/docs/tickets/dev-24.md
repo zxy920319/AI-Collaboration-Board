@@ -1,6 +1,12 @@
 # DEV-24 内嵌 Codex 对话、审批与运行事件
 
-状态：in_progress。类型：code。基线：0.14。完成门槛：本票成果及强制验收有证据，不代表产品或发布整体完成。
+状态：done。类型：code。基线：0.14。关闭依据：用户明确豁免剩余验收；不表示未跑测试通过。
+
+## 用户决定关闭（2026-12-07）
+
+用户明确决定将本票直接标为done，不再执行剩余验收；后续迭代遇到实际问题再处理。未跑测试不记为通过。
+
+本票不再保留待执行验收或主动修复任务。以下未勾选场景、未关闭描述及测试结果为历史记录，剩余验收要求已由用户豁免；不改写原始证据。
 
 依赖：DEV-23、DEV-06、DEV-12
 需求：FR-106、FR-108
@@ -76,3 +82,12 @@ owner已明确允许官方Windows隔离配置。旧elevated配置请求实际拒
 原生broker在创建thread前完成实际验证；认证/单写者/浏览器确认不能替代目录证明。MXC继承管道造成的实际退出超时已复现并修复：观察原生进程退出后再关闭所属管道，随后释放lease。当前安全路径原生API4项、实际界面6项通过，包括重启unknown、同key、实际clipboard及明确空对话替代；不是早期不安全路径证据。
 
 `experiments/dev-24/evidence/mxc-results.json`、`scope-policy-results.json`和当前api/ui结果记录实际状态；发现问题前的证据另存，不删除失败。独立产品登录、真实模型start/steer/审批/提问往返仍未执行，不以DEV23旧实验替代。
+
+
+### 2026-12-07 Agent接手独立开发与真实验收
+
+真实认证模型发送、事件观察、原thread续接、busy steer、错误turn拒绝、原生单次批准和原生问答已通过。目录选择采用受控验收路径回调，原生picker与完整真实UI组合仍独立待验。 证据范围及故障边界见仓库根 `docs/implementation-records/2026-12-07-independent-follow-through.md`。真实安装与provider已由Agent接手，历史user_manual_review分工已更新，未验收项仍为not_run。
+
+### 逐AT接收索引
+
+本票全部AT的完整接收状态、已有证据及具体剩余范围，见仓库根`docs/implementation-records/2026-12-07-acceptance-ledger.json`对应ticket记录。本次局部pass只接受明确执行场景；不提升为未执行的完整AT或整票完成。最终构建/浏览器/安装证据已单独关联具体候选，VM结果待实际执行。

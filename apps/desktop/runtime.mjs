@@ -1,3 +1,4 @@
+import {acquireNativeFileLease} from '../api/dist/local/codex/lease.js';
 import {spawn,execFile} from 'node:child_process';
 import {randomUUID,randomBytes,createHash,createHmac,timingSafeEqual} from 'node:crypto';
 import {existsSync} from 'node:fs';
@@ -20,9 +21,13 @@ export function browserExecutable() {
   throw new Error('SUPPORTED_BROWSER_REQUIRED');
 }
 export async function startRuntime({dataDirectory,codexBinary,serverEntry,startupTimeoutMs=15000,upgradeTimeoutMs=300000}) {
+  if(!serverEntry)secureDataDirectory(resolve(dataDirectory));
+  const dataLease=await acquireNativeFileLease(resolve(dataDirectory),'.acb-runtime-lock','LOCAL_WORKBENCH_BUSY');
   const pairingCode=randomBytes(32).toString('hex');
   const env={...process.env,ACB_DATA_DIR:resolve(dataDirectory),HOST:'127.0.0.1',PORT:'0'};delete env.DATABASE_URL;if(codexBinary)env.ACB_CODEX_BINARY=resolve(codexBinary);
   const child=spawn(process.execPath,[serverEntry??join(repository,'apps/api/dist/server.js')],{cwd:repository,env,stdio:['pipe','pipe','pipe','ipc'],windowsHide:true});
+  child.once('exit',()=>void dataLease.close());
+  void dataLease.closed.then(()=>{if(child.exitCode===null&&child.signalCode===null)child.kill();});
   const backup=createBackupChannel(child);
   const exited=once(child,'exit');let errors='';child.stderr.on('data',data=>{errors=(errors+data).slice(-8192);});
   const startupError=()=>{const code=errors.match(/Local application startup failed: ([A-Z_]{1,80})\./)?.[1];return Error(code??'LOCAL_STARTUP_FAILED');};
@@ -38,27 +43,47 @@ export async function startRuntime({dataDirectory,codexBinary,serverEntry,startu
     if(info.host!=='127.0.0.1'||!Number.isInteger(info.port)||info.port<1||info.port>65535||!['en','zh-CN'].includes(info.locale))throw new Error('INVALID_LISTENER');
     const origin=`http://127.0.0.1:${info.port}`;
     return {origin,pairingCode,ownerId:info.owner_id,locale:info.locale,child,backup,async stop(){
-      if(child.exitCode!==null||child.signalCode!==null)return;
+      if(child.exitCode!==null||child.signalCode!==null){await dataLease.close();return;}
       child.stdin.end();let shutdown;
       try {await Promise.race([exited,new Promise((_,reject)=>{shutdown=setTimeout(()=>reject(new Error('LOCAL_SHUTDOWN_TIMEOUT')),10000);})]);}
-      finally {clearTimeout(shutdown);if(child.exitCode===null&&child.signalCode===null)child.kill();}
+      finally {clearTimeout(shutdown);if(child.exitCode===null&&child.signalCode===null)child.kill();await dataLease.close();}
     }};
-  }catch(error){child.kill();throw error;}
+  }catch(error){child.kill();await dataLease.close();throw error;}
   finally {clearTimeout(timer);clearTimeout(upgradeTimer);if(onProgress)child.removeListener('message',onProgress);lines.close();}
 }
-export async function openWorkbench(runtime,{dataDirectory,headless=false,profileDirectory,viewport={width:1440,height:1000},chooseExportFile,chooseBackupFile}={}) {
+const preparedBrowsers=new WeakMap();
+function workbenchProfile(dataDirectory,profileDirectory){
   const id=createHash('sha256').update(resolve(dataDirectory)).digest('hex').slice(0,16);
-  const profile=profileDirectory??join(dirname(resolve(dataDirectory)),'browser-'+id);
+  return resolve(profileDirectory??join(dirname(resolve(dataDirectory)),'browser-'+id));
+}
+/** Prepare only the app-owned browser; no route, cookie pairing or native API is active yet. */
+export async function prepareWorkbench({dataDirectory,headless=false,profileDirectory,viewport={width:1440,height:1000}}={}) {
+  const profile=workbenchProfile(dataDirectory,profileDirectory);
   secureDataDirectory(profile);
   disableProfilePasswordSaving(profile);
   const context=await chromium.launchPersistentContext(profile,{executablePath:browserExecutable(),headless,viewport,acceptDownloads:false,serviceWorkers:'block',chromiumSandbox:true,args:headless?['--enable-automation']:[]});
+  const state={dataDirectory:resolve(dataDirectory),profile,runtime:null,claimed:false,context};
+  try{
+    await context.route('**/*',async route=>{
+      const runtime=state.runtime;
+      if(!runtime||runtime.child.exitCode!==null||runtime.child.signalCode!==null||new URL(route.request().url()).origin!==runtime.origin)await route.abort('blockedbyclient');
+      else await route.continue();
+    });
+    const prepared=Object.freeze({context,close:()=>context.close()});preparedBrowsers.set(prepared,state);return prepared;
+  }catch(error){await context.close().catch(()=>{});throw error;}
+}
+export async function openWorkbench(runtime,{dataDirectory,headless=false,profileDirectory,viewport={width:1440,height:1000},chooseExportFile,chooseBackupFile,prepared}={}) {
+  prepared??=await prepareWorkbench({dataDirectory,headless,profileDirectory,viewport});
+  const state=preparedBrowsers.get(prepared);
+  if(!state||state.claimed||state.dataDirectory!==resolve(dataDirectory)||state.profile!==workbenchProfile(dataDirectory,profileDirectory)){
+    if(state&&!state.claimed)await prepared.close().catch(()=>{});
+    throw Error('INVALID_PREPARED_WORKBENCH');
+  }
+  state.claimed=true;state.runtime=runtime;
+  const {context,profile}=state;
   const alive=()=>runtime.child.exitCode===null&&runtime.child.signalCode===null;
   const onExit=()=>{void context.close().catch(()=>{});};runtime.child.once('exit',onExit);
   context.once('close',()=>runtime.child.removeListener('exit',onExit));
-  await context.route('**/*',async route=>{
-    if(!alive()||new URL(route.request().url()).origin!==runtime.origin)await route.abort('blockedbyclient');
-    else await route.continue();
-  });
   try {
     if(!alive())throw new Error('LOCAL_STARTUP_FAILED');
     // This profile belongs exclusively to this app, never to the user's browser.

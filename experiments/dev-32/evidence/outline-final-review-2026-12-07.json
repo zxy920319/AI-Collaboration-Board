@@ -1,0 +1,15 @@
+{
+  "date": "2026-12-07",
+  "reviewer": "fresh-context final performance review",
+  "critical": 0,
+  "important": 1,
+  "minor": 0,
+  "finding": "An older hydrate request could prevent the latest page from rendering",
+  "fix": "Check active view and render generation before committing hydrated cards",
+  "verification": "Controlled actual-browser page2-before-page3 response sequence failed before fix and passed afterward; full383/143/33 gate passed",
+  "not_judged": [
+    "final reference VM latency",
+    "exact-candidate clean lifecycle"
+  ],
+  "rereview": "not_run; verified by red/green and full gate"
+}

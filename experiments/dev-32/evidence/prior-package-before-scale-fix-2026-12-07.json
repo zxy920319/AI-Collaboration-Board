@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-07",
+  "package_zip": "D:\\Personal Projects\\AI-Collaboration-Board\\dist\\packages\\AI-Collaboration-Board-0.1.0-candidate-20261207-2c6b2d9a-win-x64.zip",
+  "package_sha256": "68a68f582b3884b74f28b69c4096ad552c58ff84e53723d1a9923a70be35344f",
+  "package_bytes": 352712909,
+  "candidate": "D:\\Personal Projects\\AI-Collaboration-Board\\dist\\packages\\0.1.0-candidate.924f4c7.dirty-2c6b2d9a",
+  "manifest_sha256": "abde1573d00ca4b5a544758c501f5d0af40ef1c9b3e23ff4de329473848725a0",
+  "unsigned": true,
+  "archive_crc": "pass",
+  "packaged_file_checks": 3066,
+  "source_snapshot_checks": 373,
+  "archive_manifest_inventory": "pass"
+}

@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-07",
+  "scope": "bounded SQLite read mapping; integration with managed Store and physical/startup validation",
+  "critical": 0,
+  "important": 0,
+  "minor": 0,
+  "review": "Fresh read-only reviewer found no actionable issue. Verified Windows VFS unmaps before truncate when no outstanding fetch; no live validation cursor/second mapping connection spans restore VACUUM. Existing restoration byte-scrubbing tests pass.",
+  "not_run": [
+    "real mmap-disabled build (in-memory fallback tested)",
+    "physical disk removal or mapped-I/O fault"
+  ],
+  "source": "https://sqlite.org/mmap.html"
+}

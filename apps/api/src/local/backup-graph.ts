@@ -4,16 +4,24 @@ type Vertex={project:string;parent:string|null;edges:string[]};
 export type GraphBudget={vertices:number;edges:number};
 const invalid=()=>{throw Error('BACKUP_GRAPH_INVALID');};
 /** Load adjacency only, never document bodies, image bytes or full historical bundles. */
-export function validateBackupGraph(db:DatabaseSync,budget:GraphBudget={vertices:100000,edges:500000}){
- if(!Number.isSafeInteger(budget.vertices)||budget.vertices<1||budget.vertices>100000||!Number.isSafeInteger(budget.edges)||budget.edges<1||budget.edges>500000)throw Error('BACKUP_GRAPH_LIMIT');
- const count=Number(db.prepare('SELECT (SELECT count(*) FROM nodes)+(SELECT count(*) FROM tickets) n').get()!.n),edgeCount=Number(db.prepare("SELECT coalesce(sum(coalesce(json_array_length(record,'$.definition.depends_on_ids'),0)+coalesce(json_array_length(record,'$.definition.spec_ids'),0)+1),0) n FROM tickets").get()!.n)+Number(db.prepare('SELECT count(*) n FROM nodes WHERE parent_id IS NOT NULL').get()!.n);
+// The reference workload has 100,000 tickets plus 20,000 classification nodes.
+const maximumVertices=120000;
+export function validateBackupGraph(db:DatabaseSync,budget:GraphBudget={vertices:maximumVertices,edges:500000}){
+ if(!Number.isSafeInteger(budget.vertices)||budget.vertices<1||budget.vertices>maximumVertices||!Number.isSafeInteger(budget.edges)||budget.edges<1||budget.edges>500000)throw Error('BACKUP_GRAPH_LIMIT');
+ const count=Number(db.prepare('SELECT (SELECT count(*) FROM nodes)+(SELECT count(*) FROM tickets) n').get()!.n);let edgeCount=Number(db.prepare('SELECT count(*) n FROM nodes WHERE parent_id IS NOT NULL').get()!.n);
  if(count>budget.vertices||edgeCount>budget.edges)throw Error('BACKUP_GRAPH_LIMIT');
  for(const table of ['nodes','tickets'])if(db.prepare('SELECT 1 FROM '+table+' WHERE length(id)>36 OR length(project_id)>36 LIMIT 1').get())invalid();
- if(db.prepare("SELECT 1 FROM tickets WHERE length(json_extract(record,'$.definition.depends_on_ids'))>400000 OR length(json_extract(record,'$.definition.spec_ids'))>400000 LIMIT 1").get())throw Error('BACKUP_GRAPH_LIMIT');
  const nodes=new Map<string,Vertex>(),tickets=new Map<string,Vertex>();
  for(const r of db.prepare('SELECT id,project_id,parent_id FROM nodes').iterate())nodes.set(String(r.id),{project:String(r.project_id),parent:r.parent_id===null?null:String(r.parent_id),edges:r.parent_id===null?[]:[String(r.parent_id)]});
- for(const r of db.prepare("SELECT id,project_id,parent_ticket_id,json_extract(record,'$.definition.depends_on_ids') dependencies,json_extract(record,'$.definition.spec_ids') specs FROM tickets").iterate()){
+ // Bound each projection inside SQLite before copying it into JS. OFFSET0
+ // prevents flattening the aliases back into repeated CASE expressions; the
+ // coroutine remains streaming (guarded by the work-count/early-stop test).
+ // Count edges before retaining each row, stopping at the fixed budget rather
+ // than scanning unrelated documents for a preliminary sum.
+ for(const r of db.prepare("SELECT id,project_id,parent_ticket_id,CASE WHEN length(dependencies)>400000 THEN -1 ELSE dependencies END dependencies,CASE WHEN length(specs)>400000 THEN -1 ELSE specs END specs FROM (SELECT id,project_id,parent_ticket_id,json_extract(record,'$.definition.depends_on_ids') dependencies,json_extract(record,'$.definition.spec_ids') specs FROM tickets LIMIT -1 OFFSET 0)").iterate()){
+  if(r.dependencies===-1||r.specs===-1)throw Error('BACKUP_GRAPH_LIMIT');
   let edges:any,specs:any;try{edges=JSON.parse(String(r.dependencies));specs=JSON.parse(String(r.specs));}catch{invalid();}if(!Array.isArray(edges)||!Array.isArray(specs)||edges.some(e=>typeof e!=='string')||new Set(edges).size!==edges.length)invalid();
+  edgeCount+=edges.length+specs.length+1;if(edgeCount>budget.edges)throw Error('BACKUP_GRAPH_LIMIT');
   for(const id of specs){const spec=db.prepare('SELECT project_id FROM specs WHERE id=?').get(id);if(!spec||spec.project_id!==r.project_id)invalid();}
   tickets.set(String(r.id),{project:String(r.project_id),parent:r.parent_ticket_id===null?null:String(r.parent_ticket_id),edges});
  }

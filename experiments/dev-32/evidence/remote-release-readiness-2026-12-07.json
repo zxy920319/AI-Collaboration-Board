@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-07",
+  "repository": "https://github.com/zxy920319/AI-Collaboration-Board",
+  "private": false,
+  "homepage": null,
+  "pages": false,
+  "license": "MIT",
+  "release_count": 0,
+  "remote_main": "924f4c717c5938a60629acfc0654a91f97918360",
+  "local_candidate_base": "924f4c717c5938a60629acfc0654a91f97918360",
+  "candidate_has_uncommitted_sources": true,
+  "published_candidate": false,
+  "license_text_matches_worktree": true,
+  "license_sha256": "a1ed98389c3623ef23628945f9e3e4938584a7a6be0ab266740e96cb68caae67",
+  "limitations": [
+    "Remote main is the candidate base only; uncommitted candidate overlay is not publicly published",
+    "No Releases or configured homepage/Pages; local guide is not a public installer download",
+    "Read-only verification; no commit, push, release, site or message sent"
+  ]
+}

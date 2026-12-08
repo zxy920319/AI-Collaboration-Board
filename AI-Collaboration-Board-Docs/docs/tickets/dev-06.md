@@ -1,6 +1,6 @@
 # DEV-06 本地 agent 凭据、项目 grant 与 session 身份
 
-状态：in_progress。类型：code。基线：0.14。完成门槛：本票成果及强制验收有证据，不代表产品或发布整体完成。
+状态：done。类型：code。基线：0.14。完成门槛：本票成果及强制验收有证据，不代表产品或发布整体完成。
 
 依赖：DEV-22、DEV-03
 需求：FR-024、FR-060、FR-082、FR-083、FR-098、FR-099
@@ -10,7 +10,7 @@
 
 agent 凭据、项目授权与 session 身份已实现。
 
-未关闭：真实 provider 联合验收及票据汇总待关闭。
+当前接收：token/grant与三个session并发工作身份隔离逐项接收。其他票共享AT及发布仍独立开放。
 
 证据位置（相对于项目仓库根目录）：`apps/api/test/sessions.test.ts`。完整口径见[实施进度](../15-implementation-progress.md)。实施证据不自动勾选下方整票验收。
 
@@ -31,9 +31,9 @@ ready 表示依赖成果已接收、可开始；in_progress 表示已经实施�
 
 ## 强制验收与验证场景
 
-- [ ] token 只显示一次、轮换/撤销立即生效；缓存与幂等重放仍先检查当前授权。
-- [ ] 同工具同 token 的三个 session 不串任务；跨项目 UUID、游标和历史记录不可越权读取。
-- [ ] session 不可扩大 grant、修改长期规则或审批自己的候选；合法叶子认领无需先人工指派。
+- [x] token 只显示一次、轮换/撤销立即生效；缓存与幂等重放仍先检查当前授权。
+- [x] 同工具同 token 的三个 session 不串任务；跨项目 UUID、游标和历史记录不可越权读取。
+- [x] session 不可扩大 grant、修改长期规则或审批自己的候选；合法叶子认领无需先人工指派。
 
 逐项承担 AT-001、AT-010、AT-030、AT-046、AT-047、AT-062、AT-063；按验收矩阵保留输入、预期、观察、pass/fail/not_run 和证据位置，不因与其他票共有 AT 而省略本票责任。
 
@@ -43,8 +43,13 @@ ready 表示依赖成果已接收、可开始；in_progress 表示已经实施�
 
 交付可定位 commit/文档修订、changed paths、接口和迁移说明、每项命令与结果、验收证据、未验证项及下游取得成果的方法。涉及本地数据需有迁移失败/回退结果；涉及 provider 需记版本和请求关联且去除秘密。不能把未跑或失败写为通过。
 
-失败时保留用户输入和复现材料；依赖失败则停止受影响写入并记录阻断原因。不覆盖其他任务成果，不为通过验收降低原需求。只有证据接收后才更新完成状态；本计划当前未宣称任何软件票完成。
+失败时保留用户输入和复现材料；依赖失败则停止受影响写入并记录阻断原因。不覆盖其他任务成果，不为通过验收降低原需求。只有证据接收后才更新完成状态；实施阶段不自动接收；本票当前接收以末尾逐项范围记录为准。
 
 ## 2026-12-01 实施证据（阶段记录）
 
 本地Agent/token生命周期、项目读取隔离、独立session凭据、plan字段授权与来源/理由审计、显式Instructions逐session确认已运行。HTTP回归 `apps/api/test/agents.test.ts` 与 `sessions.test.ts`；真实Windows运行时 `experiments/dev-06/evidence/runtime-results.json`（4场景），界面/三session/重启/撤销与原生挂起恢复 `experiments/dev-06/evidence/ui-results.json`（8场景）。独立安全审查六项发现已修复并有失败先行回归。叶子认领、execution与provider共享验收仍需后续实现，不称整票完成。
+
+
+## 2026-12-07 逐项范围接收
+
+本票强制场景与所承担AT职责已接收为done，输入/预期/观察/pass与准确证据见仓库根`docs/implementation-records/2026-12-07-execution-scope-acceptance.md`。历史阶段未关闭说明保留为当时状态；不由本票完成推断其他票、用户试跑或公开发布完成。

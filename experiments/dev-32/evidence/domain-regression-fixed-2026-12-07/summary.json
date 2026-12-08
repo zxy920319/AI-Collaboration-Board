@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-07",
+  "historical_evidence_preserved": true,
+  "checks": [
+    {
+      "ticket": "DEV-10",
+      "command": "node experiments/dev-10/verify-ui.mjs",
+      "exit_code": 0,
+      "elapsed_seconds": 11,
+      "evidence": "experiments\\dev-32\\evidence\\domain-regression-fixed-2026-12-07\\dev-10"
+    },
+    {
+      "ticket": "DEV-11",
+      "command": "node experiments/dev-11/verify-ui.mjs",
+      "exit_code": 0,
+      "elapsed_seconds": 43,
+      "evidence": "experiments\\dev-32\\evidence\\domain-regression-fixed-2026-12-07\\dev-11"
+    }
+  ]
+}

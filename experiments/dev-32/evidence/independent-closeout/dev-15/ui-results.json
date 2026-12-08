@@ -1,0 +1,47 @@
+{
+  "date": "2026-12-04",
+  "scope": "owned temporary desktop runtime/browser profile; native save chooser injected to owned test paths; no real provider or user data",
+  "not_run": [
+    "manual Windows SaveFileDialog interaction",
+    "real provider acceptance",
+    "clean Windows machine"
+  ],
+  "cases": [
+    {
+      "scenario": "empty workspace has an explicit local file recovery review and safe cancel",
+      "status": "pass"
+    },
+    {
+      "scenario": "native workspace and selected-project JSON and Markdown exports save only at the explicitly chosen test location",
+      "status": "pass"
+    },
+    {
+      "scenario": "invalid JSON refuses and preview has no business writes; Cancel removes only the prepared metadata",
+      "status": "pass"
+    },
+    {
+      "scenario": "closing during a delayed pure preview leaves no prepared mutation or restored objects",
+      "status": "pass"
+    },
+    {
+      "scenario": "prepared original survives close and reload, requires identical file reselect and fits a390px viewport",
+      "status": "pass"
+    },
+    {
+      "scenario": "response loss after committed Apply retains original key and does not create an automatic retry",
+      "status": "pass"
+    },
+    {
+      "scenario": "native restart refuses a substituted file, then replays only the exact original key and displays the committed report",
+      "status": "pass"
+    },
+    {
+      "scenario": "another window previews a nonempty target without replacing its existing work or enabling Apply",
+      "status": "pass"
+    },
+    {
+      "scenario": "restart surfaces the uncertain original among several saved drafts and a definitive original-key nonempty refusal can be dismissed",
+      "status": "pass"
+    }
+  ]
+}

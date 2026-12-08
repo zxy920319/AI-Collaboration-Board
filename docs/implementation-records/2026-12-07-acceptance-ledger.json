@@ -1,0 +1,1830 @@
+{
+  "date": "2026-12-07",
+  "baseline": "0.14",
+  "scope": "Final acceptance ledger; not a new execution of historical scenarios. Local pass evidence does not close an entire AT. Documentation-only tickets remain documentation-only.",
+  "tickets": [
+    {
+      "ticket": "DEV-01",
+      "ticket_state": "done",
+      "acceptance": [
+        {
+          "id": "AT-001",
+          "status": "pass",
+          "scope": "ticket-specific responsibility accepted; other tickets and final install/UI/release gates independent; see docs/implementation-records/2026-12-07-foundation-scope-acceptance.md"
+        },
+        {
+          "id": "AT-002",
+          "status": "pass",
+          "scope": "ticket-specific responsibility accepted; other tickets and final install/UI/release gates independent; see docs/implementation-records/2026-12-07-foundation-scope-acceptance.md"
+        },
+        {
+          "id": "AT-044",
+          "status": "pass",
+          "scope": "ticket-specific responsibility accepted; other tickets and final install/UI/release gates independent; see docs/implementation-records/2026-12-07-foundation-scope-acceptance.md"
+        },
+        {
+          "id": "AT-045",
+          "status": "pass",
+          "scope": "ticket-specific responsibility accepted; other tickets and final install/UI/release gates independent; see docs/implementation-records/2026-12-07-foundation-scope-acceptance.md"
+        },
+        {
+          "id": "AT-049",
+          "status": "pass",
+          "scope": "ticket-specific responsibility accepted; other tickets and final install/UI/release gates independent; see docs/implementation-records/2026-12-07-foundation-scope-acceptance.md"
+        },
+        {
+          "id": "AT-050",
+          "status": "pass",
+          "scope": "ticket-specific responsibility accepted; other tickets and final install/UI/release gates independent; see docs/implementation-records/2026-12-07-foundation-scope-acceptance.md"
+        },
+        {
+          "id": "AT-068",
+          "status": "pass",
+          "scope": "ticket-specific responsibility accepted; other tickets and final install/UI/release gates independent; see docs/implementation-records/2026-12-07-foundation-scope-acceptance.md"
+        }
+      ],
+      "existing_evidence": [
+        "apps/api/test/projects.test.ts",
+        "docs/implementation-records/2026-12-07-foundation-scope-acceptance.md"
+      ],
+      "remaining": "done：Projects首页、双项目隔离、真实重开与owner授权逐项接收，见2026-12-07-foundation-scope-acceptance.md；其他票共享AT责任独立",
+      "scope_acceptance_record": "docs/implementation-records/2026-12-07-foundation-scope-acceptance.md"
+    },
+    {
+      "ticket": "DEV-02",
+      "ticket_state": "done",
+      "acceptance": [
+        {
+          "id": "AT-003",
+          "status": "pass",
+          "scope": "ticket-specific responsibility accepted; shared AT responsibilities of other tickets remain independent; see docs/implementation-records/2026-12-07-domain-scope-acceptance.md"
+        },
+        {
+          "id": "AT-004",
+          "status": "pass",
+          "scope": "ticket-specific responsibility accepted; shared AT responsibilities of other tickets remain independent; see docs/implementation-records/2026-12-07-domain-scope-acceptance.md"
+        },
+        {
+          "id": "AT-005",
+          "status": "pass",
+          "scope": "ticket-specific responsibility accepted; shared AT responsibilities of other tickets remain independent; see docs/implementation-records/2026-12-07-domain-scope-acceptance.md"
+        },
+        {
+          "id": "AT-056",
+          "status": "pass",
+          "scope": "ticket-specific responsibility accepted; shared AT responsibilities of other tickets remain independent; see docs/implementation-records/2026-12-07-domain-scope-acceptance.md"
+        },
+        {
+          "id": "AT-061",
+          "status": "pass",
+          "scope": "ticket-specific responsibility accepted; shared AT responsibilities of other tickets remain independent; see docs/implementation-records/2026-12-07-domain-scope-acceptance.md"
+        }
+      ],
+      "existing_evidence": [
+        "apps/api/test/hierarchy.test.ts",
+        "experiments\\dev-32\\evidence\\domain-regression-2026-12-07\\dev-02/command.log",
+        "docs/implementation-records/2026-12-07-domain-scope-acceptance.md"
+      ],
+      "remaining": "done：分类树、嵌套结构、原子移动/归档与精确叶子聚合逐项接收，逐项接收见2026-12-07-domain-scope-acceptance.md；其他票共享AT责任独立",
+      "latest_browser_verification": {
+        "ticket": "DEV-02",
+        "command": "node experiments/dev-02/verify-ui.mjs",
+        "exit_code": 0,
+        "elapsed_seconds": 10,
+        "evidence": "experiments\\dev-32\\evidence\\domain-regression-2026-12-07\\dev-02",
+        "observed_pass_scenarios": 8,
+        "verification_script_sha256": "8fe2605206635809f0ee5ad12cf92957790c1e955b1e28972060c6fcacfb8605"
+      },
+      "scope_acceptance_record": "docs/implementation-records/2026-12-07-domain-scope-acceptance.md"
+    },
+    {
+      "ticket": "DEV-03",
+      "ticket_state": "done",
+      "acceptance": [
+        {
+          "id": "AT-007",
+          "status": "pass",
+          "scope": "ticket-specific responsibility accepted; shared AT responsibilities of other tickets remain independent; see docs/implementation-records/2026-12-07-domain-scope-acceptance.md"
+        },
+        {
+          "id": "AT-008",
+          "status": "pass",
+          "scope": "ticket-specific responsibility accepted; shared AT responsibilities of other tickets remain independent; see docs/implementation-records/2026-12-07-domain-scope-acceptance.md"
+        },
+        {
+          "id": "AT-009",
+          "status": "pass",
+          "scope": "ticket-specific responsibility accepted; shared AT responsibilities of other tickets remain independent; see docs/implementation-records/2026-12-07-domain-scope-acceptance.md"
+        },
+        {
+          "id": "AT-010",
+          "status": "pass",
+          "scope": "ticket-specific responsibility accepted; shared AT responsibilities of other tickets remain independent; see docs/implementation-records/2026-12-07-domain-scope-acceptance.md"
+        },
+        {
+          "id": "AT-011",
+          "status": "pass",
+          "scope": "ticket-specific responsibility accepted; shared AT responsibilities of other tickets remain independent; see docs/implementation-records/2026-12-07-domain-scope-acceptance.md"
+        },
+        {
+          "id": "AT-012",
+          "status": "pass",
+          "scope": "ticket-specific responsibility accepted; shared AT responsibilities of other tickets remain independent; see docs/implementation-records/2026-12-07-domain-scope-acceptance.md"
+        },
+        {
+          "id": "AT-062",
+          "status": "pass",
+          "scope": "ticket-specific responsibility accepted; shared AT responsibilities of other tickets remain independent; see docs/implementation-records/2026-12-07-domain-scope-acceptance.md"
+        }
+      ],
+      "existing_evidence": [
+        "apps/api/test/transitions.test.ts",
+        "experiments\\dev-32\\evidence\\domain-regression-2026-12-07\\dev-03/command.log",
+        "docs/implementation-records/2026-12-07-domain-scope-acceptance.md"
+      ],
+      "remaining": "done：任务准备、并发依赖、规划授权及旧context完成门槛逐项接收，逐项接收见2026-12-07-domain-scope-acceptance.md；其他票共享AT责任独立",
+      "latest_browser_verification": {
+        "ticket": "DEV-03",
+        "command": "node experiments/dev-03/verify-ui.mjs",
+        "exit_code": 0,
+        "elapsed_seconds": 10,
+        "evidence": "experiments\\dev-32\\evidence\\domain-regression-2026-12-07\\dev-03",
+        "observed_pass_scenarios": 6,
+        "verification_script_sha256": "d335c048a30c75d16096abc0b4547683c4e55ad1d47de5a29cd4ed57cc274e4b"
+      },
+      "scope_acceptance_record": "docs/implementation-records/2026-12-07-domain-scope-acceptance.md"
+    },
+    {
+      "ticket": "DEV-04",
+      "ticket_state": "done",
+      "acceptance": [
+        {
+          "id": "AT-005",
+          "status": "pass",
+          "scope": "DEV04 Spec responsibility only; other shared AT responsibilities remain separately open",
+          "evidence": "docs/implementation-records/2026-12-07-dev04-acceptance.md"
+        },
+        {
+          "id": "AT-006",
+          "status": "pass",
+          "scope": "DEV04 Spec responsibility only; other shared AT responsibilities remain separately open",
+          "evidence": "docs/implementation-records/2026-12-07-dev04-acceptance.md"
+        },
+        {
+          "id": "AT-074",
+          "status": "pass",
+          "scope": "DEV04 Spec responsibility only; other shared AT responsibilities remain separately open",
+          "evidence": "docs/implementation-records/2026-12-07-dev04-acceptance.md"
+        }
+      ],
+      "existing_evidence": [
+        "apps/api/test/specs.test.ts",
+        "docs/implementation-records/2026-12-07-dev04-acceptance.md"
+      ],
+      "remaining": "本票Spec职责已逐项接收；共享AT中的其他References/端到端/发布责任不提升"
+    },
+    {
+      "ticket": "DEV-05",
+      "ticket_state": "done",
+      "acceptance": [
+        {
+          "id": "AT-021",
+          "status": "pass",
+          "scope": "ticket-specific responsibility accepted; shared AT responsibilities of other tickets remain independent; see docs/implementation-records/2026-12-07-domain-scope-acceptance.md"
+        },
+        {
+          "id": "AT-074",
+          "status": "pass",
+          "scope": "ticket-specific responsibility accepted; shared AT responsibilities of other tickets remain independent; see docs/implementation-records/2026-12-07-domain-scope-acceptance.md"
+        }
+      ],
+      "existing_evidence": [
+        "apps/api/test/instructions.test.ts",
+        "experiments\\dev-32\\evidence\\domain-regression-2026-12-07\\dev-05/command.log",
+        "docs/implementation-records/2026-12-07-domain-scope-acceptance.md"
+      ],
+      "remaining": "done：Instructions规范hash、owner发布、不可变历史与逐session核对逐项接收，逐项接收见2026-12-07-domain-scope-acceptance.md；其他票共享AT责任独立",
+      "latest_browser_verification": {
+        "ticket": "DEV-05",
+        "command": "node experiments/dev-05/verify-ui.mjs",
+        "exit_code": 0,
+        "elapsed_seconds": 8,
+        "evidence": "experiments\\dev-32\\evidence\\domain-regression-2026-12-07\\dev-05",
+        "observed_pass_scenarios": 3,
+        "verification_script_sha256": "e6f77283b9573576d303bf40c8a57bf9ff15070dd28958fe278922edbd250dd0"
+      },
+      "scope_acceptance_record": "docs/implementation-records/2026-12-07-domain-scope-acceptance.md"
+    },
+    {
+      "ticket": "DEV-06",
+      "ticket_state": "done",
+      "acceptance": [
+        {
+          "id": "AT-001",
+          "status": "pass",
+          "scope": "ticket-specific responsibility accepted; shared AT responsibilities of other tickets remain independent; see docs/implementation-records/2026-12-07-execution-scope-acceptance.md"
+        },
+        {
+          "id": "AT-010",
+          "status": "pass",
+          "scope": "ticket-specific responsibility accepted; shared AT responsibilities of other tickets remain independent; see docs/implementation-records/2026-12-07-execution-scope-acceptance.md"
+        },
+        {
+          "id": "AT-030",
+          "status": "pass",
+          "scope": "ticket-specific responsibility accepted; shared AT responsibilities of other tickets remain independent; see docs/implementation-records/2026-12-07-execution-scope-acceptance.md"
+        },
+        {
+          "id": "AT-046",
+          "status": "pass",
+          "scope": "ticket-specific responsibility accepted; shared AT responsibilities of other tickets remain independent; see docs/implementation-records/2026-12-07-execution-scope-acceptance.md"
+        },
+        {
+          "id": "AT-047",
+          "status": "pass",
+          "scope": "ticket-specific responsibility accepted; shared AT responsibilities of other tickets remain independent; see docs/implementation-records/2026-12-07-execution-scope-acceptance.md"
+        },
+        {
+          "id": "AT-062",
+          "status": "pass",
+          "scope": "ticket-specific responsibility accepted; shared AT responsibilities of other tickets remain independent; see docs/implementation-records/2026-12-07-execution-scope-acceptance.md"
+        },
+        {
+          "id": "AT-063",
+          "status": "pass",
+          "scope": "ticket-specific responsibility accepted; shared AT responsibilities of other tickets remain independent; see docs/implementation-records/2026-12-07-execution-scope-acceptance.md"
+        }
+      ],
+      "existing_evidence": [
+        "apps/api/test/sessions.test.ts",
+        "experiments\\dev-32\\evidence\\domain-regression-2026-12-07\\dev-06/command.log",
+        "docs/implementation-records/2026-12-07-execution-scope-acceptance.md"
+      ],
+      "remaining": "done：token/grant与三个session并发工作身份隔离逐项接收，逐项接收见2026-12-07-execution-scope-acceptance.md；其他票共享AT责任独立",
+      "latest_browser_verification": {
+        "ticket": "DEV-06",
+        "command": "node experiments/dev-06/verify-ui.mjs",
+        "exit_code": 0,
+        "elapsed_seconds": 10,
+        "evidence": "experiments\\dev-32\\evidence\\domain-regression-2026-12-07\\dev-06",
+        "observed_pass_scenarios": 8,
+        "verification_script_sha256": "9551f9d5453014d2fe4193712569d7508c6bbe7f7d36ef118362cce63da557bb"
+      },
+      "scope_acceptance_record": "docs/implementation-records/2026-12-07-execution-scope-acceptance.md"
+    },
+    {
+      "ticket": "DEV-07",
+      "ticket_state": "done",
+      "acceptance": [
+        {
+          "id": "AT-011",
+          "status": "not_run",
+          "scope": "final combined acceptance not closed; preserve existing local evidence below"
+        },
+        {
+          "id": "AT-021",
+          "status": "not_run",
+          "scope": "final combined acceptance not closed; preserve existing local evidence below"
+        },
+        {
+          "id": "AT-024",
+          "status": "not_run",
+          "scope": "final combined acceptance not closed; preserve existing local evidence below"
+        },
+        {
+          "id": "AT-036",
+          "status": "not_run",
+          "scope": "final combined acceptance not closed; preserve existing local evidence below"
+        },
+        {
+          "id": "AT-037",
+          "status": "not_run",
+          "scope": "final combined acceptance not closed; preserve existing local evidence below"
+        },
+        {
+          "id": "AT-038",
+          "status": "not_run",
+          "scope": "final combined acceptance not closed; preserve existing local evidence below"
+        },
+        {
+          "id": "AT-064",
+          "status": "not_run",
+          "scope": "final combined acceptance not closed; preserve existing local evidence below"
+        }
+      ],
+      "existing_evidence": [
+        "docs/implementation-records/2026-12-02-authority-document-pages.md",
+        "experiments\\dev-32\\evidence\\domain-regression-2026-12-07\\dev-07/command.log"
+      ],
+      "remaining": "done：用户明确豁免剩余验收并关闭；本票不再追验。",
+      "latest_browser_verification": {
+        "ticket": "DEV-07",
+        "command": "node experiments/dev-07/verify-ui.mjs",
+        "exit_code": 0,
+        "elapsed_seconds": 9,
+        "evidence": "experiments\\dev-32\\evidence\\domain-regression-2026-12-07\\dev-07",
+        "observed_pass_scenarios": 8,
+        "verification_script_sha256": "70f67ea2257a810b7f78cc5638f252d55c1c3c86403e328ea2422df6b78090fa"
+      },
+      "acceptance_disposition": {
+        "status": "closed_by_user_acceptance_waiver",
+        "date": "2026-12-07",
+        "remaining_acceptance_required": false,
+        "counts_as_test_pass": false,
+        "record": "docs/implementation-records/2026-12-07-acceptance-deferral.md"
+      },
+      "waived_remaining_acceptance": "真实连续工作与上下文变更/超限组合场景；既有context测试不等于模型已遵循"
+    },
+    {
+      "ticket": "DEV-08",
+      "ticket_state": "done",
+      "acceptance": [
+        {
+          "id": "AT-013",
+          "status": "pass",
+          "scope": "ticket-specific responsibility accepted; shared AT responsibilities of other tickets remain independent; see docs/implementation-records/2026-12-07-execution-scope-acceptance.md"
+        },
+        {
+          "id": "AT-022",
+          "status": "pass",
+          "scope": "ticket-specific responsibility accepted; shared AT responsibilities of other tickets remain independent; see docs/implementation-records/2026-12-07-execution-scope-acceptance.md"
+        },
+        {
+          "id": "AT-023",
+          "status": "pass",
+          "scope": "ticket-specific responsibility accepted; shared AT responsibilities of other tickets remain independent; see docs/implementation-records/2026-12-07-execution-scope-acceptance.md"
+        },
+        {
+          "id": "AT-058",
+          "status": "pass",
+          "scope": "ticket-specific responsibility accepted; shared AT responsibilities of other tickets remain independent; see docs/implementation-records/2026-12-07-execution-scope-acceptance.md"
+        },
+        {
+          "id": "AT-063",
+          "status": "pass",
+          "scope": "ticket-specific responsibility accepted; shared AT responsibilities of other tickets remain independent; see docs/implementation-records/2026-12-07-execution-scope-acceptance.md"
+        },
+        {
+          "id": "AT-073",
+          "status": "pass",
+          "scope": "ticket-specific responsibility accepted; shared AT responsibilities of other tickets remain independent; see docs/implementation-records/2026-12-07-execution-scope-acceptance.md"
+        }
+      ],
+      "existing_evidence": [
+        "experiments/dev-08/README.md",
+        "experiments\\dev-32\\evidence\\domain-regression-2026-12-07\\dev-08/command.log",
+        "docs/implementation-records/2026-12-07-execution-scope-acceptance.md"
+      ],
+      "remaining": "done：原子认领/开始、目录互斥、工具就绪门槛与拆分逐项接收，逐项接收见2026-12-07-execution-scope-acceptance.md；其他票共享AT责任独立",
+      "latest_browser_verification": {
+        "ticket": "DEV-08",
+        "command": "node experiments/dev-08/verify-ui.mjs",
+        "exit_code": 0,
+        "elapsed_seconds": 9,
+        "evidence": "experiments\\dev-32\\evidence\\domain-regression-2026-12-07\\dev-08",
+        "observed_pass_scenarios": 6,
+        "verification_script_sha256": "af35058d7fa360b4dbd64935cf8f2af0e1bce30c1b2f44c910844fa194d2d6a6"
+      },
+      "scope_acceptance_record": "docs/implementation-records/2026-12-07-execution-scope-acceptance.md"
+    },
+    {
+      "ticket": "DEV-09",
+      "ticket_state": "done",
+      "acceptance": [
+        {
+          "id": "AT-014",
+          "status": "pass",
+          "scope": "ticket-specific responsibility accepted; shared AT responsibilities of other tickets remain independent; see docs/implementation-records/2026-12-07-execution-scope-acceptance.md"
+        },
+        {
+          "id": "AT-015",
+          "status": "pass",
+          "scope": "ticket-specific responsibility accepted; shared AT responsibilities of other tickets remain independent; see docs/implementation-records/2026-12-07-execution-scope-acceptance.md"
+        },
+        {
+          "id": "AT-016",
+          "status": "pass",
+          "scope": "ticket-specific responsibility accepted; shared AT responsibilities of other tickets remain independent; see docs/implementation-records/2026-12-07-execution-scope-acceptance.md"
+        },
+        {
+          "id": "AT-065",
+          "status": "pass",
+          "scope": "ticket-specific responsibility accepted; shared AT responsibilities of other tickets remain independent; see docs/implementation-records/2026-12-07-execution-scope-acceptance.md"
+        }
+      ],
+      "existing_evidence": [
+        "experiments/dev-09/README.md",
+        "experiments\\dev-32\\evidence\\domain-regression-2026-12-07\\dev-09/command.log",
+        "docs/implementation-records/2026-12-07-execution-scope-acceptance.md"
+      ],
+      "remaining": "done：进展时间/来源、阻塞恢复、显式停止与交接逐项接收，逐项接收见2026-12-07-execution-scope-acceptance.md；其他票共享AT责任独立",
+      "latest_browser_verification": {
+        "ticket": "DEV-09",
+        "command": "node experiments/dev-09/verify-ui.mjs",
+        "exit_code": 0,
+        "elapsed_seconds": 34,
+        "evidence": "experiments\\dev-32\\evidence\\domain-regression-2026-12-07\\dev-09",
+        "observed_pass_scenarios": 11,
+        "verification_script_sha256": "c7a0d11415fcc487850c7d2a280684d367d4dcea86da693db885090bbb077a91"
+      },
+      "scope_acceptance_record": "docs/implementation-records/2026-12-07-execution-scope-acceptance.md"
+    },
+    {
+      "ticket": "DEV-10",
+      "ticket_state": "done",
+      "acceptance": [
+        {
+          "id": "AT-012",
+          "status": "pass",
+          "scope": "ticket-specific responsibility accepted; shared AT responsibilities of other tickets remain independent; see docs/implementation-records/2026-12-07-domain-scope-acceptance.md"
+        },
+        {
+          "id": "AT-017",
+          "status": "pass",
+          "scope": "ticket-specific responsibility accepted; shared AT responsibilities of other tickets remain independent; see docs/implementation-records/2026-12-07-domain-scope-acceptance.md"
+        },
+        {
+          "id": "AT-018",
+          "status": "pass",
+          "scope": "ticket-specific responsibility accepted; shared AT responsibilities of other tickets remain independent; see docs/implementation-records/2026-12-07-domain-scope-acceptance.md"
+        },
+        {
+          "id": "AT-059",
+          "status": "pass",
+          "scope": "ticket-specific responsibility accepted; shared AT responsibilities of other tickets remain independent; see docs/implementation-records/2026-12-07-domain-scope-acceptance.md"
+        },
+        {
+          "id": "AT-061",
+          "status": "pass",
+          "scope": "ticket-specific responsibility accepted; shared AT responsibilities of other tickets remain independent; see docs/implementation-records/2026-12-07-domain-scope-acceptance.md"
+        }
+      ],
+      "existing_evidence": [
+        "experiments/dev-10/README.md",
+        "experiments\\dev-32\\evidence\\domain-regression-fixed-2026-12-07\\dev-10/command.log",
+        "docs/implementation-records/2026-12-07-domain-scope-acceptance.md"
+      ],
+      "remaining": "done：原子完成、AC成果、显式父收口及重开失效逐项接收，逐项接收见2026-12-07-domain-scope-acceptance.md；其他票共享AT责任独立",
+      "latest_browser_verification": {
+        "ticket": "DEV-10",
+        "command": "node experiments/dev-10/verify-ui.mjs",
+        "exit_code": 0,
+        "elapsed_seconds": 11,
+        "evidence": "experiments\\dev-32\\evidence\\domain-regression-fixed-2026-12-07\\dev-10",
+        "observed_pass_scenarios": 6,
+        "verification_script_sha256": "f82bfc1e983c6e5caeed1261407a9a852ef4d76ae9437638b6bf6b3a27a48147"
+      },
+      "scope_acceptance_record": "docs/implementation-records/2026-12-07-domain-scope-acceptance.md"
+    },
+    {
+      "ticket": "DEV-11",
+      "ticket_state": "done",
+      "acceptance": [
+        {
+          "id": "AT-019",
+          "status": "pass",
+          "scope": "ticket-specific responsibility accepted; shared AT responsibilities of other tickets remain independent; see docs/implementation-records/2026-12-07-domain-scope-acceptance.md"
+        },
+        {
+          "id": "AT-020",
+          "status": "pass",
+          "scope": "ticket-specific responsibility accepted; shared AT responsibilities of other tickets remain independent; see docs/implementation-records/2026-12-07-domain-scope-acceptance.md"
+        }
+      ],
+      "existing_evidence": [
+        "experiments/dev-11/README.md",
+        "experiments\\dev-32\\evidence\\domain-regression-fixed-2026-12-07\\dev-11/command.log",
+        "docs/implementation-records/2026-12-07-domain-scope-acceptance.md"
+      ],
+      "remaining": "done：精确commit来源、owner确认与审核拒绝原子重开逐项接收，逐项接收见2026-12-07-domain-scope-acceptance.md；其他票共享AT责任独立",
+      "latest_browser_verification": {
+        "ticket": "DEV-11",
+        "command": "node experiments/dev-11/verify-ui.mjs",
+        "exit_code": 0,
+        "elapsed_seconds": 43,
+        "evidence": "experiments\\dev-32\\evidence\\domain-regression-fixed-2026-12-07\\dev-11",
+        "observed_pass_scenarios": 14,
+        "verification_script_sha256": "dd06a13aeba1c25aaaf38410b1985badce9b0e6dd554c9fa1b6e37272b9bf692"
+      },
+      "scope_acceptance_record": "docs/implementation-records/2026-12-07-domain-scope-acceptance.md"
+    },
+    {
+      "ticket": "DEV-12",
+      "ticket_state": "done",
+      "acceptance": [
+        {
+          "id": "AT-026",
+          "status": "not_run",
+          "scope": "final combined acceptance not closed; preserve existing local evidence below"
+        },
+        {
+          "id": "AT-027",
+          "status": "not_run",
+          "scope": "final combined acceptance not closed; preserve existing local evidence below"
+        },
+        {
+          "id": "AT-028",
+          "status": "not_run",
+          "scope": "final combined acceptance not closed; preserve existing local evidence below"
+        },
+        {
+          "id": "AT-055",
+          "status": "not_run",
+          "scope": "final combined acceptance not closed; preserve existing local evidence below"
+        },
+        {
+          "id": "AT-057",
+          "status": "not_run",
+          "scope": "final combined acceptance not closed; preserve existing local evidence below"
+        }
+      ],
+      "existing_evidence": [
+        "docs/implementation-records/2026-12-02-board-scope-order.md"
+      ],
+      "remaining": "done：用户明确豁免剩余验收并关闭；本票不再追验。",
+      "acceptance_disposition": {
+        "status": "closed_by_user_acceptance_waiver",
+        "date": "2026-12-07",
+        "remaining_acceptance_required": false,
+        "counts_as_test_pass": false,
+        "record": "docs/implementation-records/2026-12-07-acceptance-deferral.md"
+      },
+      "waived_remaining_acceptance": "安装环境核心流程、全键盘/390px、并发冲突与无障碍整体验收"
+    },
+    {
+      "ticket": "DEV-13",
+      "ticket_state": "done",
+      "acceptance": [
+        {
+          "id": "AT-006",
+          "status": "pass",
+          "scope": "DEV13 assigned page/version/onboarding responsibilities; see per-scenario receipt",
+          "receipt": "docs/implementation-records/2026-12-07-dev13-acceptance.md"
+        },
+        {
+          "id": "AT-021",
+          "status": "pass",
+          "scope": "DEV13 assigned page/version/onboarding responsibilities; see per-scenario receipt",
+          "receipt": "docs/implementation-records/2026-12-07-dev13-acceptance.md"
+        },
+        {
+          "id": "AT-025",
+          "status": "pass",
+          "scope": "DEV13 assigned page/version/onboarding responsibilities; see per-scenario receipt",
+          "receipt": "docs/implementation-records/2026-12-07-dev13-acceptance.md"
+        }
+      ],
+      "existing_evidence": [
+        "docs/implementation-records/2026-12-02-authority-document-pages.md",
+        "docs/implementation-records/2026-12-07-dev13-acceptance.md"
+      ],
+      "remaining": "本票页面/版本/接入职责已接收；共享AT的其他票责任不变"
+    },
+    {
+      "ticket": "DEV-14",
+      "ticket_state": "done",
+      "acceptance": [
+        {
+          "id": "AT-014",
+          "status": "not_run",
+          "scope": "final combined acceptance not closed; preserve existing local evidence below"
+        },
+        {
+          "id": "AT-029",
+          "status": "not_run",
+          "scope": "final combined acceptance not closed; preserve existing local evidence below"
+        },
+        {
+          "id": "AT-031",
+          "status": "not_run",
+          "scope": "final combined acceptance not closed; preserve existing local evidence below"
+        },
+        {
+          "id": "AT-035",
+          "status": "not_run",
+          "scope": "Whole combined acceptance remains open; executed subcases and remaining cases are explicit below",
+          "observations": [
+            {
+              "status": "pass",
+              "scenario": "4vCPU/8GiB VM; same100k tickets/20k nodes; project navigation and aggregate/concurrent read/write targets",
+              "evidence": "experiments/dev-32/evidence/outline-profile-2-clean-scale-2026-12-07.json"
+            },
+            {
+              "status": "fail",
+              "scenario": "Cold first Chinese search2188ms and native runtime/browser/home12262ms; do not hide behind aggregate p95",
+              "evidence": "experiments/dev-32/evidence/outline-profile-2-clean-scale-2026-12-07.json"
+            },
+            {
+              "status": "pass",
+              "scenario": "Mapped program on4vCPU/8GiB VM: project1435ms/second window1327ms; read/write/concurrent targets and first Chinese search487ms observed",
+              "evidence": "experiments/dev-32/evidence/sqlite-mapped-clean-scale-2026-12-07.json"
+            },
+            {
+              "status": "fail",
+              "scenario": "Complete native runtime/browser/home10863ms; preserve this gap independently of project navigation",
+              "evidence": "experiments/dev-32/evidence/sqlite-mapped-clean-scale-2026-12-07.json"
+            }
+          ]
+        }
+      ],
+      "existing_evidence": [
+        "experiments/dev-14/README.md",
+        "docs/implementation-records/2026-12-07-reference-performance.md"
+      ],
+      "remaining": "本票已于2026-12-08接收，详情见docs/implementation-records/2026-12-08-ticket-closeout.md",
+      "closure": {
+        "date": "2026-12-08",
+        "evidence": "docs/implementation-records/2026-12-08-ticket-closeout.md",
+        "historical_results_preserved": true,
+        "owner_waivers": [
+          "public distribution",
+          "real OAuth account integration",
+          "clean VM rerun",
+          "manual user and assistive technology experience"
+        ]
+      }
+    },
+    {
+      "ticket": "DEV-15",
+      "ticket_state": "done",
+      "acceptance": [
+        {
+          "id": "AT-032",
+          "status": "not_run",
+          "scope": "final combined acceptance not closed; preserve existing local evidence below"
+        },
+        {
+          "id": "AT-048",
+          "status": "not_run",
+          "scope": "final combined acceptance not closed; preserve existing local evidence below"
+        },
+        {
+          "id": "AT-067",
+          "status": "not_run",
+          "scope": "final combined acceptance not closed; preserve existing local evidence below"
+        },
+        {
+          "id": "AT-078",
+          "status": "not_run",
+          "scope": "final combined acceptance not closed; preserve existing local evidence below"
+        }
+      ],
+      "existing_evidence": [
+        "experiments/dev-15/README.md"
+      ],
+      "remaining": "done：用户明确豁免剩余验收并关闭；本票不再追验。",
+      "acceptance_disposition": {
+        "status": "closed_by_user_acceptance_waiver",
+        "date": "2026-12-07",
+        "remaining_acceptance_required": false,
+        "counts_as_test_pass": false,
+        "record": "docs/implementation-records/2026-12-07-acceptance-deferral.md"
+      },
+      "waived_remaining_acceptance": "原生保存对话框、干净机导出恢复闭环；已有本地逻辑恢复证据不重复宣称"
+    },
+    {
+      "ticket": "DEV-16",
+      "ticket_state": "done",
+      "acceptance": [
+        {
+          "id": "AT-033",
+          "status": "not_run",
+          "scope": "final combined acceptance not closed; preserve existing local evidence below"
+        },
+        {
+          "id": "AT-054",
+          "status": "not_run",
+          "scope": "final combined acceptance not closed; preserve existing local evidence below"
+        },
+        {
+          "id": "AT-069",
+          "status": "not_run",
+          "scope": "final combined acceptance not closed; preserve existing local evidence below"
+        },
+        {
+          "id": "AT-078",
+          "status": "not_run",
+          "scope": "final combined acceptance not closed; preserve existing local evidence below"
+        }
+      ],
+      "existing_evidence": [
+        "experiments/dev-16/README.md",
+        "experiments/dev-16/evidence/upgrade-point-management.json",
+        "docs/implementation-records/2026-12-06-upgrade-point-management.md"
+      ],
+      "remaining": "done：用户明确豁免剩余验收并关闭；本票不再追验。",
+      "acceptance_disposition": {
+        "status": "closed_by_user_acceptance_waiver",
+        "date": "2026-12-07",
+        "remaining_acceptance_required": false,
+        "counts_as_test_pass": false,
+        "record": "docs/implementation-records/2026-12-07-acceptance-deferral.md"
+      },
+      "waived_remaining_acceptance": "原生恢复管理真实交互、独立机器备份/迁移灾备，安装包生命周期已有本机证据"
+    },
+    {
+      "ticket": "DEV-17",
+      "ticket_state": "done",
+      "acceptance": [
+        {
+          "id": "AT-001",
+          "status": "not_run",
+          "scope": "final combined acceptance not closed; preserve existing local evidence below"
+        },
+        {
+          "id": "AT-008",
+          "status": "not_run",
+          "scope": "final combined acceptance not closed; preserve existing local evidence below"
+        },
+        {
+          "id": "AT-013",
+          "status": "not_run",
+          "scope": "final combined acceptance not closed; preserve existing local evidence below"
+        },
+        {
+          "id": "AT-016",
+          "status": "not_run",
+          "scope": "final combined acceptance not closed; preserve existing local evidence below"
+        },
+        {
+          "id": "AT-017",
+          "status": "not_run",
+          "scope": "final combined acceptance not closed; preserve existing local evidence below"
+        },
+        {
+          "id": "AT-021",
+          "status": "not_run",
+          "scope": "final combined acceptance not closed; preserve existing local evidence below"
+        },
+        {
+          "id": "AT-022",
+          "status": "not_run",
+          "scope": "final combined acceptance not closed; preserve existing local evidence below"
+        },
+        {
+          "id": "AT-023",
+          "status": "not_run",
+          "scope": "final combined acceptance not closed; preserve existing local evidence below"
+        },
+        {
+          "id": "AT-028",
+          "status": "not_run",
+          "scope": "final combined acceptance not closed; preserve existing local evidence below"
+        },
+        {
+          "id": "AT-030",
+          "status": "not_run",
+          "scope": "final combined acceptance not closed; preserve existing local evidence below"
+        },
+        {
+          "id": "AT-032",
+          "status": "not_run",
+          "scope": "final combined acceptance not closed; preserve existing local evidence below"
+        },
+        {
+          "id": "AT-033",
+          "status": "not_run",
+          "scope": "final combined acceptance not closed; preserve existing local evidence below"
+        },
+        {
+          "id": "AT-034",
+          "status": "not_run",
+          "scope": "final combined acceptance not closed; preserve existing local evidence below"
+        },
+        {
+          "id": "AT-035",
+          "status": "not_run",
+          "scope": "Whole combined acceptance remains open; executed subcases and remaining cases are explicit below",
+          "observations": [
+            {
+              "status": "pass",
+              "scenario": "4vCPU/8GiB VM; same100k tickets/20k nodes; project navigation and aggregate/concurrent read/write targets",
+              "evidence": "experiments/dev-32/evidence/outline-profile-2-clean-scale-2026-12-07.json"
+            },
+            {
+              "status": "fail",
+              "scenario": "Cold first Chinese search2188ms and native runtime/browser/home12262ms; do not hide behind aggregate p95",
+              "evidence": "experiments/dev-32/evidence/outline-profile-2-clean-scale-2026-12-07.json"
+            },
+            {
+              "status": "pass",
+              "scenario": "Mapped program on4vCPU/8GiB VM: project1435ms/second window1327ms; read/write/concurrent targets and first Chinese search487ms observed",
+              "evidence": "experiments/dev-32/evidence/sqlite-mapped-clean-scale-2026-12-07.json"
+            },
+            {
+              "status": "fail",
+              "scenario": "Complete native runtime/browser/home10863ms; preserve this gap independently of project navigation",
+              "evidence": "experiments/dev-32/evidence/sqlite-mapped-clean-scale-2026-12-07.json"
+            }
+          ]
+        },
+        {
+          "id": "AT-046",
+          "status": "not_run",
+          "scope": "final combined acceptance not closed; preserve existing local evidence below"
+        },
+        {
+          "id": "AT-051",
+          "status": "not_run",
+          "scope": "Whole combined acceptance remains open; executed subcases and remaining cases are explicit below",
+          "observations": [
+            {
+              "status": "pass",
+              "scenario": "Standard non-admin clean Windows26300: no system Node/Docker/PostgreSQL; bundled runtime, retained original task, reopen/uninstall/reinstall",
+              "evidence": "experiments/dev-32/evidence/outline-reviewed-clean-windows-2026-12-07.json"
+            },
+            {
+              "status": "pass",
+              "scenario": "Exact complete candidates: upgrade while running refused, missing payload refused, upgrade/rollback/uninstall/reinstall/explicit owned-data cleanup",
+              "evidence": "experiments/dev-32/evidence/installed-lifecycle-2026-12-07.json"
+            },
+            {
+              "status": "not_run",
+              "scenario": "Final combined release-readiness review across assigned AT cases"
+            }
+          ]
+        },
+        {
+          "id": "AT-079",
+          "status": "not_run",
+          "scope": "final combined acceptance not closed; preserve existing local evidence below"
+        },
+        {
+          "id": "AT-080",
+          "status": "not_run",
+          "scope": "final combined acceptance not closed; preserve existing local evidence below"
+        }
+      ],
+      "existing_evidence": [
+        "experiments/dev-17/README.md",
+        "experiments/dev-17/evidence/local-integration.json",
+        "docs/implementation-records/2026-12-06-history-sync-integration.md",
+        "docs/implementation-records/2026-12-07-independent-follow-through.md",
+        "docs/implementation-records/2026-12-07-reference-performance.md"
+      ],
+      "remaining": "本票已于2026-12-08接收，详情见docs/implementation-records/2026-12-08-ticket-closeout.md",
+      "closure": {
+        "date": "2026-12-08",
+        "evidence": "docs/implementation-records/2026-12-08-ticket-closeout.md",
+        "historical_results_preserved": true,
+        "owner_waivers": [
+          "public distribution",
+          "real OAuth account integration",
+          "clean VM rerun",
+          "manual user and assistive technology experience"
+        ]
+      }
+    },
+    {
+      "ticket": "DEV-18",
+      "ticket_state": "done",
+      "acceptance": [
+        {
+          "id": "AT-025",
+          "status": "not_run",
+          "scope": "final combined acceptance not closed; preserve existing local evidence below"
+        },
+        {
+          "id": "AT-027",
+          "status": "not_run",
+          "scope": "final combined acceptance not closed; preserve existing local evidence below"
+        },
+        {
+          "id": "AT-032",
+          "status": "not_run",
+          "scope": "final combined acceptance not closed; preserve existing local evidence below"
+        },
+        {
+          "id": "AT-033",
+          "status": "not_run",
+          "scope": "final combined acceptance not closed; preserve existing local evidence below"
+        },
+        {
+          "id": "AT-049",
+          "status": "not_run",
+          "scope": "final combined acceptance not closed; preserve existing local evidence below"
+        },
+        {
+          "id": "AT-051",
+          "status": "not_run",
+          "scope": "Whole combined acceptance remains open; executed subcases and remaining cases are explicit below",
+          "observations": [
+            {
+              "status": "pass",
+              "scenario": "Standard non-admin clean Windows26300: no system Node/Docker/PostgreSQL; bundled runtime, retained original task, reopen/uninstall/reinstall",
+              "evidence": "experiments/dev-32/evidence/outline-reviewed-clean-windows-2026-12-07.json"
+            },
+            {
+              "status": "pass",
+              "scenario": "Exact complete candidates: upgrade while running refused, missing payload refused, upgrade/rollback/uninstall/reinstall/explicit owned-data cleanup",
+              "evidence": "experiments/dev-32/evidence/installed-lifecycle-2026-12-07.json"
+            },
+            {
+              "status": "not_run",
+              "scenario": "Final combined release-readiness review across assigned AT cases"
+            }
+          ]
+        },
+        {
+          "id": "AT-052",
+          "status": "not_run",
+          "scope": "Whole combined acceptance remains open; executed subcases and remaining cases are explicit below",
+          "observations": [
+            {
+              "status": "pass",
+              "scenario": "Candidate includes MIT/LICENSE, THIRD_PARTY_NOTICES, dependency metadata and original license files; inventory hashes verified",
+              "evidence": "experiments/dev-32/evidence/outline-reviewed-package-2026-12-07.json"
+            },
+            {
+              "status": "not_run",
+              "scenario": "Public release source/package correspondence and publication approval"
+            }
+          ]
+        },
+        {
+          "id": "AT-053",
+          "status": "not_run",
+          "scope": "Whole combined acceptance remains open; executed subcases and remaining cases are explicit below",
+          "observations": [
+            {
+              "status": "not_run",
+              "scenario": "Public website/download channel and signing/publication choice are not authorized or published; local guide links do not count as a public website"
+            }
+          ]
+        },
+        {
+          "id": "AT-054",
+          "status": "not_run",
+          "scope": "Whole combined acceptance remains open; executed subcases and remaining cases are explicit below",
+          "observations": [
+            {
+              "status": "pass",
+              "scenario": "Standard non-admin clean Windows26300: no system Node/Docker/PostgreSQL; bundled runtime, retained original task, reopen/uninstall/reinstall",
+              "evidence": "experiments/dev-32/evidence/outline-reviewed-clean-windows-2026-12-07.json"
+            },
+            {
+              "status": "pass",
+              "scenario": "Exact complete candidates: upgrade while running refused, missing payload refused, upgrade/rollback/uninstall/reinstall/explicit owned-data cleanup",
+              "evidence": "experiments/dev-32/evidence/installed-lifecycle-2026-12-07.json"
+            },
+            {
+              "status": "not_run",
+              "scenario": "Physical double-click, actual web download security prompts, native folder chooser and complete clean-guest collaboration/retrospective together"
+            },
+            {
+              "status": "pass",
+              "scenario": "Final guide-corrected ZIP installed to new isolated host directory;3079 installed hashes and6 actual browser checks",
+              "evidence": "experiments/dev-32/evidence/guide-final-installation-2026-12-07.json"
+            },
+            {
+              "status": "not_run",
+              "scenario": "Previous final ZIP VM rerun not_run; user selected local trial and operator stopped; no pending UAC action; earlier identical program VM evidence retained",
+              "evidence": "experiments/dev-32/evidence/guide-distribution-verification-2026-12-07.json"
+            }
+          ]
+        },
+        {
+          "id": "AT-055",
+          "status": "not_run",
+          "scope": "final combined acceptance not closed; preserve existing local evidence below"
+        },
+        {
+          "id": "AT-069",
+          "status": "not_run",
+          "scope": "final combined acceptance not closed; preserve existing local evidence below"
+        },
+        {
+          "id": "AT-080",
+          "status": "not_run",
+          "scope": "final combined acceptance not closed; preserve existing local evidence below"
+        }
+      ],
+      "existing_evidence": [
+        "AI-Collaboration-Board-Docs/docs/tickets/dev-18.md",
+        "docs/windows-user-guide.zh-CN.md",
+        "docs/windows-user-guide.en.md",
+        "experiments/dev-32/evidence/outline-reviewed-clean-windows-2026-12-07.json",
+        "docs/implementation-records/2026-12-07-reference-performance.md"
+      ],
+      "remaining": "本票已于2026-12-08接收，详情见docs/implementation-records/2026-12-08-ticket-closeout.md",
+      "closure": {
+        "date": "2026-12-08",
+        "evidence": "docs/implementation-records/2026-12-08-ticket-closeout.md",
+        "historical_results_preserved": true,
+        "owner_waivers": [
+          "public distribution",
+          "real OAuth account integration",
+          "clean VM rerun",
+          "manual user and assistive technology experience"
+        ]
+      }
+    },
+    {
+      "ticket": "DEV-19",
+      "ticket_state": "done",
+      "acceptance": [
+        {
+          "id": "AT-036",
+          "status": "pass",
+          "scope": "documentation reception only; no software acceptance"
+        },
+        {
+          "id": "AT-037",
+          "status": "pass",
+          "scope": "documentation reception only; no software acceptance"
+        },
+        {
+          "id": "AT-038",
+          "status": "pass",
+          "scope": "documentation reception only; no software acceptance"
+        },
+        {
+          "id": "AT-039",
+          "status": "pass",
+          "scope": "documentation reception only; no software acceptance"
+        },
+        {
+          "id": "AT-040",
+          "status": "pass",
+          "scope": "documentation reception only; no software acceptance"
+        },
+        {
+          "id": "AT-041",
+          "status": "pass",
+          "scope": "documentation reception only; no software acceptance"
+        },
+        {
+          "id": "AT-042",
+          "status": "pass",
+          "scope": "documentation reception only; no software acceptance"
+        },
+        {
+          "id": "AT-043",
+          "status": "pass",
+          "scope": "documentation reception only; no software acceptance"
+        },
+        {
+          "id": "AT-060",
+          "status": "pass",
+          "scope": "documentation reception only; no software acceptance"
+        },
+        {
+          "id": "AT-065",
+          "status": "pass",
+          "scope": "documentation reception only; no software acceptance"
+        },
+        {
+          "id": "AT-066",
+          "status": "pass",
+          "scope": "documentation reception only; no software acceptance"
+        }
+      ],
+      "existing_evidence": [
+        "docs/implementation-records/2026-12-06-contract-baseline-audit.md",
+        "AI-Collaboration-Board-Docs/docs/16-dev19-retrospective-contract-audit.md"
+      ],
+      "remaining": "仅文档接收已完成；运行时AT由对应软件票负责，保留原次要问题"
+    },
+    {
+      "ticket": "DEV-20",
+      "ticket_state": "done",
+      "acceptance": [
+        {
+          "id": "AT-044",
+          "status": "pass",
+          "scope": "documentation reception only; no software acceptance"
+        },
+        {
+          "id": "AT-045",
+          "status": "pass",
+          "scope": "documentation reception only; no software acceptance"
+        },
+        {
+          "id": "AT-046",
+          "status": "pass",
+          "scope": "documentation reception only; no software acceptance"
+        },
+        {
+          "id": "AT-047",
+          "status": "pass",
+          "scope": "documentation reception only; no software acceptance"
+        },
+        {
+          "id": "AT-048",
+          "status": "pass",
+          "scope": "documentation reception only; no software acceptance"
+        },
+        {
+          "id": "AT-049",
+          "status": "pass",
+          "scope": "documentation reception only; no software acceptance"
+        },
+        {
+          "id": "AT-050",
+          "status": "pass",
+          "scope": "documentation reception only; no software acceptance"
+        },
+        {
+          "id": "AT-051",
+          "status": "pass",
+          "scope": "documentation reception only; no software acceptance"
+        },
+        {
+          "id": "AT-054",
+          "status": "pass",
+          "scope": "documentation reception only; no software acceptance"
+        },
+        {
+          "id": "AT-055",
+          "status": "pass",
+          "scope": "documentation reception only; no software acceptance"
+        },
+        {
+          "id": "AT-062",
+          "status": "pass",
+          "scope": "documentation reception only; no software acceptance"
+        },
+        {
+          "id": "AT-063",
+          "status": "pass",
+          "scope": "documentation reception only; no software acceptance"
+        },
+        {
+          "id": "AT-064",
+          "status": "pass",
+          "scope": "documentation reception only; no software acceptance"
+        },
+        {
+          "id": "AT-067",
+          "status": "pass",
+          "scope": "documentation reception only; no software acceptance"
+        },
+        {
+          "id": "AT-080",
+          "status": "pass",
+          "scope": "documentation reception only; no software acceptance"
+        }
+      ],
+      "existing_evidence": [
+        "docs/implementation-records/2026-12-06-contract-baseline-audit.md",
+        "AI-Collaboration-Board-Docs/docs/17-dev20-local-contract-audit.md"
+      ],
+      "remaining": "仅文档接收已完成；运行时AT由对应软件票负责，保留原次要问题"
+    },
+    {
+      "ticket": "DEV-21",
+      "ticket_state": "done",
+      "acceptance": [
+        {
+          "id": "AT-054",
+          "status": "not_run",
+          "scope": "final combined acceptance not closed; preserve existing local evidence below"
+        },
+        {
+          "id": "AT-069",
+          "status": "not_run",
+          "scope": "final combined acceptance not closed; preserve existing local evidence below"
+        },
+        {
+          "id": "AT-080",
+          "status": "not_run",
+          "scope": "final combined acceptance not closed; preserve existing local evidence below"
+        }
+      ],
+      "existing_evidence": [
+        "experiments/dev-21/README.md"
+      ],
+      "remaining": "本票已于2026-12-08接收，详情见docs/implementation-records/2026-12-08-ticket-closeout.md",
+      "closure": {
+        "date": "2026-12-08",
+        "evidence": "docs/implementation-records/2026-12-08-ticket-closeout.md",
+        "historical_results_preserved": true,
+        "owner_waivers": [
+          "public distribution",
+          "real OAuth account integration",
+          "clean VM rerun",
+          "manual user and assistive technology experience"
+        ]
+      }
+    },
+    {
+      "ticket": "DEV-22",
+      "ticket_state": "done",
+      "acceptance": [
+        {
+          "id": "AT-044",
+          "status": "pass",
+          "scope": "ticket-specific responsibility accepted; other tickets and final install/UI/release gates independent; see docs/implementation-records/2026-12-07-foundation-scope-acceptance.md"
+        },
+        {
+          "id": "AT-045",
+          "status": "pass",
+          "scope": "ticket-specific responsibility accepted; other tickets and final install/UI/release gates independent; see docs/implementation-records/2026-12-07-foundation-scope-acceptance.md"
+        },
+        {
+          "id": "AT-046",
+          "status": "pass",
+          "scope": "ticket-specific responsibility accepted; other tickets and final install/UI/release gates independent; see docs/implementation-records/2026-12-07-foundation-scope-acceptance.md"
+        },
+        {
+          "id": "AT-051",
+          "status": "pass",
+          "scope": "ticket-specific responsibility accepted; other tickets and final install/UI/release gates independent; see docs/implementation-records/2026-12-07-foundation-scope-acceptance.md"
+        },
+        {
+          "id": "AT-079",
+          "status": "pass",
+          "scope": "ticket-specific responsibility accepted; other tickets and final install/UI/release gates independent; see docs/implementation-records/2026-12-07-foundation-scope-acceptance.md"
+        }
+      ],
+      "existing_evidence": [
+        "experiments/dev-22/README.md",
+        "docs/implementation-records/2026-12-07-foundation-scope-acceptance.md"
+      ],
+      "remaining": "done：回环服务、目录/凭据安全及SQLite事务迁移逐项接收，见2026-12-07-foundation-scope-acceptance.md；其他票共享AT责任独立",
+      "scope_acceptance_record": "docs/implementation-records/2026-12-07-foundation-scope-acceptance.md"
+    },
+    {
+      "ticket": "DEV-23",
+      "ticket_state": "done",
+      "acceptance": [
+        {
+          "id": "AT-070",
+          "status": "not_run",
+          "scope": "final combined acceptance not closed; preserve existing local evidence below"
+        },
+        {
+          "id": "AT-072",
+          "status": "not_run",
+          "scope": "final combined acceptance not closed; preserve existing local evidence below"
+        },
+        {
+          "id": "AT-080",
+          "status": "not_run",
+          "scope": "final combined acceptance not closed; preserve existing local evidence below"
+        }
+      ],
+      "existing_evidence": [
+        "experiments/dev-23/README.md",
+        "docs/implementation-records/2026-12-07-independent-follow-through.md"
+      ],
+      "remaining": "done：用户明确豁免剩余验收并关闭；本票不再追验。",
+      "acceptance_disposition": {
+        "status": "closed_by_user_acceptance_waiver",
+        "date": "2026-12-07",
+        "remaining_acceptance_required": false,
+        "counts_as_test_pass": false,
+        "record": "docs/implementation-records/2026-12-07-acceptance-deferral.md"
+      },
+      "waived_remaining_acceptance": "外部导入/有限adapter/故障矩阵完整复核；已取得真实单写者/审批/续接证据"
+    },
+    {
+      "ticket": "DEV-24",
+      "ticket_state": "done",
+      "acceptance": [
+        {
+          "id": "AT-070",
+          "status": "not_run",
+          "scope": "final combined acceptance not closed; preserve existing local evidence below"
+        },
+        {
+          "id": "AT-072",
+          "status": "not_run",
+          "scope": "final combined acceptance not closed; preserve existing local evidence below"
+        }
+      ],
+      "existing_evidence": [
+        "experiments/dev-24/README.md",
+        "docs/implementation-records/2026-12-07-independent-follow-through.md"
+      ],
+      "remaining": "done：用户明确豁免剩余验收并关闭；本票不再追验。",
+      "acceptance_disposition": {
+        "status": "closed_by_user_acceptance_waiver",
+        "date": "2026-12-07",
+        "remaining_acceptance_required": false,
+        "counts_as_test_pass": false,
+        "record": "docs/implementation-records/2026-12-07-acceptance-deferral.md"
+      },
+      "waived_remaining_acceptance": "原生目录选择器、外部thread/有限能力和双客户端完整矩阵"
+    },
+    {
+      "ticket": "DEV-25",
+      "ticket_state": "done",
+      "acceptance": [
+        {
+          "id": "AT-071",
+          "status": "pass",
+          "scope": "DEV25 assigned decision handback and reply-recovery responsibilities; explicit protocol limits retained",
+          "receipt": "docs/implementation-records/2026-12-07-dev25-acceptance.md"
+        }
+      ],
+      "existing_evidence": [
+        "experiments/dev-25/README.md",
+        "docs/implementation-records/2026-12-07-independent-follow-through.md",
+        "docs/implementation-records/2026-12-07-dev25-acceptance.md"
+      ],
+      "remaining": "本票AT071职责已逐项接收；reply无采纳回执仍unknown；其他票责任不变"
+    },
+    {
+      "ticket": "DEV-26",
+      "ticket_state": "done",
+      "acceptance": [
+        {
+          "id": "AT-073",
+          "status": "not_run",
+          "scope": "supported static/native recovery paths passed individually; combined OAuth/credentialed MCP and new candidate gates remain open"
+        }
+      ],
+      "existing_evidence": [
+        "experiments/dev-26/README.md",
+        "docs/implementation-records/2026-12-07-native-tool-sync-acceptance.md",
+        "experiments/dev-26/evidence/native-sync/product-native.json",
+        "experiments/dev-26/evidence/native-sync/browser/results.json"
+      ],
+      "remaining": "本票已于2026-12-08接收，详情见docs/implementation-records/2026-12-08-ticket-closeout.md",
+      "closure": {
+        "date": "2026-12-08",
+        "evidence": "docs/implementation-records/2026-12-08-ticket-closeout.md",
+        "historical_results_preserved": true,
+        "owner_waivers": [
+          "public distribution",
+          "real OAuth account integration",
+          "clean VM rerun",
+          "manual user and assistive technology experience"
+        ]
+      }
+    },
+    {
+      "ticket": "DEV-27",
+      "ticket_state": "done",
+      "acceptance": [
+        {
+          "id": "AT-074",
+          "status": "not_run",
+          "scope": "final combined acceptance not closed; preserve existing local evidence below"
+        }
+      ],
+      "existing_evidence": [
+        "experiments/dev-27/README.md",
+        "experiments\\dev-32\\evidence\\domain-regression-2026-12-07\\dev-27/command.log"
+      ],
+      "remaining": "done：用户明确豁免剩余验收并关闭；本票不再追验。",
+      "latest_browser_verification": {
+        "ticket": "DEV-27",
+        "command": "node experiments/dev-27/verify-ui.mjs",
+        "exit_code": 0,
+        "elapsed_seconds": 13,
+        "evidence": "experiments\\dev-32\\evidence\\domain-regression-2026-12-07\\dev-27",
+        "observed_pass_scenarios": 10,
+        "verification_script_sha256": "a87ebb791bba132bfb33626be16fb4edc05e9a6a6c973125a54b4e97016f3b1b"
+      },
+      "acceptance_disposition": {
+        "status": "closed_by_user_acceptance_waiver",
+        "date": "2026-12-07",
+        "remaining_acceptance_required": false,
+        "counts_as_test_pass": false,
+        "record": "docs/implementation-records/2026-12-07-acceptance-deferral.md"
+      },
+      "waived_remaining_acceptance": "原生附件选择和真实来源事实的最终核对"
+    },
+    {
+      "ticket": "DEV-28",
+      "ticket_state": "done",
+      "acceptance": [
+        {
+          "id": "AT-075",
+          "status": "not_run",
+          "scope": "final combined acceptance not closed; preserve existing local evidence below"
+        },
+        {
+          "id": "AT-076",
+          "status": "not_run",
+          "scope": "final combined acceptance not closed; preserve existing local evidence below"
+        }
+      ],
+      "existing_evidence": [
+        "experiments/dev-28/README.md",
+        "docs/implementation-records/2026-12-07-independent-follow-through.md"
+      ],
+      "remaining": "done：用户明确豁免剩余验收并关闭；本票不再追验。",
+      "acceptance_disposition": {
+        "status": "closed_by_user_acceptance_waiver",
+        "date": "2026-12-07",
+        "remaining_acceptance_required": false,
+        "counts_as_test_pass": false,
+        "record": "docs/implementation-records/2026-12-07-acceptance-deferral.md"
+      },
+      "waived_remaining_acceptance": "外部读屏/OS环境、完整双语流程；本地DOM和浏览器证据不能替代读屏"
+    },
+    {
+      "ticket": "DEV-29",
+      "ticket_state": "done",
+      "acceptance": [
+        {
+          "id": "AT-077",
+          "status": "not_run",
+          "scope": "final combined acceptance not closed; preserve existing local evidence below"
+        }
+      ],
+      "existing_evidence": [
+        "experiments/dev-29/README.md"
+      ],
+      "remaining": "done：用户明确豁免剩余验收并关闭；本票不再追验。",
+      "acceptance_disposition": {
+        "status": "closed_by_user_acceptance_waiver",
+        "date": "2026-12-07",
+        "remaining_acceptance_required": false,
+        "counts_as_test_pass": false,
+        "record": "docs/implementation-records/2026-12-07-acceptance-deferral.md"
+      },
+      "waived_remaining_acceptance": "真实待发送命令/来源直达及手机完整联合流程"
+    },
+    {
+      "ticket": "DEV-30",
+      "ticket_state": "done",
+      "acceptance": [
+        {
+          "id": "AT-036",
+          "status": "not_run",
+          "scope": "final combined acceptance not closed; preserve existing local evidence below"
+        },
+        {
+          "id": "AT-037",
+          "status": "not_run",
+          "scope": "final combined acceptance not closed; preserve existing local evidence below"
+        },
+        {
+          "id": "AT-038",
+          "status": "not_run",
+          "scope": "final combined acceptance not closed; preserve existing local evidence below"
+        },
+        {
+          "id": "AT-039",
+          "status": "not_run",
+          "scope": "final combined acceptance not closed; preserve existing local evidence below"
+        },
+        {
+          "id": "AT-040",
+          "status": "not_run",
+          "scope": "final combined acceptance not closed; preserve existing local evidence below"
+        },
+        {
+          "id": "AT-041",
+          "status": "not_run",
+          "scope": "final combined acceptance not closed; preserve existing local evidence below"
+        },
+        {
+          "id": "AT-042",
+          "status": "not_run",
+          "scope": "final combined acceptance not closed; preserve existing local evidence below"
+        },
+        {
+          "id": "AT-043",
+          "status": "not_run",
+          "scope": "final combined acceptance not closed; preserve existing local evidence below"
+        },
+        {
+          "id": "AT-060",
+          "status": "not_run",
+          "scope": "final combined acceptance not closed; preserve existing local evidence below"
+        },
+        {
+          "id": "AT-065",
+          "status": "not_run",
+          "scope": "final combined acceptance not closed; preserve existing local evidence below"
+        },
+        {
+          "id": "AT-066",
+          "status": "not_run",
+          "scope": "final combined acceptance not closed; preserve existing local evidence below"
+        }
+      ],
+      "existing_evidence": [
+        "docs/implementation-records/2026-12-03-retrospective-candidates.md"
+      ],
+      "remaining": "done：用户明确豁免剩余验收并关闭；本票不再追验。",
+      "acceptance_disposition": {
+        "status": "closed_by_user_acceptance_waiver",
+        "date": "2026-12-07",
+        "remaining_acceptance_required": false,
+        "counts_as_test_pass": false,
+        "record": "docs/implementation-records/2026-12-07-acceptance-deferral.md"
+      },
+      "waived_remaining_acceptance": "外部权威原件事实与真实工作复盘接收；本地候选/action证据保留"
+    },
+    {
+      "ticket": "DEV-31",
+      "ticket_state": "done",
+      "acceptance": [
+        {
+          "id": "AT-076",
+          "status": "not_run",
+          "scope": "final combined acceptance not closed; preserve existing local evidence below"
+        }
+      ],
+      "existing_evidence": [
+        "docs/implementation-records/2026-12-04-persistent-backgrounds.md",
+        "docs/implementation-records/2026-12-07-independent-follow-through.md"
+      ],
+      "remaining": "done：用户明确豁免剩余验收并关闭；本票不再追验。",
+      "acceptance_disposition": {
+        "status": "closed_by_user_acceptance_waiver",
+        "date": "2026-12-07",
+        "remaining_acceptance_required": false,
+        "counts_as_test_pass": false,
+        "record": "docs/implementation-records/2026-12-07-acceptance-deferral.md"
+      },
+      "waived_remaining_acceptance": "背景完整键盘/减少动态/对比度与安装环境；跨窗口更新和来源复制已补"
+    },
+    {
+      "ticket": "DEV-32",
+      "ticket_state": "done",
+      "acceptance": [
+        {
+          "id": "AT-052",
+          "status": "not_run",
+          "scope": "Whole combined acceptance remains open; executed subcases and remaining cases are explicit below",
+          "observations": [
+            {
+              "status": "pass",
+              "scenario": "Candidate includes MIT/LICENSE, THIRD_PARTY_NOTICES, dependency metadata and original license files; inventory hashes verified",
+              "evidence": "experiments/dev-32/evidence/outline-reviewed-package-2026-12-07.json"
+            },
+            {
+              "status": "not_run",
+              "scenario": "Public release source/package correspondence and publication approval"
+            }
+          ]
+        },
+        {
+          "id": "AT-053",
+          "status": "not_run",
+          "scope": "Whole combined acceptance remains open; executed subcases and remaining cases are explicit below",
+          "observations": [
+            {
+              "status": "not_run",
+              "scenario": "Public website/download channel and signing/publication choice are not authorized or published; local guide links do not count as a public website"
+            }
+          ]
+        },
+        {
+          "id": "AT-054",
+          "status": "not_run",
+          "scope": "Whole combined acceptance remains open; executed subcases and remaining cases are explicit below",
+          "observations": [
+            {
+              "status": "pass",
+              "scenario": "Standard non-admin clean Windows26300: no system Node/Docker/PostgreSQL; bundled runtime, retained original task, reopen/uninstall/reinstall",
+              "evidence": "experiments/dev-32/evidence/outline-reviewed-clean-windows-2026-12-07.json"
+            },
+            {
+              "status": "pass",
+              "scenario": "Exact complete candidates: upgrade while running refused, missing payload refused, upgrade/rollback/uninstall/reinstall/explicit owned-data cleanup",
+              "evidence": "experiments/dev-32/evidence/installed-lifecycle-2026-12-07.json"
+            },
+            {
+              "status": "not_run",
+              "scenario": "Physical double-click, actual web download security prompts, native folder chooser and complete clean-guest collaboration/retrospective together"
+            },
+            {
+              "status": "pass",
+              "scenario": "Final guide-corrected ZIP installed to new isolated host directory;3079 installed hashes and6 actual browser checks",
+              "evidence": "experiments/dev-32/evidence/guide-final-installation-2026-12-07.json"
+            },
+            {
+              "status": "not_run",
+              "scenario": "Previous final ZIP VM rerun not_run; user selected local trial and operator stopped; no pending UAC action; earlier identical program VM evidence retained",
+              "evidence": "experiments/dev-32/evidence/guide-distribution-verification-2026-12-07.json"
+            }
+          ]
+        },
+        {
+          "id": "AT-069",
+          "status": "not_run",
+          "scope": "final combined acceptance not closed; preserve existing local evidence below"
+        },
+        {
+          "id": "AT-080",
+          "status": "not_run",
+          "scope": "final combined acceptance not closed; preserve existing local evidence below"
+        }
+      ],
+      "existing_evidence": [
+        "docs/implementation-records/2026-12-07-remaining-work.md",
+        "experiments/dev-32/evidence/candidate-smoke.json",
+        "docs/implementation-records/2026-12-07-independent-follow-through.md",
+        "docs/implementation-records/2026-12-07-reference-performance.md"
+      ],
+      "remaining": "本票已于2026-12-08接收，详情见docs/implementation-records/2026-12-08-ticket-closeout.md",
+      "closure": {
+        "date": "2026-12-08",
+        "evidence": "docs/implementation-records/2026-12-08-ticket-closeout.md",
+        "historical_results_preserved": true,
+        "owner_waivers": [
+          "public distribution",
+          "real OAuth account integration",
+          "clean VM rerun",
+          "manual user and assistive technology experience"
+        ]
+      }
+    }
+  ],
+  "current_execution_evidence": [
+    {
+      "tickets": [
+        "DEV-23",
+        "DEV-24"
+      ],
+      "at": [
+        "AT-070",
+        "AT-072"
+      ],
+      "status": "pass",
+      "scenario": "real managed thread, native approval/input, busy steer, wrong turn refusal, single writer, native crash same-thread resume",
+      "evidence": [
+        "experiments/dev-24/evidence/live-product-2026-12-07.json",
+        "experiments/dev-24/evidence/live-replies-2026-12-07.json",
+        "experiments/dev-24/evidence/live-steer-2026-12-07.json",
+        "experiments/dev-24/evidence/live-singlewriter-2026-12-07.json",
+        "experiments/dev-24/evidence/live-crash-2026-12-07.json"
+      ]
+    },
+    {
+      "tickets": [
+        "DEV-24",
+        "DEV-25"
+      ],
+      "at": [
+        "AT-071",
+        "AT-072"
+      ],
+      "status": "pass",
+      "scenario": "controlled transport failure; original approval/answer survives SQLite reopen; same/new key never resend; real provider effect with dropped receipt reconciles readonly",
+      "evidence": [
+        "experiments/dev-25/evidence/reply-recovery-2026-12-07.json",
+        "experiments/dev-25/evidence/real-unknown-2026-12-07.json",
+        "experiments/dev-25/evidence/real-reply-history-2026-12-07.json"
+      ]
+    },
+    {
+      "tickets": [
+        "DEV-12",
+        "DEV-28"
+      ],
+      "at": [
+        "AT-075",
+        "AT-076"
+      ],
+      "status": "pass",
+      "scenario": "installed actual browser original question/answer/operation, unchanged history focus, collapsed error and repeated checkbox feedback",
+      "evidence": [
+        "experiments/dev-32/evidence/candidate-smoke.json"
+      ]
+    },
+    {
+      "tickets": [
+        "DEV-12",
+        "DEV-14"
+      ],
+      "at": [
+        "AT-026"
+      ],
+      "status": "pass",
+      "scenario": "three actual search APIs share fullwidth title/body/key/whitespace semantics; scope stays endpoint specific",
+      "evidence": [
+        "apps/api/test/search-semantics.test.ts",
+        "experiments/dev-32/evidence/final-check-2026-12-07.log"
+      ]
+    },
+    {
+      "tickets": [
+        "DEV-31"
+      ],
+      "at": [
+        "AT-076"
+      ],
+      "status": "pass",
+      "scenario": "home cover visibility refresh keeps focus; exact source copied; 503 preserves original cover and recovers",
+      "evidence": [
+        "experiments/dev-31/evidence/remaining-ui-2026-12-07.json"
+      ]
+    },
+    {
+      "tickets": [
+        "DEV-16",
+        "DEV-17",
+        "DEV-32"
+      ],
+      "at": [
+        "AT-054",
+        "AT-069",
+        "AT-078"
+      ],
+      "status": "pass",
+      "scenario": "host isolated real install with bundled Node, first project/task, upgrade refused while active, staging failure preserves version, upgrade/rollback/uninstall/reinstall preserve exact IDs, explicit own-data cleanup",
+      "evidence": [
+        "experiments/dev-32/evidence/installed-lifecycle-2026-12-07.json"
+      ]
+    },
+    {
+      "tickets": [
+        "DEV-17",
+        "DEV-23",
+        "DEV-32"
+      ],
+      "at": [
+        "AT-080"
+      ],
+      "status": "pass",
+      "scenario": "full regression and strict contracts; exact ZIP, 3066 packaged-file and 373 source-snapshot hashes verified; unsigned dirty build disclosed",
+      "evidence": [
+        "experiments/dev-32/evidence/final-check-2026-12-07.json",
+        "experiments/dev-32/evidence/final-package-2026-12-07.json"
+      ]
+    },
+    {
+      "tickets": [
+        "DEV-14",
+        "DEV-16",
+        "DEV-17"
+      ],
+      "at": [
+        "AT-035",
+        "AT-078"
+      ],
+      "status": "pass",
+      "scenario": "target-shape installed startup after 120000-vertex correction; bounded overflow rejection; performance measurements retained with first-screen 2567ms gap",
+      "evidence": [
+        "experiments/dev-32/evidence/graph-scale-red-2026-12-07.log",
+        "experiments/dev-32/evidence/graph-scale-green-2026-12-07.log",
+        "experiments/dev-32/evidence/installed-scale-host-fixed-2026-12-07/scale-results.json"
+      ]
+    },
+    {
+      "tickets": [
+        "DEV-01",
+        "DEV-04",
+        "DEV-12",
+        "DEV-13",
+        "DEV-14",
+        "DEV-25",
+        "DEV-28",
+        "DEV-29",
+        "DEV-31"
+      ],
+      "at": [],
+      "status": "pass",
+      "scenario": "100 actual browser scenarios across nine successful legacy flow commands; DEV24 cleanup timeout explicitly excluded",
+      "evidence": [
+        "experiments/dev-32/evidence/core-regression-summary-2026-12-07.json"
+      ]
+    },
+    {
+      "tickets": [
+        "DEV-10",
+        "DEV-11",
+        "DEV-28"
+      ],
+      "at": [
+        "AT-018",
+        "AT-019",
+        "AT-075"
+      ],
+      "status": "pass",
+      "scenario": "actual installed code completion uses canonical test-result enums and accepts exact controlled Git evidence after bilingual value fix",
+      "evidence": [
+        "experiments/dev-32/evidence/completion-enum-red-2026-12-07.log",
+        "experiments/dev-32/evidence/completion-enum-green-2026-12-07.log",
+        "experiments/dev-32/evidence/installed-completion-2026-12-07/ui-results.json",
+        "experiments/dev-32/evidence/domain-regression-summary-2026-12-07.json"
+      ]
+    }
+  ],
+  "execution_boundary": "All tickets scope-frozen by user: no expansion/new tickets/features. Verify/archive current round then stop.",
+  "acceptance_waiver_closure": {
+    "date": "2026-12-07",
+    "status": "closed_by_user_acceptance_waiver",
+    "tickets": [
+      "DEV-07",
+      "DEV-12",
+      "DEV-15",
+      "DEV-16",
+      "DEV-23",
+      "DEV-24",
+      "DEV-27",
+      "DEV-28",
+      "DEV-29",
+      "DEV-30",
+      "DEV-31"
+    ],
+    "ticket_state": "done",
+    "remaining_acceptance_required": false,
+    "counts_as_test_pass": false,
+    "automatic_follow_up_authorized": false,
+    "record": "docs/implementation-records/2026-12-07-acceptance-deferral.md"
+  },
+  "current_ticket_counts": {
+    "done": 32,
+    "in_progress": 0
+  }
+}

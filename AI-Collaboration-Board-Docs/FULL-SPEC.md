@@ -748,6 +748,7 @@ AI 可在规划 grant 内建立父/子卡和更新 Spec，来源、理由与版�
 | GET /deliveries/{delivery_id} | owner | 读取持久送达状态 |
 | POST /deliveries/{delivery_id}/reconcile | owner | 不确定结果先与 provider 对账 |
 | GET /sessions/{session_id}/requests | owner | 待处理 provider 请求 |
+| GET /sessions/{session_id}/reply-history | owner | 分页读取已消费审批/回答的原决定、原答案和本地发送状态 |
 | POST /sessions/{session_id}/requests/{request_id}/reply | owner | 精确 request 与 turn 的审批或回答 |
 | GET /tickets/{ticket_id}/decision-context | owner | 读取当前任务与已发布上下文、原 thread/目录/问题/轮次的绑定摘要；仅本地读取，不调用 provider |
 | GET /tickets/{ticket_id}/decisions | owner | 独立任务决定历史 |
@@ -794,6 +795,9 @@ AI 可在规划 grant 内建立父/子卡和更新 Spec，来源、理由与版�
 | POST /projects/{project_id}/specs/import | owner | 导入外部 Spec 为草稿并保留来源 |
 | POST /projects/{project_id}/tools/sync | owner | 按授权可信源同步锁定工具版本并记录结果 |
 | GET /tool-syncs/{sync_id} | owner | 读取工具同步安装认证分离结果 |
+| GET /projects/{project_id}/tool-sync-intents | owner | 分页读取原始同步意图，重开后按原operation_key核对，不执行同步 |
+| GET /tool-sync-intents/{intent_id} | owner | 原始固定条目、修订、结果未知状态与原结果 |
+| POST /tool-sync-intents/{intent_id}/reconcile | owner | If-Match条件只读对账原缓存，禁止重新下载/安装 |
 | PATCH /local/preferences | owner | 持久保存界面语言，不改写输入正文 |
 | POST /tickets/{ticket_id}/split | owner/授权agent | 显式确认后单事务停止活跃叶子并创建子卡 |
 
@@ -988,6 +992,7 @@ DEV-11视图版本同时覆盖is_current及轻量分页签名；重开使旧curs
 
 | GET /projects/{project_id}/attention | owner | 本地派生关注匹配、去重计数与当前直接卡祖先承载提示；不调用provider或读取文件正文 |
 | GET /projects/{project_id}/ticket-index | owner/授权agent | 轻量摘要与完整正文检索，不返回完整定义 |
+| GET /projects/{project_id}/ticket-outline | owner/授权agent | 只读看板结构，每页1–1000，q沿用完整正文匹配；不含正文摘要、祖先路径或执行详情 |
 | GET /projects/{project_id}/ticket-order | owner/授权agent | 同父级、分类、状态及列的完整顺序和集合ETag |
 | POST /projects/{project_id}/ticket-order | owner | If-Match条件整体排序，幂等且不改变业务状态 |
 
@@ -1049,6 +1054,24 @@ GET /workspace/export and GET /projects/{project_id}/export are owner-only, no-s
 Export-specific source DTOs preserve project numbering, active/current completion/closure pointers, immutable change notes, original Spec published title, row versions and execution session identity. Context rows retain their exact content/hash. Immutable decisions/completions/closures/confirmations carry source_sha256 and omit derived current-delivery fields where those are not part of the stored original. ExportActivityEvent includes exact retrospective/candidate source links; typed hierarchy history retains original publication hashes/notes. No field is guessed from an opaque ETag or the last history record.
 
 Extraction uses one synchronous SQLite read snapshot, bounded row/object collection and image byte copies, then image validation outside that transaction with authority rechecked before responding. Maximum logical output is10MiB and100000 total collection objects; oversized or corrupt source fails explicitly with no partial package and no source mutation. The export has its own authenticated conditional ETag. Provider history includes session-scoped observations and all original binding/resume/send/reply input correlation; live connection/attempt/cursor/native receipt data is excluded. Historical idempotency metadata extracts safe identifiers and never copies a raw replay response into the package. Export does not reconcile or resend any effect. Preview/Apply and UI/recovery acceptance remain separate implementation steps, not implied by these read routes.
+
+
+2026-12-07 增量：ProviderReplyHistoryListResponse 使用严格命名 schema。reply-history 在请求消费/过期或服务重开后仍可读，按原session授权和稳定游标分页；原答案保持原文。仅保存/正在发送/结果未知/发送前失败来自本地持久效果记录。本地已写出的reply没有协议采纳回执，仍展示unknown，记录不提供重新批准或盲目重发。该接口只读，不调用provider。普通决定投递的只读对账仍通过deliveries接口按原thread验证。
+
+记录同时包含原operation_display、原questions与local_write_recorded，配合provider_request_id、thread_id及turn_id供用户核对原审批/回答上下文；local_write_recorded仅证明本地写出，不代表provider已采纳。
+
+看板首屏使用TicketOutline/ListResponse建立完整作用域及计数，再以现有ticket-index的ids（每批最多100）获取可见摘要。outline的ticket_etag保留原条件写版本；cursor绑定授权项目、查询、页大小及不可变活动版本，版本变化或跨范围复用返回CURSOR_EXPIRED。原ticket-index分页上限100不变。此新增只读投影不更改业务数据或数据库schema。
+
+
+原生工具同步的当前实现边界（2026-12-07）：owner逐项选择当前entry/source/version/SHA256并明确授权，支持1MiB内静态单文件SKILL.md与不含凭据的HTTP MCP定义；HTTPS固定对象或当前session实际目录grant内的file来源。source协议元数据可描述其他生态，但不会运行npm/pip/shell/stdio安装器。SHA不符、格式/路径/网络边界失败均保留缺口。
+
+同步在I/O前持久化native_tool_sync_intents（迁移28）。GET项目历史/单条原意图保留原entries与operation_key；saved/downloading/published在进程重开后成为unknown，换key仍不能绕过。只读reconcile需要幂等键与原意图ETag，仅复核原pin缓存；不会读取新来源、执行安装或自动发送消息。物理恢复保留inactive原记录，逻辑导出排除机器本地重放授权，保留既有最终ToolSync历史DTO。
+
+固定内容保存在产品私有项目版本缓存；只有当前项目/session的生成静态容器可被原生模型只读访问，数据库、账号凭据和其他项目缓存仍拒绝。新thread显式选择稳定容器；已有支持根的空闲thread通过unsubscribe/closed后resume原ID刷新，忙碌/待审批时不卸载。旧协议不能向不带selectedCapabilityRoots的legacy thread补加Skill根，返回TOOL_THREAD_REBIND_REQUIRED并保留历史，不静默换thread。
+
+native_observed与owner_confirmed/session_reported分别保留。安装入缓存不等于ready；原生配置、固定字节、当前manifest/grant、MCP实际状态分别核对。撤销/清单变更在异步准备后、原生dispatch前及完成记录前复核；空选择刷新也生成missing观察，不能复活旧报告。重开、断线、缓存改变不会沿用原生ready。
+
+HTTP MCP通过仅原生持有随机capability的loopback出站桥：每次请求解析并拒绝所有私网/混合DNS，固定连接IP和TLS主机名，拒绝重定向，剥离Cookie/Authorization，限制请求1MiB、响应16MiB与30秒总时限。超限或中断不能被正常结束为成功截断流。不把原始第三方endpoint直接交给Codex联网。auth=oauth的静态定义可保存，但此版本不自动建立该连接、不传递登录凭据，明确显示auth_required；真实OAuth授权成功未验收。
 
 ## 本地安装与技术架构（0.14）
 
@@ -1814,58 +1837,64 @@ M0：0.14规格/严格契约/票与支持矩阵一致；M1：双击安装启动�
 原件：[docs/15-implementation-progress.md](docs/15-implementation-progress.md)
 
 
+2026-12-08接收32张done，0张in_progress。剩余六票接收及用户明确豁免见仓库根docs/implementation-records/2026-12-08-ticket-closeout.md。以下2026-12-07状态保留为历史。
+
+当前状态（2026-12-07，用户最终关闭决定）：26 张 done、6 张 in_progress。其中 11 张由用户明确豁免剩余验收直接关闭；未执行的验收不改写为通过。剩余 DEV-14、17、18、21、26、32。本轮停止，不扩票、不加功能。下文早期计数和阶段进展保留为历史。
+
 更新：2026-12-07，Europe/London。此页与票据机器索引同步；原始需求、依赖和验收责任不变。
+
+用户已冻结整个项目全部ticket范围：不扩票、不新增票、不加功能。本轮仅完成现有改动的必要回归、证据收口和归档，随后停止；后续功能须有用户新的明确指令。见仓库docs/implementation-records/2026-12-07-scope-freeze-and-archive.md。
 
 ### 如何读进度
 
-此前32张票仍沿用12月1日的30 planned /2 ready初始状态，未反映实际实施。现已纠正状态维护：28张 in_progress，2张 planned，2张 documentation done。没有把未关闭验收的票批量标成 done，也不能以进行中票数除以总票数换算完成率。
+当前32张票：17张in_progress、0张planned、15张done。done包括DEV19/20文档接收与13张软件票的职责范围接收。没有批量关闭缺证据的票，也不以票数换算完成率。
 
 区分三个层次：主体已实现、本地场景有证据、整票强制验收已关闭。前两项不等于第三项，更不等于可公开发布。现有本地证据保存在项目仓库的 experiments、docs/implementation-records 和自动化测试中；下表位置均相对于仓库根目录。
 
 ### 剩余工作估计
 
-以当前范围内可可靠交付的完整本机产品为口径，工程估计约完成60%–70%，剩余30%–40%。这不是逐票工时加权或实测剩余工期；安装/provider/灾备验收的不确定性较大，应随真实验收结果修正，不能将票数或测试数当作百分比。
+此前60%–70%为12月5日工程粗估，不继续当作当前实测完成率。当前以逐AT证据及具体缺口推进，详见仓库根`docs/implementation-records/2026-12-07-acceptance-ledger.json`。
 
-主要余量：DEV15共享升级验收收尾；DEV16安装与生产灾备剩余验收；DEV24/25真实Codex联合验收；DEV28整票独立验收与2项次要界面问题；DEV17/18/32整体安全、用户试跑、分发安装及发布交接。DEV19/20文档差异已独立接收；仅关闭文档责任，历史同步幂等运行差异明确交给DEV24/17。
+当前已补真实Codex发送/续接/审批/问答/steer/单写者/崩溃及丢回执只读对账，DEV25已接收；真实完整候选安装、升级、回退、保数据卸载/重装已在本机隔离目录通过。DEV28两项保留次要反馈问题及代码完成枚举提交问题已修复；独立VM标准用户安装已实际通过；外部读屏、原生选择器、参考性能剩余差距、正式发布和用户试跑仍分别开放。安装态规模重开上限错误也已修复；本机首屏2567ms略超2500ms目标，保留差距。
 
-最近完整代码检查为370 API、133 web、31 desktop测试及类型/构建/文档检查。DEV28本地中英与无障碍阶段已通过一次独立审查及一轮修复，6项实质问题已关闭，53组实际应用窗口与6组受控场景通过，保留2项次要界面问题。此前DEV15逻辑恢复及DEV16一致备份本地成果已接收；共享升级、整票安装/provider与外部真实环境验收仍独立待完成。
+前一阶段完整检查为393 API、143 Web、39 Desktop，类型/构建/139操作与298命名schema检查通过。本轮原生同步阶段414 API/146 Web/39 Desktop与142操作/302命名schema完整门禁已通过；随后图投影合并的最终门禁415 API/146 Web/39 Desktop与142接口/302命名schema全部通过；本轮不再扩展范围。180个既有核心/领域浏览器场景分别由19条成功命令执行；另DEV24的6个业务场景通过但临时文件清理超时，整命令不计pass。精确最终包、安装态6项代码/Git、6项界面及8项生命周期证据见experiments/dev-32/evidence。包内规范为构建时快照，随后追加的验收接收单单独归档，不改变包内实现。
 
 ### 每票实际状态
 
 | 票据 | 状态 | 已取得的成果 | 尚未关闭 | 证据位置 |
 |---|---|---|---|---|
-| [DEV-01](docs/tickets/dev-01.md) | in_progress | 项目、归档与本机首页主体已实现 | 票据验收汇总与安装环境验证尚未统一关闭 | `apps/api/test/projects.test.ts` |
-| [DEV-02](docs/tickets/dev-02.md) | in_progress | 分类树、嵌套卡与归档主体已实现 | 票据验收汇总与最终整体验收待关闭 | `apps/api/test/hierarchy.test.ts` |
-| [DEV-03](docs/tickets/dev-03.md) | in_progress | 任务定义、准备条件、依赖与规划写入已实现 | 票据验收汇总与最终并发验收待关闭 | `apps/api/test/transitions.test.ts` |
-| [DEV-04](docs/tickets/dev-04.md) | in_progress | Spec 修订、导入原件和引用已实现 | 票据验收汇总待关闭 | `apps/api/test/specs.test.ts` |
-| [DEV-05](docs/tickets/dev-05.md) | in_progress | 权威 Instructions 发布与版本核对已实现 | 票据验收汇总待关闭 | `apps/api/test/instructions.test.ts` |
-| [DEV-06](docs/tickets/dev-06.md) | in_progress | agent 凭据、项目授权与 session 身份已实现 | 真实 provider 联合验收及票据汇总待关闭 | `apps/api/test/sessions.test.ts` |
-| [DEV-07](docs/tickets/dev-07.md) | in_progress | 上下文快照、版本核对与按需读取已实现 | 票据验收汇总与真实 provider 连续性待关闭 | `docs/implementation-records/2026-12-02-authority-document-pages.md` |
-| [DEV-08](docs/tickets/dev-08.md) | in_progress | 认领、目录互斥与活跃票原子拆分已实现 | 真实 provider/目录联合验收与最终汇总待关闭 | `experiments/dev-08/README.md` |
-| [DEV-09](docs/tickets/dev-09.md) | in_progress | 进展、阻塞、停止及交接主体已实现 | 真实 provider 连续性及票据汇总待关闭 | `experiments/dev-09/README.md` |
-| [DEV-10](docs/tickets/dev-10.md) | in_progress | 成果完成、父卡收口与重开主体已实现 | 票据验收汇总与最终端到端验收待关闭 | `experiments/dev-10/README.md` |
-| [DEV-11](docs/tickets/dev-11.md) | in_progress | 人工验收、合并和发布来源确认已实现 | 外部原件/仓库事实仍需实际核对；最终票据汇总待关闭 | `experiments/dev-11/README.md` |
-| [DEV-12](docs/tickets/dev-12.md) | in_progress | 嵌套三栏、详情、冲突与手机流程主体已实现 | 完整无障碍、中英与最终端到端验收未完成 | `docs/implementation-records/2026-12-02-board-scope-order.md` |
-| [DEV-13](docs/tickets/dev-13.md) | in_progress | Instructions、Spec 页面与接入说明已实现 | 票据验收汇总待关闭 | `docs/implementation-records/2026-12-02-authority-document-pages.md` |
+| [DEV-01](docs/tickets/dev-01.md) | done | Projects首页、双项目隔离、真实重开与owner授权逐项接收 | 完整安装/界面/发布责任独立 | `docs/implementation-records/2026-12-07-foundation-scope-acceptance.md` |
+| [DEV-02](docs/tickets/dev-02.md) | done | 分类树、嵌套结构、原子移动/归档与精确叶子聚合逐项接收 | 共享AT其他责任、用户试跑和发布独立开放 | `docs/implementation-records/2026-12-07-domain-scope-acceptance.md` |
+| [DEV-03](docs/tickets/dev-03.md) | done | 任务准备、并发依赖、规划授权及旧context完成门槛逐项接收 | 共享AT其他责任、用户试跑和发布独立开放 | `docs/implementation-records/2026-12-07-domain-scope-acceptance.md` |
+| [DEV-04](docs/tickets/dev-04.md) | done | Spec来源/修订/发布/引用逐项接收 | 其他票共享AT与发布仍独立开放 | `docs/implementation-records/2026-12-07-dev04-acceptance.md` |
+| [DEV-05](docs/tickets/dev-05.md) | done | Instructions规范hash、owner发布、不可变历史与逐session核对逐项接收 | 共享AT其他责任、用户试跑和发布独立开放 | `docs/implementation-records/2026-12-07-domain-scope-acceptance.md` |
+| [DEV-06](docs/tickets/dev-06.md) | done | token/grant与三个session并发工作身份隔离逐项接收 | 共享AT其他责任、用户试跑和发布独立开放 | `docs/implementation-records/2026-12-07-execution-scope-acceptance.md` |
+| [DEV-07](docs/tickets/dev-07.md) | done | 上下文快照、版本核对与按需读取已实现 | 用户明确豁免剩余验收并关闭；不再追验，后续遇到问题再处理 | `docs/implementation-records/2026-12-02-authority-document-pages.md` |
+| [DEV-08](docs/tickets/dev-08.md) | done | 原子认领/开始、目录互斥、工具就绪门槛与拆分逐项接收 | 共享AT其他责任、用户试跑和发布独立开放 | `docs/implementation-records/2026-12-07-execution-scope-acceptance.md` |
+| [DEV-09](docs/tickets/dev-09.md) | done | 进展时间/来源、阻塞恢复、显式停止与交接逐项接收 | 共享AT其他责任、用户试跑和发布独立开放 | `docs/implementation-records/2026-12-07-execution-scope-acceptance.md` |
+| [DEV-10](docs/tickets/dev-10.md) | done | 原子完成、AC成果、显式父收口及重开失效逐项接收 | 共享AT其他责任、用户试跑和发布独立开放 | `docs/implementation-records/2026-12-07-domain-scope-acceptance.md` |
+| [DEV-11](docs/tickets/dev-11.md) | done | 精确commit来源、owner确认与审核拒绝原子重开逐项接收 | 共享AT其他责任、用户试跑和发布独立开放 | `docs/implementation-records/2026-12-07-domain-scope-acceptance.md` |
+| [DEV-12](docs/tickets/dev-12.md) | done | 嵌套三栏、详情、冲突与手机流程主体已实现 | 用户明确豁免剩余验收并关闭；不再追验，后续遇到问题再处理 | `docs/implementation-records/2026-12-02-board-scope-order.md` |
+| [DEV-13](docs/tickets/dev-13.md) | done | 页面/版本/安全复制/真实ack显示逐项接收，12项本次浏览器通过 | 本票范围无待办；其他共享AT及发布仍由对应票接收 | `docs/implementation-records/2026-12-07-dev13-acceptance.md` |
 | [DEV-14](docs/tickets/dev-14.md) | in_progress | 搜索、活动记录与游标同步已实现 | 参考硬件性能、真实运行观察联合验收与汇总待关闭 | `experiments/dev-14/README.md` |
-| [DEV-15](docs/tickets/dev-15.md) | in_progress | 导出与逻辑恢复已完成独立审查修复和本地阶段验证 | 共享 AT078 的分发升级部分待 DEV16/发布验收；真实 provider、干净机和人工保存对话框仍独立未验证 | `experiments/dev-15/README.md` |
-| [DEV-16](docs/tickets/dev-16.md) | in_progress | 一致备份/隔离恢复及升级点显式归档/取回经独立审查修复接收；完整370 API/133 web/31 desktop通过 | 原生窗口、安装/升级/卸载/干净机及生产灾备由用户手动复核；各阶段次要问题保留 | `experiments/dev-16/README.md` |
+| [DEV-15](docs/tickets/dev-15.md) | done | 导出与逻辑恢复已完成独立审查修复和本地阶段验证 | 用户明确豁免剩余验收并关闭；不再追验，后续遇到问题再处理 | `experiments/dev-15/README.md` |
+| [DEV-16](docs/tickets/dev-16.md) | done | 一致备份/隔离恢复及升级点显式归档/取回经独立审查修复接收；完整370 API/133 web/31 desktop通过 | 用户明确豁免剩余验收并关闭；不再追验，后续遇到问题再处理 | `experiments/dev-16/README.md` |
 | [DEV-17](docs/tickets/dev-17.md) | in_progress | 历史同步幂等经独立审查及一次修复接收，15项专项与完整回归通过 | 整体验收仍未关闭；真实provider及安装/干净机由用户手动复核（not_run） | `experiments/dev-17/README.md` |
-| [DEV-18](docs/tickets/dev-18.md) | planned | 安装用户试跑与发布交接尚未执行完成 | 依赖整体验收、安装包和用户试跑 | `AI-Collaboration-Board-Docs/docs/tickets/dev-18.md` |
+| [DEV-18](docs/tickets/dev-18.md) | in_progress | 中英安装/升级/恢复/卸载指南与独立标准用户安装子项已有证据 | 依赖整体验收、物理双击和用户试跑 | `AI-Collaboration-Board-Docs/docs/tickets/dev-18.md` |
 | [DEV-19](docs/tickets/dev-19.md) | done | 0.14文档差异及FR/AT代码责任经独立复核接收，5项审计漏检已修复 | 仅文档接收；2项次要问题保留，软件AT由code票独立验收，历史同步幂等交DEV24/17 | `docs/implementation-records/2026-12-06-contract-baseline-audit.md` |
 | [DEV-20](docs/tickets/dev-20.md) | done | 0.14文档差异及FR/AT代码责任经独立复核接收，5项审计漏检已修复 | 仅文档接收；2项次要问题保留，软件AT由code票独立验收，历史同步幂等交DEV24/17 | `docs/implementation-records/2026-12-06-contract-baseline-audit.md` |
 | [DEV-21](docs/tickets/dev-21.md) | in_progress | 安装与桌面外壳有实际实验记录 | 干净 Windows 验证由用户选择跳过；不计为通过；生产分发验收仍未完成 | `experiments/dev-21/README.md` |
-| [DEV-22](docs/tickets/dev-22.md) | in_progress | 本地服务安全启动与 SQLite 基础迁移已实现 | 生产安装环境与整体验收待关闭 | `experiments/dev-22/README.md` |
-| [DEV-23](docs/tickets/dev-23.md) | in_progress | Codex 协议兼容与单写者已有实验记录 | 真实 provider 对话、审批和续接的完整验收待关闭 | `experiments/dev-23/README.md` |
-| [DEV-24](docs/tickets/dev-24.md) | in_progress | 内嵌对话、审批及事件的本地实现已具备 | 真实登录后的对话/审批/事件联合验收未完成；登录本身不等于验证通过 | `experiments/dev-24/README.md` |
-| [DEV-25](docs/tickets/dev-25.md) | in_progress | 保存决定、可靠交回及对账的本地实现已具备 | 真实原 thread 接收、断线对账和可靠交回验收未完成 | `experiments/dev-25/README.md` |
-| [DEV-26](docs/tickets/dev-26.md) | in_progress | 项目工具清单、版本核对与就绪报告已实现 | 真实工具环境/provider 联合验收和票据汇总待关闭 | `experiments/dev-26/README.md` |
-| [DEV-27](docs/tickets/dev-27.md) | in_progress | 参考资料、附件和来源关联主体已实现 | 最终票据验收汇总待关闭 | `experiments/dev-27/README.md` |
-| [DEV-28](docs/tickets/dev-28.md) | in_progress | 中英与无障碍本地阶段经独立审查及一轮实质修复接收，53项实际窗口与6项受控场景通过 | 整票AT075/076的真实安装及外部辅助技术等独立验收待收口；保留2项次要界面问题 | `experiments/dev-28/README.md` |
-| [DEV-29](docs/tickets/dev-29.md) | in_progress | 跨层需关注筛选与手机直接处理主体已实现 | 真实待发送命令及来源直达的剩余验收待关闭 | `experiments/dev-29/README.md` |
-| [DEV-30](docs/tickets/dev-30.md) | in_progress | 关联复盘、经验审批和落实已通过本地阶段审查 | 外部原件事实、真实 provider 与最终票据汇总仍独立待核对 | `docs/implementation-records/2026-12-03-retrospective-candidates.md` |
-| [DEV-31](docs/tickets/dev-31.md) | in_progress | 摄影背景、遮罩和持久化已通过本地阶段审查 | 两个已记录的小问题、完整辅助技术及最终票据汇总待关闭 | `docs/implementation-records/2026-12-04-persistent-backgrounds.md` |
-| [DEV-32](docs/tickets/dev-32.md) | planned | 当前业务版本的可分发安装包尚未完成发布验证 | 生产安装、升级、许可证、卸载与发布验证未完成 | `AI-Collaboration-Board-Docs/docs/tickets/dev-32.md` |
+| [DEV-22](docs/tickets/dev-22.md) | done | 回环服务、目录/凭据安全及SQLite事务迁移逐项接收 | 完整安装/界面/发布责任独立 | `docs/implementation-records/2026-12-07-foundation-scope-acceptance.md` |
+| [DEV-23](docs/tickets/dev-23.md) | done | Codex 协议兼容与单写者已有实验记录 | 用户明确豁免剩余验收并关闭；不再追验，后续遇到问题再处理 | `experiments/dev-23/README.md` |
+| [DEV-24](docs/tickets/dev-24.md) | done | 内嵌对话、审批及事件的本地实现已具备 | 用户明确豁免剩余验收并关闭；不再追验，后续遇到问题再处理 | `experiments/dev-24/README.md` |
+| [DEV-25](docs/tickets/dev-25.md) | done | 决定保存/原thread交回/重开恢复/防重复逐项接收 | 本票范围无待办；reply无采纳回执仍保持unknown | `docs/implementation-records/2026-12-07-dev25-acceptance.md` |
+| [DEV-26](docs/tickets/dev-26.md) | in_progress | 逐项授权静态工具同步、只读对账、真实Skill/MCP及原ID刷新通过 | OAuth登录/凭据代理未实现；新候选安装/参考性能独立开放 | `docs/implementation-records/2026-12-07-native-tool-sync-acceptance.md` |
+| [DEV-27](docs/tickets/dev-27.md) | done | 参考资料、附件和来源关联主体已实现 | 用户明确豁免剩余验收并关闭；不再追验，后续遇到问题再处理 | `experiments/dev-27/README.md` |
+| [DEV-28](docs/tickets/dev-28.md) | done | 中英与无障碍本地阶段经独立审查及一轮实质修复接收，53项实际窗口与6项受控场景通过 | 用户明确豁免剩余验收并关闭；不再追验，后续遇到问题再处理 | `experiments/dev-28/README.md` |
+| [DEV-29](docs/tickets/dev-29.md) | done | 跨层需关注筛选与手机直接处理主体已实现 | 用户明确豁免剩余验收并关闭；不再追验，后续遇到问题再处理 | `experiments/dev-29/README.md` |
+| [DEV-30](docs/tickets/dev-30.md) | done | 关联复盘、经验审批和落实已通过本地阶段审查 | 用户明确豁免剩余验收并关闭；不再追验，后续遇到问题再处理 | `docs/implementation-records/2026-12-03-retrospective-candidates.md` |
+| [DEV-31](docs/tickets/dev-31.md) | done | 摄影背景、遮罩和持久化已通过本地阶段审查 | 用户明确豁免剩余验收并关闭；不再追验，后续遇到问题再处理 | `docs/implementation-records/2026-12-04-persistent-backgrounds.md` |
+| [DEV-32](docs/tickets/dev-32.md) | in_progress | Windows x64 候选构建、随包运行时/许可和按用户程序管理已有本地成果 | 随包Node权限、真实安装/升级/卸载/干净机、显式数据清理及发布仍未验收 | `experiments/dev-32/README.md` |
 
 ### 验收边界
 
@@ -1877,6 +1906,25 @@ M0：0.14规格/严格契约/票与支持矩阵一致；M1：双击安装启动�
 
 
 2026-12-07升级恢复点管理本地接收：显式归档保留、原密钥取回独立停用副本和明确打开/重试入口，经一次独立审查及一轮4项实质修复接收。源码d1679b5完整370 API/133 web/31 desktop及类型/构建/文档、10Python审计通过，保留3项次要问题。实际原生交互及用户手动分组仍not_run。独立试用快照已在自有临时数据上通过真实页面和重启持久化5项检查，供用户尽快开始迭代，详见仓库根docs/2026-12-07-preview-baseline.md；不代表安装版或整票完成。
+
+
+2026-12-07用户已更新授权，由Agent接手真实provider与安装。专用设备授权后的真实发送、原thread续接、busy steer/错turn拒绝、原生审批/问答、防重复、单写者及真实丢回执后重开对账已取得证据；真实候选隔离安装、升级/回退、卸载保数据/配置、重装和专用数据清理已通过。具体范围和未执行项见仓库根docs/implementation-records/2026-12-07-independent-follow-through.md。历史manual-only记录保留为历史，不能据此停止当前授权工作。整票状态仍按逐项AT证据收口。
+
+### 2026-12-07 逐AT验收索引与最终候选
+
+32张票的167个票据AT关联项已建立机器可读索引，见仓库根`docs/implementation-records/2026-12-07-acceptance-ledger.json`及同名Markdown。索引区分完整AT接收、历史局部证据和本次实际执行子场景；没有以测试套件通过批量关闭软件票。
+
+最终本机完整检查375 API/138 Web/33 Desktop与类型/构建/138操作契约通过。最终候选安装后的随包Node浏览器6项与真实文件安装生命周期8项通过，后者记录精确清单hash及第一张任务ID。源码快照373文件与分发清单3066文件校验通过；候选仍未签名、未提交、未发布。精确身份见`experiments/dev-32/evidence/final-package-2026-12-07.json`。独立Windows评估VM尚在准备，不能提前算通过。
+
+最新39d1d685候选在参考VM项目首屏1412ms/第二窗口1354ms，总读p9556ms/写26ms；冷启动12262ms与首次中文检索2188ms仍单独失败，继续诊断。新增只读结构索引无迁移，最终审查翻页竞争已取得实际浏览器RED/GREEN。详细子场景及精确包身份见根验收台账与性能记录。
+
+后续有界映射候选实际VM项目/第二窗口1435/1327ms，首次中文检索487ms，总读p9538ms/写25ms，真实host8生命周期通过；完整原生冷启动10863ms仍留差距。指南修正候选只修正指南与源码副本，3079安装文件及6实际浏览器通过；可执行/安装器/依赖字节同一性已核对。最后ZIP再跑VM保持not_run；用户已选择本机未签名试用，VM助手已停止，当前无需UAC。公开发布暂缓。
+
+### 独立收口续作
+
+新增8张票逐项接收：DEV02/03/05/06/08/09/10/11。原子子树移动晚期故障回滚、精确3/6有效叶子、新增/恢复导致祖先收口失效、旧context完成拒绝及三个session同时工作均有明确实际断言；DEV08/09真实浏览器独立重跑6/10项通过。接收单见上表。当前已安装的本机试用仍为4dbd65f6旧候选，新代码未覆盖用户版本。冷启动新改动与剩余性能差距另记，不将主机样本当参考VM已通过。
+
+基础职责另接收DEV01/22；当前15done/17in_progress。DEV01新进程实际浏览器19项、DEV15/16独立回归各9项通过；后两者的Windows原生文件对话框仍未接收，不因复核通过提前关闭。原生目录选择器进程可在桌面会话启动，但支持的自动化接口未返回可操作窗口；对照可见启动参数仍未得到可操作窗口，不能据此认定产品缺陷，专用任务已停止。
 
 ## DEV-19 复盘、经验与权威原件契约差异接收
 
@@ -2296,7 +2344,7 @@ RP4
 原件：[docs/tickets/dev-01.md](docs/tickets/dev-01.md)
 
 
-状态：in_progress。类型：code。基线：0.14。完成门槛：本票成果及强制验收有证据，不代表产品或发布整体完成。
+状态：done。类型：code。基线：0.14。完成门槛：本票成果及强制验收有证据，不代表产品或发布整体完成。
 
 依赖：DEV-22
 需求：FR-001、FR-050、FR-080、FR-081、FR-085、FR-086、FR-104
@@ -2306,7 +2354,7 @@ RP4
 
 项目、归档与本机首页主体已实现。
 
-未关闭：票据验收汇总与安装环境验证尚未统一关闭。
+当前接收：Projects首页、双项目隔离、真实重开与owner授权逐项接收。其他票共享AT及发布仍独立开放。
 
 证据位置（相对于项目仓库根目录）：`apps/api/test/projects.test.ts`。完整口径见[实施进度](docs/15-implementation-progress.md)。实施证据不自动勾选下方整票验收。
 
@@ -2327,9 +2375,9 @@ ready 表示依赖成果已接收、可开始；in_progress 表示已经实施�
 
 ### 强制验收与验证场景
 
-- [ ] 首次启动无需注册、邀请、支付或部署服务；创建项目后停留卡片首页，点击才进入空的三栏看板。
-- [ ] 两个项目之间任务、草稿、统计和背景完全隔离；重复 key 拒绝，归档可恢复且历史保留。
-- [ ] 刷新和应用重启保留项目；无 owner 会话不能读取业务对象，初始化重试不重复创建 owner。
+- [x] 首次启动无需注册、邀请、支付或部署服务；创建项目后停留卡片首页，点击才进入空的三栏看板。
+- [x] 两个项目之间任务、草稿、统计和背景完全隔离；重复 key 拒绝，归档可恢复且历史保留。
+- [x] 刷新和应用重启保留项目；无 owner 会话不能读取业务对象，初始化重试不重复创建 owner。
 
 逐项承担 AT-001、AT-002、AT-044、AT-045、AT-049、AT-050、AT-068；按验收矩阵保留输入、预期、观察、pass/fail/not_run 和证据位置，不因与其他票共有 AT 而省略本票责任。
 
@@ -2339,7 +2387,7 @@ ready 表示依赖成果已接收、可开始；in_progress 表示已经实施�
 
 交付可定位 commit/文档修订、changed paths、接口和迁移说明、每项命令与结果、验收证据、未验证项及下游取得成果的方法。涉及本地数据需有迁移失败/回退结果；涉及 provider 需记版本和请求关联且去除秘密。不能把未跑或失败写为通过。
 
-失败时保留用户输入和复现材料；依赖失败则停止受影响写入并记录阻断原因。不覆盖其他任务成果，不为通过验收降低原需求。只有证据接收后才更新完成状态；本计划当前未宣称任何软件票完成。
+失败时保留用户输入和复现材料；依赖失败则停止受影响写入并记录阻断原因。不覆盖其他任务成果，不为通过验收降低原需求。只有证据接收后才更新完成状态；实施阶段不自动接收；本票当前接收以末尾逐项记录为准。
 
 ### 2026-12-01 执行记录
 
@@ -2349,12 +2397,17 @@ ready 表示依赖成果已接收、可开始；in_progress 表示已经实施�
 
 Projects真实首页、原生草稿、并发冲突、退出与重启证据：`experiments/dev-01/evidence/ui-results.json`（19场景）。 阶段证据不替代上列强制验收，不将未运行项记为通过。
 
+
+### 2026-12-07 逐项范围接收
+
+本票强制场景与所承担AT职责已接收为done，输入/预期/观察/pass与准确证据见仓库根`docs/implementation-records/2026-12-07-foundation-scope-acceptance.md`。历史阶段未关闭说明保留为当时状态；不由本票完成推断其他票、用户试跑或公开发布完成。
+
 ## DEV-02 分类树、嵌套卡结构与归档
 
 原件：[docs/tickets/dev-02.md](docs/tickets/dev-02.md)
 
 
-状态：in_progress。类型：code。基线：0.14。完成门槛：本票成果及强制验收有证据，不代表产品或发布整体完成。
+状态：done。类型：code。基线：0.14。完成门槛：本票成果及强制验收有证据，不代表产品或发布整体完成。
 
 依赖：DEV-01
 需求：FR-002、FR-003、FR-004、FR-005、FR-055、FR-092、FR-097
@@ -2364,7 +2417,7 @@ Projects真实首页、原生草稿、并发冲突、退出与重启证据：`ex
 
 分类树、嵌套卡与归档主体已实现。
 
-未关闭：票据验收汇总与最终整体验收待关闭。
+当前接收：分类树、嵌套结构、原子移动/归档与精确叶子聚合逐项接收。其他票共享AT及发布仍独立开放。
 
 证据位置（相对于项目仓库根目录）：`apps/api/test/hierarchy.test.ts`。完整口径见[实施进度](docs/15-implementation-progress.md)。实施证据不自动勾选下方整票验收。
 
@@ -2385,9 +2438,9 @@ ready 表示依赖成果已接收、可开始；in_progress 表示已经实施�
 
 ### 强制验收与验证场景
 
-- [ ] 创建子卡和孙卡后深链稳定；跨项目、成环、超深及祖先互为执行依赖均拒绝。
-- [ ] 活跃子树不能移动或归档；中途故障不留下半棵树；归档祖先下禁止新业务写入。
-- [ ] 聚合仅统计有效叶子且去重，取消/归档不计；空范围显示暂无任务，新增/恢复工作使祖先收口失效。
+- [x] 创建子卡和孙卡后深链稳定；跨项目、成环、超深及祖先互为执行依赖均拒绝。
+- [x] 活跃子树不能移动或归档；中途故障不留下半棵树；归档祖先下禁止新业务写入。
+- [x] 聚合仅统计有效叶子且去重，取消/归档不计；空范围显示暂无任务，新增/恢复工作使祖先收口失效。
 
 逐项承担 AT-003、AT-004、AT-005、AT-056、AT-061；按验收矩阵保留输入、预期、观察、pass/fail/not_run 和证据位置，不因与其他票共有 AT 而省略本票责任。
 
@@ -2397,18 +2450,23 @@ ready 表示依赖成果已接收、可开始；in_progress 表示已经实施�
 
 交付可定位 commit/文档修订、changed paths、接口和迁移说明、每项命令与结果、验收证据、未验证项及下游取得成果的方法。涉及本地数据需有迁移失败/回退结果；涉及 provider 需记版本和请求关联且去除秘密。不能把未跑或失败写为通过。
 
-失败时保留用户输入和复现材料；依赖失败则停止受影响写入并记录阻断原因。不覆盖其他任务成果，不为通过验收降低原需求。只有证据接收后才更新完成状态；本计划当前未宣称任何软件票完成。
+失败时保留用户输入和复现材料；依赖失败则停止受影响写入并记录阻断原因。不覆盖其他任务成果，不为通过验收降低原需求。只有证据接收后才更新完成状态；实施阶段不自动接收；本票当前接收以末尾逐项范围记录为准。
 
 ### 2026-12-01 实施证据（阶段记录）
 
 分类与嵌套卡真实证据：`experiments/dev-02/evidence/ui-results.json`（8场景）；结构SQLite/HTTP测试位于 `apps/api/test/hierarchy.test.ts`。 阶段证据不替代上列强制验收，不将未运行项记为通过。
+
+
+### 2026-12-07 逐项范围接收
+
+本票强制场景与所承担AT职责已接收为done，输入/预期/观察/pass与准确证据见仓库根`docs/implementation-records/2026-12-07-domain-scope-acceptance.md`。历史阶段未关闭说明保留为当时状态；不由本票完成推断其他票、用户试跑或公开发布完成。
 
 ## DEV-03 任务定义、准备条件、依赖与规划写入
 
 原件：[docs/tickets/dev-03.md](docs/tickets/dev-03.md)
 
 
-状态：in_progress。类型：code。基线：0.14。完成门槛：本票成果及强制验收有证据，不代表产品或发布整体完成。
+状态：done。类型：code。基线：0.14。完成门槛：本票成果及强制验收有证据，不代表产品或发布整体完成。
 
 依赖：DEV-02
 需求：FR-020、FR-021、FR-022、FR-023、FR-024、FR-025、FR-026、FR-098
@@ -2418,7 +2476,7 @@ ready 表示依赖成果已接收、可开始；in_progress 表示已经实施�
 
 任务定义、准备条件、依赖与规划写入已实现。
 
-未关闭：票据验收汇总与最终并发验收待关闭。
+当前接收：任务准备、并发依赖、规划授权及旧context完成门槛逐项接收。其他票共享AT及发布仍独立开放。
 
 证据位置（相对于项目仓库根目录）：`apps/api/test/transitions.test.ts`。完整口径见[实施进度](docs/15-implementation-progress.md)。实施证据不自动勾选下方整票验收。
 
@@ -2439,9 +2497,9 @@ ready 表示依赖成果已接收、可开始；in_progress 表示已经实施�
 
 ### 强制验收与验证场景
 
-- [ ] 不完整票可存草稿；缺验收或代码票缺仓库不能进入 todo；已完成票必须带理由重开。
-- [ ] 并发加入 A→B 和 B→A 至少一方失败；cancelled 依赖不视为完成。
-- [ ] 规划 AI 可改允许字段并记录来源/理由；不能改授权或自批规则；活跃定义变化使旧 context 过期。
+- [x] 不完整票可存草稿；缺验收或代码票缺仓库不能进入 todo；已完成票必须带理由重开。
+- [x] 并发加入 A→B 和 B→A 至少一方失败；cancelled 依赖不视为完成。
+- [x] 规划 AI 可改允许字段并记录来源/理由；不能改授权或自批规则；活跃定义变化使旧 context 过期。
 
 逐项承担 AT-007、AT-008、AT-009、AT-010、AT-011、AT-012、AT-062；按验收矩阵保留输入、预期、观察、pass/fail/not_run 和证据位置，不因与其他票共有 AT 而省略本票责任。
 
@@ -2451,18 +2509,23 @@ ready 表示依赖成果已接收、可开始；in_progress 表示已经实施�
 
 交付可定位 commit/文档修订、changed paths、接口和迁移说明、每项命令与结果、验收证据、未验证项及下游取得成果的方法。涉及本地数据需有迁移失败/回退结果；涉及 provider 需记版本和请求关联且去除秘密。不能把未跑或失败写为通过。
 
-失败时保留用户输入和复现材料；依赖失败则停止受影响写入并记录阻断原因。不覆盖其他任务成果，不为通过验收降低原需求。只有证据接收后才更新完成状态；本计划当前未宣称任何软件票完成。
+失败时保留用户输入和复现材料；依赖失败则停止受影响写入并记录阻断原因。不覆盖其他任务成果，不为通过验收降低原需求。只有证据接收后才更新完成状态；实施阶段不自动接收；本票当前接收以末尾逐项范围记录为准。
 
 ### 2026-12-01 实施证据（阶段记录）
 
 owner任务准备与流转证据：`experiments/dev-03/evidence/ui-results.json`（6场景），HTTP回归 `apps/api/test/transitions.test.ts`。规划session权限与execution/context共享验收尚待后续依赖，不能标整票完成。 阶段证据不替代上列强制验收，不将未运行项记为通过。
+
+
+### 2026-12-07 逐项范围接收
+
+本票强制场景与所承担AT职责已接收为done，输入/预期/观察/pass与准确证据见仓库根`docs/implementation-records/2026-12-07-domain-scope-acceptance.md`。历史阶段未关闭说明保留为当时状态；不由本票完成推断其他票、用户试跑或公开发布完成。
 
 ## DEV-04 Spec 修订、导入归档与引用
 
 原件：[docs/tickets/dev-04.md](docs/tickets/dev-04.md)
 
 
-状态：in_progress。类型：code。基线：0.14。完成门槛：本票成果及强制验收有证据，不代表产品或发布整体完成。
+状态：done。类型：code。基线：0.14。完成门槛：本票成果及强制验收有证据，不代表产品或发布整体完成。
 
 依赖：DEV-03
 需求：FR-010、FR-011、FR-012、FR-013、FR-110
@@ -2493,9 +2556,9 @@ ready 表示依赖成果已接收、可开始；in_progress 表示已经实施�
 
 ### 强制验收与验证场景
 
-- [ ] 导入中文 Markdown 保留原文与来源；预览并确认关联后发布，取消不改当前版本。
-- [ ] v1 发布后编辑 v2 不变更 v1；关联活跃任务失效，无关任务不误失效。
-- [ ] 超过五个引用、跨项目引用、未发布代码票 start 和仍有未完成引用的归档均拒绝。
+- [x] 导入中文 Markdown 保留原文与来源；预览并确认关联后发布，取消不改当前版本。
+- [x] v1 发布后编辑 v2 不变更 v1；关联活跃任务失效，无关任务不误失效。
+- [x] 超过五个引用、跨项目引用、未发布代码票 start 和仍有未完成引用的归档均拒绝。
 
 逐项承担 AT-005、AT-006、AT-074；按验收矩阵保留输入、预期、观察、pass/fail/not_run 和证据位置，不因与其他票共有 AT 而省略本票责任。
 
@@ -2511,12 +2574,16 @@ ready 表示依赖成果已接收、可开始；in_progress 表示已经实施�
 
 Spec中文文本草稿、显式发布、不可变原文比较、真实任务引用及重启证据：`experiments/dev-04/evidence/ui-results.json`（5场景）。授权来源文件导入、规划AI发布及执行start链路仍待后续验证。 阶段证据不替代上列强制验收，不将未运行项记为通过。
 
+#### 2026-12-07 按Spec职责接收
+
+本票三条强制场景逐项pass，AT-005/006/074仅接收本票Spec职责；接收单见仓库根`docs/implementation-records/2026-12-07-dev04-acceptance.md`。最新完整门禁383 API/143 Web/33 Desktop；实际DEV04浏览器5项通过，其他共享AT职责与发布继续独立记录。状态done不提升为产品发布完成。
+
 ## DEV-05 权威 Instructions 发布与版本核对
 
 原件：[docs/tickets/dev-05.md](docs/tickets/dev-05.md)
 
 
-状态：in_progress。类型：code。基线：0.14。完成门槛：本票成果及强制验收有证据，不代表产品或发布整体完成。
+状态：done。类型：code。基线：0.14。完成门槛：本票成果及强制验收有证据，不代表产品或发布整体完成。
 
 依赖：DEV-04
 需求：FR-040、FR-042、FR-110
@@ -2526,7 +2593,7 @@ Spec中文文本草稿、显式发布、不可变原文比较、真实任务引�
 
 权威 Instructions 发布与版本核对已实现。
 
-未关闭：票据验收汇总待关闭。
+当前接收：Instructions规范hash、owner发布、不可变历史与逐session核对逐项接收。其他票共享AT及发布仍独立开放。
 
 证据位置（相对于项目仓库根目录）：`apps/api/test/instructions.test.ts`。完整口径见[实施进度](docs/15-implementation-progress.md)。实施证据不自动勾选下方整票验收。
 
@@ -2547,9 +2614,9 @@ ready 表示依赖成果已接收、可开始；in_progress 表示已经实施�
 
 ### 强制验收与验证场景
 
-- [ ] LF/CRLF、中文与尾空格按契约规范计算可重放 hash；旧修订保持不可变。
-- [ ] AI 可提出变更但不能代替 owner 发布；发布后旧 ack 明确失效。
-- [ ] 显示当前版本与每个 session 最后核对版本；未读取、不在线和仅复制均不冒充已同步。
+- [x] LF/CRLF、中文与尾空格按契约规范计算可重放 hash；旧修订保持不可变。
+- [x] AI 可提出变更但不能代替 owner 发布；发布后旧 ack 明确失效。
+- [x] 显示当前版本与每个 session 最后核对版本；未读取、不在线和仅复制均不冒充已同步。
 
 逐项承担 AT-021、AT-074；按验收矩阵保留输入、预期、观察、pass/fail/not_run 和证据位置，不因与其他票共有 AT 而省略本票责任。
 
@@ -2559,18 +2626,23 @@ ready 表示依赖成果已接收、可开始；in_progress 表示已经实施�
 
 交付可定位 commit/文档修订、changed paths、接口和迁移说明、每项命令与结果、验收证据、未验证项及下游取得成果的方法。涉及本地数据需有迁移失败/回退结果；涉及 provider 需记版本和请求关联且去除秘密。不能把未跑或失败写为通过。
 
-失败时保留用户输入和复现材料；依赖失败则停止受影响写入并记录阻断原因。不覆盖其他任务成果，不为通过验收降低原需求。只有证据接收后才更新完成状态；本计划当前未宣称任何软件票完成。
+失败时保留用户输入和复现材料；依赖失败则停止受影响写入并记录阻断原因。不覆盖其他任务成果，不为通过验收降低原需求。只有证据接收后才更新完成状态；实施阶段不自动接收；本票当前接收以末尾逐项范围记录为准。
 
 ### 2026-12-01 实施证据（阶段记录）
 
 owner Instructions原件、显式发布、不可变历史、LF/hash与草稿隔离已运行。HTTP测试 `apps/api/test/instructions.test.ts`；真实界面与重启结果 `experiments/dev-05/evidence/ui-results.json`（3场景）。逐session确认及AI拒绝发布的整体验收仍待DEV-06真实凭据/grant，不记为通过。
+
+
+### 2026-12-07 逐项范围接收
+
+本票强制场景与所承担AT职责已接收为done，输入/预期/观察/pass与准确证据见仓库根`docs/implementation-records/2026-12-07-domain-scope-acceptance.md`。历史阶段未关闭说明保留为当时状态；不由本票完成推断其他票、用户试跑或公开发布完成。
 
 ## DEV-06 本地 agent 凭据、项目 grant 与 session 身份
 
 原件：[docs/tickets/dev-06.md](docs/tickets/dev-06.md)
 
 
-状态：in_progress。类型：code。基线：0.14。完成门槛：本票成果及强制验收有证据，不代表产品或发布整体完成。
+状态：done。类型：code。基线：0.14。完成门槛：本票成果及强制验收有证据，不代表产品或发布整体完成。
 
 依赖：DEV-22、DEV-03
 需求：FR-024、FR-060、FR-082、FR-083、FR-098、FR-099
@@ -2580,7 +2652,7 @@ owner Instructions原件、显式发布、不可变历史、LF/hash与草稿隔�
 
 agent 凭据、项目授权与 session 身份已实现。
 
-未关闭：真实 provider 联合验收及票据汇总待关闭。
+当前接收：token/grant与三个session并发工作身份隔离逐项接收。其他票共享AT及发布仍独立开放。
 
 证据位置（相对于项目仓库根目录）：`apps/api/test/sessions.test.ts`。完整口径见[实施进度](docs/15-implementation-progress.md)。实施证据不自动勾选下方整票验收。
 
@@ -2601,9 +2673,9 @@ ready 表示依赖成果已接收、可开始；in_progress 表示已经实施�
 
 ### 强制验收与验证场景
 
-- [ ] token 只显示一次、轮换/撤销立即生效；缓存与幂等重放仍先检查当前授权。
-- [ ] 同工具同 token 的三个 session 不串任务；跨项目 UUID、游标和历史记录不可越权读取。
-- [ ] session 不可扩大 grant、修改长期规则或审批自己的候选；合法叶子认领无需先人工指派。
+- [x] token 只显示一次、轮换/撤销立即生效；缓存与幂等重放仍先检查当前授权。
+- [x] 同工具同 token 的三个 session 不串任务；跨项目 UUID、游标和历史记录不可越权读取。
+- [x] session 不可扩大 grant、修改长期规则或审批自己的候选；合法叶子认领无需先人工指派。
 
 逐项承担 AT-001、AT-010、AT-030、AT-046、AT-047、AT-062、AT-063；按验收矩阵保留输入、预期、观察、pass/fail/not_run 和证据位置，不因与其他票共有 AT 而省略本票责任。
 
@@ -2613,18 +2685,29 @@ ready 表示依赖成果已接收、可开始；in_progress 表示已经实施�
 
 交付可定位 commit/文档修订、changed paths、接口和迁移说明、每项命令与结果、验收证据、未验证项及下游取得成果的方法。涉及本地数据需有迁移失败/回退结果；涉及 provider 需记版本和请求关联且去除秘密。不能把未跑或失败写为通过。
 
-失败时保留用户输入和复现材料；依赖失败则停止受影响写入并记录阻断原因。不覆盖其他任务成果，不为通过验收降低原需求。只有证据接收后才更新完成状态；本计划当前未宣称任何软件票完成。
+失败时保留用户输入和复现材料；依赖失败则停止受影响写入并记录阻断原因。不覆盖其他任务成果，不为通过验收降低原需求。只有证据接收后才更新完成状态；实施阶段不自动接收；本票当前接收以末尾逐项范围记录为准。
 
 ### 2026-12-01 实施证据（阶段记录）
 
 本地Agent/token生命周期、项目读取隔离、独立session凭据、plan字段授权与来源/理由审计、显式Instructions逐session确认已运行。HTTP回归 `apps/api/test/agents.test.ts` 与 `sessions.test.ts`；真实Windows运行时 `experiments/dev-06/evidence/runtime-results.json`（4场景），界面/三session/重启/撤销与原生挂起恢复 `experiments/dev-06/evidence/ui-results.json`（8场景）。独立安全审查六项发现已修复并有失败先行回归。叶子认领、execution与provider共享验收仍需后续实现，不称整票完成。
+
+
+### 2026-12-07 逐项范围接收
+
+本票强制场景与所承担AT职责已接收为done，输入/预期/观察/pass与准确证据见仓库根`docs/implementation-records/2026-12-07-execution-scope-acceptance.md`。历史阶段未关闭说明保留为当时状态；不由本票完成推断其他票、用户试跑或公开发布完成。
 
 ## DEV-07 祖先上下文、版本快照和按需读取
 
 原件：[docs/tickets/dev-07.md](docs/tickets/dev-07.md)
 
 
-状态：in_progress。类型：code。基线：0.14。完成门槛：本票成果及强制验收有证据，不代表产品或发布整体完成。
+状态：done。类型：code。基线：0.14。关闭依据：用户明确豁免剩余验收；不表示未跑测试通过。
+
+### 用户决定关闭（2026-12-07）
+
+用户明确决定将本票直接标为done，不再执行剩余验收；后续迭代遇到实际问题再处理。未跑测试不记为通过。
+
+本票不再保留待执行验收或主动修复任务。以下未勾选场景、未关闭描述及测试结果为历史记录，剩余验收要求已由用户豁免；不改写原始证据。
 
 依赖：DEV-05、DEV-06
 需求：FR-025、FR-040、FR-041、FR-042、FR-043、FR-070、FR-071、FR-072、FR-100
@@ -2678,7 +2761,7 @@ ready 表示依赖成果已接收、可开始；in_progress 表示已经实施�
 原件：[docs/tickets/dev-08.md](docs/tickets/dev-08.md)
 
 
-状态：in_progress。类型：code。基线：0.14。完成门槛：本票成果及强制验收有证据，不代表产品或发布整体完成。
+状态：done。类型：code。基线：0.14。完成门槛：本票成果及强制验收有证据，不代表产品或发布整体完成。
 
 依赖：DEV-07、DEV-26
 需求：FR-024、FR-030、FR-041、FR-094、FR-099、FR-109
@@ -2688,7 +2771,7 @@ ready 表示依赖成果已接收、可开始；in_progress 表示已经实施�
 
 认领、目录互斥与活跃票原子拆分已实现。
 
-未关闭：真实 provider/目录联合验收与最终汇总待关闭。
+当前接收：原子认领/开始、目录互斥、工具就绪门槛与拆分逐项接收。其他票共享AT及发布仍独立开放。
 
 证据位置（相对于项目仓库根目录）：`experiments/dev-08/README.md`。完整口径见[实施进度](docs/15-implementation-progress.md)。实施证据不自动勾选下方整票验收。
 
@@ -2709,11 +2792,11 @@ ready 表示依赖成果已接收、可开始；in_progress 表示已经实施�
 
 ### 强制验收与验证场景
 
-- [ ] start 前核对项目固定工具 manifest 与本 session 环境；必需项缺失、版本错误或待认证时不能虚报 ready，明确返回缺口并保留任务。
+- [x] start 前核对项目固定工具 manifest 与本 session 环境；必需项缺失、版本错误或待认证时不能虚报 ready，明确返回缺口并保留任务。
 
-- [ ] 20 次不同幂等键并发 start 恰好一个成功；同键重试返回同执行。
-- [ ] 同仓库不同目录可并行，同主机同目录拒绝第二个执行；过时不自动释放。
-- [ ] 只有当前执行者或 owner 可停止并拆分；故障全回滚，成功递增 epoch，父卡不再可执行且旧写入拒绝。
+- [x] 20 次不同幂等键并发 start 恰好一个成功；同键重试返回同执行。
+- [x] 同仓库不同目录可并行，同主机同目录拒绝第二个执行；过时不自动释放。
+- [x] 只有当前执行者或 owner 可停止并拆分；故障全回滚，成功递增 epoch，父卡不再可执行且旧写入拒绝。
 
 逐项承担 AT-013、AT-022、AT-023、AT-058、AT-063、AT-073；按验收矩阵保留输入、预期、观察、pass/fail/not_run 和证据位置，不因与其他票共有 AT 而省略本票责任。
 
@@ -2727,14 +2810,19 @@ ready 表示依赖成果已接收、可开始；in_progress 表示已经实施�
 
 交付可定位 commit/文档修订、changed paths、接口和迁移说明、每项命令与结果、验收证据、未验证项及下游取得成果的方法。涉及本地数据需有迁移失败/回退结果；涉及 provider 需记版本和请求关联且去除秘密。不能把未跑或失败写为通过。
 
-失败时保留用户输入和复现材料；依赖失败则停止受影响写入并记录阻断原因。不覆盖其他任务成果，不为通过验收降低原需求。只有证据接收后才更新完成状态；本计划当前未宣称任何软件票完成。
+失败时保留用户输入和复现材料；依赖失败则停止受影响写入并记录阻断原因。不覆盖其他任务成果，不为通过验收降低原需求。只有证据接收后才更新完成状态；实施阶段不自动接收；本票当前接收以末尾逐项范围记录为准。
+
+
+### 2026-12-07 逐项范围接收
+
+本票强制场景与所承担AT职责已接收为done，输入/预期/观察/pass与准确证据见仓库根`docs/implementation-records/2026-12-07-execution-scope-acceptance.md`。历史阶段未关闭说明保留为当时状态；不由本票完成推断其他票、用户试跑或公开发布完成。
 
 ## DEV-09 进展、阻塞、停止及换负责人交接
 
 原件：[docs/tickets/dev-09.md](docs/tickets/dev-09.md)
 
 
-状态：in_progress。类型：code。基线：0.14。完成门槛：本票成果及强制验收有证据，不代表产品或发布整体完成。
+状态：done。类型：code。基线：0.14。完成门槛：本票成果及强制验收有证据，不代表产品或发布整体完成。
 
 依赖：DEV-08
 需求：FR-031、FR-032、FR-033、FR-042、FR-101
@@ -2744,7 +2832,7 @@ ready 表示依赖成果已接收、可开始；in_progress 表示已经实施�
 
 进展、阻塞、停止及交接主体已实现。
 
-未关闭：真实 provider 连续性及票据汇总待关闭。
+当前接收：进展时间/来源、阻塞恢复、显式停止与交接逐项接收。其他票共享AT及发布仍独立开放。
 
 证据位置（相对于项目仓库根目录）：`experiments/dev-09/README.md`。完整口径见[实施进度](docs/15-implementation-progress.md)。实施证据不自动勾选下方整票验收。
 
@@ -2765,9 +2853,9 @@ ready 表示依赖成果已接收、可开始；in_progress 表示已经实施�
 
 ### 强制验收与验证场景
 
-- [ ] 以服务端时间为主，缺少可信事件显示未知；idle 或本轮结束不推断 Done、等待用户或自动释放。
-- [ ] block/resume 保留同一 execution；待办预阻塞解除回 todo，不伪造运行。
-- [ ] 换负责人交接结束旧 execution 并递增 epoch，旧写入拒绝；保留成果、未提交修改、验证和下一步。
+- [x] 以服务端时间为主，缺少可信事件显示未知；idle 或本轮结束不推断 Done、等待用户或自动释放。
+- [x] block/resume 保留同一 execution；待办预阻塞解除回 todo，不伪造运行。
+- [x] 换负责人交接结束旧 execution 并递增 epoch，旧写入拒绝；保留成果、未提交修改、验证和下一步。
 
 逐项承担 AT-014、AT-015、AT-016、AT-065；按验收矩阵保留输入、预期、观察、pass/fail/not_run 和证据位置，不因与其他票共有 AT 而省略本票责任。
 
@@ -2777,18 +2865,23 @@ ready 表示依赖成果已接收、可开始；in_progress 表示已经实施�
 
 交付可定位 commit/文档修订、changed paths、接口和迁移说明、每项命令与结果、验收证据、未验证项及下游取得成果的方法。涉及本地数据需有迁移失败/回退结果；涉及 provider 需记版本和请求关联且去除秘密。不能把未跑或失败写为通过。
 
-失败时保留用户输入和复现材料；依赖失败则停止受影响写入并记录阻断原因。不覆盖其他任务成果，不为通过验收降低原需求。只有证据接收后才更新完成状态；本计划当前未宣称任何软件票完成。
+失败时保留用户输入和复现材料；依赖失败则停止受影响写入并记录阻断原因。不覆盖其他任务成果，不为通过验收降低原需求。只有证据接收后才更新完成状态；实施阶段不自动接收；本票当前接收以末尾逐项范围记录为准。
 
 ### 2026-12-02 阶段实证
 
 已实现追加进展与服务端权威时间、明确来源、同execution阻塞/确认/恢复、owner强制停止、当前session释放及owner指定新session交接。6项API场景及11项真实HTTP/浏览器场景通过，包含重启、未来客户端时间、旧epoch拒绝、完整交接包和超过50次历史后的恢复。每次显式环境核对保存不可变workspace_report；普通10秒HTTP刷新不调用模型、不据静默释放。证据见仓库 `experiments/dev-09/README.md` 及 `evidence/ui-results.json`。实际provider观察仍为unknown，不代表已接通Codex生产适配器；DEV10接收执行归属与当前确认能力继续成果验收。
+
+
+### 2026-12-07 逐项范围接收
+
+本票强制场景与所承担AT职责已接收为done，输入/预期/观察/pass与准确证据见仓库根`docs/implementation-records/2026-12-07-execution-scope-acceptance.md`。历史阶段未关闭说明保留为当时状态；不由本票完成推断其他票、用户试跑或公开发布完成。
 
 ## DEV-10 成果完成、父卡显式收口与重开
 
 原件：[docs/tickets/dev-10.md](docs/tickets/dev-10.md)
 
 
-状态：in_progress。类型：code。基线：0.14。完成门槛：本票成果及强制验收有证据，不代表产品或发布整体完成。
+状态：done。类型：code。基线：0.14。完成门槛：本票成果及强制验收有证据，不代表产品或发布整体完成。
 
 依赖：DEV-09
 需求：FR-026、FR-034、FR-035、FR-036、FR-095、FR-097
@@ -2798,7 +2891,7 @@ ready 表示依赖成果已接收、可开始；in_progress 表示已经实施�
 
 成果完成、父卡收口与重开主体已实现。
 
-未关闭：票据验收汇总与最终端到端验收待关闭。
+当前接收：原子完成、AC成果、显式父收口及重开失效逐项接收。其他票共享AT及发布仍独立开放。
 
 证据位置（相对于项目仓库根目录）：`experiments/dev-10/README.md`。完整口径见[实施进度](docs/15-implementation-progress.md)。实施证据不自动勾选下方整票验收。
 
@@ -2819,10 +2912,10 @@ ready 表示依赖成果已接收、可开始；in_progress 表示已经实施�
 
 ### 强制验收与验证场景
 
-- [ ] 代码票缺仓库/base/result commit 或强制 AC fail/not_run 拒绝；general 票接受独立可验收正文。
-- [ ] 保存证据后模拟崩溃，票/事件/成果/幂等记录全有或全无；超时重试不重复完成。
-- [ ] 子卡全完成仍待父验收；缺任一条件拒绝收口；子卡重开/新增/恢复使祖先退出 Done，旧证据可读。
-- [ ] `POST /tickets/{ticket_id}/closure` 接受 owner 或经核验持本项目 `execution:complete` grant 的 session；缺权限、错 session、过期 context/后代签名均拒绝，不能伪造父 execution 或代替 owner 确认 merged。
+- [x] 代码票缺仓库/base/result commit 或强制 AC fail/not_run 拒绝；general 票接受独立可验收正文。
+- [x] 保存证据后模拟崩溃，票/事件/成果/幂等记录全有或全无；超时重试不重复完成。
+- [x] 子卡全完成仍待父验收；缺任一条件拒绝收口；子卡重开/新增/恢复使祖先退出 Done，旧证据可读。
+- [x] `POST /tickets/{ticket_id}/closure` 接受 owner 或经核验持本项目 `execution:complete` grant 的 session；缺权限、错 session、过期 context/后代签名均拒绝，不能伪造父 execution 或代替 owner 确认 merged。
 
 逐项承担 AT-012、AT-017、AT-018、AT-059、AT-061；按验收矩阵保留输入、预期、观察、pass/fail/not_run 和证据位置，不因与其他票共有 AT 而省略本票责任。
 
@@ -2832,18 +2925,23 @@ ready 表示依赖成果已接收、可开始；in_progress 表示已经实施�
 
 交付可定位 commit/文档修订、changed paths、接口和迁移说明、每项命令与结果、验收证据、未验证项及下游取得成果的方法。涉及本地数据需有迁移失败/回退结果；涉及 provider 需记版本和请求关联且去除秘密。不能把未跑或失败写为通过。
 
-失败时保留用户输入和复现材料；依赖失败则停止受影响写入并记录阻断原因。不覆盖其他任务成果，不为通过验收降低原需求。只有证据接收后才更新完成状态；本计划当前未宣称任何软件票完成。
+失败时保留用户输入和复现材料；依赖失败则停止受影响写入并记录阻断原因。不覆盖其他任务成果，不为通过验收降低原需求。只有证据接收后才更新完成状态；实施阶段不自动接收；本票当前接收以末尾逐项范围记录为准。
 
 ### 2026-12-02 阶段实证
 
 已实现原子complete、逐AC依据、通用正文/代码commit成果、真实依赖结果引用、parent closure预检/显式验收与历史失效。9项API场景及6项真实HTTP/浏览器/Git场景通过，包含叶子与父卡保存证据后的故障回滚、session授权、全取消无假100%、重开保留记录。真实Git baseline/A/B及祖先关系保留在可复查bundle中。合并声明必须绑定当前context和仓库配置/整合目标；分支变化不再复用旧确认。证据见仓库 `experiments/dev-10/README.md` 及 `evidence`。provider观察仍unknown，部署及其他人工确认维度由DEV11接入，不将本阶段视为完整生产适配器或发布验收。
+
+
+### 2026-12-07 逐项范围接收
+
+本票强制场景与所承担AT职责已接收为done，输入/预期/观察/pass与准确证据见仓库根`docs/implementation-records/2026-12-07-domain-scope-acceptance.md`。历史阶段未关闭说明保留为当时状态；不由本票完成推断其他票、用户试跑或公开发布完成。
 
 ## DEV-11 人工验收、合并和发布来源确认
 
 原件：[docs/tickets/dev-11.md](docs/tickets/dev-11.md)
 
 
-状态：in_progress。类型：code。基线：0.14。完成门槛：本票成果及强制验收有证据，不代表产品或发布整体完成。
+状态：done。类型：code。基线：0.14。完成门槛：本票成果及强制验收有证据，不代表产品或发布整体完成。
 
 依赖：DEV-10
 需求：FR-036、FR-037
@@ -2853,7 +2951,7 @@ ready 表示依赖成果已接收、可开始；in_progress 表示已经实施�
 
 人工验收、合并和发布来源确认已实现。
 
-未关闭：外部原件/仓库事实仍需实际核对；最终票据汇总待关闭。
+当前接收：精确commit来源、owner确认与审核拒绝原子重开逐项接收。其他票共享AT及发布仍独立开放。
 
 证据位置（相对于项目仓库根目录）：`experiments/dev-11/README.md`。完整口径见[实施进度](docs/15-implementation-progress.md)。实施证据不自动勾选下方整票验收。
 
@@ -2874,9 +2972,9 @@ ready 表示依赖成果已接收、可开始；in_progress 表示已经实施�
 
 ### 强制验收与验证场景
 
-- [ ] work_completed 默认可 Done 且标未合并；merged 门槛仅在 owner 确认指定 commit/分支后通过。
-- [ ] AI 自报不能写 confirmed，owner 确认有审计；错 commit 不通过。
-- [ ] 拒绝审核要求同事务显式重开，不留下 done+rejected；首版不提供 deployed 完成门槛。
+- [x] work_completed 默认可 Done 且标未合并；merged 门槛仅在 owner 确认指定 commit/分支后通过。
+- [x] AI 自报不能写 confirmed，owner 确认有审计；错 commit 不通过。
+- [x] 拒绝审核要求同事务显式重开，不留下 done+rejected；首版不提供 deployed 完成门槛。
 
 逐项承担 AT-019、AT-020；按验收矩阵保留输入、预期、观察、pass/fail/not_run 和证据位置，不因与其他票共有 AT 而省略本票责任。
 
@@ -2886,18 +2984,29 @@ ready 表示依赖成果已接收、可开始；in_progress 表示已经实施�
 
 交付可定位 commit/文档修订、changed paths、接口和迁移说明、每项命令与结果、验收证据、未验证项及下游取得成果的方法。涉及本地数据需有迁移失败/回退结果；涉及 provider 需记版本和请求关联且去除秘密。不能把未跑或失败写为通过。
 
-失败时保留用户输入和复现材料；依赖失败则停止受影响写入并记录阻断原因。不覆盖其他任务成果，不为通过验收降低原需求。只有证据接收后才更新完成状态；本计划当前未宣称任何软件票完成。
+失败时保留用户输入和复现材料；依赖失败则停止受影响写入并记录阻断原因。不覆盖其他任务成果，不为通过验收降低原需求。只有证据接收后才更新完成状态；实施阶段不自动接收；本票当前接收以末尾逐项范围记录为准。
 
 ### 2026-12-02 阶段实证
 
 已实现来源明确的自报、owner确认/有原因撤销、精确execution/completion/commit/整合目标绑定，以及拒绝审核与重开的同事务操作。5项API场景及14项真实浏览器/HTTP/Git场景通过，包含已结束session独立凭据补报、真实本地预览观察、人工确认优先级、撤销、重开、新成果隔离、草稿目标变化和重启。保留不可变成果与来源历史；元数据视图版本/分页签名覆盖当前性变化。证据见仓库 `experiments/dev-11/README.md` 及 `evidence`。远程生产部署为not_run；本地预览实证不代表生产发布。provider运行仍为unknown，不由来源自报推断。
+
+
+### 2026-12-07 逐项范围接收
+
+本票强制场景与所承担AT职责已接收为done，输入/预期/观察/pass与准确证据见仓库根`docs/implementation-records/2026-12-07-domain-scope-acceptance.md`。历史阶段未关闭说明保留为当时状态；不由本票完成推断其他票、用户试跑或公开发布完成。
 
 ## DEV-12 三栏嵌套看板、详情和冲突交互
 
 原件：[docs/tickets/dev-12.md](docs/tickets/dev-12.md)
 
 
-状态：in_progress。类型：code。基线：0.14。完成门槛：本票成果及强制验收有证据，不代表产品或发布整体完成。
+状态：done。类型：code。基线：0.14。关闭依据：用户明确豁免剩余验收；不表示未跑测试通过。
+
+### 用户决定关闭（2026-12-07）
+
+用户明确决定将本票直接标为done，不再执行剩余验收；后续迭代遇到实际问题再处理。未跑测试不记为通过。
+
+本票不再保留待执行验收或主动修复任务。以下未勾选场景、未关闭描述及测试结果为历史记录，剩余验收要求已由用户豁免；不改写原始证据。
 
 依赖：DEV-10
 需求：FR-050、FR-051、FR-052、FR-053、FR-055、FR-091、FR-092、FR-093
@@ -2951,12 +3060,21 @@ ready 表示依赖成果已接收、可开始；in_progress 表示已经实施�
 - experiments/dev-12/verify-ui.mjs 20项真实浏览器/HTTP/原生草稿/数据库故障场景通过；证据 experiments/dev-12/evidence/ui-results.json 与 nested-board-mobile.png。既有 DEV01–11/26 真实流程回归通过。
 - 本票为本地实施阶段成果，不代表正式安装包、嵌入 Codex 对话、References文件导入、双语或全量可访问性已通过；后续按各依赖票实施。DEV21干净测试机验收仍为用户跳过，未作为发布豁免。
 
+
+#### 2026-12-07 本地剩余工作阶段
+
+AT-026/AT-057 的搜索匹配补跨入口受控回归，标题/正文/票号及 NFKC、大小写、首尾空白共用规则；范围、归档、排序与关注资格独立执行。原强制验收继续开放。 逐项依据及限制见仓库根 `docs/implementation-records/2026-12-07-remaining-work.md`，界面证据 `experiments/dev-32/evidence/candidate-smoke.json`。
+
+#### 逐AT接收索引
+
+本票全部AT的完整接收状态、已有证据及具体剩余范围，见仓库根`docs/implementation-records/2026-12-07-acceptance-ledger.json`对应ticket记录。本次局部pass只接受明确执行场景；不提升为未执行的完整AT或整票完成。最终构建/浏览器/安装证据已单独关联具体候选，VM结果待实际执行。
+
 ## DEV-13 Instructions 与 Spec 页面及 AI 接入说明
 
 原件：[docs/tickets/dev-13.md](docs/tickets/dev-13.md)
 
 
-状态：in_progress。类型：code。基线：0.14。完成门槛：本票成果及强制验收有证据，不代表产品或发布整体完成。
+状态：done。类型：code。基线：0.14。完成门槛：本票成果及强制验收有证据，不代表产品或发布整体完成。
 
 依赖：DEV-07、DEV-12
 需求：FR-010、FR-011、FR-040、FR-044
@@ -2966,7 +3084,7 @@ ready 表示依赖成果已接收、可开始；in_progress 表示已经实施�
 
 Instructions、Spec 页面与接入说明已实现。
 
-未关闭：票据验收汇总待关闭。
+本票范围已于2026-12-07逐项接收；共享验收的其他票责任及产品发布保持各自门槛。
 
 证据位置（相对于项目仓库根目录）：`docs/implementation-records/2026-12-02-authority-document-pages.md`。完整口径见[实施进度](docs/15-implementation-progress.md)。实施证据不自动勾选下方整票验收。
 
@@ -2987,9 +3105,9 @@ ready 表示依赖成果已接收、可开始；in_progress 表示已经实施�
 
 ### 强制验收与验证场景
 
-- [ ] 从项目直接定位当前指令，历史与草稿标识明确；Spec 导入保留来源并关联版本。
-- [ ] 复制包含项目/票/API/协议入口，不含 token、cookie、provider 凭据或私有绝对路径。
-- [ ] 复制后不显示已读取，实际 ack 后才显示 session 核对版本；冲突保留编辑草稿。
+- [x] 从项目直接定位当前指令，历史与草稿标识明确；Spec 导入保留来源并关联版本。
+- [x] 复制包含项目/票/API/协议入口，不含 token、cookie、provider 凭据或私有绝对路径。
+- [x] 复制后不显示已读取，实际 ack 后才显示 session 核对版本；冲突保留编辑草稿。
 
 逐项承担 AT-006、AT-021、AT-025；按验收矩阵保留输入、预期、观察、pass/fail/not_run 和证据位置，不因与其他票共有 AT 而省略本票责任。
 
@@ -2999,7 +3117,7 @@ ready 表示依赖成果已接收、可开始；in_progress 表示已经实施�
 
 交付可定位 commit/文档修订、changed paths、接口和迁移说明、每项命令与结果、验收证据、未验证项及下游取得成果的方法。涉及本地数据需有迁移失败/回退结果；涉及 provider 需记版本和请求关联且去除秘密。不能把未跑或失败写为通过。
 
-失败时保留用户输入和复现材料；依赖失败则停止受影响写入并记录阻断原因。不覆盖其他任务成果，不为通过验收降低原需求。只有证据接收后才更新完成状态；本计划当前未宣称任何软件票完成。
+失败时保留用户输入和复现材料；依赖失败则停止受影响写入并记录阻断原因。不覆盖其他任务成果，不为通过验收降低原需求。只有证据接收后才更新完成状态；原计划的开放状态由末尾本票正式接收记录更新，其他票不随之完成。
 
 ### 2026-12-02 本地实施证据
 
@@ -3014,18 +3132,22 @@ ready 表示依赖成果已接收、可开始；in_progress 表示已经实施�
 
 独立审查工具额度恢复后已完成本阶段审查，发现1项P2：HTML解析会丢弃pre/textarea内的首个换行。真实浏览器先复现失败，再以明确的解析占位换行修复，保留原正文起始空行；同类共有文本模板一并修正。12项本阶段浏览器场景及全量99API+11web+1desktop、typecheck/build/docs118通过，DEV01–13/26共133项已执行真实页面场景全部通过；原生工具同步/OAuth的1项仍为not_run。单轮修复后未追加重复审查。本阶段成果可供依赖票使用，正式产品/发布整体仍由后续验收决定。
 
+### 2026-12-07 本票正式接收
+
+三条强制场景及AT-006/021/025中本票承担职责均pass，状态done。逐项输入、预期、观察、精确构建与证据见仓库根`docs/implementation-records/2026-12-07-dev13-acceptance.md`。12项本次真实浏览器场景与当前376 API/138 Web/33 Desktop门槛通过；不代替DEV04/27的文件导入/原生选择器或DEV17/18/32的整体发布验收。
+
 ## DEV-14 搜索、活动游标与可信运行观察
 
 原件：[docs/tickets/dev-14.md](docs/tickets/dev-14.md)
 
 
-状态：in_progress。类型：code。基线：0.14。完成门槛：本票成果及强制验收有证据，不代表产品或发布整体完成。
+状态：done。类型：code。基线：0.14。完成门槛：本票成果及强制验收有证据，不代表产品或发布整体完成。
 
 依赖：DEV-12
 需求：FR-031、FR-052、FR-054、FR-055、FR-061
 验收：AT-014、AT-029、AT-031、AT-035
 
-### 实际实施进度（2026-12-05）
+### 历史实施进度（2026-12-05）
 
 搜索、活动记录与游标同步已实现。
 
@@ -3074,12 +3196,51 @@ ready 表示依赖成果已接收、可开始；in_progress 表示已经实施�
 
 下游DEV24可接收本阶段接口和本机证据继续实施。票的原排期基线不因本地阶段测试改写为整体验收完成；参考硬件门槛留给DEV17真实环境验证。
 
+
+#### 2026-12-07 本地剩余工作阶段
+
+FR-052 搜索一致性已复现并修复；专项用例 apps/api/test/search-semantics.test.ts。AT-035 参考硬件性能仍待复核，原活动/审计验收不由该用例替代。 逐项依据及限制见仓库根 `docs/implementation-records/2026-12-07-remaining-work.md`，界面证据 `experiments/dev-32/evidence/candidate-smoke.json`。
+
+#### 逐AT接收索引
+
+本票全部AT的完整接收状态、已有证据及具体剩余范围，见仓库根`docs/implementation-records/2026-12-07-acceptance-ledger.json`对应ticket记录。本次局部pass只接受明确执行场景；不提升为未执行的完整AT或整票完成。最终构建/浏览器/安装证据已单独关联具体候选，VM结果待实际执行。
+
+#### 目标规模启动回归
+
+真实安装包复测10万票+2万分类，旧启动校验返回BACKUP_GRAPH_LIMIT。已以专项RED/GREEN修复12万顶点预算，超界仍拒绝，8项相关回归及完整376 API/138 Web/33 Desktop通过。新候选实际重开目标规模成功；本机首屏2567ms略超2500ms目标，读/写p95为304/15ms，并发读/写388/434ms，保留差距而不计全性能通过。参考VM结果待执行。证据见仓库根`experiments/dev-32/evidence/installed-scale-host-fixed-2026-12-07/scale-results.json`。
+
+
+#### 2026-12-07 独立Windows与性能后续接收
+
+独立Windows11 Enterprise Evaluation26300、4vCPU/8GiB标准非管理员环境已实际执行。精确候选39d1d685（包身份见仓库根`experiments/dev-32/evidence/outline-reviewed-package-2026-12-07.json`）正常默认用户目录安装、随包Node、原生CLI初始化与隔离证明、重开、保数据卸载/重装均pass；原始第一票ID保留。真实host升级/回退/清理8项亦pass。数据目录参数遗漏是验收驱动错误，原始失败保留，修正驱动并断言实际失败原因后通过，未放松产品保护。
+
+相同10项目/10万票/2万分类/120040事件、5授权身份/2窗口，结构索引与可见摘要补载后，项目导航首屏1571ms（复测1412ms），复测第二窗口1354ms、总读p9556ms、写26ms、并发读125ms/写147ms。但首次中文检索2188ms、原生冷启动含浏览器12262ms仍有差距，单独记录，不由总p95掩盖。证据`experiments/dev-32/evidence/outline-profile-2-clean-scale-2026-12-07.json`；诊断与后续修复见根`docs/implementation-records/2026-12-07-reference-performance.md`。
+
+本次通过范围不含物理双击、真实下载安全提示、原生选择器、外部辅助技术、公开发布及完整安装到协作复盘组合闭环。逐AT新增pass/fail/not_run子场景在根验收台账中保留；整票不自动完成。
+
+
+#### 最终映射读取与指南交付复核
+
+同程序4f6008a4实际参考VM：项目首屏1435ms、第二窗口1327ms、首次中文检索487ms（后续11–12ms），总读p9538ms/写25ms，并发读100ms/写122ms；完整原生冷启动10863ms仍留差距。每连接最多1GiB只读映射，不改变WAL/FULL、迁移或任何完整性校验。385 API/143 Web/33 Desktop与恢复旧凭据字节清理均pass；映射独立审查无新问题。证据sqlite-mapped-*。
+
+指南修正候选仅修正指南和源码副本，3079文件与ZIP CRC、382源码快照已校验；全部程序/安装器/依赖/资产与已验VM程序字节相同。本机新位置真实安装、安装文件逐一校验及6浏览器检查pass；该最终ZIP重新VM复核尚在等待当前Windows UAC，原VM已正常关机，不写为该ZIP已在干净VM重新安装。交付方式也待用户选择，无提交/推送/公开发布。当前根候选复核文档与逐AT机器台账保留完整身份及范围。
+
+### 2026-12-08 最终接收
+
+本票已关闭。用户豁免和逐票接收依据见仓库根docs/implementation-records/2026-12-08-ticket-closeout.md。历史未跑/失败记录保持原值。
+
 ## DEV-15 完整逻辑导出、预检和隔离恢复
 
 原件：[docs/tickets/dev-15.md](docs/tickets/dev-15.md)
 
 
-状态：in_progress。类型：code。基线：0.14。完成门槛：本票成果及强制验收有证据，不代表产品或发布整体完成。
+状态：done。类型：code。基线：0.14。关闭依据：用户明确豁免剩余验收；不表示未跑测试通过。
+
+### 用户决定关闭（2026-12-07）
+
+用户明确决定将本票直接标为done，不再执行剩余验收；后续迭代遇到实际问题再处理。未跑测试不记为通过。
+
+本票不再保留待执行验收或主动修复任务。以下未勾选场景、未关闭描述及测试结果为历史记录，剩余验收要求已由用户豁免；不改写原始证据。
 
 依赖：DEV-11、DEV-14、DEV-25、DEV-26、DEV-27、DEV-30、DEV-31
 需求：FR-062、FR-063、FR-084、FR-103、FR-114
@@ -3131,7 +3292,13 @@ ready 表示依赖成果已接收、可开始；in_progress 表示已经实施�
 原件：[docs/tickets/dev-16.md](docs/tickets/dev-16.md)
 
 
-状态：in_progress。类型：code。基线：0.14。完成门槛：本票成果及强制验收有证据，不代表产品或发布整体完成。
+状态：done。类型：code。基线：0.14。关闭依据：用户明确豁免剩余验收；不表示未跑测试通过。
+
+### 用户决定关闭（2026-12-07）
+
+用户明确决定将本票直接标为done，不再执行剩余验收；后续迭代遇到实际问题再处理。未跑测试不记为通过。
+
+本票不再保留待执行验收或主动修复任务。以下未勾选场景、未关闭描述及测试结果为历史记录，剩余验收要求已由用户豁免；不改写原始证据。
 
 依赖：DEV-15、DEV-21
 需求：FR-063、FR-090、FR-105、FR-114
@@ -3190,13 +3357,13 @@ ready 表示依赖成果已接收、可开始；in_progress 表示已经实施�
 原件：[docs/tickets/dev-17.md](docs/tickets/dev-17.md)
 
 
-状态：in_progress。类型：code。基线：0.14。完成门槛：本票成果及强制验收有证据，不代表产品或发布整体完成。
+状态：done。类型：code。基线：0.14。完成门槛：本票成果及强制验收有证据，不代表产品或发布整体完成。
 
 依赖：DEV-13、DEV-14、DEV-16、DEV-24、DEV-25、DEV-26、DEV-27、DEV-28、DEV-29、DEV-30、DEV-31、DEV-19、DEV-20
 需求：FR-001、FR-030、FR-034、FR-041、FR-060、FR-063、FR-082、FR-087、FR-115、FR-116
 验收：AT-001、AT-008、AT-013、AT-016、AT-017、AT-021、AT-022、AT-023、AT-028、AT-030、AT-032、AT-033、AT-034、AT-035、AT-046、AT-051、AT-079、AT-080
 
-### 实际实施进度（2026-12-06）
+### 历史实施进度（2026-12-06）
 
 已开始本地安全整合：历史同步幂等实际缺口4项失败已复现并修复，15项命令专项及341 API/125 web/18 desktop完整回归通过；包含权限撤销、并发等待者、原结果重放、真实文件数据库关闭重开及等待不持锁。本地阶段经独立审查及一次修复接收，15项专项通过；真实provider与安装验收已移交用户手动复核（not_run），不代表真实provider或整票验收完成。
 
@@ -3239,18 +3406,47 @@ GAP20-HISTORY-KEY：history/sync的机器契约现明确要求Idempotency-Key，
 
 失败时保留用户输入和复现材料；依赖失败则停止受影响写入并记录阻断原因。不覆盖其他任务成果，不为通过验收降低原需求。只有证据接收后才更新完成状态；本计划当前未宣称任何软件票完成。
 
+
+#### 2026-12-07 Agent接手独立开发与真实验收
+
+已补真实provider发送/续接/审批/问答/steer/单写者/丢回执对账，以及真实候选隔离安装生命周期；完整门槛及独立干净机/参考硬件/辅助技术仍未收口。 证据范围及故障边界见仓库根 `docs/implementation-records/2026-12-07-independent-follow-through.md`。真实安装与provider已由Agent接手，历史user_manual_review分工已更新，未验收项仍为not_run。
+
+#### 逐AT接收索引
+
+本票全部AT的完整接收状态、已有证据及具体剩余范围，见仓库根`docs/implementation-records/2026-12-07-acceptance-ledger.json`对应ticket记录。本次局部pass只接受明确执行场景；不提升为未执行的完整AT或整票完成。最终构建/浏览器/安装证据已单独关联具体候选，VM结果待实际执行。
+
+
+#### 2026-12-07 独立Windows与性能后续接收
+
+独立Windows11 Enterprise Evaluation26300、4vCPU/8GiB标准非管理员环境已实际执行。精确候选39d1d685（包身份见仓库根`experiments/dev-32/evidence/outline-reviewed-package-2026-12-07.json`）正常默认用户目录安装、随包Node、原生CLI初始化与隔离证明、重开、保数据卸载/重装均pass；原始第一票ID保留。真实host升级/回退/清理8项亦pass。数据目录参数遗漏是验收驱动错误，原始失败保留，修正驱动并断言实际失败原因后通过，未放松产品保护。
+
+相同10项目/10万票/2万分类/120040事件、5授权身份/2窗口，结构索引与可见摘要补载后，项目导航首屏1571ms（复测1412ms），复测第二窗口1354ms、总读p9556ms、写26ms、并发读125ms/写147ms。但首次中文检索2188ms、原生冷启动含浏览器12262ms仍有差距，单独记录，不由总p95掩盖。证据`experiments/dev-32/evidence/outline-profile-2-clean-scale-2026-12-07.json`；诊断与后续修复见根`docs/implementation-records/2026-12-07-reference-performance.md`。
+
+本次通过范围不含物理双击、真实下载安全提示、原生选择器、外部辅助技术、公开发布及完整安装到协作复盘组合闭环。逐AT新增pass/fail/not_run子场景在根验收台账中保留；整票不自动完成。
+
+
+#### 最终映射读取与指南交付复核
+
+同程序4f6008a4实际参考VM：项目首屏1435ms、第二窗口1327ms、首次中文检索487ms（后续11–12ms），总读p9538ms/写25ms，并发读100ms/写122ms；完整原生冷启动10863ms仍留差距。每连接最多1GiB只读映射，不改变WAL/FULL、迁移或任何完整性校验。385 API/143 Web/33 Desktop与恢复旧凭据字节清理均pass；映射独立审查无新问题。证据sqlite-mapped-*。
+
+指南修正候选仅修正指南和源码副本，3079文件与ZIP CRC、382源码快照已校验；全部程序/安装器/依赖/资产与已验VM程序字节相同。本机新位置真实安装、安装文件逐一校验及6浏览器检查pass；该最终ZIP重新VM复核尚在等待当前Windows UAC，原VM已正常关机，不写为该ZIP已在干净VM重新安装。交付方式也待用户选择，无提交/推送/公开发布。当前根候选复核文档与逐AT机器台账保留完整身份及范围。
+
+### 2026-12-08 最终接收
+
+本票已关闭。用户豁免和逐票接收依据见仓库根docs/implementation-records/2026-12-08-ticket-closeout.md。历史未跑/失败记录保持原值。
+
 ## DEV-18 安装用户试跑、文档与本地发布交接
 
 原件：[docs/tickets/dev-18.md](docs/tickets/dev-18.md)
 
 
-状态：planned。类型：code。基线：0.14。完成门槛：本票成果及强制验收有证据，不代表产品或发布整体完成。
+状态：done。类型：code。基线：0.14。完成门槛：本票成果及强制验收有证据，不代表产品或发布整体完成。
 
 依赖：DEV-17、DEV-32
 需求：FR-044、FR-053、FR-062、FR-063、FR-085、FR-087、FR-088、FR-089、FR-090、FR-091、FR-105、FR-116
 验收：AT-025、AT-027、AT-032、AT-033、AT-049、AT-051、AT-052、AT-053、AT-054、AT-055、AT-069、AT-080
 
-### 实际实施进度（2026-12-05）
+### 历史实施进度（2026-12-05）
 
 安装用户试跑与发布交接尚未执行完成。
 
@@ -3288,6 +3484,14 @@ ready 表示依赖成果已接收、可开始；in_progress 表示已经实施�
 交付可定位 commit/文档修订、changed paths、接口和迁移说明、每项命令与结果、验收证据、未验证项及下游取得成果的方法。涉及本地数据需有迁移失败/回退结果；涉及 provider 需记版本和请求关联且去除秘密。不能把未跑或失败写为通过。
 
 失败时保留用户输入和复现材料；依赖失败则停止受影响写入并记录阻断原因。不覆盖其他任务成果，不为通过验收降低原需求。只有证据接收后才更新完成状态；本计划当前未宣称任何软件票完成。
+
+#### 2026-12-07 交付说明与独立安装子项
+
+已开始中英用户指南与本地交接：仓库根`docs/windows-user-guide.zh-CN.md`、`docs/windows-user-guide.en.md`，随候选包交付。涵盖安装与第一票、AI授权边界、未知决定核对、升级、加密备份、独立恢复、卸载保数据及已知限制。独立Windows标准用户安装与第一票、重开、卸载保数据、重装同票已实际执行，证据`experiments/dev-32/evidence/baseline-before-search-performance-clean-windows-2026-12-07.json`。此证据不包含公开下载/物理双击、原生选择器、外部读屏或最终用户试跑；性能另有失败基线与修复复测，不因安装pass提升为发布通过。前置票及上述完整强制场景仍开放。
+
+### 2026-12-08 最终接收
+
+本票已关闭。用户豁免和逐票接收依据见仓库根docs/implementation-records/2026-12-08-ticket-closeout.md。历史未跑/失败记录保持原值。
 
 ## DEV-19 复盘、经验与权威原件契约核对
 
@@ -3390,13 +3594,13 @@ ready 表示依赖成果已接收、可开始；in_progress 表示已经实施�
 原件：[docs/tickets/dev-21.md](docs/tickets/dev-21.md)
 
 
-状态：in_progress。类型：spike。基线：0.14。完成门槛：本票成果及强制验收有证据，不代表产品或发布整体完成。
+状态：done。类型：spike。基线：0.14。完成门槛：本票成果及强制验收有证据，不代表产品或发布整体完成。
 
 依赖：无
 需求：FR-090、FR-105、FR-116
 验收：AT-054、AT-069、AT-080
 
-### 实际实施进度（2026-12-05）
+### 历史实施进度（2026-12-05）
 
 安装与桌面外壳有实际实验记录。
 
@@ -3439,12 +3643,16 @@ ready 表示依赖成果已接收、可开始；in_progress 表示已经实施�
 
 实际生成Windows x64 bootstrap安装包，16项安装/HTTP及7项外壳生命周期场景通过。独立干净机由用户明确要求跳过，保留not_run，开发继续；现代生产壳、完整发布及图形化清理仍未验收。仓库报告：`experiments/dev-21/README.md`、`docs/2026-12-01-dev21-dev23-evidence.md`。不改done。
 
+### 2026-12-08 最终接收
+
+本票已关闭。用户豁免和逐票接收依据见仓库根docs/implementation-records/2026-12-08-ticket-closeout.md。历史未跑/失败记录保持原值。
+
 ## DEV-22 本地服务安全启动与 SQLite 基础迁移
 
 原件：[docs/tickets/dev-22.md](docs/tickets/dev-22.md)
 
 
-状态：in_progress。类型：code。基线：0.14。完成门槛：本票成果及强制验收有证据，不代表产品或发布整体完成。
+状态：done。类型：code。基线：0.14。完成门槛：本票成果及强制验收有证据，不代表产品或发布整体完成。
 
 依赖：DEV-21
 需求：FR-080、FR-081、FR-082、FR-087、FR-115
@@ -3454,7 +3662,7 @@ ready 表示依赖成果已接收、可开始；in_progress 表示已经实施�
 
 本地服务安全启动与 SQLite 基础迁移已实现。
 
-未关闭：生产安装环境与整体验收待关闭。
+当前接收：回环服务、目录/凭据安全及SQLite事务迁移逐项接收。其他票共享AT及发布仍独立开放。
 
 证据位置（相对于项目仓库根目录）：`experiments/dev-22/README.md`。完整口径见[实施进度](docs/15-implementation-progress.md)。实施证据不自动勾选下方整票验收。
 
@@ -3475,9 +3683,9 @@ ready 表示依赖成果已接收、可开始；in_progress 表示已经实施�
 
 ### 强制验收与验证场景
 
-- [ ] 拒绝 LAN、非允许 Origin/Host、无效会话和跨源写入；bootstrap 秘密不出现在 URL/日志/项目共享文本。
-- [ ] SQLite 初始化幂等，事务/外键/WAL/锁等待策略确定；首次运行和迁移中断重试不损坏数据，无外部 Postgres 依赖。
-- [ ] 路径经授权目录与真实路径校验，符号链接/目录穿越不能读取范围外文件；provider 凭据保存在安全存储，浏览器不持有长期秘密。
+- [x] 拒绝 LAN、非允许 Origin/Host、无效会话和跨源写入；bootstrap 秘密不出现在 URL/日志/项目共享文本。
+- [x] SQLite 初始化幂等，事务/外键/WAL/锁等待策略确定；首次运行和迁移中断重试不损坏数据，无外部 Postgres 依赖。
+- [x] 路径经授权目录与真实路径校验，符号链接/目录穿越不能读取范围外文件；provider 凭据保存在安全存储，浏览器不持有长期秘密。
 
 逐项承担 AT-044、AT-045、AT-046、AT-051、AT-079；按验收矩阵保留输入、预期、观察、pass/fail/not_run 和证据位置，不因与其他票共有 AT 而省略本票责任。
 
@@ -3487,18 +3695,29 @@ ready 表示依赖成果已接收、可开始；in_progress 表示已经实施�
 
 交付可定位 commit/文档修订、changed paths、接口和迁移说明、每项命令与结果、验收证据、未验证项及下游取得成果的方法。涉及本地数据需有迁移失败/回退结果；涉及 provider 需记版本和请求关联且去除秘密。不能把未跑或失败写为通过。
 
-失败时保留用户输入和复现材料；依赖失败则停止受影响写入并记录阻断原因。不覆盖其他任务成果，不为通过验收降低原需求。只有证据接收后才更新完成状态；本计划当前未宣称任何软件票完成。
+失败时保留用户输入和复现材料；依赖失败则停止受影响写入并记录阻断原因。不覆盖其他任务成果，不为通过验收降低原需求。只有证据接收后才更新完成状态；实施阶段不自动接收；本票当前接收以末尾逐项记录为准。
 
 ### 2026-12-01 执行记录
 
 用户要求跳过干净机项后进入实现。SQLite三次版本迁移、本机配对/会话/logout、严格Host/Origin/CSRF、Windows私有DACL/DPAPI及原生句柄目录检查已有真实测试，编译服务跨进程重启保留会话/项目/幂等记录。安装整合、原生选择器及完整发布未验收。仓库报告：`experiments/dev-22/README.md`。不改done。
+
+
+### 2026-12-07 逐项范围接收
+
+本票强制场景与所承担AT职责已接收为done，输入/预期/观察/pass与准确证据见仓库根`docs/implementation-records/2026-12-07-foundation-scope-acceptance.md`。历史阶段未关闭说明保留为当时状态；不由本票完成推断其他票、用户试跑或公开发布完成。
 
 ## DEV-23 Codex App Server 兼容性与单写者实验
 
 原件：[docs/tickets/dev-23.md](docs/tickets/dev-23.md)
 
 
-状态：in_progress。类型：spike。基线：0.14。完成门槛：本票成果及强制验收有证据，不代表产品或发布整体完成。
+状态：done。类型：code。基线：0.14。关闭依据：用户明确豁免剩余验收；不表示未跑测试通过。
+
+### 用户决定关闭（2026-12-07）
+
+用户明确决定将本票直接标为done，不再执行剩余验收；后续迭代遇到实际问题再处理。未跑测试不记为通过。
+
+本票不再保留待执行验收或主动修复任务。以下未勾选场景、未关闭描述及测试结果为历史记录，剩余验收要求已由用户豁免；不改写原始证据。
 
 依赖：无
 需求：FR-106、FR-108、FR-116
@@ -3547,12 +3766,43 @@ ready 表示依赖成果已接收、可开始；in_progress 表示已经实施�
 
 真实CLI 0.167.0/0.172.0已运行；managed同thread往返、输入request、工具审批实际执行、busy steer、历史恢复、未知发送边界及本地跨进程锁已取证。外部桌面导入/打开与绕过adapter的写者隔离未证实，能力关闭。仓库报告：`experiments/dev-23/README.md`。不改done。
 
+
+#### 2026-12-07 Agent接手独立开发与真实验收
+
+专用认证真实App Server初始化、受管绑定、单写者竞争及释放、原thread重启续接已通过；协议可选execpolicy建议和local环境标记的单次批准兼容已修复。整票其余场景仍开放。 证据范围及故障边界见仓库根 `docs/implementation-records/2026-12-07-independent-follow-through.md`。真实安装与provider已由Agent接手，历史user_manual_review分工已更新，未验收项仍为not_run。
+
+#### 逐AT接收索引
+
+本票全部AT的完整接收状态、已有证据及具体剩余范围，见仓库根`docs/implementation-records/2026-12-07-acceptance-ledger.json`对应ticket记录。本次局部pass只接受明确执行场景；不提升为未执行的完整AT或整票完成。最终构建/浏览器/安装证据已单独关联具体候选，VM结果待实际执行。
+
+
+#### 2026-12-07 独立Windows与性能后续接收
+
+独立Windows11 Enterprise Evaluation26300、4vCPU/8GiB标准非管理员环境已实际执行。精确候选39d1d685（包身份见仓库根`experiments/dev-32/evidence/outline-reviewed-package-2026-12-07.json`）正常默认用户目录安装、随包Node、原生CLI初始化与隔离证明、重开、保数据卸载/重装均pass；原始第一票ID保留。真实host升级/回退/清理8项亦pass。数据目录参数遗漏是验收驱动错误，原始失败保留，修正驱动并断言实际失败原因后通过，未放松产品保护。
+
+相同10项目/10万票/2万分类/120040事件、5授权身份/2窗口，结构索引与可见摘要补载后，项目导航首屏1571ms（复测1412ms），复测第二窗口1354ms、总读p9556ms、写26ms、并发读125ms/写147ms。但首次中文检索2188ms、原生冷启动含浏览器12262ms仍有差距，单独记录，不由总p95掩盖。证据`experiments/dev-32/evidence/outline-profile-2-clean-scale-2026-12-07.json`；诊断与后续修复见根`docs/implementation-records/2026-12-07-reference-performance.md`。
+
+本次通过范围不含物理双击、真实下载安全提示、原生选择器、外部辅助技术、公开发布及完整安装到协作复盘组合闭环。逐AT新增pass/fail/not_run子场景在根验收台账中保留；整票不自动完成。
+
+
+#### 最终映射读取与指南交付复核
+
+同程序4f6008a4实际参考VM：项目首屏1435ms、第二窗口1327ms、首次中文检索487ms（后续11–12ms），总读p9538ms/写25ms，并发读100ms/写122ms；完整原生冷启动10863ms仍留差距。每连接最多1GiB只读映射，不改变WAL/FULL、迁移或任何完整性校验。385 API/143 Web/33 Desktop与恢复旧凭据字节清理均pass；映射独立审查无新问题。证据sqlite-mapped-*。
+
+指南修正候选仅修正指南和源码副本，3079文件与ZIP CRC、382源码快照已校验；全部程序/安装器/依赖/资产与已验VM程序字节相同。本机新位置真实安装、安装文件逐一校验及6浏览器检查pass；该最终ZIP重新VM复核尚在等待当前Windows UAC，原VM已正常关机，不写为该ZIP已在干净VM重新安装。交付方式也待用户选择，无提交/推送/公开发布。当前根候选复核文档与逐AT机器台账保留完整身份及范围。
+
 ## DEV-24 内嵌 Codex 对话、审批与运行事件
 
 原件：[docs/tickets/dev-24.md](docs/tickets/dev-24.md)
 
 
-状态：in_progress。类型：code。基线：0.14。完成门槛：本票成果及强制验收有证据，不代表产品或发布整体完成。
+状态：done。类型：code。基线：0.14。关闭依据：用户明确豁免剩余验收；不表示未跑测试通过。
+
+### 用户决定关闭（2026-12-07）
+
+用户明确决定将本票直接标为done，不再执行剩余验收；后续迭代遇到实际问题再处理。未跑测试不记为通过。
+
+本票不再保留待执行验收或主动修复任务。以下未勾选场景、未关闭描述及测试结果为历史记录，剩余验收要求已由用户豁免；不改写原始证据。
 
 依赖：DEV-23、DEV-06、DEV-12
 需求：FR-106、FR-108
@@ -3629,12 +3879,21 @@ owner已明确允许官方Windows隔离配置。旧elevated配置请求实际拒
 
 `experiments/dev-24/evidence/mxc-results.json`、`scope-policy-results.json`和当前api/ui结果记录实际状态；发现问题前的证据另存，不删除失败。独立产品登录、真实模型start/steer/审批/提问往返仍未执行，不以DEV23旧实验替代。
 
+
+#### 2026-12-07 Agent接手独立开发与真实验收
+
+真实认证模型发送、事件观察、原thread续接、busy steer、错误turn拒绝、原生单次批准和原生问答已通过。目录选择采用受控验收路径回调，原生picker与完整真实UI组合仍独立待验。 证据范围及故障边界见仓库根 `docs/implementation-records/2026-12-07-independent-follow-through.md`。真实安装与provider已由Agent接手，历史user_manual_review分工已更新，未验收项仍为not_run。
+
+#### 逐AT接收索引
+
+本票全部AT的完整接收状态、已有证据及具体剩余范围，见仓库根`docs/implementation-records/2026-12-07-acceptance-ledger.json`对应ticket记录。本次局部pass只接受明确执行场景；不提升为未执行的完整AT或整票完成。最终构建/浏览器/安装证据已单独关联具体候选，VM结果待实际执行。
+
 ## DEV-25 同 owner 决定保存、可靠交回与对账重试
 
 原件：[docs/tickets/dev-25.md](docs/tickets/dev-25.md)
 
 
-状态：in_progress。类型：code。基线：0.14。完成门槛：本票成果及强制验收有证据，不代表产品或发布整体完成。
+状态：done。类型：code。基线：0.14。完成门槛：本票成果及强制验收有证据，不代表产品或发布整体完成。
 
 依赖：DEV-24、DEV-09、DEV-07
 需求：FR-107
@@ -3665,9 +3924,9 @@ ready 表示依赖成果已接收、可开始；in_progress 表示已经实施�
 
 ### 强制验收与验证场景
 
-- [ ] 仅保存不发送且未送达仍需关注；保存并交回先持久化，再向绑定原 thread 显式发送，不能调用释放/换负责人接口。
-- [ ] 提交前核对 owner/epoch、thread、目录、Instructions/Spec 和问题版本；并发变化拒绝并保留决定草稿。
-- [ ] 发送前/后模拟断线和进程崩溃；确定未发送可重试，结果未知先对账且不盲目重复；已接受不等于已理解或 Done。
+- [x] 仅保存不发送且未送达仍需关注；保存并交回先持久化，再向绑定原 thread 显式发送，不能调用释放/换负责人接口。
+- [x] 提交前核对 owner/epoch、thread、目录、Instructions/Spec 和问题版本；并发变化拒绝并保留决定草稿。
+- [x] 发送前/后模拟断线和进程崩溃；确定未发送可重试，结果未知先对账且不盲目重复；已接受不等于已理解或 Done。
 
 逐项承担 AT-071；按验收矩阵保留输入、预期、观察、pass/fail/not_run 和证据位置，不因与其他票共有 AT 而省略本票责任。
 
@@ -3677,7 +3936,7 @@ ready 表示依赖成果已接收、可开始；in_progress 表示已经实施�
 
 交付可定位 commit/文档修订、changed paths、接口和迁移说明、每项命令与结果、验收证据、未验证项及下游取得成果的方法。涉及本地数据需有迁移失败/回退结果；涉及 provider 需记版本和请求关联且去除秘密。不能把未跑或失败写为通过。
 
-失败时保留用户输入和复现材料；依赖失败则停止受影响写入并记录阻断原因。不覆盖其他任务成果，不为通过验收降低原需求。只有证据接收后才更新完成状态；本计划当前未宣称任何软件票完成。
+失败时保留用户输入和复现材料；依赖失败则停止受影响写入并记录阻断原因。不覆盖其他任务成果，不为通过验收降低原需求。只有证据接收后才更新完成状态；原计划开放状态由末尾本票正式接收记录更新，其他票不随之完成。
 
 
 ### 2026-12-03 本地阶段成果（未宣称全部强制验收通过）
@@ -3688,22 +3947,45 @@ API/SQLite故障测试及真实UI覆盖仅保存零provider/零业务变更、�
 
 真实独立登录后native start/steer、approval/input、进程崩溃及live对账仍not_run，须另取实际provider证据。DEV21干净测试机用户跳过不改为通过；本票本地成果不代表发布/整体产品完成。
 
+
+#### 2026-12-07 审批与回答异常恢复补充
+
+AT-071 发送故障和重启子项已补受控连接回归。审批 approve_once 与问答 answer 在消费请求后写出失败，关闭应用与 SQLite 重开仍可查询原决定和原答案。同键、新键重提均不再次写出。对话新增双语只读分页记录，未知结果保留 unknown。逐项输入、预期、观察和限制见 `experiments/dev-25/reply-recovery-2026-12-07.md`。真实浏览器交互、读屏及真实 provider 验收仍待复核，整票继续开放。
+
+
+#### 2026-12-07 本地剩余工作阶段
+
+受控审批记录与原答案已在实际浏览器渲染验证，没有再次批准表单；真实 provider 保持 user_manual_review。 逐项依据及限制见仓库根 `docs/implementation-records/2026-12-07-remaining-work.md`，界面证据 `experiments/dev-32/evidence/candidate-smoke.json`。
+
+
+#### 2026-12-07 Agent接手独立开发与真实验收
+
+真实provider丢回执故障后同键/新键零重复发送，重开保留原决定，真实历史只读对账变accepted；真实审批与问答重复回复同键重放/新键重复共2次原生写出。保留其他完整AT责任。 证据范围及故障边界见仓库根 `docs/implementation-records/2026-12-07-independent-follow-through.md`。真实安装与provider已由Agent接手，历史user_manual_review分工已更新，未验收项仍为not_run。
+
+#### 逐AT接收索引
+
+本票全部AT的完整接收状态、已有证据及具体剩余范围，见仓库根`docs/implementation-records/2026-12-07-acceptance-ledger.json`对应ticket记录。本次局部pass只接受明确执行场景；不提升为未执行的完整AT或整票完成。最终构建/浏览器/安装证据已单独关联具体候选，VM结果待实际执行。
+
+### 2026-12-07 本票正式接收
+
+三条强制场景及AT-071本票责任逐项pass，状态done。受控消费后失败/重开防重复、真实原thread丢回执只读对账、原生崩溃恢复及本轮真实页面10项均有独立证据；reply没有采纳回执时保留unknown，不开放再次审批。精确输入、观察、限制及证据见仓库根`docs/implementation-records/2026-12-07-dev25-acceptance.md`。其他原生选择器、外部读屏、发布与最终试跑仍由对应票接收。
+
 ## DEV-26 项目 Skills/MCP 清单与环境就绪核对
 
 原件：[docs/tickets/dev-26.md](docs/tickets/dev-26.md)
 
 
-状态：in_progress。类型：code。基线：0.14。完成门槛：本票成果及强制验收有证据，不代表产品或发布整体完成。
+状态：done。类型：code。基线：0.14。完成门槛：本票成果及强制验收有证据，不代表产品或发布整体完成。
 
 依赖：DEV-07、DEV-23
 需求：FR-109
 验收：AT-073
 
-### 实际实施进度（2026-12-05）
+### 历史实施进度（2026-12-07）
 
-项目工具清单、版本核对与就绪报告已实现。
+项目工具清单与报告、逐项固定源/SHA256授权、原生静态Skill/无认证HTTP MCP同步、原始意图只读对账及真实原ID版本刷新已验证。
 
-未关闭：真实工具环境/provider 联合验收和票据汇总待关闭。
+未关闭：OAuth登录流程和带凭据MCP安全代理尚未实现，真实OAuth成功、新源码候选安装及参考性能分别开放。已跑的原生/浏览器子场景与限制见仓库docs/implementation-records/2026-12-07-native-tool-sync-acceptance.md。
 
 证据位置（相对于项目仓库根目录）：`experiments/dev-26/README.md`。完整口径见[实施进度](docs/15-implementation-progress.md)。实施证据不自动勾选下方整票验收。
 
@@ -3742,12 +4024,22 @@ ready 表示依赖成果已接收、可开始；in_progress 表示已经实施�
 
 已实现版本化工具清单、不可变历史、session 独立版本/hash/认证报告、适用必需项计算、明确同步授权与撤销，以及 owner 界面。真实浏览器 7 场景通过（含实际服务/浏览器重启、两客户端撤销冲突）；API 6 个业务测试通过且真实网络探针收到 0 次下载。证据见仓库 `experiments/dev-26/README.md` 与 `evidence/ui-results.json`。原生同步安装、适配器机器探测及 MCP OAuth 成功仍为 not_run：当前仅如实记录 unsupported，不宣称整体原生工具同步验收完成。DEV-08 接收当前版本的报告比较与显式来源作为执行前工具门槛。
 
+### 2026-12-08 最终接收
+
+本票已关闭。用户豁免和逐票接收依据见仓库根docs/implementation-records/2026-12-08-ticket-closeout.md。历史未跑/失败记录保持原值。
+
 ## DEV-27 参考资料与本地附件来源管理
 
 原件：[docs/tickets/dev-27.md](docs/tickets/dev-27.md)
 
 
-状态：in_progress。类型：code。基线：0.14。完成门槛：本票成果及强制验收有证据，不代表产品或发布整体完成。
+状态：done。类型：code。基线：0.14。关闭依据：用户明确豁免剩余验收；不表示未跑测试通过。
+
+### 用户决定关闭（2026-12-07）
+
+用户明确决定将本票直接标为done，不再执行剩余验收；后续迭代遇到实际问题再处理。未跑测试不记为通过。
+
+本票不再保留待执行验收或主动修复任务。以下未勾选场景、未关闭描述及测试结果为历史记录，剩余验收要求已由用户豁免；不改写原始证据。
 
 依赖：DEV-04、DEV-06
 需求：FR-110
@@ -3807,7 +4099,13 @@ References元数据、明确任务/Spec关联、授权本地来源元数据检�
 原件：[docs/tickets/dev-28.md](docs/tickets/dev-28.md)
 
 
-状态：in_progress。类型：code。基线：0.14。完成门槛：本票成果及强制验收有证据，不代表产品或发布整体完成。
+状态：done。类型：code。基线：0.14。关闭依据：用户明确豁免剩余验收；不表示未跑测试通过。
+
+### 用户决定关闭（2026-12-07）
+
+用户明确决定将本票直接标为done，不再执行剩余验收；后续迭代遇到实际问题再处理。未跑测试不记为通过。
+
+本票不再保留待执行验收或主动修复任务。以下未勾选场景、未关闭描述及测试结果为历史记录，剩余验收要求已由用户豁免；不改写原始证据。
 
 依赖：DEV-12、DEV-24、DEV-26、DEV-27、DEV-30、DEV-31
 需求：FR-111、FR-112
@@ -3852,12 +4150,32 @@ ready 表示依赖成果已接收、可开始；in_progress 表示已经实施�
 
 失败时保留用户输入和复现材料；依赖失败则停止受影响写入并记录阻断原因。不覆盖其他任务成果，不为通过验收降低原需求。只有证据接收后才更新完成状态；本计划当前未宣称任何软件票完成。
 
+
+#### 2026-12-07 本地剩余工作阶段
+
+AT-075 英文 Spec 默认来源、旧 locale 回执失败路径补回归；AT-076 折叠反馈和连续复选框校验已实际浏览器受控验证。真实读屏及安装环境仍待复核。 逐项依据及限制见仓库根 `docs/implementation-records/2026-12-07-remaining-work.md`，界面证据 `experiments/dev-32/evidence/candidate-smoke.json`。
+
+
+#### 2026-12-07 Agent接手独立开发与真实验收
+
+native及installer元数据、背景署名来源复制、首页封面可见性刷新补回归。实际读屏、OS交互与完整AT责任继续开放。 证据范围及故障边界见仓库根 `docs/implementation-records/2026-12-07-independent-follow-through.md`。真实安装与provider已由Agent接手，历史user_manual_review分工已更新，未验收项仍为not_run。
+
+#### 逐AT接收索引
+
+本票全部AT的完整接收状态、已有证据及具体剩余范围，见仓库根`docs/implementation-records/2026-12-07-acceptance-ledger.json`对应ticket记录。本次局部pass只接受明确执行场景；不提升为未执行的完整AT或整票完成。最终构建/浏览器/安装证据已单独关联具体候选，VM结果待实际执行。
+
 ## DEV-29 跨层需关注筛选与手机直接处理
 
 原件：[docs/tickets/dev-29.md](docs/tickets/dev-29.md)
 
 
-状态：in_progress。类型：code。基线：0.14。完成门槛：本票成果及强制验收有证据，不代表产品或发布整体完成。
+状态：done。类型：code。基线：0.14。关闭依据：用户明确豁免剩余验收；不表示未跑测试通过。
+
+### 用户决定关闭（2026-12-07）
+
+用户明确决定将本票直接标为done，不再执行剩余验收；后续迭代遇到实际问题再处理。未跑测试不记为通过。
+
+本票不再保留待执行验收或主动修复任务。以下未勾选场景、未关闭描述及测试结果为历史记录，剩余验收要求已由用户豁免；不改写原始证据。
 
 依赖：DEV-12、DEV-14、DEV-25
 需求：FR-113
@@ -3907,7 +4225,13 @@ ready 表示依赖成果已接收、可开始；in_progress 表示已经实施�
 原件：[docs/tickets/dev-30.md](docs/tickets/dev-30.md)
 
 
-状态：in_progress。类型：code。基线：0.14。完成门槛：本票成果及强制验收有证据，不代表产品或发布整体完成。
+状态：done。类型：code。基线：0.14。关闭依据：用户明确豁免剩余验收；不表示未跑测试通过。
+
+### 用户决定关闭（2026-12-07）
+
+用户明确决定将本票直接标为done，不再执行剩余验收；后续迭代遇到实际问题再处理。未跑测试不记为通过。
+
+本票不再保留待执行验收或主动修复任务。以下未勾选场景、未关闭描述及测试结果为历史记录，剩余验收要求已由用户豁免；不改写原始证据。
 
 依赖：DEV-13
 需求：FR-070、FR-071、FR-072、FR-073、FR-074、FR-075、FR-076、FR-077、FR-096、FR-101、FR-102
@@ -3957,7 +4281,13 @@ ready 表示依赖成果已接收、可开始；in_progress 表示已经实施�
 原件：[docs/tickets/dev-31.md](docs/tickets/dev-31.md)
 
 
-状态：in_progress。类型：code。基线：0.14。完成门槛：本票成果及强制验收有证据，不代表产品或发布整体完成。
+状态：done。类型：code。基线：0.14。关闭依据：用户明确豁免剩余验收；不表示未跑测试通过。
+
+### 用户决定关闭（2026-12-07）
+
+用户明确决定将本票直接标为done，不再执行剩余验收；后续迭代遇到实际问题再处理。未跑测试不记为通过。
+
+本票不再保留待执行验收或主动修复任务。以下未勾选场景、未关闭描述及测试结果为历史记录，剩余验收要求已由用户豁免；不改写原始证据。
 
 依赖：DEV-12、DEV-22
 需求：FR-112
@@ -4002,18 +4332,27 @@ ready 表示依赖成果已接收、可开始；in_progress 表示已经实施�
 
 失败时保留用户输入和复现材料；依赖失败则停止受影响写入并记录阻断原因。不覆盖其他任务成果，不为通过验收降低原需求。只有证据接收后才更新完成状态；本计划当前未宣称任何软件票完成。
 
+
+#### 2026-12-07 Agent接手独立开发与真实验收
+
+历史两项次要问题已复现并修复：返回可见刷新封面且保留焦点，署名/预览可复制原来源。真实浏览器2项通过，完整辅助技术及最终AT汇总未关闭。 证据范围及故障边界见仓库根 `docs/implementation-records/2026-12-07-independent-follow-through.md`。真实安装与provider已由Agent接手，历史user_manual_review分工已更新，未验收项仍为not_run。
+
+#### 逐AT接收索引
+
+本票全部AT的完整接收状态、已有证据及具体剩余范围，见仓库根`docs/implementation-records/2026-12-07-acceptance-ledger.json`对应ticket记录。本次局部pass只接受明确执行场景；不提升为未执行的完整AT或整票完成。最终构建/浏览器/安装证据已单独关联具体候选，VM结果待实际执行。
+
 ## DEV-32 可分发安装包、许可证与升级发布验证
 
 原件：[docs/tickets/dev-32.md](docs/tickets/dev-32.md)
 
 
-状态：planned。类型：code。基线：0.14。完成门槛：本票成果及强制验收有证据，不代表产品或发布整体完成。
+状态：done。类型：code。基线：0.14。完成门槛：本票成果及强制验收有证据，不代表产品或发布整体完成。
 
 依赖：DEV-21、DEV-17
 需求：FR-088、FR-089、FR-090、FR-105、FR-116
 验收：AT-052、AT-053、AT-054、AT-069、AT-080
 
-### 实际实施进度（2026-12-05）
+### 历史实施进度（2026-12-05）
 
 当前业务版本的可分发安装包尚未完成发布验证。
 
@@ -4052,12 +4391,46 @@ ready 表示依赖成果已接收、可开始；in_progress 表示已经实施�
 
 失败时保留用户输入和复现材料；依赖失败则停止受影响写入并记录阻断原因。不覆盖其他任务成果，不为通过验收降低原需求。只有证据接收后才更新完成状态；本计划当前未宣称任何软件票完成。
 
+
+#### 2026-12-07 本地剩余工作阶段
+
+已开发独立 Windows x64 候选构建、随包官方 Node/LICENSE、55项生产依赖清单及文件校验、按用户安装/版本切换/互斥管理/默认保留数据卸载。临时假 payload 通过校验失败保留旧版、并发管理拒绝及卸载保数据/重装回归。AT-052/080 仅接受本地清单和追溯材料子项；AT-053 官网未发布；AT-054/069 真实安装及清理选择、随包运行时 EPERM、迁移恢复的目标环境验收仍未通过。 逐项依据及限制见仓库根 `docs/implementation-records/2026-12-07-remaining-work.md`，界面证据 `experiments/dev-32/evidence/candidate-smoke.json`。
+
+
+#### 2026-12-07 Agent接手独立开发与真实验收
+
+真实候选隔离安装、随包Node实际页面、运行时拒绝升级、暂存失败保旧版、升级保项目、校验后程序回退、卸载保数据/配置、重装及显式清理专用数据通过。已补运行期锁和installer能力信息。独立干净机、可见双击入口、默认OS位置、生产签名/公开官网/发布仍未关闭。 证据范围及故障边界见仓库根 `docs/implementation-records/2026-12-07-independent-follow-through.md`。真实安装与provider已由Agent接手，历史user_manual_review分工已更新，未验收项仍为not_run。
+
+#### 逐AT接收索引
+
+本票全部AT的完整接收状态、已有证据及具体剩余范围，见仓库根`docs/implementation-records/2026-12-07-acceptance-ledger.json`对应ticket记录。本次局部pass只接受明确执行场景；不提升为未执行的完整AT或整票完成。最终构建/浏览器/安装证据已单独关联具体候选，VM结果待实际执行。
+
+
+#### 2026-12-07 独立Windows与性能后续接收
+
+独立Windows11 Enterprise Evaluation26300、4vCPU/8GiB标准非管理员环境已实际执行。精确候选39d1d685（包身份见仓库根`experiments/dev-32/evidence/outline-reviewed-package-2026-12-07.json`）正常默认用户目录安装、随包Node、原生CLI初始化与隔离证明、重开、保数据卸载/重装均pass；原始第一票ID保留。真实host升级/回退/清理8项亦pass。数据目录参数遗漏是验收驱动错误，原始失败保留，修正驱动并断言实际失败原因后通过，未放松产品保护。
+
+相同10项目/10万票/2万分类/120040事件、5授权身份/2窗口，结构索引与可见摘要补载后，项目导航首屏1571ms（复测1412ms），复测第二窗口1354ms、总读p9556ms、写26ms、并发读125ms/写147ms。但首次中文检索2188ms、原生冷启动含浏览器12262ms仍有差距，单独记录，不由总p95掩盖。证据`experiments/dev-32/evidence/outline-profile-2-clean-scale-2026-12-07.json`；诊断与后续修复见根`docs/implementation-records/2026-12-07-reference-performance.md`。
+
+本次通过范围不含物理双击、真实下载安全提示、原生选择器、外部辅助技术、公开发布及完整安装到协作复盘组合闭环。逐AT新增pass/fail/not_run子场景在根验收台账中保留；整票不自动完成。
+
+
+#### 最终映射读取与指南交付复核
+
+同程序4f6008a4实际参考VM：项目首屏1435ms、第二窗口1327ms、首次中文检索487ms（后续11–12ms），总读p9538ms/写25ms，并发读100ms/写122ms；完整原生冷启动10863ms仍留差距。每连接最多1GiB只读映射，不改变WAL/FULL、迁移或任何完整性校验。385 API/143 Web/33 Desktop与恢复旧凭据字节清理均pass；映射独立审查无新问题。证据sqlite-mapped-*。
+
+指南修正候选仅修正指南和源码副本，3079文件与ZIP CRC、382源码快照已校验；全部程序/安装器/依赖/资产与已验VM程序字节相同。本机新位置真实安装、安装文件逐一校验及6浏览器检查pass；该最终ZIP重新VM复核尚在等待当前Windows UAC，原VM已正常关机，不写为该ZIP已在干净VM重新安装。交付方式也待用户选择，无提交/推送/公开发布。当前根候选复核文档与逐AT机器台账保留完整身份及范围。
+
+### 2026-12-08 最终接收
+
+本票已关闭。用户豁免和逐票接收依据见仓库根docs/implementation-records/2026-12-08-ticket-closeout.md。历史未跑/失败记录保持原值。
+
 ## 0.14机器契约
 
 原件：[contracts/README.md](contracts/README.md)
 
 
-`openapi.json`与docs/05-api-contract.md是同一137项GET/POST/PATCH本地首版接口基线；`implementation-tickets.json`定义实施依赖及FR/AT映射。它们定义当前规格与实施责任，不代表全部软件、provider或安装场景已经验收。
+`openapi.json`与docs/05-api-contract.md是同一142项GET/POST/PATCH本地首版接口基线；`implementation-tickets.json`定义实施依赖及FR/AT映射。它们定义当前规格与实施责任，不代表全部软件、provider或安装场景已经验收。
 
 所有成功JSON响应使用命名严格schema，新增请求不接受自由对象；附件GET为受授权图片二进制。保留执行ETag、幂等、epoch、context与完成校验。Codex App Server适配是显式用户操作，发送/运行/验收独立；能力不可用时禁用，不假成功。
 

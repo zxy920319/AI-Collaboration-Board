@@ -1,0 +1,10 @@
+{
+  "date": "2026-12-02",
+  "base_commit": "72c9709f4ce727307ed32785fc79f44d7dce0042",
+  "result_a": "53c89d1abaff635aa40a2dcc291d75da37a350d5",
+  "result_b": "bd01cf8bd5b53b82e526c692497363d8f72f9800",
+  "a_bundle_sha256": "f65acf4a8413103293e58b0558265d37073b0458aac0d39bb961d9ea12ad4227",
+  "b_bundle_sha256": "3e3041c811264eea1cb1300754b0120f651d213fa2266edca16ef93eff92888d",
+  "ancestry_verified": true,
+  "provider_invoked": false
+}

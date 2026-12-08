@@ -19,3 +19,11 @@ test('initial overlapping reads converge on the latest issued observation instea
 test('a superseded first-start observation waits for the current read when no preference has been accepted yet',async()=>{
  const releases=[];const controller=createLocaleController({api:{read:()=>new Promise(resolve=>releases.push(resolve))}}),first=controller.load(),latest=controller.load();releases[0]({data:app('zh-CN')});await Promise.resolve();assert.equal(controller.current(),null);releases[1]({data:app('en')});const values=await Promise.all([first,latest]);assert.deepEqual(values.map(v=>v.locale),['en','en']);assert.equal(controller.current().locale,'en');
 });
+
+test('an old replay receipt cannot repaint a stale locale when the authoritative read fails',async()=>{
+ let reads=0;
+ const api={read:async()=>{if(++reads>1)throw Error('READ_FAILED');return {data:app('en')};},send:async()=>({data:app('zh-CN'),meta:{replayed:true}})};
+ const controller=createLocaleController({api});await controller.load();
+ await assert.rejects(controller.choose('zh-CN'),/READ_FAILED/);
+ assert.equal(getLocale(),'en');assert.equal(controller.current().locale,'en');
+});

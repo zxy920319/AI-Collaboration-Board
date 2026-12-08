@@ -1,0 +1,36 @@
+{
+  "date": "2026-12-07",
+  "source_base": "924f4c7",
+  "source_dirty": true,
+  "full_check": {
+    "command": "npm run check",
+    "exit_code": 0,
+    "api": 373,
+    "web": 137,
+    "desktop": 32
+  },
+  "source_log_sha256": "efb5bd42cf538fee24fad4eadb2d01cbe9aec50d92c117e2d3c9180241e41108",
+  "affected_tickets": [
+    "DEV-12",
+    "DEV-14",
+    "DEV-25",
+    "DEV-28",
+    "DEV-32"
+  ],
+  "official_node_zip_sha256": "e2edda75bfb089654705cf65a13b58933bfd5f57148e8ebda916f58a2474f1f7",
+  "production_dependency_licenses": 55,
+  "packaged_node_startup": "blocked_EPERM",
+  "actual_browser": "5_pass_with_system_node",
+  "real_provider": "not_run/user_manual_review",
+  "real_installation": "not_run/user_manual_review",
+  "ticket_acceptance": "not_closed",
+  "artifact": {
+    "path": "dist/packages/AI-Collaboration-Board-0.1.0-candidate-win-x64.zip",
+    "bytes": 350951079,
+    "sha256": "f571bef0a6fc6234e4f0c0e3a894544e07ac4565a1ffd929dd2b8197d4d5ef1d",
+    "inventoried_files": 2698,
+    "zip_entry_check": "pass",
+    "signature": "unsigned",
+    "source_delta_included": true
+  }
+}

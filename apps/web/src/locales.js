@@ -97,3 +97,68 @@ for(const [key,[zh,en]]of Object.entries(validationCopy)){catalogs['zh-CN'][key]
 
 const reviewDraftCopy={"draft.pendingInUse": ["此草稿有保留的原请求，当前窗口不能覆盖。请保留当前输入，并回到原请求进行核对。", "This draft has a retained original request. This window cannot overwrite it. Keep your input and return to the original request for review."]};
 for(const [key,[zh,en]]of Object.entries(reviewDraftCopy)){catalogs['zh-CN'][key]=zh;catalogs.en[key]=en;}
+
+const replyHistoryCopy={
+ 'conversation.replyHistory':['审批与回答记录','Approval and answer history'],
+ 'conversation.replyUnknown':['结果未知，请核对原请求。此记录不会再次发送。','Outcome unknown. Review the original request. This record will not be sent again.'],
+ 'conversation.replyUnsent':['发送前失败，此记录未发送。','Failed before dispatch. This record was not sent.'],
+ 'conversation.replyChoice.approve_once':['决定：批准一次','Decision: approve once'],
+ 'conversation.replyChoice.reject':['决定：拒绝','Decision: reject'],
+ 'conversation.replyChoice.answer':['决定：回答','Decision: answer']
+};
+for(const [key,[zh,en]]of Object.entries(replyHistoryCopy)){catalogs['zh-CN'][key]=zh;catalogs.en[key]=en;}
+
+catalogs['zh-CN']['spec.pastedText']='粘贴文本';
+catalogs.en['spec.pastedText']='Pasted text';
+
+const backgroundSourceCopy={
+ 'background.copySource':['复制来源链接','Copy source link'],
+ 'background.sourceCopied':['来源链接已复制。','Source link copied.'],
+ 'background.copySourceFailed':['复制未完成，来源链接为 {url}','Copy failed. Source link: {url}']
+};
+for(const [key,[zh,en]]of Object.entries(backgroundSourceCopy)){catalogs['zh-CN'][key]=zh;catalogs.en[key]=en;}
+
+catalogs['zh-CN']['conversation.replyWritten']='本地已记录写出，请核对原请求的处理结果。';
+catalogs.en['conversation.replyWritten']='Local write recorded. Review the original request outcome.';
+catalogs['zh-CN']['conversation.replyIdentity']='原请求 {request} · 对话 {thread} · 轮次 {turn}';
+catalogs.en['conversation.replyIdentity']='Original request {request} · Thread {thread} · Turn {turn}';
+
+const nativeToolsCopy={
+ 'tools.sources.native_observed':['原生核对','Native check'],
+ 'tools.syncHelp':['原生同步支持静态 SKILL.md 和 HTTP MCP 定义，来源须为公开 HTTPS 或已授权工作目录中的文件。不会执行安装脚本或覆盖全局配置；MCP 认证单独完成。','Native sync capability supports static SKILL.md and HTTP MCP definitions from public HTTPS or files in the authorized workspace. Installation scripts and global configuration changes are unsupported; MCP authentication is separate.'],
+ 'tools.originalSync':['原始同步记录','Original synchronization record'],
+ 'tools.originalRevision':['原清单 v{revision}，以下为当时授权的固定条目。','Original manifest v{revision}; these are the exact pins authorized at that time.'],
+ 'tools.syncHistory':['同步历史与结果对账','Sync history and reconciliation'],
+ 'tools.lookup':['查看原同步结果','Check original sync result'],
+ 'tools.reconcile':['只读核对原缓存','Reconcile original cache'],
+ 'tools.intentNotFound':['尚未找到此请求的同步意图。可使用原请求键重试，草稿保持不变。','No synchronization intent was found for this request. You may retry the original request key; the draft is unchanged.'],
+ 'tools.cached':['固定内容已通过校验并保存到项目缓存；续接原生会话后核对可用性，MCP 认证单独完成。','Pinned content verified and saved in the project cache. Resume the native session to check readiness; MCP authentication is separate.'],
+ 'tools.intent.saved':['意图已保存，尚未确认结果。不会自动重试。','Intent saved; the outcome is unconfirmed. No automatic retry.'],
+ 'tools.intent.downloading':['正在读取固定来源；可刷新查看原记录。','Reading the pinned source; refresh to check the original record.'],
+ 'tools.intent.published':['缓存已发布，结果尚未确认；请核对原记录。','Cache published; the outcome is unconfirmed. Check the original record.'],
+ 'tools.intent.completed':['同步记录已完成；安装内容与运行时就绪分别核对。','Synchronization recorded; cached content and runtime readiness are checked separately.'],
+ 'tools.intent.failed':['原尝试已确定失败；保留原始条目和缺口。关闭后可核对清单再发起新的显式尝试。','The original attempt failed. Its pins and gaps are preserved. Close this record and review the manifest before another explicit attempt.'],
+ 'tools.intent.unknown':['结果未知。原请求不会再次下载；只读对账仅检查原校验值对应的缓存。','Outcome unknown. The original request will not download again; readonly reconciliation checks only its exact pinned cache.'],
+ 'tools.intent.inactive':['这是恢复副本中的只读历史，不具备安装或重放授权。','Readonly history from a recovered copy; it carries no installation or replay authority.'],
+ 'error.TOOL_SYNC_UNKNOWN':['同步结果未知，请查看原记录并只读对账；不会再次下载。','The synchronization outcome is unknown. Check and reconcile the original record; nothing is downloaded again.'],
+ 'error.TOOL_SYNC_IN_PROGRESS':['原同步仍在执行，请稍后查看原记录。','The original synchronization is still running. Check its record again shortly.'],
+ 'error.TOOL_SOURCE_DENIED':['来源不符合公开 HTTPS 或本机授权目录要求。','The source does not meet the public HTTPS or authorized local directory requirements.'],
+ 'error.TOOL_FORMAT_UNSUPPORTED':['仅支持静态单文件 Skill 和不含凭据的 HTTP MCP 定义；未运行安装脚本。','Only static single-file Skills and credential-free HTTP MCP definitions are supported. No installation script ran.'],
+ 'error.TOOL_CHECKSUM_MISMATCH':['内容与已授权 SHA256 不符，已拒绝使用。','Content differs from the authorized SHA256 and was refused.'],
+ 'error.TOOL_SOURCE_LIMIT':['来源超过大小限制，已停止读取。','The source exceeds the size limit; reading stopped.'],
+ 'error.TOOL_SOURCE_TIMEOUT':['读取来源超时，缺口已保留。','Reading the source timed out; the gap is preserved.'],
+ 'error.TOOL_SOURCE_REDIRECT':['固定来源返回了重定向，未跟随或安装。','The pinned source redirected; no redirect was followed or installed.'],
+ 'error.TOOL_SOURCE_UNAVAILABLE':['无法读取固定来源，缺口已保留。','The pinned source is unavailable; the gap is preserved.'],
+ 'error.TOOL_AUTHORIZATION_REQUIRED':['当前固定条目缺少同步授权，请先逐项核对来源与 SHA256。','The current pins lack sync permission. Review their sources and SHA256 values first.'],
+ 'error.TOOL_SYNC_ATTEMPT_CHANGED':['原同步已失效，旧进程不能继续写入；请查看原记录。','The synchronization was fenced off. Its old worker cannot continue; check the original record.'],
+ 'error.TOOL_SYNC_FAILED':['同步未完成，原记录和固定条目已保留。','Synchronization did not complete; the original record and pins are preserved.'],
+ 'error.TOOL_CACHE_MISSING':['当前固定内容不在项目缓存中，请先显式同步。','The current pins are absent from the project cache. Explicit synchronization is required.'],
+ 'error.TOOL_CACHE_DENIED':['项目工具缓存边界核对失败，已拒绝使用。','The project tool cache failed its boundary check and was refused.'],
+ 'error.TOOL_NAME_CONFLICT':['静态工具名称冲突，请核对清单后再试。','Static tool names conflict. Review the manifest before retrying.'],
+ 'error.TOOL_CONTEXT_CHANGED':['工具清单或授权已变化，请先显式续接原会话再发送。','Tool requirements or permission changed. Explicitly resume the original session before sending.'],
+ 'error.TOOL_RUNTIME_CHANGED':['原生工具副本与固定内容不符，请重新核对并显式续接。','The native tool copy differs from its pins. Review and explicitly resume the session.'],
+ 'error.TOOL_THREAD_REBIND_REQUIRED':['此旧会话没有可更新的 Skill 根目录，当前 Codex 协议不能补加。历史已保留；可另建会话使用已同步 Skill。','This legacy thread has no updatable Skill root, and the current Codex protocol cannot add one. History is preserved; use a separate session for synced Skills.'],
+ 'error.TOOL_REFRESH_IN_PROGRESS':['原会话正在核对工具，请等待结果后再发送。','The original session is refreshing its tools. Wait for the result before sending.'],
+ 'error.TOOL_REFRESH_PENDING':['空闲运行态尚未卸载。请核对原会话后再显式续接。','The idle runtime has not unloaded yet. Review the original session before explicitly resuming.']
+};
+for(const [key,[zh,en]]of Object.entries(nativeToolsCopy)){catalogs['zh-CN'][key]=zh;catalogs.en[key]=en;}

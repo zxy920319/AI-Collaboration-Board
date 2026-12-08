@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-07",
+  "source": "persisted real provider approval and input records",
+  "provider_invoked": false,
+  "result": "pass",
+  "records": 5,
+  "preserved": [
+    "original command",
+    "provider request/thread/turn identity",
+    "original question",
+    "original answer",
+    "local write evidence"
+  ]
+}

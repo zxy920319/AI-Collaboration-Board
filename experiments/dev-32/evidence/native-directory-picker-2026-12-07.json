@@ -1,0 +1,7 @@
+{
+  "date": "2026-12-07",
+  "result": "not_run",
+  "scope": "actual Windows native dialog selection and cancellation",
+  "observed": "Picker started in noninteractive Session0, then a bounded current-user interactive Session1 task. Window enumeration returned no targetable folder dialog; no UI input was issued. Dedicated probe and scheduled task stopped. This is not sufficient to classify a product defect or count a native selection pass.",
+  "controlled_callback_evidence": "Real provider probes still verify API binding using dedicated controlled path callbacks."
+}

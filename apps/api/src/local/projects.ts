@@ -10,7 +10,7 @@ import { contractSchemas } from './schemas.ts';
 import {retrospectiveSchemas} from './retrospective-schema.ts';
 import {candidateSchemas} from './candidate-schema.ts';
 import {backgroundSchemas,normalizeBackground} from './backgrounds.ts';
-import { projectCounts,projectSummary } from './counts.ts';
+import { projectOverview } from './counts.ts';
 
 type Row=Record<string,string|number|bigint|Uint8Array|null>;
 type Input={name?:string;key?:string;description?:string;default_ticket_type?:'code'|'general';directory_grant_id?:string|null;background?:Record<string,unknown>;archived?:boolean;repository?:unknown};
@@ -30,7 +30,7 @@ export function registerProjects(app:FastifyInstance,store:Store,clock:()=>numbe
   const fail=(request:FastifyRequest,reply:FastifyReply,status:number,code:string)=>reply.code(status).send({error:{code,message:code,retryable:status===503},meta:{request_id:request.id}});
   const project=(row:Row)=>({id:row.id,etag:etag(row),key:row.key,name:row.name,description:row.description,workspace_id:row.workspace_id,
     default_ticket_type:row.default_ticket_type,directory_grant_id:row.directory_grant_id,archived:!!row.archived,background:JSON.parse(String(row.background)),
-    repository_configuration_revision:Number(row.repository_revision),repository:row.repository?repositoryView(JSON.parse(String(row.repository))):null,row_version:Number(row.row_version),counts:projectCounts(store,String(row.id)),work_summary:projectSummary(store,String(row.id)),created_at:row.created_at});
+    repository_configuration_revision:Number(row.repository_revision),repository:row.repository?repositoryView(JSON.parse(String(row.repository))):null,row_version:Number(row.row_version),...projectOverview(store,String(row.id)),created_at:row.created_at});
   const find=(id:string)=>db.prepare('SELECT * FROM projects WHERE id=? AND workspace_id=?').get(id,identity.workspace_id);
   const visible=(request:FastifyRequest)=>{const a=agentActor(request);return a?{sql:' AND id IN ('+(a.projects.map(()=>'?').join(',')||'NULL')+')',values:a.projects}:{sql:'',values:[] as string[]};};
   const revision=(request:FastifyRequest)=>{const filter=visible(request);return digest(JSON.stringify(db.prepare('SELECT id,row_version FROM projects WHERE workspace_id=?'+filter.sql+' ORDER BY id').all(identity.workspace_id,...filter.values)));};

@@ -1,0 +1,48 @@
+{
+  "date": "2026-12-07",
+  "provider": "codex-cli 0.172.0",
+  "static_skill_outside_workspace": true,
+  "global_config_written": false,
+  "thread_id": "01a2520d-514b-7712-88fc-126dcd43806f",
+  "turn_id": "01a2520d-533d-7652-8d57-1531481eeab8",
+  "turn_completed": true,
+  "exact_private_skill_token_received": false,
+  "private_skill_token_present": false,
+  "answer_excerpt": "No skill was explicitly selected.",
+  "provider_requests": [],
+  "notification_methods": [
+    "remoteControl/status/changed",
+    "account/updated",
+    "thread/started",
+    "warning",
+    "mcpServer/startupStatus/updated",
+    "thread/status/changed",
+    "turn/started",
+    "item/started",
+    "item/completed",
+    "item/agentMessage/delta",
+    "turn/moderationMetadata",
+    "thread/tokenUsage/updated",
+    "account/rateLimits/updated",
+    "thread/readState/changed",
+    "turn/completed"
+  ],
+  "warnings": [
+    "Under-development features enabled: default_mode_request_user_input, executor_capability_discovery. Under-development features are incomplete and may behave unpredictably. To suppress this warning, set `suppress_unstable_features_warning = true` in C:\\Users\\zxy92\\AppData\\Local\\Temp\\acb-provider-read",
+    "failed to inspect capability root file:///C:/Users/zxy92/AppData/Local/Temp/acb-provider-readiness-sDiNKr/tool-probe-weSFAc: Access is denied. (os error 5)",
+    "Under-development features enabled: default_mode_request_user_input. Under-development features are incomplete and may behave unpredictably. To suppress this warning, set `suppress_unstable_features_warning = true` in C:\\Users\\zxy92\\AppData\\Local\\Temp\\acb-provider-readiness-sDiNKr\\codex-home\\config."
+  ],
+  "mcp_thread_id": "01a2520d-621e-7230-ac9c-1df4b22559c7",
+  "mcp_status": [
+    {
+      "name": "acb_tool_probe",
+      "authStatus": "unsupported",
+      "runtimeStatus": "connected",
+      "tools_count": 5,
+      "httpOrigin": "https://developers.openai.com",
+      "tools_error": false
+    }
+  ],
+  "result": "fail",
+  "error": "native explicit Skill input must deliver the private pinned artifact without broadening workspace permission\n\nfalse !== true\n"
+}

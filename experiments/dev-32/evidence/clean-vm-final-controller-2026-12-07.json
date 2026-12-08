@@ -1,0 +1,27 @@
+{
+  "date": "2026-12-07",
+  "vm_id": "c54f6bb7-6ffb-4db6-8573-03625c157d4c",
+  "scope": "Recovery of own evaluation VM, standard-user test task, exact package transfer and tagged raw evidence; no authentication files copied",
+  "files": [
+    {
+      "path": "experiments/dev-32/recover-clean-vm-2026-12-07.ps1",
+      "sha256": "dfbc807608195b3f844afff1be8a0f936c30ab0a7e66dca91d3e233b26185540"
+    },
+    {
+      "path": "experiments/dev-32/verify-clean-guest-final-2026-12-07.ps1",
+      "sha256": "66d857bc8b61602a596aed84eff60a07c4763a976c559b1760fed56ce3c9d130"
+    },
+    {
+      "path": "experiments/dev-32/lifecycle-child.mjs",
+      "sha256": "62cc15d24ac3d7d685e22bbf02e3d1b34101d7904a3fd3d8010c178d75b40fe4"
+    },
+    {
+      "path": "experiments/dev-32/evidence/sqlite-mapped-scale-driver.mjs",
+      "sha256": "0185ce1c46a8831a6180ae54486123b33d860e2333f8866fc65b876d6ca82636"
+    },
+    {
+      "path": "experiments/dev-32/archive-candidate.py",
+      "sha256": "4df0d4e5421efd8233017bf8f923b4557fa3d9b0b681d9f0a0a950e7e38be511"
+    }
+  ]
+}

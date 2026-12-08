@@ -1,0 +1,34 @@
+{
+  "date": "2026-12-07",
+  "previous_package": "4f6008a4",
+  "candidate": "4dbd65f6",
+  "changed_paths": [
+    "docs/windows-user-guide.en.md",
+    "docs/windows-user-guide.zh-CN.md",
+    "source-changes/tracked.patch",
+    "source-snapshot/AI-Collaboration-Board-Docs/FULL-SPEC.md",
+    "source-snapshot/AI-Collaboration-Board-Docs/docs/15-implementation-progress.md",
+    "source-snapshot/AI-Collaboration-Board-Docs/docs/tickets/dev-14.md",
+    "source-snapshot/AI-Collaboration-Board-Docs/docs/tickets/dev-17.md",
+    "source-snapshot/AI-Collaboration-Board-Docs/docs/tickets/dev-23.md",
+    "source-snapshot/AI-Collaboration-Board-Docs/docs/tickets/dev-32.md",
+    "source-snapshot/AI-Collaboration-Board-Docs/package-manifest.json",
+    "source-snapshot/AI-Collaboration-Board-Docs/tools/test_contract_audit.py",
+    "source-snapshot/docs/windows-user-guide.en.md",
+    "source-snapshot/docs/windows-user-guide.zh-CN.md"
+  ],
+  "executable_installer_dependency_asset_identity": "all identical bytes",
+  "guide_internal_links": [
+    {
+      "guide": "windows-user-guide.en.md",
+      "target": "windows-user-guide.zh-CN.md",
+      "exists": true
+    },
+    {
+      "guide": "windows-user-guide.zh-CN.md",
+      "target": "windows-user-guide.en.md",
+      "exists": true
+    }
+  ],
+  "scope": "Only bilingual guides and source/documentation/contract-audit-fixture provenance changed. Packaged contract-audit tests10 pass. Functional385/143/33 gate retained for identical application code. Exact new package host install measured separately; guest rerun awaits current UAC."
+}

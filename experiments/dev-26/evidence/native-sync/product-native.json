@@ -1,0 +1,55 @@
+{
+  "date": "2026-12-07",
+  "provider": "codex-cli 0.172.0",
+  "checks": [
+    {
+      "scenario": "owner pinned local source copied to readonly private runtime; real Skill token and public HTTP MCP independently observed",
+      "status": "pass"
+    },
+    {
+      "scenario": "v2 fixed hash refreshes the original idle thread without duplicating an approval or changing ticket completion",
+      "status": "pass"
+    },
+    {
+      "scenario": "removed MCP does not survive original-thread refresh or inherit another project selection",
+      "status": "pass"
+    }
+  ],
+  "real_provider": true,
+  "global_config_written": false,
+  "initial_readiness": {
+    "project_id": "c99de12b-eeee-40bb-b457-ec733b2d37d5",
+    "session_id": "a1bbbe8f-416c-4cd2-b081-2403da26a225",
+    "manifest_revision": 1,
+    "checked_at": "2026-12-07T21:09:20.557Z",
+    "items": [
+      {
+        "entry_id": "0880ebb4-fa39-41b7-8fa6-964a382e122f",
+        "state": "ready",
+        "auth_state": "not_required",
+        "detail": "当前环境报告的版本、内容与认证要求匹配。",
+        "observed_version": "1.0",
+        "observed_sha256": "ffb57f3d96c31df8bfa46e146b80fe70fb55dfd1e78f8b9425b305eaf032fcde",
+        "applicable": true,
+        "required": true
+      },
+      {
+        "entry_id": "53a8e402-15d7-4406-b907-f9184b51b37c",
+        "state": "ready",
+        "auth_state": "not_required",
+        "detail": "当前环境报告的版本、内容与认证要求匹配。",
+        "observed_version": "1.0",
+        "observed_sha256": "8f0fa29c491f09b61a686c6ab28eae767549f8f25dd4148e57fba46e3cb43285",
+        "applicable": true,
+        "required": true
+      }
+    ],
+    "required_ready": true,
+    "source": "native_observed",
+    "source_report_id": "bedef046-ff81-43c9-a1bc-d14dfb37f51d"
+  },
+  "first_turn_id": "01a25256-f65c-7f72-8dd9-4d22c4a11926",
+  "updated_turn_id": "01a25257-09b6-72b1-b596-a91ad015a133",
+  "thread_id": "01a25256-e916-7331-939a-603e2ccfcb1d",
+  "result": "pass"
+}

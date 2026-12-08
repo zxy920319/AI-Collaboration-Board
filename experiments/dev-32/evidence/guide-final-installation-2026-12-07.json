@@ -1,0 +1,12 @@
+{
+  "date": "2026-12-07",
+  "package_zip_sha256": "9933715f3f33f5006a01fd84f02fbf43dd6d50dd42f700bfd47a0d9f874992d7",
+  "manifest_sha256": "1bdb5dff2ee7f5e9978fbf6d0b1ad2c8bfc771dcca6781aace8d117f96cebead",
+  "actual_installation": "pass: Manage.ps1 install into new isolated directory, NoLaunch; subsequent bundled runtime invoked explicitly",
+  "installed_files_verified": 3079,
+  "browser_checks": 6,
+  "browser_report": "guide-final-smoke/candidate-smoke.json",
+  "scope": "Custom isolated host installation and actual browser checks; no physical shell double-click or clean guest asserted",
+  "clean_guest_exact_zip": "not_run: current Windows RunAs/UAC call pending; guest is stopped",
+  "program_equivalence": "guide-distribution-verification-2026-12-07.json; all executable/installer/dependency/asset bytes identical to successful mapped guest candidate"
+}

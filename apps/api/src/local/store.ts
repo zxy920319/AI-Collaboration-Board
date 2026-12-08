@@ -1,4 +1,5 @@
 import {candidatesMigration} from './candidate-schema.ts';
+import {nativeToolMigration} from './native-tool-schema.ts';
 import {recoveryMigration} from './recovery-schema.ts';
 import {retrospectivesMigration} from './retrospective-schema.ts';
 import {attentionMigration} from './attention-schema.ts';
@@ -264,7 +265,7 @@ CREATE INDEX provider_requests_session ON provider_requests(session_id,state);
 CREATE TABLE conversation_cursors(token TEXT PRIMARY KEY,session_id TEXT NOT NULL REFERENCES collaboration_sessions(id),kind TEXT NOT NULL,last_sequence INTEGER NOT NULL,upper_sequence INTEGER NOT NULL,page_limit INTEGER NOT NULL,expires_at INTEGER NOT NULL,principal TEXT NOT NULL,direction TEXT NOT NULL CHECK(direction IN ('asc','desc')),order_revision INTEGER NOT NULL DEFAULT 0) STRICT;
 CREATE TABLE conversation_history_sync(session_id TEXT PRIMARY KEY REFERENCES collaboration_sessions(id),connection_id TEXT NOT NULL,cursor TEXT,position INTEGER NOT NULL DEFAULT 0,complete INTEGER NOT NULL DEFAULT 0 CHECK(complete IN (0,1)),observed_at TEXT NOT NULL) STRICT;
 CREATE TABLE provider_effects(id TEXT PRIMARY KEY,session_id TEXT NOT NULL REFERENCES collaboration_sessions(id),kind TEXT NOT NULL,status TEXT NOT NULL CHECK(status IN ('saved','sending','accepted','failed','unknown')),scope TEXT NOT NULL,key TEXT NOT NULL,input_hash TEXT NOT NULL,record TEXT NOT NULL CHECK(json_valid(record)),UNIQUE(scope,key)) STRICT;
-`},{version:22,sql:referencesMigration},{version:23,sql:decisionsMigration},{version:24,sql:attentionMigration},{version:25,sql:retrospectivesMigration},{version:26,sql:candidatesMigration},{version:27,sql:recoveryMigration}];
+`},{version:22,sql:referencesMigration},{version:23,sql:decisionsMigration},{version:24,sql:attentionMigration},{version:25,sql:retrospectivesMigration},{version:26,sql:candidatesMigration},{version:27,sql:recoveryMigration},{version:28,sql:nativeToolMigration}];
 
 const digest=(sql:string)=>createHash('sha256').update(sql).digest('hex');
 
@@ -305,6 +306,12 @@ export type Store = {
   close:()=>void;
 };
 
+/** Read-only mapping avoids repeated page copies; unsupported builds retain ordinary reads.
+ * The limit is virtual file address space per connection, not eagerly allocated heap.
+ * Keep WAL/FULL writes and every integrity check independent of this read setting.
+ */
+export function configureSqliteReads(db:DatabaseSync){db.exec('PRAGMA mmap_size=1073741824');}
+
 export function openStore(filename:string): Store {
   if(filename!==':memory:') mkdirSync(dirname(filename),{recursive:true,mode:0o700});
   const db=new DatabaseSync(filename);
@@ -314,6 +321,7 @@ export function openStore(filename:string): Store {
     db.exec('PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000');
     migrate(db,migrations);
     db.exec('PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL');
+    configureSqliteReads(db);
     db.prepare('INSERT OR IGNORE INTO local_identity(singleton,owner_id,workspace_id) VALUES (1,?,?)').run(randomUUID(),randomUUID());
     const row=db.prepare('SELECT owner_id,workspace_id FROM local_identity WHERE singleton=1').get()!;
     return {db,identity:{owner_id:String(row.owner_id),workspace_id:String(row.workspace_id)},close:()=>db.close()};

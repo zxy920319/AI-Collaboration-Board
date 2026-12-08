@@ -1,0 +1,27 @@
+{
+  "date": "2026-12-07",
+  "real_package_installation": true,
+  "default_os_install_location": false,
+  "clean_machine": false,
+  "checks": [
+    "real previous candidate installs, bundled Node starts actual browser and creates the first project and task",
+    "upgrade refuses a running previous candidate before switching files",
+    "actual package staging failure preserves the selected previous version and application database"
+  ],
+  "root": "C:\\Users\\zxy92\\AppData\\Local\\Temp\\acb-real-installation-XKYnyI\\program",
+  "data": "C:\\Users\\zxy92\\AppData\\Local\\Temp\\acb-real-installation-XKYnyI\\data",
+  "candidates": [
+    {
+      "path": "D:\\Personal Projects\\AI-Collaboration-Board\\dist\\packages\\0.1.0-candidate.924f4c7.dirty-4d5877cc",
+      "manifest_sha256": "6b3d89c77a7be9010022695dfe4e050098ecba173053ce1e2aace382fc628f34"
+    },
+    {
+      "path": "D:\\Personal Projects\\AI-Collaboration-Board\\dist\\packages\\0.1.0-candidate.924f4c7.dirty-39d1d685",
+      "manifest_sha256": "9b1ef69eea9ff55f7dcdb1598ac574737a1c6cdb0a6d4df393295b47374dad85"
+    }
+  ],
+  "project_id": "5576d059-043f-41ef-a4e8-93ed17a116a6",
+  "ticket_id": "b8459e09-75d0-4202-934c-08be0bb5cc6e",
+  "result": "failed",
+  "error": "Command failed: C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe -NoProfile -ExecutionPolicy Bypass -File D:\\Personal Projects\\AI-Collaboration-Board\\dist\\packages\\0.1.0-candidate.924f4c7.dirty-39d1d685\\Manage.ps1 -Action install -Root C:\\Users\\zxy92\\AppData\\Local\\Temp\\acb-real-installation-XKYnyI\\program -NoLaunch -DataDirectory C:\\Users\\zxy92\\AppData\\Local\\Temp\\acb-real-installation-XKYnyI\\data\nInstalled data directory differs. Keep the existing location for this installation.\r\nAt D:\\Personal Projects\\AI-Collaboration-Board\\dist\\packages\\0.1.0-candidate.924f4c7.dirty-39d1d685\\Manage.ps1:20 char:\r\n139\r\n+ ... End('\\')) { throw 'Installed data directory differs. Keep the existin ...\r\n+                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : OperationStopped: (Installed data ...s installation.:String) [], RuntimeException\r\n    + FullyQualifiedErrorId : Installed data directory differs. Keep the existing location for this installation.\r\n \r\n"
+}

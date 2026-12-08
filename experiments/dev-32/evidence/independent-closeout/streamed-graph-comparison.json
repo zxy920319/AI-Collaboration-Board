@@ -1,0 +1,44 @@
+{
+  "date": "2026-12-07",
+  "node": "v26.13.1",
+  "sqlite": "3.54.1",
+  "fixture": {
+    "projects": 10,
+    "tickets_per_project": 10000,
+    "nodes_per_project": 2000,
+    "authorized_agents": 5,
+    "browser_windows": 2,
+    "synthetic": true,
+    "events": 120040,
+    "tickets": 100000,
+    "nodes": 20000
+  },
+  "same_connection": true,
+  "scope": "matched validation-only host samples; not whole startup or reference VM acceptance",
+  "samples": [
+    {
+      "kind": "before",
+      "milliseconds": 496.0281
+    },
+    {
+      "kind": "after",
+      "milliseconds": 467.6132
+    },
+    {
+      "kind": "after",
+      "milliseconds": 472.855
+    },
+    {
+      "kind": "before",
+      "milliseconds": 501.23759999999993
+    },
+    {
+      "kind": "before",
+      "milliseconds": 514.3484999999996
+    },
+    {
+      "kind": "after",
+      "milliseconds": 471.9364999999998
+    }
+  ]
+}

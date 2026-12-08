@@ -2,7 +2,7 @@ import {DatabaseSync} from 'node:sqlite';
 import {createReadStream} from 'node:fs';
 import {lstat} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
-import {migrate,migrations} from './store.ts';
+import {migrate,migrations,configureSqliteReads} from './store.ts';
 import {registerMutationFunctions} from './mutation-audit.ts';
 import {exportTableInventory} from './export-inventory.ts';
 import {contentHash} from './canonical.ts';
@@ -20,6 +20,7 @@ export function validateSnapshotSchema(db:DatabaseSync,version=migrations.at(-1)
  if(db.prepare('PRAGMA user_version').get()!.user_version!==version)throw Error('BACKUP_SCHEMA_UNSUPPORTED');
  if(contentHash(schema(db))!==contentHash(expectedSchemas.get(version)))throw Error('BACKUP_SCHEMA_MISMATCH');
  const recorded=db.prepare('SELECT version,checksum FROM schema_migrations ORDER BY version').all();if(recorded.length!==steps.length||recorded.some((r,i)=>r.version!==steps[i]!.version||r.checksum!==createHash('sha256').update(steps[i]!.sql).digest('hex')))throw Error('BACKUP_SCHEMA_MISMATCH');
+ configureSqliteReads(db);
  if(db.prepare('PRAGMA integrity_check(1)').get()?.integrity_check!=='ok'||db.prepare('PRAGMA foreign_key_check').get())throw Error('BACKUP_DATABASE_INVALID');
  const tables=new Set(db.prepare("SELECT name FROM sqlite_schema WHERE type='table' AND name NOT GLOB 'sqlite_*'").all().map(r=>String(r.name)));
  if(tables.has('nodes')&&tables.has('tickets'))validateBackupGraph(db,graphBudget);

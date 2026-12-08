@@ -3066,7 +3066,8 @@ export const contractSchemas: Record<string, object> = {
       "source": {
         "enum": [
           "session_reported",
-          "owner_confirmed"
+          "owner_confirmed",
+          "native_observed"
         ]
       },
       "reported_at": {
@@ -3227,7 +3228,8 @@ export const contractSchemas: Record<string, object> = {
         "enum": [
           "unobserved",
           "session_reported",
-          "owner_confirmed"
+          "owner_confirmed",
+          "native_observed"
         ]
       },
       "source_report_id": {
@@ -3531,7 +3533,8 @@ export const contractSchemas: Record<string, object> = {
               "enum": [
                 "unobserved",
                 "session_reported",
-                "owner_confirmed"
+                "owner_confirmed",
+                "native_observed"
               ]
             }
           },
@@ -8617,5 +8620,465 @@ export const contractSchemas: Record<string, object> = {
       "summary"
     ],
     "$id": "AttentionListResponse"
+  },
+  "ProviderReplyHistory": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "etag": {
+        "type": "string"
+      },
+      "request_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "provider_request_id": {
+        "type": "string"
+      },
+      "thread_id": {
+        "type": "string"
+      },
+      "turn_id": {
+        "type": "string"
+      },
+      "kind": {
+        "type": "string",
+        "enum": [
+          "command_approval",
+          "file_approval",
+          "user_input"
+        ]
+      },
+      "summary": {
+        "type": "string"
+      },
+      "decision": {
+        "type": "string",
+        "enum": [
+          "approve_once",
+          "reject",
+          "answer"
+        ]
+      },
+      "answers": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "question_id": {
+              "type": "string"
+            },
+            "value": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "question_id",
+            "value"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "saved",
+          "sending",
+          "unknown",
+          "failed"
+        ]
+      },
+      "created_at": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "updated_at": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "operation_display": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "questions": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "prompt": {
+              "type": "string"
+            },
+            "options": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "id",
+            "prompt",
+            "options"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "local_write_recorded": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "id",
+      "etag",
+      "request_id",
+      "provider_request_id",
+      "thread_id",
+      "turn_id",
+      "kind",
+      "summary",
+      "decision",
+      "answers",
+      "status",
+      "created_at",
+      "updated_at",
+      "operation_display",
+      "questions",
+      "local_write_recorded"
+    ],
+    "$id": "ProviderReplyHistory"
+  },
+  "ProviderReplyHistoryListResponse": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "ProviderReplyHistory#"
+        }
+      },
+      "meta": {
+        "$ref": "Meta#"
+      },
+      "page": {
+        "$ref": "Page#"
+      }
+    },
+    "required": [
+      "data",
+      "meta",
+      "page"
+    ],
+    "additionalProperties": false,
+    "$id": "ProviderReplyHistoryListResponse"
+  },
+  "TicketOutline": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "etag": {
+        "type": "string"
+      },
+      "project_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "parent_ticket_id": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "uuid"
+      },
+      "node_id": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "uuid"
+      },
+      "key": {
+        "type": "string"
+      },
+      "title": {
+        "type": "string"
+      },
+      "type": {
+        "type": "string",
+        "enum": [
+          "code",
+          "general"
+        ]
+      },
+      "state": {
+        "type": "string",
+        "enum": [
+          "backlog",
+          "todo",
+          "in_progress",
+          "blocked",
+          "done",
+          "cancelled"
+        ]
+      },
+      "board_column": {
+        "type": "string",
+        "enum": [
+          "todo",
+          "in_progress",
+          "done"
+        ]
+      },
+      "task_version": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "row_version": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "assignee": {
+        "oneOf": [
+          {
+            "$ref": "PrincipalAssignment#"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "session_id": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "uuid"
+      },
+      "priority": {
+        "type": "string",
+        "enum": [
+          "P0",
+          "P1",
+          "P2",
+          "P3"
+        ]
+      },
+      "position": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "archived": {
+        "type": "boolean"
+      },
+      "attention": {
+        "$ref": "Attention#"
+      },
+      "tags": {
+        "type": "array",
+        "maxItems": 20,
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 50
+        }
+      },
+      "ticket_etag": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "etag",
+      "project_id",
+      "parent_ticket_id",
+      "node_id",
+      "key",
+      "title",
+      "type",
+      "state",
+      "board_column",
+      "task_version",
+      "row_version",
+      "assignee",
+      "session_id",
+      "priority",
+      "position",
+      "archived",
+      "attention",
+      "tags",
+      "ticket_etag"
+    ],
+    "$id": "TicketOutline"
+  },
+  "TicketOutlineListResponse": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "TicketOutline#"
+        },
+        "maxItems": 1000
+      },
+      "meta": {
+        "$ref": "Meta#"
+      },
+      "page": {
+        "$ref": "Page#"
+      }
+    },
+    "required": [
+      "data",
+      "meta",
+      "page"
+    ],
+    "$id": "TicketOutlineListResponse"
+  },
+  "NativeToolSyncIntent": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "etag": {
+        "type": "string"
+      },
+      "project_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "session_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "operation_key": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "manifest_revision": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "entries": {
+        "type": "array",
+        "items": {
+          "$ref": "ToolEntry#"
+        }
+      },
+      "state": {
+        "type": "string",
+        "enum": [
+          "saved",
+          "downloading",
+          "published",
+          "completed",
+          "failed",
+          "unknown",
+          "inactive"
+        ]
+      },
+      "created_at": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "updated_at": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "sync_result": {
+        "anyOf": [
+          {
+            "$ref": "ToolSync#"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "error_code": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 100
+      }
+    },
+    "required": [
+      "id",
+      "etag",
+      "project_id",
+      "session_id",
+      "operation_key",
+      "manifest_revision",
+      "entries",
+      "state",
+      "created_at",
+      "updated_at",
+      "sync_result",
+      "error_code"
+    ],
+    "additionalProperties": false,
+    "$id": "NativeToolSyncIntent"
+  },
+  "NativeToolSyncIntentResponse": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "$ref": "NativeToolSyncIntent#"
+      },
+      "meta": {
+        "$ref": "Meta#"
+      }
+    },
+    "required": [
+      "data",
+      "meta"
+    ],
+    "additionalProperties": false,
+    "$id": "NativeToolSyncIntentResponse"
+  },
+  "NativeToolSyncIntentListResponse": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "NativeToolSyncIntent#"
+        }
+      },
+      "meta": {
+        "$ref": "Meta#"
+      },
+      "page": {
+        "$ref": "Page#"
+      }
+    },
+    "required": [
+      "data",
+      "meta",
+      "page"
+    ],
+    "additionalProperties": false,
+    "$id": "NativeToolSyncIntentListResponse"
+  },
+  "NativeToolSyncReconcileRequest": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false,
+    "$id": "NativeToolSyncReconcileRequest"
   }
 };

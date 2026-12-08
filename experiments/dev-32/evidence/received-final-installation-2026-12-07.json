@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-07",
+  "package_zip_sha256": "4263099145196faf99bfd68f7030dae7f7420898d1d77615411bc645194e9004",
+  "manifest_sha256": "8aac468519cc1d44e747223961499b5b9542be9a1c2b56357c5d08e65328a87e",
+  "actual_installation": "pass: isolated custom root, NoLaunch; installed bundled Node invoked explicitly",
+  "installed_files_verified": 3079,
+  "browser_checks": 6,
+  "browser_report": "received-final-smoke/candidate-smoke.json",
+  "packaged_python_contract_tests": 10,
+  "program_equivalence": "final-distribution-verification-2026-12-07.json",
+  "exact_zip_guest_rerun": "not_run: current Windows RunAs/UAC call pending, no operator start state; original VM stopped",
+  "scope": "Do not infer physical shell double-click or exact final ZIP clean-guest install from this host test"
+}

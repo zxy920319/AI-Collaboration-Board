@@ -74,18 +74,34 @@ export async function manageUpgradeRecovery({dataDirectory,reason},dependencies=
  });
 }
 /** Choices are explicit; only a validated direct recovery child changes this launch's directory. */
-export async function startDesktopSession({dataDirectory,start,open,manage=manageUpgradeRecovery}){
+export async function startDesktopSession({dataDirectory,start,open,prepare,manage=manageUpgradeRecovery}){
  let directory=dataDirectory;const profileParent=dirname(resolve(dataDirectory));
  for(;;){
+  const profileDirectory=join(profileParent,'browser-'+createHash('sha256').update(resolve(directory)).digest('hex').slice(0,16));
+  const options={dataDirectory:directory,profileDirectory};
+  // Both outcomes are observed: a late successful side must be released even
+  // when its partner has already failed. Recovery starts only after cleanup.
+  const [started,preparation]=await Promise.allSettled([
+   Promise.resolve().then(()=>start({dataDirectory:directory})),
+   Promise.resolve().then(()=>prepare?.(options))
+  ]);
+  const prepared=preparation.status==='fulfilled'?preparation.value:undefined;
+  const closePrepared=async()=>{try{await prepared?.close();}catch{}};
   let runtime;
-  try{runtime=await start({dataDirectory:directory});}catch(error){
+  try{
+   if(started.status==='rejected')throw started.reason;
+   runtime=started.value;
+  }catch(error){
+   await closePrepared();
    if(!recoverable.has(error?.message))throw error;
    const choice=await manage({dataDirectory:directory,reason:error.message});
    if(choice?.action==='cancel')return {cancelled:true};if(choice?.action==='retry')continue;
    if(choice?.action==='open_recovered'){directory=await resolveReadyRecovery(directory,choice.folder);continue;}
    throw Error('INVALID_UPGRADE_POINT_OPERATION');
   }
-  const profileDirectory=join(profileParent,'browser-'+createHash('sha256').update(resolve(directory)).digest('hex').slice(0,16));
-  try{return {cancelled:false,dataDirectory:directory,runtime,workbench:await open(runtime,{dataDirectory:directory,profileDirectory})};}catch(error){try{await runtime.stop();}catch{}throw error;}
+  try{
+   if(preparation.status==='rejected')throw preparation.reason;
+   return {cancelled:false,dataDirectory:directory,runtime,workbench:await open(runtime,{...options,...(prepared?{prepared}:{})})};
+  }catch(error){await closePrepared();try{await runtime.stop();}catch{}throw error;}
  }
 }

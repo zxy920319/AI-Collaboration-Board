@@ -1,0 +1,31 @@
+{
+  "date": "2026-12-07",
+  "real_package_installation": true,
+  "default_os_install_location": false,
+  "clean_machine": false,
+  "checks": [
+    "real previous candidate installs, bundled Node starts actual browser and creates the first project and task",
+    "upgrade refuses a running previous candidate before switching files",
+    "actual package staging failure preserves the selected previous version and application database",
+    "actual upgrade switches version and bundled runtime retains the original project and reports installer capabilities",
+    "verified program rollback selects the retained previous candidate and preserves the same project",
+    "actual uninstall removes program versions and preserves the original application database",
+    "actual reinstall opens the retained original project",
+    "explicit cleanup removes only the owned isolated acceptance data directory"
+  ],
+  "root": "C:\\Users\\zxy92\\AppData\\Local\\Temp\\acb-real-installation-361dyh\\program",
+  "data": "C:\\Users\\zxy92\\AppData\\Local\\Temp\\acb-real-installation-361dyh\\data",
+  "candidates": [
+    {
+      "path": "D:\\Personal Projects\\AI-Collaboration-Board\\dist\\packages\\0.1.0-candidate.924f4c7.dirty-39d1d685",
+      "manifest_sha256": "9b1ef69eea9ff55f7dcdb1598ac574737a1c6cdb0a6d4df393295b47374dad85"
+    },
+    {
+      "path": "D:\\Personal Projects\\AI-Collaboration-Board\\dist\\packages\\0.1.0-candidate.924f4c7.dirty-4f6008a4",
+      "manifest_sha256": "8240305b883a2ca404c5321608f98fe57ecddfdbaf56ce484241818bf10b5e63"
+    }
+  ],
+  "project_id": "e7ca2675-178f-411e-bd27-c7280352c907",
+  "ticket_id": "30cb9ab3-9b8d-4847-ba16-38f1a349b397",
+  "result": "pass"
+}

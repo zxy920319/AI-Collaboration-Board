@@ -1,0 +1,2027 @@
+{
+  "metrics": {
+    "date": "2026-12-07",
+    "package_directory": "C:\\ACBAcceptance\\extracted-8901ac931b1a7c4c\\0.1.0-candidate.924f4c7.dirty-39d1d685",
+    "package_manifest_sha256": "9b1ef69eea9ff55f7dcdb1598ac574737a1c6cdb0a6d4df393295b47374dad85",
+    "fixture": {
+      "projects": 10,
+      "tickets_per_project": 10000,
+      "nodes_per_project": 2000,
+      "authorized_agents": 5,
+      "browser_windows": 2,
+      "synthetic": true,
+      "events": 120040,
+      "tickets": 100000,
+      "nodes": 20000
+    },
+    "host": {
+      "logical_cpus": 4,
+      "cpu_model": "13th Gen Intel(R) Core(TM) i9-13900K",
+      "total_memory_gib": 8,
+      "node": "v26.13.1"
+    },
+    "targets": {
+      "reference_hardware": "4vCPU /8GiB /SSD",
+      "read_p95_ms": 500,
+      "write_p95_ms": 800,
+      "first_screen_ms": 2500
+    },
+    "reference_hardware_validation": "constrained_4vcpu_8gib_vm",
+    "observed_samples": [
+      {
+        "phase": "interleaved",
+        "kind": "write",
+        "ms": 16.735
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "project",
+        "ms": 38.235
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "summary100",
+        "ms": 44.099
+      },
+      {
+        "phase": "interleaved",
+        "kind": "write",
+        "ms": 6.169
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "chinese_search",
+        "ms": 1405.944
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "activity50",
+        "ms": 34.82
+      },
+      {
+        "phase": "interleaved",
+        "kind": "write",
+        "ms": 5.418
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "context",
+        "ms": 10.569
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "project",
+        "ms": 36.997
+      },
+      {
+        "phase": "interleaved",
+        "kind": "write",
+        "ms": 5.539
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "summary100",
+        "ms": 44.094
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "chinese_search",
+        "ms": 12.591
+      },
+      {
+        "phase": "interleaved",
+        "kind": "write",
+        "ms": 7.28
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "activity50",
+        "ms": 2.282
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "context",
+        "ms": 1.632
+      },
+      {
+        "phase": "interleaved",
+        "kind": "write",
+        "ms": 4.027
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "project",
+        "ms": 36.358
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "summary100",
+        "ms": 64.996
+      },
+      {
+        "phase": "interleaved",
+        "kind": "write",
+        "ms": 5.604
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "chinese_search",
+        "ms": 43.674
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "activity50",
+        "ms": 4.23
+      },
+      {
+        "phase": "interleaved",
+        "kind": "write",
+        "ms": 5.15
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "context",
+        "ms": 1.848
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "project",
+        "ms": 34.199
+      },
+      {
+        "phase": "interleaved",
+        "kind": "write",
+        "ms": 6.37
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "summary100",
+        "ms": 42.783
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "chinese_search",
+        "ms": 12.379
+      },
+      {
+        "phase": "interleaved",
+        "kind": "write",
+        "ms": 5.888
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "activity50",
+        "ms": 2.181
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "context",
+        "ms": 1.553
+      },
+      {
+        "phase": "interleaved",
+        "kind": "write",
+        "ms": 4.495
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "project",
+        "ms": 36.389
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "summary100",
+        "ms": 38.637
+      },
+      {
+        "phase": "interleaved",
+        "kind": "write",
+        "ms": 4.65
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "chinese_search",
+        "ms": 45.125
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "activity50",
+        "ms": 3.979
+      },
+      {
+        "phase": "interleaved",
+        "kind": "write",
+        "ms": 4.428
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "context",
+        "ms": 1.564
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "project",
+        "ms": 34.518
+      },
+      {
+        "phase": "interleaved",
+        "kind": "write",
+        "ms": 5.93
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "summary100",
+        "ms": 49.338
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "chinese_search",
+        "ms": 13.94
+      },
+      {
+        "phase": "interleaved",
+        "kind": "write",
+        "ms": 5.035
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "activity50",
+        "ms": 2.256
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "context",
+        "ms": 1.713
+      },
+      {
+        "phase": "interleaved",
+        "kind": "write",
+        "ms": 4.584
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "project",
+        "ms": 35.936
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "summary100",
+        "ms": 41.265
+      },
+      {
+        "phase": "interleaved",
+        "kind": "write",
+        "ms": 6.377
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "chinese_search",
+        "ms": 43.385
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "activity50",
+        "ms": 4.022
+      },
+      {
+        "phase": "interleaved",
+        "kind": "write",
+        "ms": 23.393
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "context",
+        "ms": 2.083
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "project",
+        "ms": 34.215
+      },
+      {
+        "phase": "interleaved",
+        "kind": "write",
+        "ms": 6.481
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "summary100",
+        "ms": 39.25
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "chinese_search",
+        "ms": 12.131
+      },
+      {
+        "phase": "interleaved",
+        "kind": "write",
+        "ms": 6.378
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "activity50",
+        "ms": 2.047
+      },
+      {
+        "phase": "interleaved",
+        "kind": "read",
+        "endpoint": "context",
+        "ms": 1.468
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "project",
+        "ms": 33.817
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "summary100",
+        "ms": 73.22
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "chinese_search",
+        "ms": 84.27
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "activity50",
+        "ms": 85.126
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "context",
+        "ms": 86.233
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "summary100",
+        "ms": 55.868
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "chinese_search",
+        "ms": 17.139
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "activity50",
+        "ms": 9.081
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "context",
+        "ms": 8.895
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "project",
+        "ms": 40.52
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "write",
+        "ms": 129.786
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "chinese_search",
+        "ms": 80.732
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "activity50",
+        "ms": 82.3
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "context",
+        "ms": 80.194
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "project",
+        "ms": 114.703
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "summary100",
+        "ms": 91.746
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "activity50",
+        "ms": 49.283
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "context",
+        "ms": 59.892
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "project",
+        "ms": 93.845
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "summary100",
+        "ms": 61.75
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "chinese_search",
+        "ms": 52.747
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "write",
+        "ms": 144.062
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "context",
+        "ms": 56.348
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "project",
+        "ms": 77.569
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "summary100",
+        "ms": 86.258
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "chinese_search",
+        "ms": 94.019
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "activity50",
+        "ms": 94.994
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "project",
+        "ms": 125.616
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "summary100",
+        "ms": 94.525
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "chinese_search",
+        "ms": 52.782
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "activity50",
+        "ms": 43.202
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "context",
+        "ms": 42.47
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "write",
+        "ms": 137.091
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "summary100",
+        "ms": 49.537
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "chinese_search",
+        "ms": 57.209
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "activity50",
+        "ms": 57.387
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "context",
+        "ms": 56.991
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "project",
+        "ms": 92.236
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "chinese_search",
+        "ms": 51.266
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "activity50",
+        "ms": 44.224
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "context",
+        "ms": 43.023
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "project",
+        "ms": 75.294
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "summary100",
+        "ms": 42.293
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "write",
+        "ms": 134.663
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "activity50",
+        "ms": 44.435
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "context",
+        "ms": 41.457
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "project",
+        "ms": 86.121
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "summary100",
+        "ms": 121.661
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "chinese_search",
+        "ms": 131.172
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "context",
+        "ms": 128.712
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "project",
+        "ms": 164.687
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "chinese_search",
+        "ms": 54.536
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "summary100",
+        "ms": 129.57
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "read",
+        "endpoint": "activity50",
+        "ms": 64.376
+      },
+      {
+        "phase": "five_concurrent_agents",
+        "kind": "write",
+        "ms": 226.239
+      }
+    ],
+    "seed_ms": 15583,
+    "cold_runtime_ready_ms": 8265,
+    "native_home_first_screen_ms": 11646,
+    "cold_browser_and_home_ms": 3381,
+    "initial_requests": [
+      {
+        "path": "/projects/d9b5f9a5-b7b4-4c4d-9f53-bf039395838a",
+        "cursor": false,
+        "bytes": 2794,
+        "response_ms": 4
+      },
+      {
+        "path": "/assets/fonts/dm-mono.css",
+        "cursor": false,
+        "bytes": 316,
+        "response_ms": 17
+      },
+      {
+        "path": "/styles.css",
+        "cursor": false,
+        "bytes": 58027,
+        "response_ms": 18
+      },
+      {
+        "path": "/live.css",
+        "cursor": false,
+        "bytes": 31943,
+        "response_ms": 18
+      },
+      {
+        "path": "/app.js",
+        "cursor": false,
+        "bytes": 27483,
+        "response_ms": 18
+      },
+      {
+        "path": "/assets/fonts/dm-mono-0.ttf",
+        "cursor": false,
+        "bytes": 44784,
+        "response_ms": 10
+      },
+      {
+        "path": "/assets/fonts/dm-mono-1.ttf",
+        "cursor": false,
+        "bytes": 45308,
+        "response_ms": 11
+      },
+      {
+        "path": "/accessibility.js",
+        "cursor": false,
+        "bytes": 8107,
+        "response_ms": 11
+      },
+      {
+        "path": "/document-model.js",
+        "cursor": false,
+        "bytes": 3430,
+        "response_ms": 11
+      },
+      {
+        "path": "/locale.js",
+        "cursor": false,
+        "bytes": 1786,
+        "response_ms": 11
+      },
+      {
+        "path": "/locale-controller.js",
+        "cursor": false,
+        "bytes": 2061,
+        "response_ms": 11
+      },
+      {
+        "path": "/locale-ui.js",
+        "cursor": false,
+        "bytes": 2703,
+        "response_ms": 11
+      },
+      {
+        "path": "/polling.js",
+        "cursor": false,
+        "bytes": 1087,
+        "response_ms": 14
+      },
+      {
+        "path": "/activity.js",
+        "cursor": false,
+        "bytes": 10933,
+        "response_ms": 12
+      },
+      {
+        "path": "/api.js",
+        "cursor": false,
+        "bytes": 18611,
+        "response_ms": 16
+      },
+      {
+        "path": "/recovery.js",
+        "cursor": false,
+        "bytes": 12949,
+        "response_ms": 17
+      },
+      {
+        "path": "/backup.js",
+        "cursor": false,
+        "bytes": 8915,
+        "response_ms": 17
+      },
+      {
+        "path": "/drafts.js",
+        "cursor": false,
+        "bytes": 1440,
+        "response_ms": 17
+      },
+      {
+        "path": "/backgrounds.js",
+        "cursor": false,
+        "bytes": 17815,
+        "response_ms": 17
+      },
+      {
+        "path": "/hierarchy.js",
+        "cursor": false,
+        "bytes": 36214,
+        "response_ms": 17
+      },
+      {
+        "path": "/locale-model.js",
+        "cursor": false,
+        "bytes": 1109,
+        "response_ms": 17
+      },
+      {
+        "path": "/locales.js",
+        "cursor": false,
+        "bytes": 171880,
+        "response_ms": 17
+      },
+      {
+        "path": "/recovery-model.js",
+        "cursor": false,
+        "bytes": 4884,
+        "response_ms": 16
+      },
+      {
+        "path": "/reference-model.js",
+        "cursor": false,
+        "bytes": 1717,
+        "response_ms": 16
+      },
+      {
+        "path": "/candidates.js",
+        "cursor": false,
+        "bytes": 35384,
+        "response_ms": 16
+      },
+      {
+        "path": "/retrospectives.js",
+        "cursor": false,
+        "bytes": 17146,
+        "response_ms": 16
+      },
+      {
+        "path": "/attention.js",
+        "cursor": false,
+        "bytes": 11885,
+        "response_ms": 16
+      },
+      {
+        "path": "/references.js",
+        "cursor": false,
+        "bytes": 23266,
+        "response_ms": 16
+      },
+      {
+        "path": "/completions.js",
+        "cursor": false,
+        "bytes": 13994,
+        "response_ms": 21
+      },
+      {
+        "path": "/delivery.js",
+        "cursor": false,
+        "bytes": 15004,
+        "response_ms": 21
+      },
+      {
+        "path": "/conversations.js",
+        "cursor": false,
+        "bytes": 30991,
+        "response_ms": 20
+      },
+      {
+        "path": "/card-editor.js",
+        "cursor": false,
+        "bytes": 2715,
+        "response_ms": 21
+      },
+      {
+        "path": "/document-pages.js",
+        "cursor": false,
+        "bytes": 14273,
+        "response_ms": 21
+      },
+      {
+        "path": "/board-view.js",
+        "cursor": false,
+        "bytes": 24087,
+        "response_ms": 21
+      },
+      {
+        "path": "/lifecycle.js",
+        "cursor": false,
+        "bytes": 12952,
+        "response_ms": 24
+      },
+      {
+        "path": "/executions.js",
+        "cursor": false,
+        "bytes": 12776,
+        "response_ms": 25
+      },
+      {
+        "path": "/tools.js",
+        "cursor": false,
+        "bytes": 13686,
+        "response_ms": 25
+      },
+      {
+        "path": "/context.js",
+        "cursor": false,
+        "bytes": 6539,
+        "response_ms": 25
+      },
+      {
+        "path": "/specs.js",
+        "cursor": false,
+        "bytes": 13062,
+        "response_ms": 26
+      },
+      {
+        "path": "/identities.js",
+        "cursor": false,
+        "bytes": 16323,
+        "response_ms": 26
+      },
+      {
+        "path": "/background-model.js",
+        "cursor": false,
+        "bytes": 1654,
+        "response_ms": 27
+      },
+      {
+        "path": "/attention-model.js",
+        "cursor": false,
+        "bytes": 1943,
+        "response_ms": 21
+      },
+      {
+        "path": "/conversation-model.js",
+        "cursor": false,
+        "bytes": 2778,
+        "response_ms": 20
+      },
+      {
+        "path": "/board-loading.js",
+        "cursor": false,
+        "bytes": 873,
+        "response_ms": 17
+      },
+      {
+        "path": "/decisions.js",
+        "cursor": false,
+        "bytes": 14988,
+        "response_ms": 20
+      },
+      {
+        "path": "/board-scope.js",
+        "cursor": false,
+        "bytes": 1715,
+        "response_ms": 17
+      },
+      {
+        "path": "/api/v1/local/app",
+        "cursor": false,
+        "bytes": 530,
+        "response_ms": 4
+      },
+      {
+        "path": "/api/v1/projects",
+        "cursor": false,
+        "bytes": 7166,
+        "response_ms": 404
+      },
+      {
+        "path": "/api/v1/projects/d9b5f9a5-b7b4-4c4d-9f53-bf039395838a/activity",
+        "cursor": false,
+        "bytes": 47915,
+        "response_ms": 8
+      },
+      {
+        "path": "/api/v1/projects/d9b5f9a5-b7b4-4c4d-9f53-bf039395838a",
+        "cursor": false,
+        "bytes": 774,
+        "response_ms": 68
+      },
+      {
+        "path": "/api/v1/agents",
+        "cursor": false,
+        "bytes": 961,
+        "response_ms": 9
+      },
+      {
+        "path": "/api/v1/projects/d9b5f9a5-b7b4-4c4d-9f53-bf039395838a/sessions",
+        "cursor": false,
+        "bytes": 117,
+        "response_ms": 12
+      },
+      {
+        "path": "/api/v1/projects/d9b5f9a5-b7b4-4c4d-9f53-bf039395838a/instruction/acks",
+        "cursor": false,
+        "bytes": 117,
+        "response_ms": 15
+      },
+      {
+        "path": "/api/v1/projects/d9b5f9a5-b7b4-4c4d-9f53-bf039395838a/instruction",
+        "cursor": false,
+        "bytes": 563,
+        "response_ms": 22
+      },
+      {
+        "path": "/api/v1/projects/d9b5f9a5-b7b4-4c4d-9f53-bf039395838a/specs",
+        "cursor": false,
+        "bytes": 117,
+        "response_ms": 25
+      },
+      {
+        "path": "/api/v1/projects/d9b5f9a5-b7b4-4c4d-9f53-bf039395838a/nodes",
+        "cursor": false,
+        "bytes": 24456,
+        "response_ms": 36
+      },
+      {
+        "path": "/api/v1/projects/d9b5f9a5-b7b4-4c4d-9f53-bf039395838a/ticket-outline",
+        "cursor": false,
+        "bytes": 601948,
+        "response_ms": 87
+      },
+      {
+        "path": "/api/v1/agents/009996ab-2d0b-4ff6-900e-2287b4d9bcff/tokens",
+        "cursor": false,
+        "bytes": 1142,
+        "response_ms": 74
+      },
+      {
+        "path": "/api/v1/agents/58ab0ac7-1b42-4e31-bd1e-faf950e5e27b/tokens",
+        "cursor": false,
+        "bytes": 1142,
+        "response_ms": 75
+      },
+      {
+        "path": "/api/v1/agents/712853de-eb30-40fb-81ab-6ef90d95ff43/tokens",
+        "cursor": false,
+        "bytes": 1142,
+        "response_ms": 78
+      },
+      {
+        "path": "/api/v1/agents/8f365215-e5ba-4c4a-9d44-059756c1973f/tokens",
+        "cursor": false,
+        "bytes": 1142,
+        "response_ms": 80
+      },
+      {
+        "path": "/api/v1/agents/d3d88d14-93d9-4bab-9398-2a86c77fc415/tokens",
+        "cursor": false,
+        "bytes": 1142,
+        "response_ms": 82
+      },
+      {
+        "path": "/api/v1/projects/d9b5f9a5-b7b4-4c4d-9f53-bf039395838a/nodes",
+        "cursor": true,
+        "bytes": 24677,
+        "response_ms": 70
+      },
+      {
+        "path": "/api/v1/projects/d9b5f9a5-b7b4-4c4d-9f53-bf039395838a/tools",
+        "cursor": false,
+        "bytes": 284,
+        "response_ms": 16
+      },
+      {
+        "path": "/api/v1/projects/d9b5f9a5-b7b4-4c4d-9f53-bf039395838a/ticket-outline",
+        "cursor": true,
+        "bytes": 604302,
+        "response_ms": 28
+      },
+      {
+        "path": "/api/v1/projects/d9b5f9a5-b7b4-4c4d-9f53-bf039395838a/nodes",
+        "cursor": true,
+        "bytes": 24677,
+        "response_ms": 17
+      },
+      {
+        "path": "/api/v1/projects/d9b5f9a5-b7b4-4c4d-9f53-bf039395838a/tools/sync-grants",
+        "cursor": false,
+        "bytes": 117,
+        "response_ms": 9
+      },
+      {
+        "path": "/api/v1/projects/d9b5f9a5-b7b4-4c4d-9f53-bf039395838a/nodes",
+        "cursor": true,
+        "bytes": 24677,
+        "response_ms": 15
+      },
+      {
+        "path": "/api/v1/projects/d9b5f9a5-b7b4-4c4d-9f53-bf039395838a/ticket-outline",
+        "cursor": true,
+        "bytes": 604302,
+        "response_ms": 25
+      },
+      {
+        "path": "/api/v1/projects/d9b5f9a5-b7b4-4c4d-9f53-bf039395838a/nodes",
+        "cursor": true,
+        "bytes": 24677,
+        "response_ms": 9
+      },
+      {
+        "path": "/api/v1/projects/d9b5f9a5-b7b4-4c4d-9f53-bf039395838a/ticket-outline",
+        "cursor": true,
+        "bytes": 604401,
+        "response_ms": 11
+      },
+      {
+        "path": "/api/v1/projects/d9b5f9a5-b7b4-4c4d-9f53-bf039395838a/nodes",
+        "cursor": true,
+        "bytes": 24677,
+        "response_ms": 18
+      },
+      {
+        "path": "/api/v1/projects/d9b5f9a5-b7b4-4c4d-9f53-bf039395838a/ticket-outline",
+        "cursor": true,
+        "bytes": 604302,
+        "response_ms": 12
+      },
+      {
+        "path": "/api/v1/projects/d9b5f9a5-b7b4-4c4d-9f53-bf039395838a/nodes",
+        "cursor": true,
+        "bytes": 24677,
+        "response_ms": 10
+      },
+      {
+        "path": "/api/v1/projects/d9b5f9a5-b7b4-4c4d-9f53-bf039395838a/ticket-outline",
+        "cursor": true,
+        "bytes": 604194,
+        "response_ms": 21
+      },
+      {
+        "path": "/api/v1/projects/d9b5f9a5-b7b4-4c4d-9f53-bf039395838a/nodes",
+        "cursor": true,
+        "bytes": 24677,
+        "response_ms": 15
+      },
+      {
+        "path": "/api/v1/projects/d9b5f9a5-b7b4-4c4d-9f53-bf039395838a/ticket-outline",
+        "cursor": true,
+        "bytes": 604401,
+        "response_ms": 16
+      },
+      {
+        "path": "/api/v1/projects/d9b5f9a5-b7b4-4c4d-9f53-bf039395838a/nodes",
+        "cursor": true,
+        "bytes": 24677,
+        "response_ms": 19
+      },
+      {
+        "path": "/api/v1/projects/d9b5f9a5-b7b4-4c4d-9f53-bf039395838a/ticket-outline",
+        "cursor": true,
+        "bytes": 604401,
+        "response_ms": 12
+      },
+      {
+        "path": "/api/v1/projects/d9b5f9a5-b7b4-4c4d-9f53-bf039395838a/nodes",
+        "cursor": true,
+        "bytes": 24700,
+        "response_ms": 19
+      },
+      {
+        "path": "/api/v1/projects/d9b5f9a5-b7b4-4c4d-9f53-bf039395838a/ticket-outline",
+        "cursor": true,
+        "bytes": 604302,
+        "response_ms": 15
+      },
+      {
+        "path": "/api/v1/projects/d9b5f9a5-b7b4-4c4d-9f53-bf039395838a/nodes",
+        "cursor": true,
+        "bytes": 24877,
+        "response_ms": 10
+      },
+      {
+        "path": "/api/v1/projects/d9b5f9a5-b7b4-4c4d-9f53-bf039395838a/ticket-outline",
+        "cursor": true,
+        "bytes": 604046,
+        "response_ms": 6
+      },
+      {
+        "path": "/api/v1/projects/d9b5f9a5-b7b4-4c4d-9f53-bf039395838a/nodes",
+        "cursor": true,
+        "bytes": 24877,
+        "response_ms": 21
+      },
+      {
+        "path": "/api/v1/projects/d9b5f9a5-b7b4-4c4d-9f53-bf039395838a/nodes",
+        "cursor": true,
+        "bytes": 24877,
+        "response_ms": 7
+      },
+      {
+        "path": "/api/v1/projects/d9b5f9a5-b7b4-4c4d-9f53-bf039395838a/nodes",
+        "cursor": true,
+        "bytes": 24877,
+        "response_ms": 7
+      },
+      {
+        "path": "/api/v1/projects/d9b5f9a5-b7b4-4c4d-9f53-bf039395838a/nodes",
+        "cursor": true,
+        "bytes": 24877,
+        "response_ms": 7
+      },
+      {
+        "path": "/api/v1/projects/d9b5f9a5-b7b4-4c4d-9f53-bf039395838a/nodes",
+        "cursor": true,
+        "bytes": 24877,
+        "response_ms": 7
+      },
+      {
+        "path": "/api/v1/projects/d9b5f9a5-b7b4-4c4d-9f53-bf039395838a/nodes",
+        "cursor": true,
+        "bytes": 24877,
+        "response_ms": 7
+      },
+      {
+        "path": "/api/v1/projects/d9b5f9a5-b7b4-4c4d-9f53-bf039395838a/nodes",
+        "cursor": true,
+        "bytes": 24877,
+        "response_ms": 8
+      },
+      {
+        "path": "/api/v1/projects/d9b5f9a5-b7b4-4c4d-9f53-bf039395838a/nodes",
+        "cursor": true,
+        "bytes": 24877,
+        "response_ms": 7
+      },
+      {
+        "path": "/api/v1/projects/d9b5f9a5-b7b4-4c4d-9f53-bf039395838a/nodes",
+        "cursor": true,
+        "bytes": 24816,
+        "response_ms": 6
+      },
+      {
+        "path": "/api/v1/projects/d9b5f9a5-b7b4-4c4d-9f53-bf039395838a/progress",
+        "cursor": false,
+        "bytes": 165,
+        "response_ms": 20
+      },
+      {
+        "path": "/api/v1/projects/d9b5f9a5-b7b4-4c4d-9f53-bf039395838a/ticket-index",
+        "cursor": false,
+        "bytes": 147504,
+        "response_ms": 18
+      }
+    ],
+    "project_first_screen_ms": 1537,
+    "project_first_screen_response_body_bytes": 7552250,
+    "rendered_card_rows": 100,
+    "rendered_node_rows": 120,
+    "second_initial_requests": [
+      {
+        "path": "/projects/d9b5f9a5-b7b4-4c4d-9f53-bf039395838a",
+        "cursor": false,
+        "bytes": 2794,
+        "response_ms": 4
+      },
+      {
+        "path": "/assets/fonts/dm-mono.css",
+        "cursor": false,
+        "bytes": 316,
+        "response_ms": 9
+      },
+      {
+        "path": "/styles.css",
+        "cursor": false,
+        "bytes": 58027,
+        "response_ms": 13
+      },
+      {
+        "path": "/live.css",
+        "cursor": false,
+        "bytes": 31943,
+        "response_ms": 13
+      },
+      {
+        "path": "/app.js",
+        "cursor": false,
+        "bytes": 27483,
+        "response_ms": 14
+      },
+      {
+        "path": "/document-model.js",
+        "cursor": false,
+        "bytes": 3430,
+        "response_ms": 4
+      },
+      {
+        "path": "/locale.js",
+        "cursor": false,
+        "bytes": 1786,
+        "response_ms": 5
+      },
+      {
+        "path": "/locale-controller.js",
+        "cursor": false,
+        "bytes": 2061,
+        "response_ms": 5
+      },
+      {
+        "path": "/accessibility.js",
+        "cursor": false,
+        "bytes": 8107,
+        "response_ms": 6
+      },
+      {
+        "path": "/locale-ui.js",
+        "cursor": false,
+        "bytes": 2703,
+        "response_ms": 7
+      },
+      {
+        "path": "/polling.js",
+        "cursor": false,
+        "bytes": 1087,
+        "response_ms": 7
+      },
+      {
+        "path": "/activity.js",
+        "cursor": false,
+        "bytes": 10933,
+        "response_ms": 7
+      },
+      {
+        "path": "/api.js",
+        "cursor": false,
+        "bytes": 18611,
+        "response_ms": 8
+      },
+      {
+        "path": "/recovery.js",
+        "cursor": false,
+        "bytes": 12949,
+        "response_ms": 8
+      },
+      {
+        "path": "/backup.js",
+        "cursor": false,
+        "bytes": 8915,
+        "response_ms": 8
+      },
+      {
+        "path": "/drafts.js",
+        "cursor": false,
+        "bytes": 1440,
+        "response_ms": 9
+      },
+      {
+        "path": "/backgrounds.js",
+        "cursor": false,
+        "bytes": 17815,
+        "response_ms": 10
+      },
+      {
+        "path": "/hierarchy.js",
+        "cursor": false,
+        "bytes": 36214,
+        "response_ms": 9
+      },
+      {
+        "path": "/locale-model.js",
+        "cursor": false,
+        "bytes": 1109,
+        "response_ms": 5
+      },
+      {
+        "path": "/locales.js",
+        "cursor": false,
+        "bytes": 171880,
+        "response_ms": 20
+      },
+      {
+        "path": "/assets/fonts/dm-mono-0.ttf",
+        "cursor": false,
+        "bytes": 44784,
+        "response_ms": 23
+      },
+      {
+        "path": "/assets/fonts/dm-mono-1.ttf",
+        "cursor": false,
+        "bytes": 45308,
+        "response_ms": 17
+      },
+      {
+        "path": "/reference-model.js",
+        "cursor": false,
+        "bytes": 1717,
+        "response_ms": 11
+      },
+      {
+        "path": "/background-model.js",
+        "cursor": false,
+        "bytes": 1654,
+        "response_ms": 11
+      },
+      {
+        "path": "/recovery-model.js",
+        "cursor": false,
+        "bytes": 4884,
+        "response_ms": 11
+      },
+      {
+        "path": "/references.js",
+        "cursor": false,
+        "bytes": 23266,
+        "response_ms": 15
+      },
+      {
+        "path": "/candidates.js",
+        "cursor": false,
+        "bytes": 35384,
+        "response_ms": 14
+      },
+      {
+        "path": "/attention.js",
+        "cursor": false,
+        "bytes": 11885,
+        "response_ms": 15
+      },
+      {
+        "path": "/retrospectives.js",
+        "cursor": false,
+        "bytes": 17146,
+        "response_ms": 15
+      },
+      {
+        "path": "/conversations.js",
+        "cursor": false,
+        "bytes": 30991,
+        "response_ms": 15
+      },
+      {
+        "path": "/document-pages.js",
+        "cursor": false,
+        "bytes": 14273,
+        "response_ms": 15
+      },
+      {
+        "path": "/board-view.js",
+        "cursor": false,
+        "bytes": 24087,
+        "response_ms": 17
+      },
+      {
+        "path": "/card-editor.js",
+        "cursor": false,
+        "bytes": 2715,
+        "response_ms": 18
+      },
+      {
+        "path": "/completions.js",
+        "cursor": false,
+        "bytes": 13994,
+        "response_ms": 19
+      },
+      {
+        "path": "/delivery.js",
+        "cursor": false,
+        "bytes": 15004,
+        "response_ms": 19
+      },
+      {
+        "path": "/lifecycle.js",
+        "cursor": false,
+        "bytes": 12952,
+        "response_ms": 19
+      },
+      {
+        "path": "/executions.js",
+        "cursor": false,
+        "bytes": 12776,
+        "response_ms": 19
+      },
+      {
+        "path": "/tools.js",
+        "cursor": false,
+        "bytes": 13686,
+        "response_ms": 20
+      },
+      {
+        "path": "/context.js",
+        "cursor": false,
+        "bytes": 6539,
+        "response_ms": 21
+      },
+      {
+        "path": "/identities.js",
+        "cursor": false,
+        "bytes": 16323,
+        "response_ms": 21
+      },
+      {
+        "path": "/specs.js",
+        "cursor": false,
+        "bytes": 13062,
+        "response_ms": 21
+      },
+      {
+        "path": "/attention-model.js",
+        "cursor": false,
+        "bytes": 1943,
+        "response_ms": 9
+      },
+      {
+        "path": "/conversation-model.js",
+        "cursor": false,
+        "bytes": 2778,
+        "response_ms": 10
+      },
+      {
+        "path": "/decisions.js",
+        "cursor": false,
+        "bytes": 14988,
+        "response_ms": 10
+      },
+      {
+        "path": "/board-loading.js",
+        "cursor": false,
+        "bytes": 873,
+        "response_ms": 8
+      },
+      {
+        "path": "/board-scope.js",
+        "cursor": false,
+        "bytes": 1715,
+        "response_ms": 9
+      },
+      {
+        "path": "/api/v1/local/app",
+        "cursor": false,
+        "bytes": 530,
+        "response_ms": 3
+      },
+      {
+        "path": "/assets/favicon.svg",
+        "cursor": false,
+        "bytes": 310,
+        "response_ms": 15
+      },
+      {
+        "path": "/api/v1/projects",
+        "cursor": false,
+        "bytes": 7166,
+        "response_ms": 400
+      },
+      {
+        "path": "/api/v1/projects/d9b5f9a5-b7b4-4c4d-9f53-bf039395838a/activity",
+        "cursor": false,
+        "bytes": 47915,
+        "response_ms": 4
+      },
+      {
+        "path": "/api/v1/projects/d9b5f9a5-b7b4-4c4d-9f53-bf039395838a",
+        "cursor": false,
+        "bytes": 774,
+        "response_ms": 37
+      },
+      {
+        "path": "/api/v1/agents",
+        "cursor": false,
+        "bytes": 961,
+        "response_ms": 4
+      },
+      {
+        "path": "/api/v1/projects/d9b5f9a5-b7b4-4c4d-9f53-bf039395838a/sessions",
+        "cursor": false,
+        "bytes": 117,
+        "response_ms": 5
+      },
+      {
+        "path": "/api/v1/projects/d9b5f9a5-b7b4-4c4d-9f53-bf039395838a/instruction/acks",
+        "cursor": false,
+        "bytes": 117,
+        "response_ms": 6
+      },
+      {
+        "path": "/api/v1/projects/d9b5f9a5-b7b4-4c4d-9f53-bf039395838a/instruction",
+        "cursor": false,
+        "bytes": 563,
+        "response_ms": 7
+      },
+      {
+        "path": "/api/v1/projects/d9b5f9a5-b7b4-4c4d-9f53-bf039395838a/specs",
+        "cursor": false,
+        "bytes": 117,
+        "response_ms": 7
+      },
+      {
+        "path": "/api/v1/projects/d9b5f9a5-b7b4-4c4d-9f53-bf039395838a/nodes",
+        "cursor": false,
+        "bytes": 24456,
+        "response_ms": 12
+      },
+      {
+        "path": "/api/v1/projects/d9b5f9a5-b7b4-4c4d-9f53-bf039395838a/ticket-outline",
+        "cursor": false,
+        "bytes": 601948,
+        "response_ms": 17
+      },
+      {
+        "path": "/api/v1/agents/009996ab-2d0b-4ff6-900e-2287b4d9bcff/tokens",
+        "cursor": false,
+        "bytes": 1142,
+        "response_ms": 12
+      },
+      {
+        "path": "/api/v1/agents/58ab0ac7-1b42-4e31-bd1e-faf950e5e27b/tokens",
+        "cursor": false,
+        "bytes": 1142,
+        "response_ms": 13
+      },
+      {
+        "path": "/api/v1/agents/712853de-eb30-40fb-81ab-6ef90d95ff43/tokens",
+        "cursor": false,
+        "bytes": 1142,
+        "response_ms": 14
+      },
+      {
+        "path": "/api/v1/agents/8f365215-e5ba-4c4a-9d44-059756c1973f/tokens",
+        "cursor": false,
+        "bytes": 1142,
+        "response_ms": 15
+      },
+      {
+        "path": "/api/v1/agents/d3d88d14-93d9-4bab-9398-2a86c77fc415/tokens",
+        "cursor": false,
+        "bytes": 1142,
+        "response_ms": 16
+      },
+      {
+        "path": "/api/v1/projects/d9b5f9a5-b7b4-4c4d-9f53-bf039395838a/nodes",
+        "cursor": true,
+        "bytes": 24677,
+        "response_ms": 18
+      },
+      {
+        "path": "/api/v1/projects/d9b5f9a5-b7b4-4c4d-9f53-bf039395838a/ticket-outline",
+        "cursor": true,
+        "bytes": 604302,
+        "response_ms": 19
+      },
+      {
+        "path": "/api/v1/projects/d9b5f9a5-b7b4-4c4d-9f53-bf039395838a/tools",
+        "cursor": false,
+        "bytes": 284,
+        "response_ms": 13
+      },
+      {
+        "path": "/api/v1/projects/d9b5f9a5-b7b4-4c4d-9f53-bf039395838a/nodes",
+        "cursor": true,
+        "bytes": 24677,
+        "response_ms": 15
+      },
+      {
+        "path": "/api/v1/projects/d9b5f9a5-b7b4-4c4d-9f53-bf039395838a/tools/sync-grants",
+        "cursor": false,
+        "bytes": 117,
+        "response_ms": 11
+      },
+      {
+        "path": "/api/v1/projects/d9b5f9a5-b7b4-4c4d-9f53-bf039395838a/ticket-outline",
+        "cursor": true,
+        "bytes": 604302,
+        "response_ms": 15
+      },
+      {
+        "path": "/api/v1/projects/d9b5f9a5-b7b4-4c4d-9f53-bf039395838a/nodes",
+        "cursor": true,
+        "bytes": 24677,
+        "response_ms": 14
+      },
+      {
+        "path": "/api/v1/projects/d9b5f9a5-b7b4-4c4d-9f53-bf039395838a/ticket-outline",
+        "cursor": true,
+        "bytes": 604401,
+        "response_ms": 6
+      },
+      {
+        "path": "/api/v1/projects/d9b5f9a5-b7b4-4c4d-9f53-bf039395838a/nodes",
+        "cursor": true,
+        "bytes": 24677,
+        "response_ms": 13
+      },
+      {
+        "path": "/api/v1/projects/d9b5f9a5-b7b4-4c4d-9f53-bf039395838a/ticket-outline",
+        "cursor": true,
+        "bytes": 604302,
+        "response_ms": 17
+      },
+      {
+        "path": "/api/v1/projects/d9b5f9a5-b7b4-4c4d-9f53-bf039395838a/nodes",
+        "cursor": true,
+        "bytes": 24677,
+        "response_ms": 9
+      },
+      {
+        "path": "/api/v1/projects/d9b5f9a5-b7b4-4c4d-9f53-bf039395838a/ticket-outline",
+        "cursor": true,
+        "bytes": 604194,
+        "response_ms": 5
+      },
+      {
+        "path": "/api/v1/projects/d9b5f9a5-b7b4-4c4d-9f53-bf039395838a/nodes",
+        "cursor": true,
+        "bytes": 24677,
+        "response_ms": 17
+      },
+      {
+        "path": "/api/v1/projects/d9b5f9a5-b7b4-4c4d-9f53-bf039395838a/nodes",
+        "cursor": true,
+        "bytes": 24677,
+        "response_ms": 10
+      },
+      {
+        "path": "/api/v1/projects/d9b5f9a5-b7b4-4c4d-9f53-bf039395838a/nodes",
+        "cursor": true,
+        "bytes": 24677,
+        "response_ms": 7
+      },
+      {
+        "path": "/api/v1/projects/d9b5f9a5-b7b4-4c4d-9f53-bf039395838a/ticket-outline",
+        "cursor": true,
+        "bytes": 604401,
+        "response_ms": 39
+      },
+      {
+        "path": "/api/v1/projects/d9b5f9a5-b7b4-4c4d-9f53-bf039395838a/nodes",
+        "cursor": true,
+        "bytes": 24700,
+        "response_ms": 7
+      },
+      {
+        "path": "/api/v1/projects/d9b5f9a5-b7b4-4c4d-9f53-bf039395838a/ticket-outline",
+        "cursor": true,
+        "bytes": 604401,
+        "response_ms": 5
+      },
+      {
+        "path": "/api/v1/projects/d9b5f9a5-b7b4-4c4d-9f53-bf039395838a/nodes",
+        "cursor": true,
+        "bytes": 24877,
+        "response_ms": 16
+      },
+      {
+        "path": "/api/v1/projects/d9b5f9a5-b7b4-4c4d-9f53-bf039395838a/ticket-outline",
+        "cursor": true,
+        "bytes": 604302,
+        "response_ms": 14
+      },
+      {
+        "path": "/api/v1/projects/d9b5f9a5-b7b4-4c4d-9f53-bf039395838a/nodes",
+        "cursor": true,
+        "bytes": 24877,
+        "response_ms": 25
+      },
+      {
+        "path": "/api/v1/projects/d9b5f9a5-b7b4-4c4d-9f53-bf039395838a/ticket-outline",
+        "cursor": true,
+        "bytes": 604046,
+        "response_ms": 29
+      },
+      {
+        "path": "/api/v1/projects/d9b5f9a5-b7b4-4c4d-9f53-bf039395838a/nodes",
+        "cursor": true,
+        "bytes": 24877,
+        "response_ms": 61
+      },
+      {
+        "path": "/api/v1/projects/d9b5f9a5-b7b4-4c4d-9f53-bf039395838a/nodes",
+        "cursor": true,
+        "bytes": 24877,
+        "response_ms": 15
+      },
+      {
+        "path": "/api/v1/projects/d9b5f9a5-b7b4-4c4d-9f53-bf039395838a/nodes",
+        "cursor": true,
+        "bytes": 24877,
+        "response_ms": 6
+      },
+      {
+        "path": "/api/v1/projects/d9b5f9a5-b7b4-4c4d-9f53-bf039395838a/nodes",
+        "cursor": true,
+        "bytes": 24877,
+        "response_ms": 6
+      },
+      {
+        "path": "/api/v1/projects/d9b5f9a5-b7b4-4c4d-9f53-bf039395838a/nodes",
+        "cursor": true,
+        "bytes": 24877,
+        "response_ms": 7
+      },
+      {
+        "path": "/api/v1/projects/d9b5f9a5-b7b4-4c4d-9f53-bf039395838a/nodes",
+        "cursor": true,
+        "bytes": 24877,
+        "response_ms": 7
+      },
+      {
+        "path": "/api/v1/projects/d9b5f9a5-b7b4-4c4d-9f53-bf039395838a/nodes",
+        "cursor": true,
+        "bytes": 24877,
+        "response_ms": 18
+      },
+      {
+        "path": "/api/v1/projects/d9b5f9a5-b7b4-4c4d-9f53-bf039395838a/nodes",
+        "cursor": true,
+        "bytes": 24816,
+        "response_ms": 7
+      },
+      {
+        "path": "/api/v1/projects/d9b5f9a5-b7b4-4c4d-9f53-bf039395838a/progress",
+        "cursor": false,
+        "bytes": 165,
+        "response_ms": 42
+      },
+      {
+        "path": "/api/v1/projects/d9b5f9a5-b7b4-4c4d-9f53-bf039395838a/ticket-index",
+        "cursor": false,
+        "bytes": 147504,
+        "response_ms": 24
+      }
+    ],
+    "second_window_first_screen_ms": 1450,
+    "concurrent_reads": {
+      "samples": 50,
+      "min_ms": 9,
+      "p50_ms": 62,
+      "p95_ms": 130,
+      "max_ms": 165
+    },
+    "concurrent_writes": {
+      "samples": 5,
+      "min_ms": 130,
+      "p50_ms": 137,
+      "p95_ms": 226,
+      "max_ms": 226
+    },
+    "reads": {
+      "samples": 40,
+      "min_ms": 1,
+      "p50_ms": 34,
+      "p95_ms": 49,
+      "max_ms": 1406
+    },
+    "writes": {
+      "samples": 20,
+      "min_ms": 4,
+      "p50_ms": 6,
+      "p95_ms": 17,
+      "max_ms": 23
+    },
+    "by_endpoint": {
+      "project": {
+        "samples": 8,
+        "min_ms": 34,
+        "p50_ms": 36,
+        "p95_ms": 38,
+        "max_ms": 38
+      },
+      "summary100": {
+        "samples": 8,
+        "min_ms": 39,
+        "p50_ms": 43,
+        "p95_ms": 65,
+        "max_ms": 65
+      },
+      "chinese_search": {
+        "samples": 8,
+        "min_ms": 12,
+        "p50_ms": 14,
+        "p95_ms": 1406,
+        "max_ms": 1406
+      },
+      "activity50": {
+        "samples": 8,
+        "min_ms": 2,
+        "p50_ms": 2,
+        "p95_ms": 35,
+        "max_ms": 35
+      },
+      "context": {
+        "samples": 8,
+        "min_ms": 1,
+        "p50_ms": 2,
+        "p95_ms": 11,
+        "max_ms": 11
+      }
+    },
+    "observed_targets": {
+      "read_p95_met": true,
+      "write_p95_met": true,
+      "project_first_screen_met": true,
+      "concurrent_read_p95_met": true,
+      "concurrent_write_p95_met": true,
+      "reference_hardware": "constrained_4vcpu_8gib_vm"
+    },
+    "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+    "api_process_working_set_bytes": 347377664,
+    "database_bytes": 653713408,
+    "io_connection_diagnostics": [
+      {
+        "project_index": 1,
+        "mode": "default",
+        "ms": 1539,
+        "matches": 11,
+        "actual_mmap": {
+          "mmap_size": 0
+        },
+        "rss": 199020544
+      },
+      {
+        "project_index": 2,
+        "mode": "cache32MiB",
+        "ms": 1537,
+        "matches": 11,
+        "actual_mmap": {
+          "mmap_size": 0
+        },
+        "rss": 254722048
+      },
+      {
+        "project_index": 3,
+        "mode": "mmap1GiB",
+        "ms": 499,
+        "matches": 11,
+        "actual_mmap": {
+          "mmap_size": 1073741824
+        },
+        "rss": 328355840
+      },
+      {
+        "project_index": 4,
+        "mode": "default",
+        "ms": 1606,
+        "matches": 11,
+        "actual_mmap": {
+          "mmap_size": 0
+        },
+        "rss": 297111552
+      },
+      {
+        "project_index": 5,
+        "mode": "cache32MiB",
+        "ms": 1559,
+        "matches": 11,
+        "actual_mmap": {
+          "mmap_size": 0
+        },
+        "rss": 343416832
+      },
+      {
+        "project_index": 6,
+        "mode": "mmap1GiB",
+        "ms": 452,
+        "matches": 11,
+        "actual_mmap": {
+          "mmap_size": 1073741824
+        },
+        "rss": 394182656
+      }
+    ],
+    "validation_io_diagnostics": [
+      {
+        "requested_mmap": 0,
+        "actual_mmap": {
+          "mmap_size": 0
+        },
+        "ms": 24355,
+        "rss": 359690240
+      },
+      {
+        "requested_mmap": 1073741824,
+        "actual_mmap": {
+          "mmap_size": 1073741824
+        },
+        "ms": 3597,
+        "rss": 1013690368
+      }
+    ],
+    "provider_invoked": false,
+    "fixture_states": "Synthetic complete definitions in todo; no fabricated execution, completion or deployment"
+  },
+  "results": [
+    {
+      "scenario": "target-shape persistent dataset with five real granted Agents and two sandboxed browser windows",
+      "status": "pass",
+      "observed": "100000 tickets /20000nodes /120040 committed metadata events; counters/queries/DOM bounds verified"
+    },
+    {
+      "scenario": "observed host latency and bytes",
+      "status": "pass",
+      "observed": {
+        "read_p95_met": true,
+        "write_p95_met": true,
+        "project_first_screen_met": true,
+        "concurrent_read_p95_met": true,
+        "concurrent_write_p95_met": true,
+        "reference_hardware": "constrained_4vcpu_8gib_vm"
+      }
+    },
+    {
+      "scenario": "4vCPU /8GiB constrained VM workload",
+      "status": "pass",
+      "observed": "constrained_4vcpu_8gib_vm; virtual disk backed by recorded host storage; target flags are recorded individually"
+    }
+  ]
+}

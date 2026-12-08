@@ -1,0 +1,10 @@
+{
+  "date": "2026-12-07",
+  "result": "not_run",
+  "actual_dialog_process_session": 1,
+  "selected_path_verified": false,
+  "sky_returned_target_window": false,
+  "visible_start_diagnostic_target_returned": false,
+  "conclusion": "No selectable dialog in supported Windows automation inventory; both isolated test tasks stopped. Does not prove the product dialog is hidden or defective.",
+  "user_trial_untouched": true
+}

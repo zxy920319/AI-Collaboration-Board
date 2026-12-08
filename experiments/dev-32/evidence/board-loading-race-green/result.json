@@ -1,0 +1,7 @@
+{
+  "date": "2026-12-07",
+  "scenario": "Older page-two summary response completes before latest page-three response",
+  "result": "pass",
+  "cards": 250,
+  "observed": "Latest page3 has exactly10 correct rows after older page2 finishes first"
+}

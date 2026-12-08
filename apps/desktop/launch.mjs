@@ -1,11 +1,11 @@
-import {startRuntime,openWorkbench} from './runtime.mjs';
+import {startRuntime,openWorkbench,prepareWorkbench} from './runtime.mjs';
 import {readConfig} from '../api/dist/config.js';
 import {startupGuidance} from './guidance.mjs';
 import {startDesktopSession} from './upgrade-recovery.mjs';
 
 let runtime,workbench;
 try {
-  const session=await startDesktopSession({dataDirectory:readConfig(process.env).dataDirectory,start:startRuntime,open:openWorkbench});
+  const session=await startDesktopSession({dataDirectory:readConfig(process.env).dataDirectory,start:startRuntime,open:openWorkbench,prepare:prepareWorkbench});
   if(!session.cancelled){
   runtime=session.runtime;workbench=session.workbench;
   const finish=async()=>{await workbench.context.close().catch(()=>{});await runtime.stop();};

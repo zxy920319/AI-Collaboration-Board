@@ -55,7 +55,8 @@ class ContractAuditTests(unittest.TestCase):
     def test_exact_retired_workspace_collection_fails_with_correct_summary(self):
         value = proposed_fixture()
         value['contract']['paths']['/workspaces'] = {'get': {'responses': {'200': {'content': {'application/json': {'schema': {'$ref': '#/components/schemas/RetroCreate'}}}}}}}
-        value['readme'] = value['readme'].replace('137项GET/POST/PATCH', '138项GET/POST/PATCH')
+        count = sum(method in ('get', 'post', 'patch') for methods in value['contract']['paths'].values() for method in methods)
+        value['readme'] = re.sub(r'\d+项GET/POST/PATCH', str(count)+'项GET/POST/PATCH', value['readme'])
         errors = audit_baseline(value)['errors']
         self.assertTrue(any(e['code'] == 'RETIRED_ROUTE' for e in errors))
         self.assertFalse(any(e['code'] == 'SUMMARY_OPERATIONS' for e in errors))
@@ -72,8 +73,8 @@ class ContractAuditTests(unittest.TestCase):
     def test_closed_composition_baseline_has_documentation_only_scope(self):
         result = audit_baseline(proposed_fixture())
         self.assertEqual(result['errors'], [])
-        self.assertEqual(result['operations'], 137)
-        self.assertEqual(result['named_schemas'], 294)
+        self.assertEqual(result['operations'], 142)
+        self.assertEqual(result['named_schemas'], 302)
         self.assertEqual(result['requirements'], 84)
         self.assertEqual(result['acceptance_cases'], 80)
         self.assertEqual(result['software_acceptance'], 'not_evaluated')
@@ -106,7 +107,7 @@ class ContractAuditTests(unittest.TestCase):
             if mutation == 'reply_version': value['contract']['paths'][REPLY]['post']['x-etag-resource'] = 'session'
             if mutation == 'version_header': value['contract']['paths']['/knowledge-candidates/{candidate_id}/review']['post']['parameters'] = []
             if mutation == 'idempotency': value['contract']['paths'][REPLY]['post']['parameters'] = []
-            if mutation == 'summary': value['readme'] = value['readme'].replace('137项GET/POST/PATCH', '91项GET/POST/PATCH')
+            if mutation == 'summary': value['readme'] = re.sub(r'\d+项GET/POST/PATCH', '91项GET/POST/PATCH', value['readme'])
             self.assertTrue(audit_baseline(value)['errors'], mutation)
 
     def test_current_reception_gaps_are_reported_instead_of_silently_exempted(self):

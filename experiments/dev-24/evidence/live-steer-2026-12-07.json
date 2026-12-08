@@ -1,0 +1,9 @@
+{
+  "date": "2026-12-07",
+  "real_provider": true,
+  "checks": [
+    "wrong expected turn is rejected while a real matching busy turn accepts steer",
+    "real steered response stays on original turn and does not complete the task"
+  ],
+  "result": "pass"
+}
