@@ -1,3 +1,5 @@
+import {defaultPublication} from './default-instructions.ts';
+import {ticketRepository} from './branch-target.ts';
 import {acceptedResult} from './accepted.ts';
 import {ifNoneMatch} from './conditional.ts';
 import {validateRepository} from './repository.ts';
@@ -11,7 +13,7 @@ import {checkAuthority} from './authority-check.ts';
 
 const params={type:'object',additionalProperties:false,required:['id'],properties:{id:{type:'string',format:'uuid'}}};
 type Publication={revision:number;body:string;sha256:string};
-type Content={schema_version:2;ticket:Pick<Card,'id'|'key'|'task_version'|'assignment_epoch'|'type'|'definition'|'parent_ticket_id'|'session_id'>;instruction:Publication;specs:(Publication&{id:string})[];dependencies:{ticket_id:string;completion_id:string|null;closure_id:string|null;result_commit:string|null;summary:string}[];repository:{id:string;canonical_url:string;integration_branch:string;configuration_revision:number}|null;ancestors:{ticket_id:string;task_version:number;definition:Definition}[];tool_manifest:{revision:number;sha256:string};reference_ids:string[]};
+type Content={schema_version:2;ticket:Pick<Card,'id'|'key'|'task_version'|'assignment_epoch'|'type'|'definition'|'parent_ticket_id'|'session_id'>;instruction:Publication;default_instruction:Publication;specs:(Publication&{id:string})[];dependencies:{ticket_id:string;completion_id:string|null;closure_id:string|null;result_commit:string|null;summary:string}[];repository:{id:string;canonical_url:string;integration_branch:string;configuration_revision:number;merge_method?:string;aliases?:string[]}|null;ancestors:{ticket_id:string;task_version:number;definition:Definition}[];tool_manifest:{revision:number;sha256:string};reference_ids:string[]};
 
 export function registerContext(app:FastifyInstance,store:Store,clock:()=>number){
   const {db,identity}=store;
@@ -21,6 +23,7 @@ export function registerContext(app:FastifyInstance,store:Store,clock:()=>number
   }
   function node(id:string|null,projectId:string){const seen=new Set<string>();while(id){if(seen.has(id))throw new CommandError(409,'DEPENDENCY_CYCLE');seen.add(id);const row=db.prepare('SELECT parent_id,archived FROM nodes WHERE id=? AND project_id=?').get(id,projectId);if(!row)throw new CommandError(404,'NOT_FOUND');if(row.archived)throw new CommandError(409,'ARCHIVED');id=row.parent_id===null?null:String(row.parent_id);}}
   function publication(row:Record<string,unknown>|undefined,field:string):Publication{
+    if(!row&&field==='instruction')return {revision:0,body:'',sha256:digest('')};
     if(!row)throw new CommandError(409,'VALIDATION_FAILED',{field});
     const result={revision:Number(row.revision),body:String(row.body),sha256:String(row.sha256)};
     if(digest(result.body)!==result.sha256)throw new CommandError(409,'CHECKSUM_MISMATCH');return result;
@@ -43,11 +46,11 @@ export function registerContext(app:FastifyInstance,store:Store,clock:()=>number
       const dependency=card(id,target.project_id);if(dependency.archived||dependency.state!=='done')throw new CommandError(409,'DEPENDENCY_NOT_DONE');
       const result=acceptedResult(store,id);dependencies.push({ticket_id:id,completion_id:result.kind==='completion'?result.id:null,closure_id:result.kind==='closure'?result.id:null,result_commit:result.result_commit??null,summary:result.summary});
     }
-    const repo=project.repository?JSON.parse(String(project.repository)) as {id:string;canonical_url:string;integration_branch:string}:null;
+    const repo=ticketRepository(store,target);
     if(repo)validateRepository(repo);
-    if(target.type==='code'&&!repo||repo&&(!repo.id||!repo.canonical_url.trim()||!repo.integration_branch.trim()))throw new CommandError(422,'VALIDATION_FAILED',{field:'repository'});
+    if(repo&&(!repo.id||!repo.canonical_url.trim()||!repo.integration_branch.trim()))throw new CommandError(422,'VALIDATION_FAILED',{field:'repository'});
     const scopes:[string,string[]][]=[['ticket',[...chain,target].map(c=>c.id)],['spec',specs.map(s=>s.id)]],referenceIds=new Set(sourceReferenceIds);for(const [kind,ids]of scopes){if(!ids.length)continue;for(const row of db.prepare('SELECT r.id FROM reference_links l JOIN project_references r ON r.id=l.reference_id WHERE l.project_id=? AND l.kind=? AND r.archived=0 AND l.object_id IN ('+ids.map(()=>'?').join(',')+')').all(target.project_id,kind,...ids))referenceIds.add(String(row.id));}
-    const result:Content={schema_version:2,ticket:{id:target.id,key:target.key,task_version:target.task_version,assignment_epoch:target.assignment_epoch,type:target.type,definition:target.definition,parent_ticket_id:target.parent_ticket_id,session_id:target.session_id},instruction,specs,dependencies,repository:repo?{id:repo.id,canonical_url:repo.canonical_url,integration_branch:repo.integration_branch,configuration_revision:Number(project.repository_revision)}:null,ancestors:chain.map(parent=>({ticket_id:parent.id,task_version:parent.task_version,definition:parent.definition})),tool_manifest:{revision:Number(project.tool_manifest_revision),sha256:contentHash(JSON.parse(String(project.tool_manifest)))},reference_ids:[...referenceIds].sort()};
+    const result:Content={schema_version:2,ticket:{id:target.id,key:target.key,task_version:target.task_version,assignment_epoch:target.assignment_epoch,type:target.type,definition:target.definition,parent_ticket_id:target.parent_ticket_id,session_id:target.session_id},instruction,default_instruction:defaultPublication,specs,dependencies,repository:repo?{...(repo.aliases?.length?{aliases:[...new Set<string>(repo.aliases)].sort()}:{}),...(repo.merge_method&&repo.merge_method!=='merge'?{merge_method:repo.merge_method}:{}),id:repo.id,canonical_url:repo.canonical_url,integration_branch:repo.integration_branch,configuration_revision:Number(project.repository_revision)}:null,ancestors:chain.map(parent=>({ticket_id:parent.id,task_version:parent.task_version,definition:parent.definition})),tool_manifest:{revision:Number(project.tool_manifest_revision),sha256:contentHash(JSON.parse(String(project.tool_manifest)))},reference_ids:[...referenceIds].sort()};
     return result;
   }
   function prepare(target:Card){

@@ -47,7 +47,7 @@ test('code preparation rejects unpublished referenced Specs and list cursors exp
  p=(await f.write('PATCH',`/projects/${p.id}`,{repository:{canonical_url:'https://example.invalid/repo',integration_branch:'main'}},p.etag)).json().data;
  const docs=[];for(let i=0;i<3;i++)docs.push((await f.write('POST',`/projects/${p.id}/specs`,{title:'Spec '+i,body:'Draft'})).json().data);
  const card=(await f.write('POST',`/projects/${p.id}/tickets`,{title:'Code',type:'code',definition:{...definition,spec_ids:[docs[0].id]},completion_gate:'work_completed',priority:'P2'})).json().data;
- assert.equal((await f.write('POST',`/tickets/${card.id}/transition`,{action:'prepare'},card.etag)).statusCode,422);
+ assert.equal((await f.read(`/tickets/${card.id}/context`)).statusCode,409);
  await f.write('POST',`/specs/${docs[0].id}/publish`,{change_note:'Ready'},docs[0].etag);
  assert.equal((await f.write('POST',`/tickets/${card.id}/transition`,{action:'prepare'},card.etag)).statusCode,200);
  const first=(await f.read(`/projects/${p.id}/specs?limit=1`)).json();assert.equal(first.page.has_more,true);

@@ -19,7 +19,7 @@ async function fixture(t:any){
 test('confirmed improvement creates one ordinary backlog ticket and a separate immutable link even for new-key retries',async t=>{
  const f=await fixture(t),before=(await f.read('/retrospectives/'+f.retro.id)).json().data,key=randomUUID();
  const created=await f.write('POST',f.path,f.input,f.candidate.etag,key);assert.equal(created.statusCode,201,created.body);const ticket=created.json().data;
- assert.equal(ticket.state,'backlog');assert.equal(ticket.parent_ticket_id,f.task.id);assert.equal(ticket.assignee,null);assert.equal(ticket.session_id,null);
+ assert.equal(ticket.state,'todo');assert.equal(ticket.parent_ticket_id,f.task.id);assert.equal(ticket.assignee,null);assert.equal(ticket.session_id,null);
  assert.equal((await f.write('POST',f.path,f.input,f.candidate.etag,key)).json().data.id,ticket.id);
  const logical=await f.write('POST',f.path,f.input,f.candidate.etag);assert.equal(logical.statusCode,201,logical.body);assert.equal(logical.json().data.id,ticket.id);
  const changed=await f.write('POST',f.path,{...f.input,title:'Silently changed scope'},f.candidate.etag);assert.equal(changed.statusCode,409,changed.body);

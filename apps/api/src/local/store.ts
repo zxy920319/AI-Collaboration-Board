@@ -6,7 +6,7 @@ import {attentionMigration} from './attention-schema.ts';
 import {decisionsMigration} from './decisions-schema.ts';
 import {referencesMigration} from './references-schema.ts';
 import {activityMigration} from './activity-schema.ts';
-import {registerMutationFunctions} from './mutation-audit.ts';
+import {withRestoreActivitySuppressed,registerMutationFunctions} from './mutation-audit.ts';
 import { createHash, randomUUID } from 'node:crypto';
 import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
@@ -265,12 +265,17 @@ CREATE INDEX provider_requests_session ON provider_requests(session_id,state);
 CREATE TABLE conversation_cursors(token TEXT PRIMARY KEY,session_id TEXT NOT NULL REFERENCES collaboration_sessions(id),kind TEXT NOT NULL,last_sequence INTEGER NOT NULL,upper_sequence INTEGER NOT NULL,page_limit INTEGER NOT NULL,expires_at INTEGER NOT NULL,principal TEXT NOT NULL,direction TEXT NOT NULL CHECK(direction IN ('asc','desc')),order_revision INTEGER NOT NULL DEFAULT 0) STRICT;
 CREATE TABLE conversation_history_sync(session_id TEXT PRIMARY KEY REFERENCES collaboration_sessions(id),connection_id TEXT NOT NULL,cursor TEXT,position INTEGER NOT NULL DEFAULT 0,complete INTEGER NOT NULL DEFAULT 0 CHECK(complete IN (0,1)),observed_at TEXT NOT NULL) STRICT;
 CREATE TABLE provider_effects(id TEXT PRIMARY KEY,session_id TEXT NOT NULL REFERENCES collaboration_sessions(id),kind TEXT NOT NULL,status TEXT NOT NULL CHECK(status IN ('saved','sending','accepted','failed','unknown')),scope TEXT NOT NULL,key TEXT NOT NULL,input_hash TEXT NOT NULL,record TEXT NOT NULL CHECK(json_valid(record)),UNIQUE(scope,key)) STRICT;
-`},{version:22,sql:referencesMigration},{version:23,sql:decisionsMigration},{version:24,sql:attentionMigration},{version:25,sql:retrospectivesMigration},{version:26,sql:candidatesMigration},{version:27,sql:recoveryMigration},{version:28,sql:nativeToolMigration}];
+`},{version:22,sql:referencesMigration},{version:23,sql:decisionsMigration},{version:24,sql:attentionMigration},{version:25,sql:retrospectivesMigration},{version:26,sql:candidatesMigration},{version:27,sql:recoveryMigration},{version:28,sql:nativeToolMigration},{version:29,sql:`
+UPDATE tickets SET record=json_set(record,'$.state','todo','$.board_column','todo','$.row_version',json_extract(record,'$.row_version')+1,'$.etag','"ticket-'||id||'-v'||(json_extract(record,'$.row_version')+1)||'"') WHERE json_extract(record,'$.state')='backlog';
+WITH ranked AS (SELECT id,1024*ROW_NUMBER() OVER (PARTITION BY project_id,parent_ticket_id,node_id,json_extract(record,'$.state'),json_extract(record,'$.board_column') ORDER BY position,id) AS new_position FROM tickets)
+UPDATE tickets SET position=(SELECT new_position FROM ranked WHERE ranked.id=tickets.id),record=json_set(record,'$.position',(SELECT new_position FROM ranked WHERE ranked.id=tickets.id),'$.row_version',json_extract(record,'$.row_version')+1,'$.etag','"ticket-'||id||'-v'||(json_extract(record,'$.row_version')+1)||'"') WHERE position<>(SELECT new_position FROM ranked WHERE ranked.id=tickets.id);
+`},{version:30,sql:`CREATE TABLE merge_leases (target_key TEXT PRIMARY KEY,id TEXT NOT NULL UNIQUE,ticket_id TEXT NOT NULL REFERENCES tickets(id),expires_at INTEGER NOT NULL,record TEXT NOT NULL) STRICT;`}];
 
 const digest=(sql:string)=>createHash('sha256').update(sql).digest('hex');
 
 /** Each migration's DDL, data and version commit together, including on retry. */
 export function migrate(db: DatabaseSync, steps: Migration[]): void {
+  registerMutationFunctions(db);
   db.exec('BEGIN IMMEDIATE');
   try {
     migrateInTransaction(db,steps);
@@ -293,7 +298,7 @@ export function migrateInTransaction(db:DatabaseSync,steps:Migration[]):void {
         if(db.prepare('SELECT checksum FROM schema_migrations WHERE version=?').get(step.version)?.checksum!==checksum)
           throw new Error('MIGRATION_CHECKSUM');
       } else {
-        db.exec(step.sql);
+        withRestoreActivitySuppressed(db,()=>db.exec(step.sql));
         db.prepare('INSERT INTO schema_migrations VALUES (?,?)').run(step.version,checksum);
         db.exec(`PRAGMA user_version=${step.version}`);
       }

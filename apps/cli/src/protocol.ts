@@ -8,11 +8,12 @@ export class ProtocolError extends Error {
   }
 }
 
-type Transport = {fetch?:typeof fetch;sleep?:(milliseconds:number)=>Promise<void>};
+type Transport = {fetch?:typeof fetch;sleep?:(milliseconds:number)=>Promise<void>;planningReason?:string};
 export async function request(access:ProfileAccess,method:string,path:string,body?:object,etag?:string,key?:string,transport:Transport={}):Promise<any> {
   const headers:Record<string,string>={authorization:'Bearer '+access.credential,origin:access.origin.origin};
   if(body){headers['content-type']='application/json';headers['idempotency-key']=key!;}
   if(etag)headers['if-match']=etag;
+  if(transport.planningReason)headers['x-planning-reason']=encodeURIComponent(transport.planningReason);
   for(let attempt=0;attempt<2;attempt++) {
     let response:Response;
     try {

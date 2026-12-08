@@ -1,3 +1,4 @@
+import {validBranch} from './branch-target.ts';
 import {tags as normalizeTags,cancelledAncestor,blockage,searchTicketIds} from './ticket-meta.ts';
 import {randomBytes,randomUUID} from 'node:crypto';
 import type {FastifyInstance,FastifyRequest,FastifyReply} from 'fastify';
@@ -7,10 +8,10 @@ import {scopeProgress} from './counts.ts';
 
 type Node={id:string;project_id:string;parent_id:string|null;title:string;position:number;archived:boolean;row_version:number;etag:string};
 export type Definition={description:string;scope:string[];out_of_scope:string[];acceptance:{id:string;text:string;required:boolean}[];spec_ids:string[];depends_on_ids:string[];resource_scopes:string[]};
-export type Card={id:string;project_id:string;parent_ticket_id:string|null;node_id:string|null;key:string;title:string;type:'code'|'general';state:'backlog'|'todo'|'in_progress'|'blocked'|'done'|'cancelled';board_column:'todo'|'in_progress'|'done';definition:Definition;task_version:number;row_version:number;assignment_epoch:number;assignee:{kind:'owner'|'agent';id:string}|null;session_id:string|null;completion_gate:'work_completed'|'merged';priority:'P0'|'P1'|'P2'|'P3';tags:string[];position:number;archived:boolean;attention:{kind:string;summary:string};closure_valid:boolean;etag:string};
+export type Card={work_branch?:string|null;id:string;project_id:string;parent_ticket_id:string|null;node_id:string|null;key:string;title:string;type:'code'|'general';state:'backlog'|'todo'|'in_progress'|'blocked'|'done'|'cancelled';board_column:'todo'|'in_progress'|'done';definition:Definition;task_version:number;row_version:number;assignment_epoch:number;assignee:{kind:'owner'|'agent';id:string}|null;session_id:string|null;completion_gate:'work_completed'|'merged';priority:'P0'|'P1'|'P2'|'P3';tags:string[];position:number;archived:boolean;attention:{kind:string;summary:string};closure_valid:boolean;etag:string};
 type NodeInput={title?:string;parent_id?:string|null;position?:number;archived?:boolean};
 type Transition={action:'prepare'|'block_before_start'|'unblock_before_start'|'cancel'|'reopen';reason?:string;unblock_condition?:string};
-type CardInput={title?:string;type?:'code'|'general';parent_ticket_id?:string|null;node_id?:string|null;definition?:Definition;completion_gate?:'work_completed'|'merged';priority?:Card['priority'];tags?:string[];position?:number;archived?:boolean;assignee?:unknown;session_id?:unknown};
+type CardInput={work_branch?:string|null;title?:string;type?:'code'|'general';parent_ticket_id?:string|null;node_id?:string|null;definition?:Definition;completion_gate?:'work_completed'|'merged';priority?:Card['priority'];tags?:string[];position?:number;archived?:boolean;assignee?:unknown;session_id?:unknown};
 const params={type:'object',additionalProperties:false,required:['id'],properties:{id:{type:'string',format:'uuid'}}};
 const pageProperties={limit:{type:'string',pattern:'^(?:[1-9]|[1-9][0-9]|100)$'},cursor:{type:'string',maxLength:128}};
 const ordered=<T extends {position:number;id:string}>(rows:T[])=>rows.sort((a,b)=>a.position-b.position||a.id.localeCompare(b.id));
@@ -40,16 +41,15 @@ export function registerHierarchy(app:FastifyInstance,store:Store,clock:()=>numb
   function invalidateMany(parents:(string|null)[],all:Map<string,Card>){const unique=new Map<string,Card>();for(const parent of parents)for(const card of ancestors(parent,all,cardParent))unique.set(card.id,card);for(const card of unique.values()){card.closure_valid=false;if(card.state==='done'){card.state='todo';card.board_column='todo';}card.row_version++;save(card);}}
   const invalidate=(parent:string|null,all:Map<string,Card>)=>invalidateMany([parent],all);
   function ready(card:Card){
-    const missing=(field:string)=>{throw new CommandError(422,'VALIDATION_FAILED',{field});};
-    if(!card.title.trim())missing('title');
-    if(!card.definition.description.trim())missing('definition.description');
-    if(!card.definition.acceptance.length||card.definition.acceptance.some(item=>!item.id.trim()||!item.text.trim()))missing('definition.acceptance');
-    for(const id of card.definition.spec_ids){const spec=db.prepare('SELECT project_id,archived FROM specs WHERE id=?').get(id);if(!spec||spec.project_id!==card.project_id)throw new CommandError(404,'NOT_FOUND');if(spec.archived)throw new CommandError(409,'ARCHIVED');}
+    const fields:string[]=[];
+    if(!card.title.trim())fields.push('title');
+    if(!card.definition.description.trim())fields.push('definition.description');
+    if(!card.definition.acceptance.length||card.definition.acceptance.some(item=>!item.id.trim()||!item.text.trim()))fields.push('definition.acceptance');
     if(card.type==='code'){
-      for(const id of card.definition.spec_ids)if(!db.prepare('SELECT published_revision FROM specs WHERE id=? AND project_id=? AND archived=0').get(id,card.project_id)?.published_revision)missing('definition.spec_ids');
-      const p=project(card.project_id);const repository=p.repository?JSON.parse(String(p.repository)):null;
-      if(!repository||typeof repository.canonical_url!=='string'||!repository.canonical_url.trim()||typeof repository.integration_branch!=='string'||!repository.integration_branch.trim())missing('repository');
+      const p=project(card.project_id),repository=p.repository?JSON.parse(String(p.repository)):null;
+      if(!repository?.canonical_url?.trim()||!repository?.integration_branch?.trim())fields.push('repository');
     }
+    if(fields.length)throw new CommandError(422,'VALIDATION_FAILED',{field:fields[0]!,related_ids:fields});
   }
   function validateGraph(all:Map<string,Card>){
     depth(all,cardParent);const visiting=new Set<string>(),visited=new Set<string>();
@@ -99,12 +99,13 @@ export function registerHierarchy(app:FastifyInstance,store:Store,clock:()=>numb
     audit(node.project_id,node.id,'node.updated',{before_parent:node.parent_id,parent_id:changed.parent_id,archived:changed.archived});return changed;
   }));
   function createTicket(projectId:string,input:CardInput) {
-    const p=project(projectId,true),all=cards(projectId),tree=nodes(projectId);
+    if(input.work_branch&&!validBranch(input.work_branch))throw new CommandError(422,'VALIDATION_FAILED',{field:'work_branch'});
+    const p=project(projectId,true);input={type:p.default_ticket_type as Card['type'],definition:{description:'',scope:[],out_of_scope:[],acceptance:[],spec_ids:[],depends_on_ids:[],resource_scopes:[]},completion_gate:'work_completed',priority:'P2',...input};const all=cards(projectId),tree=nodes(projectId);
     const parent=input.parent_ticket_id?all.get(input.parent_ticket_id):null;if(input.parent_ticket_id&&!parent)throw new CommandError(404,'NOT_FOUND');
     if(parent&&(parent.state==='cancelled'||cancelledAncestor(parent,all)))throw new CommandError(409,'INVALID_SCOPE',{field:'parent_ticket_id'});if(parent&&(!visibleCard(parent,all,tree)))throw new CommandError(409,'ARCHIVED');if(parent&&active(projectId,new Set([parent.id])))throw new CommandError(409,'ACTIVE_EXECUTION');
     const nodeId=parent?parent.node_id:input.node_id??null;if(parent&&input.node_id!==undefined&&input.node_id!==nodeId)throw new CommandError(422,'INVALID_SCOPE');if(!visibleNode(nodeId,tree))throw new CommandError(409,'ARCHIVED');
-    if(!input.title?.trim())throw new CommandError(422,'VALIDATION_FAILED');const number=Number(p.next_ticket_number),id=randomUUID(),position=Math.max(0,...[...all.values()].filter(c=>c.parent_ticket_id===(parent?.id??null)&&c.node_id===nodeId&&c.state==='backlog').map(c=>c.position))+1024;
-    const card:Card={id,etag:`"ticket-${id}-v1"`,project_id:projectId,parent_ticket_id:parent?.id??null,node_id:nodeId,key:`${p.key}-${String(number).padStart(3,'0')}`,title:input.title,type:input.type!,state:'backlog',board_column:'todo',definition:input.definition!,task_version:1,row_version:1,assignment_epoch:0,assignee:null,session_id:null,completion_gate:input.completion_gate!,priority:input.priority!,tags:normalizeTags(input.tags??[]),position,archived:false,attention:{kind:'none',summary:''},closure_valid:false};
+    if(!input.title?.trim())throw new CommandError(422,'VALIDATION_FAILED');const number=Number(p.next_ticket_number),id=randomUUID(),position=Math.max(0,...[...all.values()].filter(c=>c.parent_ticket_id===(parent?.id??null)&&c.node_id===nodeId&&c.state==='todo').map(c=>c.position))+1024;
+    const card:Card={work_branch:input.work_branch??null,id,etag:`"ticket-${id}-v1"`,project_id:projectId,parent_ticket_id:parent?.id??null,node_id:nodeId,key:`${p.key}-${String(number).padStart(3,'0')}`,title:input.title,type:input.type!,state:'todo',board_column:'todo',definition:input.definition!,task_version:1,row_version:1,assignment_epoch:0,assignee:null,session_id:null,completion_gate:input.type==='code'?'merged':input.completion_gate!,priority:input.priority!,tags:normalizeTags(input.tags??[]),position,archived:false,attention:{kind:'none',summary:''},closure_valid:false};
     all.set(id,card);validateGraph(all);
     db.prepare('INSERT INTO tickets(id,project_id,parent_ticket_id,node_id,position,record) VALUES (?,?,?,?,?,?)').run(id,projectId,card.parent_ticket_id,nodeId,position,JSON.stringify(card));db.prepare('UPDATE projects SET next_ticket_number=next_ticket_number+1 WHERE id=?').run(projectId);
     invalidate(card.parent_ticket_id,all);audit(projectId,id,'ticket.created',{parent_ticket_id:card.parent_ticket_id,node_id:nodeId,task_version:card.task_version,etag:card.etag});return card;
@@ -124,6 +125,7 @@ export function registerHierarchy(app:FastifyInstance,store:Store,clock:()=>numb
   });
   app.patch<{Params:{id:string};Body:CardInput}>('/tickets/:id',{schema:{params,body:{$ref:'TicketPatch#'},response:{200:{$ref:'TicketResponse#'}}}},async(request,reply)=>command(store,request,reply,200,()=>{
     const old=cardById(request.params.id);match(request,old.etag);project(old.project_id,true);const input=request.body;
+    if(input.work_branch&&!validBranch(input.work_branch))throw new CommandError(422,'VALIDATION_FAILED',{field:'work_branch'});
     if(Object.keys(input).every(key=>key==='priority'||key==='tags')){
       if(old.archived)throw new CommandError(409,'ARCHIVED');const seen=new Set<string>();let parentId=old.parent_ticket_id;
       while(parentId){if(seen.has(parentId))throw new CommandError(409,'DEPENDENCY_CYCLE');seen.add(parentId);const parent=db.prepare('SELECT parent_ticket_id,archived,ticket_state FROM tickets WHERE id=? AND project_id=?').get(parentId,old.project_id);if(!parent)throw new CommandError(404,'NOT_FOUND');if(parent.archived)throw new CommandError(409,'ARCHIVED');if(parent.ticket_state==='cancelled')throw new CommandError(409,'INVALID_SCOPE',{field:'parent_ticket_id'});parentId=parent.parent_ticket_id===null?null:String(parent.parent_ticket_id);}
@@ -148,9 +150,9 @@ export function registerHierarchy(app:FastifyInstance,store:Store,clock:()=>numb
     const structural=card.parent_ticket_id!==old.parent_ticket_id||card.node_id!==old.node_id||card.archived!==old.archived;
     if(structural&&(active(old.project_id,affected)||parent&&active(old.project_id,new Set([parent.id]))))throw new CommandError(409,'ACTIVE_EXECUTION');
     if(!visibleNode(card.node_id,tree))throw new CommandError(409,'ARCHIVED');
-    const definitionChanged=!sameJSON(card.definition,old.definition)||card.title!==old.title||card.completion_gate!==old.completion_gate;
+    const definitionChanged=card.work_branch!==old.work_branch||!sameJSON(card.definition,old.definition)||card.title!==old.title||card.completion_gate!==old.completion_gate;
     if(definitionChanged&&['done','cancelled'].includes(old.state))throw new CommandError(409,'CAPABILITY_UNAVAILABLE');
-    if(definitionChanged){if(card.state!=='backlog')ready(card);card.task_version++;card.closure_valid=false;}
+    if(definitionChanged){card.task_version++;card.closure_valid=false;}
     all.set(card.id,card);validateGraph(all);
     if(structural)for(const id of affected){const descendant=all.get(id)!;if(id!==card.id){descendant.node_id=card.node_id;descendant.row_version++;}save(descendant);}
     else save(card);
@@ -168,17 +170,17 @@ export function registerHierarchy(app:FastifyInstance,store:Store,clock:()=>numb
     const reason=()=>{if(!input.reason?.trim())throw new CommandError(422,'VALIDATION_FAILED',{field:'reason'});};
     const invalid=()=>{throw new CommandError(409,'VALIDATION_FAILED');};
     switch(input.action){
-      case 'prepare':if(from!=='backlog')invalid();ready(card);card.state='todo';break;
+      case 'prepare':if(!['backlog','todo'].includes(from))invalid();card.state='todo';break;
       case 'block_before_start':
         if(from!=='todo')invalid();reason();if(!input.unblock_condition?.trim())throw new CommandError(422,'VALIDATION_FAILED',{field:'unblock_condition'});
         card.state='blocked';card.attention={kind:'missing_resource',summary:input.reason!.trim()};break;
       case 'unblock_before_start':{
         if(from!=='blocked')invalid();
         const last=db.prepare("SELECT payload FROM hierarchy_events WHERE object_id=? AND action='ticket.transitioned' ORDER BY sequence DESC LIMIT 1").get(card.id);
-        if(!last||JSON.parse(String(last.payload)).action!=='block_before_start')invalid();ready(card);card.state='todo';card.attention={kind:'none',summary:''};break;
+        if(!last||JSON.parse(String(last.payload)).action!=='block_before_start')invalid();card.state='todo';card.attention={kind:'none',summary:''};break;
       }
       case 'cancel':if(['done','cancelled'].includes(from))invalid();reason();card.state='cancelled';card.closure_valid=false;card.attention={kind:'none',summary:''};break;
-      case 'reopen':if(!['done','cancelled'].includes(from))invalid();reason();ready(card);card.state='todo';card.closure_valid=false;card.attention={kind:'none',summary:''};break;
+      case 'reopen':if(!['done','cancelled'].includes(from))invalid();reason();card.state='todo';card.closure_valid=false;card.attention={kind:'none',summary:''};break;
     }
     card.board_column='todo';if(card.state!==from)card.position=Math.max(0,...[...all.values()].filter(c=>c.id!==card.id&&c.parent_ticket_id===card.parent_ticket_id&&c.node_id===card.node_id&&c.state===card.state&&c.board_column===card.board_column).map(c=>c.position))+1024;card.row_version++;all.set(card.id,card);save(card);
     if(['reopen','cancel'].includes(input.action))invalidate(card.parent_ticket_id,all);

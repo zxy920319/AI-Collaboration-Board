@@ -113,6 +113,7 @@ export function createApi(fetcher=globalThis.fetch.bind(globalThis)) {
           if(!data||!uuid.test(data.id)||!uuid.test(data.project_id)||typeof data.etag!=='string'||!['draft','recorded'].includes(data.state)||!Number.isSafeInteger(data.revision)||data.revision<1||typeof data.body!=='string'||!['owner_confirmed','session_reported'].includes(data.provenance?.source)||!uuid.test(data.provenance?.actor_id)||parts[1]==='projects'&&data.project_id!==parts[2]||parts[1]==='retrospectives'&&data.id!==parts[2]||typeof input.body==='string'&&data.body!==input.body)throw new ApiError(200,'DELIVERY_UNKNOWN');
           return result;
         }
+        if(/^\/tickets\/[a-f0-9-]{36}\/(?:integration\/(?:prepare|verify)|pull-request)$/.test(operation.path)){if(!data||!uuid(data.id)||typeof data.etag!=='string'||data.ticket_id!==operation.path.split('/')[2])throw new ApiError(200,'DELIVERY_UNKNOWN');return result;}
         if(!data||typeof data!=='object'||!/^([0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})$/i.test(data.id)||typeof data.etag!=='string'||typeof data.archived!=='boolean')
           throw new ApiError(200,'DELIVERY_UNKNOWN');
         if(/^\/projects(?:\/[0-9a-f-]{36})?$/.test(operation.path)&&(typeof data.name!=='string'||typeof data.key!=='string'))throw new ApiError(200,'DELIVERY_UNKNOWN');

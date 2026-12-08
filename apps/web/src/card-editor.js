@@ -1,8 +1,9 @@
 const equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const lines=value=>(value??'').split('\n').map(s=>s.trim()).filter(Boolean);
-export function editorValues(record,cards=[],defaults={}){const d=record?.definition;return {title:record?.title??'',description:d?.description??'',scope:d?.scope.join('\n')??'',out_of_scope:d?.out_of_scope.join('\n')??'',acceptance:d?.acceptance.map(v=>v.text).join('\n')??'',spec_ids:d?.spec_ids??[],dependencies:d?.depends_on_ids.map(id=>cards.find(c=>c.id===id)?.key??id).join('\n')??'',resource_scopes:d?.resource_scopes.join('\n')??'',priority:record?.priority??'P2',tags:record?.tags?.join('\n')??'',type:record?.type??defaults.type??'general',node_id:record?.node_id??defaults.node_id??''};}
+export function editorValues(record,cards=[],defaults={}){const d=record?.definition;return {work_branch:record?.work_branch??'',title:record?.title??'',description:d?.description??'',scope:d?.scope.join('\n')??'',out_of_scope:d?.out_of_scope.join('\n')??'',acceptance:d?.acceptance.map(v=>v.text).join('\n')??'',spec_ids:d?.spec_ids??[],dependencies:d?.depends_on_ids.map(id=>cards.find(c=>c.id===id)?.key??id).join('\n')??'',resource_scopes:d?.resource_scopes.join('\n')??'',priority:record?.priority??'P2',tags:record?.tags?.join('\n')??'',type:record?.type??defaults.type??'general',node_id:record?.node_id??defaults.node_id??''};}
 export function rebaseValues(values,base,latest){return Object.fromEntries(Object.keys(latest).map(k=>[k,equal(values[k],base?.[k])?latest[k]:values[k]]));}
 export function cardPatch(values,base,record,cards=[]){const edit=!!record,changed=k=>!edit||!equal(values[k],base?.[k]),out={},definition={...(record?.definition??{description:'',scope:[],out_of_scope:[],acceptance:[],spec_ids:[],depends_on_ids:[],resource_scopes:[]})};let dirty=false;
+ if(changed('work_branch'))out.work_branch=values.work_branch||null;
  for(const field of ['title','priority'])if(changed(field))out[field]=values[field];
  if(changed('tags'))out.tags=lines(values.tags);
  if(changed('description')){definition.description=values.description;dirty=true;}

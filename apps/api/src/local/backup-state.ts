@@ -43,7 +43,7 @@ export function inactivateBackup(store:Store){
    db.prepare("UPDATE native_tool_sync_intents SET state='inactive',row_version=?,updated_at=?,record=? WHERE id=?").run(r.version,at,JSON.stringify(r),String(row.id));
   }
   const guard=String(db.prepare("SELECT sql FROM sqlite_schema WHERE name='managed_bindings_no_delete'").get()!.sql);db.exec('DROP TRIGGER managed_bindings_no_delete; DELETE FROM managed_bindings;');db.exec(guard);
-  for(const table of ['workspace_claims','managed_threads','provider_effects','conversation_history_sync','session_credentials','token_grants','agent_tokens','tool_sync_grants','owner_sessions','directory_grants','idempotency','activity_cursors','conversation_cursors','hierarchy_cursors','project_cursors'])db.exec('DELETE FROM '+table);
+  for(const table of ['merge_leases','workspace_claims','managed_threads','provider_effects','conversation_history_sync','session_credentials','token_grants','agent_tokens','tool_sync_grants','owner_sessions','directory_grants','idempotency','activity_cursors','conversation_cursors','hierarchy_cursors','project_cursors'])db.exec('DELETE FROM '+table);
   if(db.prepare('PRAGMA foreign_key_check').get())throw Error('BACKUP_DATABASE_INVALID');
  });db.exec('COMMIT');return {runtime:'inactive' as const,sessions_unbound:sessions,executions_stopped:stopped,requires_reauthentication:true as const,drafts_auto_replayed:false as const};
  }catch(error){db.exec('ROLLBACK');throw error;}

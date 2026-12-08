@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {readFileSync} from 'node:fs';
 import {canonicalJSON,contentHash} from '../src/local/canonical.ts';
+import {defaultPublication} from '../src/local/default-instructions.ts';
 import {localFixture} from './local-fixture.ts';
 
 test('canonical context bytes and hash match Python Unicode fixtures and reject invalid numeric/text values',()=>{
@@ -14,11 +15,11 @@ test('grandchild context includes complete ancestor requirements and published s
  const base={description:'Work',scope:['范围'],out_of_scope:[],acceptance:[{id:'AC-1',text:'完整验收',required:true}],spec_ids:[],depends_on_ids:[],resource_scopes:[]};
  const create=(title:string,parent_ticket_id?:string)=>f.write('POST',`/projects/${project.id}/tickets`,{title,type:'general',definition:{...base,description:title},completion_gate:'work_completed',priority:'P2',...(parent_ticket_id?{parent_ticket_id}:{})});
  const parent=(await create('父约束')).json().data,child=(await create('子约束',parent.id)).json().data,leaf=(await create('孙卡',child.id)).json().data;
- const path=`/tickets/${leaf.id}/context`;assert.equal((await f.read(path)).statusCode,409);
+ const path=`/tickets/${leaf.id}/context`;assert.equal((await f.read(path)).statusCode,200);
  const instPath=`/projects/${project.id}/instruction`;let instruction=(await f.read(instPath)).json().data;instruction=(await f.write('PATCH',instPath,{body:'共同发布要求'},instruction.etag)).json().data;await f.write('POST',instPath+'/publish',{change_note:'v1'},instruction.etag);
  const first=await f.read(path);assert.equal(first.statusCode,200);const snapshot=first.json().data;assert.equal(snapshot.content.ancestors.length,2);assert.equal(snapshot.content.ancestors[0].definition.description,'父约束');assert.equal(snapshot.content.ancestors[1].definition.acceptance[0].text,'完整验收');assert.equal(snapshot.snapshot_sha256,contentHash(snapshot.content));assert.equal(first.headers['x-ticket-etag'],leaf.etag);
  const cached=await f.app.inject({url:'/api/v1'+path,headers:{...f.headers,'if-none-match':first.headers.etag}});assert.equal(cached.statusCode,304);
- assert.equal(f.store.db.prepare('SELECT count(*) AS n FROM context_snapshots').get()!.n,1);
+ assert.equal(f.store.db.prepare('SELECT count(*) AS n FROM context_snapshots').get()!.n,2);
  let root=(await f.read(`/tickets/${parent.id}`)).json().data;await f.write('PATCH',`/tickets/${parent.id}`,{definition:{...root.definition,scope:['更新的父范围']}},root.etag);
  const latest=(await f.read(path)).json().data;assert.notEqual(latest.snapshot_sha256,snapshot.snapshot_sha256);
  const changes=(await f.read(path+'/changes?since_snapshot_id='+snapshot.snapshot_id)).json().data;assert.ok(changes.changed_sections.includes('ancestors'));
@@ -53,7 +54,7 @@ test('oversize context is rejected without truncation or partial snapshot, and u
 test('a first conditional context read creates neither a snapshot nor an acknowledgement; revoked bearer cannot receive 304',async t=>{
  const f=await localFixture(t);const p=(await f.write('POST','/projects',{name:'Conditional',key:'COND',default_ticket_type:'general'})).json().data,instPath=`/projects/${p.id}/instruction`;let instruction=(await f.read(instPath)).json().data;instruction=(await f.write('PATCH',instPath,{body:'Rules'},instruction.etag)).json().data;const published=(await f.write('POST',instPath+'/publish',{change_note:'v1'},instruction.etag)).json().data;
  const definition={description:'Work',scope:[],out_of_scope:[],acceptance:[],spec_ids:[],depends_on_ids:[],resource_scopes:[]},ticket=(await f.write('POST',`/projects/${p.id}/tickets`,{title:'Task',type:'general',definition,completion_gate:'work_completed',priority:'P2'})).json().data;
- const expected={schema_version:2,ticket:{id:ticket.id,key:ticket.key,task_version:1,assignment_epoch:0,type:'general',definition,parent_ticket_id:null,session_id:null},instruction:{revision:1,body:published.body,sha256:published.sha256},specs:[],dependencies:[],repository:null,ancestors:[],tool_manifest:{revision:0,sha256:contentHash([])},reference_ids:[]},etag='"context-'+contentHash(expected)+'"',path=`/tickets/${ticket.id}/context`;
+ const expected={schema_version:2,default_instruction:defaultPublication,ticket:{id:ticket.id,key:ticket.key,task_version:1,assignment_epoch:0,type:'general',definition,parent_ticket_id:null,session_id:null},instruction:{revision:1,body:published.body,sha256:published.sha256},specs:[],dependencies:[],repository:null,ancestors:[],tool_manifest:{revision:0,sha256:contentHash([])},reference_ids:[]},etag='"context-'+contentHash(expected)+'"',path=`/tickets/${ticket.id}/context`;
  for(const validator of [etag,'W/'+etag,'"another-tag", W/'+etag,'*']){const response=await f.app.inject({url:'/api/v1'+path,headers:{...f.headers,'if-none-match':validator}});assert.equal(response.statusCode,304);}assert.equal(f.store.db.prepare('SELECT count(*) AS n FROM context_snapshots').get()!.n,0);assert.equal(f.store.db.prepare('SELECT count(*) AS n FROM instruction_acks').get()!.n,0);
  const agent=(await f.write('POST','/agents',{name:'Reader'})).json().data,token=(await f.write('POST',`/agents/${agent.id}/tokens`,{project_grants:[{project_id:p.id,scopes:['read']}]})).json().data;await f.write('POST',`/tokens/${token.id}/revoke`,{reason:'Withdraw'},token.etag);
  assert.equal((await f.app.inject({url:'/api/v1'+path,headers:{host:f.headers.host,origin:f.headers.origin,authorization:'Bearer '+token.token_secret,'if-none-match':etag}})).statusCode,401);

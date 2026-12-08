@@ -23,7 +23,7 @@ test('native point catalogue is bounded and source-labelled without reading a se
  const f=await upgradePointFixture(t),point=await f.point(),before=await readFile(f.file),sealed=await readFile(point.file);let keyReads=0;
  await withUpgradePointManager(f.root,{backupKey:()=>{keyReads++;return pointKey;}},async manager=>{
   const result=await manager.list();assert.equal(result.total,1);assert.equal(result.has_more,false);const row=result.points[0]!;
-  assert.equal(row.id,point.id);assert.equal(row.location,'active');assert.equal(row.from_version,26);assert.equal(row.to_version,28);assert.match(row.etag,/^"upgrade-point-/);
+  assert.equal(row.id,point.id);assert.equal(row.location,'active');assert.equal(row.from_version,26);assert.equal(row.to_version,30);assert.match(row.etag,/^"upgrade-point-/);
   assert.equal(JSON.stringify(result).includes(f.root),false);assert.equal(JSON.stringify(result).includes(pointKey),false);
   await assert.rejects(manager.list({limit:101}),/INVALID_UPGRADE_POINT_OPERATION/);
  });

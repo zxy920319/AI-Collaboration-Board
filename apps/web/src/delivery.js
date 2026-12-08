@@ -2,7 +2,7 @@ import {t,onLocaleChange,formatDate,localeLabels} from './locale.js';
 import {captureDocumentFields,documentFormValues} from './document-model.js';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const labels=localeLabels({"not_requested": "delivery.state.not_requested", "pending": "delivery.state.pending", "accepted": "delivery.state.accepted", "rejected": "delivery.state.rejected", "not_applicable": "delivery.state.not_applicable", "not_merged": "delivery.state.not_merged", "reported_merged": "delivery.state.reported_merged", "confirmed_merged": "delivery.state.confirmed_merged", "not_deployed": "delivery.state.not_deployed", "reported_deployed": "delivery.state.reported_deployed", "confirmed_deployed": "delivery.state.confirmed_deployed", "revoked": "delivery.state.revoked"});
-const sourceLabel=s=>s==='owner_confirmed'?t('delivery.ownerConfirmed'):s==='owner_reported'?t('delivery.ownerReported'):t('delivery.sessionReported');
+const sourceLabel=s=>s==='git_verified'?t('delivery.gitVerified'):s==='owner_confirmed'?t('delivery.ownerConfirmed'):s==='owner_reported'?t('delivery.ownerReported'):t('delivery.sessionReported');
  const field=(name,label,value='',attrs='')=>`<div class="live-field"><label for="delivery-${name}">${label}</label><input id="delivery-${name}" name="${name}" value="${esc(value)}" ${attrs}></div>`;
  const area=(name,label,value='',attrs='')=>`<div class="live-field"><label for="delivery-${name}">${label}</label><textarea id="delivery-${name}" name="${name}" ${attrs}>
 ${esc(value)}</textarea></div>`;
