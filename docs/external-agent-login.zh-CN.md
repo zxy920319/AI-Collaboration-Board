@@ -1,11 +1,20 @@
-# 外部会话登录与身份核对
+# 本地 AI 一次配置与自动会话绑定
 
-在 Windows 上使用 Node.js 24 或 26，先在仓库执行 `npm run build`。看板须运行此版本的本地应用，监听成功后会在数据目录生成不含凭据的 bridge.json。
+使用此版本的 Witchup；CLI 可使用发行包内的 Node，无需另装运行时。运行后，数据目录会生成不含凭据的 bridge.json。
 
-1. 在项目「协作身份与凭据」添加工具身份，登记 session 时选择「外部参与者」。
-2. 为该项目签发带 read 权限的工具父凭据，再为每个独立 session 签发会话凭据。
-3. owner 在自己的交互终端执行 `node apps/cli/dist/main.js --profile dsh login`，在隐藏输入提示中粘贴该 session 的凭据。登录验证通过后才启用新凭据。取消或验证失败会保留原登录。
-4. 执行 `node apps/cli/dist/main.js --profile dsh status`，核对返回的 agent、project、session、scopes 和过期时间。另一会话应使用另一个 profile 名称。
+1. 在项目「AI 接入／协作身份与凭据」添加本地 AI 工具身份，例如 Codex 本地 AI。
+2. 为该项目签发工具凭据，选择 read 及实际需要的规划、认领、开始和上报权限。新授权默认持续有效，可随时撤销。无需登记外部 session，也无需签发会话凭据。
+3. 在发行包解压目录打开自己的 PowerShell，执行下面的 login，在隐藏输入中粘贴 **工具凭据**（acb_ 开头）。验证成功后才替换保存的配置；失败或取消保留原配置。
+4. 运行 status 核对 agent、project、session 和 scopes。此后所有新会话和进程重启复用同一个 profile，无需再次登录或手动配对。
+
+```powershell
+.\runtime\node.exe .\apps\cli\dist\main.js --profile codex-local login
+.\runtime\node.exe .\apps\cli\dist\main.js --profile codex-local status
+```
+
+仓库开发环境用 `node apps/cli/dist/main.js` 替代上述运行时及入口路径。`witchup` 命令只有在另行配置到 PATH 后才能直接使用，发行包不要求这一步。
+
+CLI 自动读取 WITCHUP_SESSION_ID、CODEX_THREAD_ID、CLAUDE_CODE_SESSION_ID、GEMINI_SESSION_ID 或 DSH_SESSION_ID 来隔离会话。没有原生会话 ID 时，自动复用 profile 默认绑定，仍无需手工衔接，但这些调用共用会话审计记录。多项目授权通过 WITCHUP_PROJECT 选择项目，单项目自动选择。
 
 CLI 默认从当前用户本地应用数据目录下的 witchup/data 发现服务；自定义数据目录可设置 WITCHUP_DATA_DIR。凭据及身份以一个原子替换的 DPAPI 文件保存在 witchup/agent 下各自的 profile 目录中。已有旧安装继续使用原数据与 profile 目录，不自动搬移。每次命令都重新验证服务实例和会话权限。同一 Windows 用户是凭据存储的信任边界。
 
@@ -19,17 +28,17 @@ CLI 默认从当前用户本地应用数据目录下的 witchup/data 发现服�
 
 ## Google Antigravity skill
 
-执行 `npm run agent:install -- antigravity <workspace>` 安装工作区 skill。owner 为该会话配置独立 antigravity profile，在本机客户端明确调用 witchup 并指定任务 UUID。原有不同内容仍受安装器保护。CLI 的 WITCHUP_CLI、WITCHUP_DATA_DIR 与可选 WITCHUP_AGENT_DIR 应由该客户端的启动环境继承。
+执行 `npm run agent:install -- antigravity <workspace>` 安装工作区 skill。owner 为该本地 AI 配置一次 antigravity profile，后续会话复用，在本机客户端明确调用 witchup 并指定任务 UUID。原有不同内容仍受安装器保护。CLI 的 WITCHUP_CLI、WITCHUP_DATA_DIR 与可选 WITCHUP_AGENT_DIR 应由该客户端的启动环境继承。
 
 Antigravity headless 验收应使用 `--output-format json`，同时核对 `denied_actions`、stderr 和服务端结果。本机 1.5.26 曾因命令权限软拒绝而 exit 0、正文为空。owner 可按[官方 headless 文档](https://antigravity.google/docs/cli/headless/)为本会话设置限定 CLI 的权限规则；Windows 命令规则需要匹配完整命令行，保留已有 ask/deny，不应以退出码代替完成证明。本轮验收使用会话级 `--settings`，未改持久配置。
 
 ## Claude Code 项目 skill
 
-执行 `npm run agent:install -- claude <workspace>` 安装到 `.claude/skills/witchup/SKILL.md`，在 Claude Code 中使用 `/witchup` 并明确任务 UUID。owner 在独立会话中登录 claude profile；重复安装同内容可重试，不同内容保留。使用同一份协议指引，读取或安装不会自动认领和启动任务。
+执行 `npm run agent:install -- claude <workspace>` 安装到 `.claude/skills/witchup/SKILL.md`，在 Claude Code 中使用 `/witchup` 并明确任务 UUID。owner 为本地 Claude Code 登录一次 claude profile，后续会话复用；重复安装同内容可重试，不同内容保留。使用同一份协议指引，读取或安装不会自动认领和启动任务。
 
 用户于 2026-12-08 明确豁免 Claude Code 真实客户端验收，且无安装计划。此接入仅交付 skill、CLI 接口与真实临时 API 上的自动化验证，不表示本机已安装、登录或运行 Claude Code。
 
-撤销 session 凭据后，status 返回 401。父令牌不能用于 CLI 登录。服务未运行、发现文件过期或发生重定向时返回 BRIDGE_NOT_RUNNING。CLI 输出 JSON 结果，错误摘要写入 stderr。
+撤销 session 凭据后，status 返回 401。工具父凭据现在用于一次性 CLI 配置，自动派生的会话凭据仍受当前项目授权约束；旧 session-only profile 保持兼容。服务未运行、发现文件过期或发生重定向时返回 BRIDGE_NOT_RUNNING。CLI 输出 JSON 结果，错误摘要写入 stderr。
 
 ## 指定票据执行
 
@@ -45,4 +54,23 @@ start 成功返回 execution UUID。用 `progress <execution UUID> --from-file p
 
 每个写请求先将完整操作、原键及 ETag 加密落盘。429 按 Retry-After 原键重试一次；412 刷新 context 后返回冲突，用户再次决定。未知送达或服务端错误保留待确认操作，使用 `retry` 原样重放；未对账前同一 profile 的新写操作会被拒绝。profile 被撤销时先由 owner 核对原业务结果，再处理新的登录和授权。服务离线应报告“本地完成、平台待同步”，以服务端回读状态确认最终结果。
 
-每个客户端会话必须显式设置 WITCHUP_PROFILE 为 owner 已登录的独立 profile 名称，例如 dsh-review。共享 skill 使用该变量，未设置时停止。同一工作区可以同时安装 DSH 与 Antigravity，共用同一协议 skill。Windows 发行目录内包含 runtime/node.exe、apps/cli/dist/main.js 和 integrations/install-skill.mjs，可用随包 Node 运行登录和安装。
+为每个本地 AI 配置一次 WITCHUP_PROFILE，值为 owner 已登录的 profile 名称，例如 dsh。后续所有会话沿用该配置，不逐 session 创建 profile。共享 skill 使用该变量，未设置时停止。同一工作区可以同时安装 DSH 与 Antigravity，共用同一协议 skill。Windows 发行目录内包含 runtime/node.exe、apps/cli/dist/main.js 和 integrations/install-skill.mjs，可用随包 Node 运行登录和安装。
+
+
+## 登录存储故障
+
+login/status 的 PROFILE_STORAGE_DENIED 表示当前终端无权写入 profile 目录（包括只读沙箱）；PROFILE_STORAGE_UNAVAILABLE 表示路径不可用，PROFILE_STORAGE_FULL 表示磁盘空间不足。CLI 不打印原始异常中的路径或凭据。先在自己的普通 PowerShell 核对运行环境及 WITCHUP_AGENT_DIR；需要自定义位置时选择长期保留、允许本地 AI 访问的目录，并让以后启动的 AI 继承同一配置。不要把每个新会话配置为不同 profile。
+
+
+### 解压位置运行时受限
+
+2026-12-08 用户实测：同一 CLI、同一 profile，解压目录的 runtime/node.exe 返回 EPERM 并无法确认监听服务，而系统 Node 和已安装版本目录的随包 Node 均通过服务、DPAPI 和 profile 写入诊断。系统策略根因尚未证实，不把此情况误判成 token 无效，也不要求用管理员权限扩大目录授权。
+
+已安装系统 Node 时，在原程序目录改用下面的前缀即可；既有 profile 无需重建：
+
+```powershell
+node .\apps\cli\dist\main.js --profile codex-local login
+node .\apps\cli\dist\main.js --profile codex-local status
+```
+
+未安装系统 Node 时，可从已安装版本目录使用其 runtime/node.exe 与 apps/cli/dist/main.js。不要把本轮用户成功登录扩大解释为所有解压路径均已验证。

@@ -37,7 +37,26 @@ export async function identityAt(origin:URL, credential:string,transport:{fetch?
 
 export class IdentityError extends Error {
   status:number;
-  constructor(status:number) { super(status===401?'TOKEN_REVOKED':status===403?'FORBIDDEN':'IDENTITY_UNAVAILABLE');this.status=status; }
+  constructor(status:number,code?:string) { super(code&&/^[A-Z_]{1,80}$/.test(code)?code:status===401?'TOKEN_REVOKED':status===403?'FORBIDDEN':'IDENTITY_UNAVAILABLE');this.status=status; }
+}
+
+export async function bindAt(origin:URL,credential:string,sessionKey:string,projectId?:string):Promise<string>{
+  let response:Response;
+  try{
+    response=await fetch(new URL('/api/v1/local/agent/bind',origin),{method:'POST',headers:{authorization:'Bearer '+credential,origin:origin.origin,'content-type':'application/json'},body:JSON.stringify({session_key:sessionKey,...(projectId?{project_id:projectId}:{})}),redirect:'error',signal:AbortSignal.timeout(10000)});
+  }catch{throw Error('BRIDGE_NOT_RUNNING');}
+  const result=await response.json() as {data?:{token_secret?:string};error?:{code?:string}};
+  if(!response.ok)throw new IdentityError(response.status,result.error?.code);
+  if(!/^acs_[a-f0-9]{64}$/.test(result.data?.token_secret??''))throw Error('INVALID_CREDENTIAL');
+  return result.data!.token_secret!;
+}
+
+/** Use native conversation identity when supplied; otherwise use the saved profile's default binding. */
+export function localSessionKey(env:NodeJS.ProcessEnv):string{
+  for(const name of ['WITCHUP_SESSION_ID','CODEX_THREAD_ID','CLAUDE_CODE_SESSION_ID','GEMINI_SESSION_ID','DSH_SESSION_ID']){
+    if(env[name]?.trim())return name==='WITCHUP_SESSION_ID'?env[name]!:name+':'+env[name];
+  }
+  return 'profile-default';
 }
 export type Identity = {
   contract_version:string;

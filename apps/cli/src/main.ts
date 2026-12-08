@@ -5,11 +5,11 @@ import {pathToFileURL} from 'node:url';
 import {useProfile} from './profile.ts';
 import {runCommand} from './commands.ts';
 import {ProtocolError} from './protocol.ts';
-import {IdentityError} from './bridge.ts';
+import {IdentityError,localSessionKey} from './bridge.ts';
 
 export async function readCredential(input=process.stdin,output=process.stderr):Promise<string> {
   if(!input.isTTY||!output.isTTY)throw Error('INTERACTIVE_LOGIN_REQUIRED');
-  output.write('Session credential (hidden): ');
+  output.write('Local AI credential (hidden, configure once): ');
   return new Promise((resolve,reject) => {
     let value='';
     const finish=(error?:Error) => {
@@ -32,13 +32,16 @@ export async function readCredential(input=process.stdin,output=process.stderr):
 export async function main(argv:string[]):Promise<number> {
   try {
     if(argv.length<3||argv[0]!=='--profile'||!['login','status','context','claim','start','progress','complete','block','ack','resume','instruction-ack','retry','ticket','ticket-update','integration','integration-prepare','integration-verify','integration-revoke','pull-requests','pr-update'].includes(argv[2]!))throw Error('USAGE_ACB_PROFILE_NAME_LOGIN_OR_STATUS');
-    const options={directory:agentDirectory(process.env),dataDirectory:dataDirectory(process.env)};
+    const options={directory:agentDirectory(process.env),dataDirectory:dataDirectory(process.env),sessionKey:localSessionKey(process.env),...(process.env.WITCHUP_PROJECT?{projectId:process.env.WITCHUP_PROJECT}:{})};
     const basic=argv[2]==='login'||argv[2]==='status';
     if(basic&&argv.length!==3)throw Error('INVALID_ARGUMENTS');
     const identity=basic?await useProfile(options,argv[1]!,argv[2]==='login'?await readCredential():undefined):await useProfile(options,argv[1]!,undefined,access=>runCommand(access,argv.slice(2)));
     process.stdout.write(JSON.stringify(identity)+'\n');return 0;
   } catch(error) {
-    const code=error instanceof Error&&/^[A-Z_]{1,80}$/.test(error.message)?error.message:'CLI_UNAVAILABLE';
+    const systemCode=error instanceof Error&&'code' in error&&typeof error.code==='string'?error.code:'';
+    const storageErrors:Record<string,string>={EACCES:'PROFILE_STORAGE_DENIED',EPERM:'PROFILE_STORAGE_DENIED',EROFS:'PROFILE_STORAGE_DENIED',ENOSPC:'PROFILE_STORAGE_FULL',ENOTDIR:'PROFILE_STORAGE_UNAVAILABLE',EEXIST:'PROFILE_STORAGE_UNAVAILABLE',ENOENT:'PROFILE_STORAGE_UNAVAILABLE',EIO:'PROFILE_STORAGE_UNAVAILABLE'};
+    const storageCode=['login','status'].includes(argv[2]??'')&&Object.hasOwn(storageErrors,systemCode)?storageErrors[systemCode]:undefined;
+    const code=storageCode??(error instanceof Error&&/^[A-Z_]{1,80}$/.test(error.message)?error.message:'CLI_UNAVAILABLE');
     process.stdout.write(JSON.stringify({code,status:error instanceof IdentityError||error instanceof ProtocolError?error.status:0,request_id:error instanceof ProtocolError?error.requestId:null})+'\n');
     process.stderr.write(code+'\n');return 1;
   }

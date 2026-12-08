@@ -23988,6 +23988,47 @@
           }
         }
       }
+    },
+    "/local/agent/bind": {
+      "post": {
+        "summary": "Automatically bind a local AI conversation using its saved authorization",
+        "operationId": "bindLocalAgent",
+        "description": "Credential exchange, naturally idempotent by agent/project/session_key, without an Idempotency-Key response cache. Does not grant new scopes. Returns only the credential for that binding. Revocation and disabled AI remain authoritative.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AgentBindingRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Automatically bound session credential; never persist response plaintext",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionCredentialResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid, expired or revoked authorization"
+          },
+          "403": {
+            "description": "Disabled AI or wrong credential kind"
+          },
+          "404": {
+            "description": "Project outside current grants"
+          },
+          "409": {
+            "description": "PROJECT_REQUIRED or ARCHIVED"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -40389,6 +40430,24 @@
           "data",
           "meta"
         ]
+      },
+      "AgentBindingRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "session_key"
+        ],
+        "properties": {
+          "session_key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
       }
     }
   }

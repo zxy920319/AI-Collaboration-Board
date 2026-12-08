@@ -131,3 +131,13 @@ test('identity preflight honors 429 Retry-After',async()=>{
  }) as typeof fetch,sleep:async ms=>{delays.push(ms);}});
  assert.equal(result.session.id,'s');assert.equal(calls,2);assert.deepEqual(delays,[2000]);
 });
+
+
+test('CLI identifies an unusable profile location without exposing filesystem paths',t=>{
+ const root=mkdtempSync(join(tmpdir(),'witchup-storage-error-'));t.after(()=>rmSync(root,{recursive:true,force:true}));
+ const blocked=join(root,'not-a-directory');writeFileSync(blocked,'existing file');
+ const result=spawnSync(process.execPath,['src/main.ts','--profile','test','status'],{cwd:new URL('..',import.meta.url),encoding:'utf8',env:{...process.env,WITCHUP_AGENT_DIR:blocked}});
+ assert.equal(result.status,1);
+ assert.equal(JSON.parse(result.stdout).code,'PROFILE_STORAGE_UNAVAILABLE');
+ assert.ok(!result.stdout.includes(root));assert.ok(!result.stderr.includes(root));
+});

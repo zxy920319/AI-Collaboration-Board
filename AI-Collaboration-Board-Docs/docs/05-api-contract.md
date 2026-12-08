@@ -82,6 +82,7 @@
 | POST /local/directories/pick | owner | 原生选择目录并产生受限授权 |
 | GET /projects/{project_id}/sessions | owner | 项目会话与绑定能力 |
 | POST /projects/{project_id}/sessions | owner | 创建管理会话或登记外部导入 |
+| POST /local/agent/bind | AI token | 按 agent/project/session_key 原子创建或复用外部会话并自动取得凭据；单项目自动选择，多项目显式选择；自然幂等认证交换，无 Idempotency-Key 缓存和手工配对 |
 | GET /sessions/{session_id}/credentials | owner | 分页读取session凭据非秘密元数据 |
 | POST /sessions/{session_id}/credentials | owner | 一次性签发与父token、项目及session绑定的独立session凭据；父token撤销立即失效 |
 | POST /session-credentials/{credential_id}/revoke | owner | 单独撤销session凭据 |
@@ -303,7 +304,7 @@ FR-094 / AT-058：POST /tickets/{ticket_id}/split使用SplitRequest→SplitResul
 
 MVP-FR-23：POST /tickets/{ticket_id}/closure接受owner，或经过身份核验且持有本项目execution:complete grant的session；ClosureRequest携session_id（owner可null）、最新snapshot_id、expected_descendant_signature、summary及验收证据，使用父ticket ETag和幂等键。服务端同事务重算全部有效叶子完成记录、依赖、验收、当前Instructions/Spec/祖先context与后代签名；证据缺失、active后代、过期签名或context均拒绝。无需也禁止创建父execution；成功追加Closure并使父done。授权session不得自批Instructions、修改grant、绕过叶子完成门槛或代替owner确认merged；任何后代变化仍令祖先收口失效。
 
-本地session认证：工具token可读其grant范围；业务写入另需owner签发的独立session bearer凭据。凭据在服务端绑定父token、agent、project、session，不能用请求正文session_id冒充另一对话。父token到期/撤销或agent停用即时阻止其全部派生凭据；同token的三个session各持独立秘密。TokenCreate明确列出read、plan:write、claim、execution:start/report/complete、retro:write，授权不代表对应业务能力已经接通。
+本地session认证：工具token可读其grant范围；业务写入使用独立session bearer凭据；本地 AI 一次配置工具 token 后，可通过 POST /local/agent/bind 自动取得，无需 owner 逐 session 手工签发。凭据在服务端绑定父token、agent、project、session，不能用请求正文session_id冒充另一对话。父token到期/撤销或agent停用即时阻止其全部派生凭据；同token的三个session各持独立秘密。TokenCreate明确列出read、plan:write、claim、execution:start/report/complete、retro:write，授权不代表对应业务能力已经接通。
 
 规划session创建/修改任务或Spec草稿必须带 `X-Planning-Reason`，值为percent-encoded UTF-8（例如encodeURIComponent），解码后最多2000字节。服务端记录理由、真实agent/session、来源If-Match及目标版本；发布与重开可使用已有change_note/reason。Agent读取Spec和Instructions只返回已发布数据，不暴露草稿正文或未发布标题；写响应也不回传此前私有草稿。Agent读取的响应缓存ETag按发布视图区分，条件写仍使用data.etag。历史Spec在升级时缺少已发布标题时，以Spec作为保守占位，直到下一次明确发布，不将当前私有标题回填为已发布内容。
 
@@ -444,3 +445,12 @@ work_branch 表示子项目自身工作分支；其子票据的目标取最近�
 以上写入需要 If-Match 与 Idempotency-Key；会话还需对应项目 execution:report 授权，PR 成果 expected_latest_id 防止覆盖并发记录。Git 检查只读取已获原生授权的目录。prepare 有效期十分钟，同目标互斥，过期或目标移动必须重新整合、测试和准备。默认 merge commit，仓库显式策略才采用 squash/rebase，记录实际策略。有远端必须 fetch 后核验远端目标；本地 merge 但未 push 不算完成。纯本地使用实际本地目标。合并操作本身由 AI 执行，此 API 不启动后台 watcher，也不强推分支。
 
 代码 complete 必须有匹配执行、成果与固定目标的 Git 证据，人工声明不能替代。父项目需要全部有效子任务完成、整体验收通过和自身向上合并才能 closure。PR 成果写入不改变要求或自动完成票据。撤销不会删除完成/合并历史，也不会自动回滚其他代码。备份包含不可变审计证据，恢复不带回临时合并锁和旧授权。
+
+
+### 本地 AI 一次授权（2026-12-08）
+
+新签发的工具 token 默认持续有效（9999 年到期表示），可撤销；显式短期有效期仍最多 90 天，旧凭据不自动延期。CLI 通过 Windows DPAPI 保存工具 token，新会话与进程重启自动复用。自动派生凭据最多 30 天并按需自动续期；撤销、禁用、项目权限和 inactive session 在事务内重新检查，不以自动续期恢复显式撤销的权限。
+
+绑定只存客户端 session_key 哈希。CLI 优先使用原生会话 ID；没有时复用 profile 默认绑定，无需人工配置 session。独立会话状态分别加密存储。手动注册会话和签发会话凭据界面已移除，保留旧 API 供既有客户端兼容；应用内受管对话仍由 Witchup 绑定。
+
+自动绑定的外部 session 在 Git 集成时使用项目已明确授权且未撤销的 read_write 目录；缺失或只读仍拒绝。受管 Codex session 保持自身目录授权边界，不因项目目录存在而自动回退。代理请求不能自行指定路径或创建原生授权。
