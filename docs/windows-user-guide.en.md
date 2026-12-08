@@ -43,3 +43,9 @@ Actual clean Windows standard-user installation, the bundled runtime, first-task
 Sync the pinned OAuth MCP, close the workbench, and open `MCP-Login.cmd` in the installation directory. Select the project, session and HTTPS resource, enter `login`, and supply the provider's authorization endpoint, same-origin token endpoint, registered native public client ID and scopes. The registration must allow a dynamic port on the `http://127.0.0.1/callback` loopback redirect and PKCE S256. Sign in through the system browser. Reopen the workbench and resume the idle thread to refresh its environment report.
 
 Windows DPAPI protects the access token for the current user. Its scope includes the project, session, manifest revision and pinned content. Bearer tokens must have an explicit lifetime and can be used for up to one day. Sign in again after expiry. Select `revoke` in the same launcher to disable local use. Manage the provider-side grant in the provider's account settings.
+
+## Todo capture and branch results
+
+A title is enough to save a todo. Discuss details locally, then fill the description and acceptance; starting execution reports all missing fields together. Root usage guidance is built in, while each project's Instructions remain independent. Explicitly ask the AI to update Witchup when confirmed decisions should be saved and read back; ordinary conversation is not continuously synchronized.
+
+Code tickets use isolated work branches. A subproject's integration work branch is its children's target; the subproject itself merges upward. Completion requires acceptance and actual integration, including pushed remote evidence when a remote exists. The ticket's Branch integration and PR results panel records PR summaries and checks and prepares/verifies Git evidence. Confirmed invalidation preserves history, records the reason and evidence, and reopens the original ticket.
