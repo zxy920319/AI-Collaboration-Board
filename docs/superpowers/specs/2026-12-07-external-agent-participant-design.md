@@ -83,23 +83,23 @@ DSH 有完整工具链（file/pwsh/MCP/skill），不需要被看板“托管对
 - 内容不含秘密；`dataDirectory` 已由 `secureDataDirectory` 收口 ACL。
 - 测试：写入/删除/陈旧覆盖；CLI 读到过期 origin 时以 `BRIDGE_NOT_RUNNING` 失败，不静默改连。
 
-### 6.4 `acb` CLI（`apps/cli`，workspace `@collaboration/agent-cli`）
+### 6.4 `acb` CLI（`apps/cli`，workspace `@witchup/agent-cli`）
 
 - 无第三方运行时依赖，TS + `tsc`，测试用 `node --test`，与 api 一致。
 - **文件位置在板子的数据目录之外**：`%LOCALAPPDATA%\AI-Collaboration-Board\agent\`（`credential.dpapi`、`state.json`）。理由：`secureDataDirectory` 会拒绝非空未标记目录，且每个隔离恢复的 runtime 各有自己的 data 目录。
-- 定位板子：`ACB_DATA_DIR`，缺省 `%LOCALAPPDATA%\AI-Collaboration-Board\data`（与 `config.ts` 同规则）；读 `bridge.json` 并校验 `protocol`。
+- 定位板子：`WITCHUP_DATA_DIR`，缺省 `%LOCALAPPDATA%\AI-Collaboration-Board\data`（与 `config.ts` 同规则）；读 `bridge.json` 并校验 `protocol`。
 - 每个请求自动带 `Origin: <origin>`；写请求带 `Authorization: Bearer <session credential>`、`Idempotency-Key`、必要时 `If-Match`。
-- **登录由 owner 在自己终端交互完成**，不接受命令行参数传密文：`acb login` 从 stdin 无回显读取 `acs_…`，DPAPI 落盘，随后调用 whoami 校验并记录身份。skill 明令禁止模型执行 login 或任何含 `acs_` 的命令。
+- **登录由 owner 在自己终端交互完成**，不接受命令行参数传密文：`witchup login` 从 stdin 无回显读取 `acs_…`，DPAPI 落盘，随后调用 whoami 校验并记录身份。skill 明令禁止模型执行 login 或任何含 `acs_` 的命令。
 - 状态缓存 `state.json`：每张票的 `snapshot_id` / ticket `etag` / `assignment_epoch` / `execution_id`，写命令自动取用。
 - 命令（首版）：`status`、`context <ticket>`、`claim <ticket>`、`start <ticket> --host --workspace --checks [--from-file]`、`progress <execution>`、`block <execution>`、`complete <execution> --from-file`、`get <path>`（只读白名单前缀）。
 - `start` 的 `workspace_report` 由调用方给：v1 验收只用 **general 票**，默认 `workspace_mode:'logical'`；`code` 票要求 owner 提供完整报告文件（含 repository 身份、branch、base commit、dirty、依赖证据），CLI 不探测 git、不猜。
 - 失败处置：412 → 重取 context 并提示重试（不自动改写业务）；429 → 按 `Retry-After` 退避后**原键**重试；401/403 → 直说；409 业务码原样透出。
 - stdout 只放 JSON，stderr 放人读摘要；错误统一 `{code,status,request_id}` + 非零退出码。
 
-### 6.5 DSH skill `acb-collaboration`
+### 6.5 DSH skill `witchup`
 
-- 源文件在仓库 `integrations/dsh/acb-collaboration/SKILL.md`（YAML frontmatter：`name`、`description`），安装方式为复制到 `%USERPROFILE%\.agents\skills\`，提供一个 npm script 减少手抄。
-- 用 `ACB_CLI` 环境变量定位 CLI 入口，不写死机器路径。
+- 源文件在仓库 `integrations/dsh/witchup/SKILL.md`（YAML frontmatter：`name`、`description`），安装方式为复制到 `%USERPROFILE%\.agents\skills\`，提供一个 npm script 减少手抄。
+- 用 `WITCHUP_CLI` 环境变量定位 CLI 入口，不写死机器路径。
 - 内容：何时使用；`status → context → claim → start → progress → complete` 命令序列；失败码语义（`CONTEXT_STALE`/`ASSIGNMENT_CHANGED`/`WORKSPACE_BUSY`/`STALE_ETAG`）；纪律条款（永不打印或传递凭据、不使用 login、不自行扩大 scope、Done≠已合并/已部署、不自动领票、平台不可用时报告“本地完成、平台待同步”）。
 
 ### 6.6 契约与文档同步（必须一次做完）

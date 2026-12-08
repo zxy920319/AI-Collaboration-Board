@@ -1,5 +1,4 @@
-import { homedir } from 'node:os';
-import { join, resolve } from 'node:path';
+import {dataDirectory} from '@witchup/native-runtime/paths';
 export type Config = { host: '127.0.0.1'; port: number; dataDirectory: string };
 
 export function readConfig(env: Record<string, string | undefined>): Config {
@@ -10,5 +9,5 @@ export function readConfig(env: Record<string, string | undefined>): Config {
   if (!/^\d+$/.test(rawPort) || !Number.isInteger(port) || port < 0 || port > 65535) {
     throw new Error('PORT must be an integer between 0 and 65535');
   }
-  return {host:'127.0.0.1',port,dataDirectory:resolve(env.ACB_DATA_DIR??join(env.LOCALAPPDATA??join(homedir(),'.local','share'),'AI-Collaboration-Board','data'))};
+  return {host:'127.0.0.1',port,dataDirectory:dataDirectory(env)};
 }

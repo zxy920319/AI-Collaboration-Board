@@ -1,5 +1,5 @@
 ---
-name: "AI 协作工作台 / Collaboration Board"
+name: "witchup"
 description: "A soft futuristic collaboration workspace with porcelain cards over personal photographic places."
 colors:
   primary: "#5b62d8"
@@ -98,7 +98,7 @@ components:
     padding: "12px"
 ---
 
-# Design System: AI 协作工作台
+# Design System: witchup
 
 ## Overview
 

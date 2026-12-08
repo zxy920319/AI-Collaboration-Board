@@ -4,9 +4,12 @@ param(
  [switch]$DeleteData,
  [switch]$ConfirmDeleteData,
  [string]$DataDirectory,
- [string]$Root=(Join-Path $env:LOCALAPPDATA 'Programs/AI-Collaboration-Board')
+ [string]$Root=(Join-Path $env:LOCALAPPDATA 'Programs/witchup')
 )
 $ErrorActionPreference='Stop'
+# Existing installations retain their verified location and package identity.
+$legacyRoot=Join-Path $env:LOCALAPPDATA 'Programs/AI-Collaboration-Board'
+if (-not $PSBoundParameters.ContainsKey('Root') -and -not (Test-Path -LiteralPath $Root) -and (Test-Path -LiteralPath (Join-Path $legacyRoot '.acb-package'))) { $Root=$legacyRoot }
 # Windows PowerShell 5.1 can truncate deep package paths in its filesystem provider.
 # Both source and destination here are fully qualified, validated package paths.
 function PackageFilePath([string]$Path) {
@@ -41,7 +44,11 @@ if (Test-Path -LiteralPath $settings) {
  if ($DataDirectory -and [IO.Path]::GetFullPath($DataDirectory).TrimEnd('\') -ne [IO.Path]::GetFullPath($storedDirectory).TrimEnd('\')) { throw 'Installed data directory differs. Keep the existing location for this installation.' }
  $DataDirectory=$storedDirectory
 }
-if (-not $DataDirectory) { $DataDirectory=Join-Path $env:LOCALAPPDATA 'AI-Collaboration-Board/data' }
+if (-not $DataDirectory) {
+ $DataDirectory=Join-Path $env:LOCALAPPDATA 'witchup/data'
+ $legacyData=Join-Path $env:LOCALAPPDATA 'AI-Collaboration-Board/data'
+ if (-not (Test-Path -LiteralPath (Join-Path $env:LOCALAPPDATA 'witchup')) -and (Test-Path -LiteralPath (Join-Path $legacyData '.acb-data'))) { $DataDirectory=$legacyData }
+}
 $data=[IO.Path]::GetFullPath($DataDirectory).TrimEnd('\')
 if ($data -eq [IO.Path]::GetPathRoot($data) -or $data -eq $env:USERPROFILE -or $data -eq $env:LOCALAPPDATA) { throw 'Unsafe data directory' }
 if ($DeleteData -and $Action -ne 'uninstall') { throw 'Data removal requires uninstall' }
@@ -149,11 +156,14 @@ try {
   if ($current.version -notmatch '^[a-zA-Z0-9.-]+$') { throw 'Invalid installed version' }
   $package=Join-Path (Join-Path $Root 'versions') $current.version
   $env:ACB_INSTALLATION='installer'
+  $env:WITCHUP_INSTALLATION='installer'
   $env:ACB_DATA_DIR=$data
+  $env:WITCHUP_DATA_DIR=$data
   $env:DATABASE_URL=$null
   $env:HOST='127.0.0.1'
   $env:PORT='0'
   $env:ACB_CODEX_BINARY=$null
+  $env:WITCHUP_CODEX_BINARY=$null
   $entry=if ($Action -eq 'mcp-login') { 'apps/desktop/mcp-login.mjs' } else { 'apps/desktop/launch.mjs' }
   & (Join-Path $package 'runtime/node.exe') (Join-Path $package $entry)
   if ($LASTEXITCODE) { throw 'Workbench failed to start. Keep its startup message for review.' }

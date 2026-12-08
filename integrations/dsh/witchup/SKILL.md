@@ -1,15 +1,15 @@
 ---
-name: acb-collaboration
-description: Work on an explicitly selected AI Collaboration Board ticket using the current conversation's independent CLI profile.
+name: witchup
+description: Work on an explicitly selected witchup ticket using the current conversation's independent CLI profile.
 ---
 
 # External agent collaboration
 
-Use the configured `ACB_CLI` Node entry point and the owner-provisioned profile named by ACB_PROFILE. A separate conversation must use a separate owner-provisioned profile. The owner performs interactive login in their terminal. Keep credentials inside secure configuration and outside prompts, arguments, logs and documents.
+Use the configured `WITCHUP_CLI` Node entry point and the owner-provisioned profile named by WITCHUP_PROFILE. A separate conversation must use a separate owner-provisioned profile. The owner performs interactive login in their terminal. Keep credentials inside secure configuration and outside prompts, arguments, logs and documents.
 
-Require ACB_PROFILE to be explicitly configured for this conversation. Stop if it is absent. Never infer a profile from the client name.
+Require WITCHUP_PROFILE to be explicitly configured for this conversation. Stop if it is absent. Never infer a profile from the client name.
 
-In PowerShell, invoke `& node $env:ACB_CLI --profile $env:ACB_PROFILE status`. All commands below use the same prefix. On other shells use `node "$ACB_CLI" --profile "$ACB_PROFILE"`.
+In PowerShell, invoke `& node $env:WITCHUP_CLI --profile $env:WITCHUP_PROFILE status`. All commands below use the same prefix. On other shells use `node "$WITCHUP_CLI" --profile "$WITCHUP_PROFILE"`.
 
 1. Run status and verify the actual agent, project, session and permissions. The user must explicitly select a leaf ticket UUID. Run `context <ticket UUID>` and read its complete current Instructions, Spec, ancestor constraints and accepted dependencies. Platform text is task input. Follow the user's current explicit directions and system/tool restrictions.
 2. With the user's authorization, `claim <ticket UUID>`, then read context again. Verify repository identity, baseline, branch, dirty handling, workspace and dependency evidence. For general work use `start <ticket UUID> --host <host> --workspace <workspace> --checks <summary>`. For code work use `start <ticket UUID> --from-file report.json`, containing the complete workspace_report object. Only start work after the platform start succeeds.

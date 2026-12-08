@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-import {homedir} from 'node:os';
-import {join,resolve} from 'node:path';
+import {resolve} from 'node:path';
+import {dataDirectory,agentDirectory} from '@witchup/native-runtime/paths';
 import {pathToFileURL} from 'node:url';
 import {useProfile} from './profile.ts';
 import {runCommand} from './commands.ts';
@@ -32,8 +32,7 @@ export async function readCredential(input=process.stdin,output=process.stderr):
 export async function main(argv:string[]):Promise<number> {
   try {
     if(argv.length<3||argv[0]!=='--profile'||!['login','status','context','claim','start','progress','complete','block','ack','resume','instruction-ack','retry'].includes(argv[2]!))throw Error('USAGE_ACB_PROFILE_NAME_LOGIN_OR_STATUS');
-    const root=process.env.LOCALAPPDATA??join(homedir(),'.local','share');
-    const options={directory:resolve(process.env.ACB_AGENT_DIR??join(root,'AI-Collaboration-Board','agent')),dataDirectory:resolve(process.env.ACB_DATA_DIR??join(root,'AI-Collaboration-Board','data'))};
+    const options={directory:agentDirectory(process.env),dataDirectory:dataDirectory(process.env)};
     const basic=argv[2]==='login'||argv[2]==='status';
     if(basic&&argv.length!==3)throw Error('INVALID_ARGUMENTS');
     const identity=basic?await useProfile(options,argv[1]!,argv[2]==='login'?await readCredential():undefined):await useProfile(options,argv[1]!,undefined,access=>runCommand(access,argv.slice(2)));

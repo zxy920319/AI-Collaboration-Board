@@ -1,9 +1,10 @@
 {
-  "name": "@collaboration/agent-cli",
+  "name": "@witchup/agent-cli",
   "version": "0.1.0",
   "private": true,
   "type": "module",
   "bin": {
+    "witchup": "dist/main.js",
     "acb": "dist/main.js"
   },
   "scripts": {
@@ -12,6 +13,6 @@
     "test": "node --test test/*.test.ts test/*.test.mjs"
   },
   "dependencies": {
-    "@collaboration/native-runtime": "0.1.0"
+    "@witchup/native-runtime": "0.1.0"
   }
 }

@@ -37,7 +37,7 @@ export async function authorizeMcp(options:Options){
       }
       consumed=true;
       const codes=url.searchParams.getAll('code');
-      response.end('Return to AI Collaboration Board.');
+      response.end('Return to witchup.');
       if(url.searchParams.has('error')||codes.length!==1||!codes[0]||codes[0].length>4096)deny(Error('TOOL_OAUTH_DENIED'));
       else accept(codes[0]);
     });

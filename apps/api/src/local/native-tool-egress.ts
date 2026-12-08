@@ -33,7 +33,7 @@ export function createNativeToolEgress(options:Options={}){
    if(!addresses.length||addresses.length>64||addresses.some(a=>![4,6].includes(a.family)||isIP(a.address)!==a.family||!publicToolAddress(a.address)))throw Error('TOOL_SOURCE_DENIED');
    registration.authorize();if(signal.aborted)throw Error('TOOL_SOURCE_TIMEOUT');
    const chosen=addresses.find(a=>a.family===4)??addresses[0]!,peer=new BlockList();peer.addAddress(chosen.address,chosen.family===4?'ipv4':'ipv6');
-   const headers:Record<string,string>={Host:url.host,'Accept-Encoding':'identity','User-Agent':'AI-Collaboration-Board-MCP/0.1.0'};
+   const headers:Record<string,string>={Host:url.host,'Accept-Encoding':'identity','User-Agent':'witchup-MCP/0.1.0'};
    for(const name of ['accept','content-type','mcp-protocol-version','mcp-session-id','last-event-id']){const value=req.headers[name];if(typeof value==='string'&&value.length<=8192)headers[name]=value;}
    if(registration.credentialScope){
     const token=options.credential?.(registration.credentialScope);

@@ -38,7 +38,7 @@
 | 2 | `apps/api/src/server.ts`，新增 `apps/api/src/local/bridge-file.ts` | 发布回环端口与实例身份 |
 | 3 | 新增 `apps/cli/{package.json,tsconfig.json,src/main.ts,src/profile.ts,src/bridge.ts}`，根 `package.json`、`package-lock.json` | CLI 入口、登录、发现与测试接线 |
 | 4 | 新增 `apps/cli/src/{protocol,commands}.ts`，接入 `main.ts` | 票据协议、缓存与重试 |
-| 5–7 | 新增 `integrations/dsh/acb-collaboration/SKILL.md`、`integrations/install-skill.mjs`、`docs/2026-12-07-external-agent-integration.md`；更新根 `README.md`、`docs/README.md` | 安装时生成工具专属调用示例；一个工作流源文件 |
+| 5–7 | 新增 `integrations/dsh/witchup/SKILL.md`、`integrations/install-skill.mjs`、`docs/2026-12-07-external-agent-integration.md`；更新根 `README.md`、`docs/README.md` | 安装时生成工具专属调用示例；一个工作流源文件 |
 
 ### Task 1: 外部身份与项目内会话
 
@@ -57,7 +57,7 @@
 
 - [ ] 运行 `node --test apps/api/test/agents.test.ts apps/api/test/sessions.test.ts apps/web/test/identity-view.test.mjs apps/web/test/conversation-view.test.mjs`，确认当前 external 创建或身份断言失败。
 - [ ] 在任务 1 所列文件实现接口。whoami 只允许具有本项目 read grant 的有效 session；父令牌返回 `SESSION_CREDENTIAL_REQUIRED`，拒绝 owner-cookie-only 请求。保留现有鉴权重检和限流。external capabilities 的布尔值全为 false，external + link_only 输入返回 422。仅在会话面板选择前过滤 external，保留身份、指派和 instruction ack 控件，补齐中英文名称。
-- [ ] 同步 OpenAPI 和契约操作计数，运行 `npm run docs:build`、`node apps/api/scripts/sync-export-schema.mjs --check`、上一步的测试和 `npm run docs:check`。旧导出包仍可导入，external 会话导出再导入仍为 external；将两个用例放入现有 backup 回归组并运行 `npm test -w @collaboration/api`。以全部通过为准。
+- [ ] 同步 OpenAPI 和契约操作计数，运行 `npm run docs:build`、`node apps/api/scripts/sync-export-schema.mjs --check`、上一步的测试和 `npm run docs:check`。旧导出包仍可导入，external 会话导出再导入仍为 external；将两个用例放入现有 backup 回归组并运行 `npm test -w @witchup/api`。以全部通过为准。
 - [ ] 仅暂存本任务改动，提交 `feat: identify external participant sessions`。当前工作区已有契约与 API 编辑，共享文件逐块暂存。
 
 ### Task 2: 发布可验证的 bridge 地址
@@ -67,16 +67,16 @@
 - [ ] 在 `apps/api/test/bridge-file.test.ts` 写 `publishesAfterListenAndRemovesOwnRecord` 和 `olderCleanupPreservesReplacement`，断言 `assert.equal(record.protocol,'acb-local/1')`、`assert.equal(replacement.pid,newPid)`，正常关闭后文件不存在。
 - [ ] 运行 `node --test apps/api/test/bridge-file.test.ts`，确认缺失 helper。
 - [ ] 在任务 2 所列文件实现 helper。listen 成功后先原子替换文件，再向 launcher 报告 listening；在现有关闭钩子调用对应清理函数，并沿用 runtime 独占数据目录的机制。
-- [ ] 重跑上一步测试并运行 `npm test -w @collaboration/desktop`，确认新测试和现有启动测试通过。
+- [ ] 重跑上一步测试并运行 `npm test -w @witchup/desktop`，确认新测试和现有启动测试通过。
 - [ ] 提交 `feat: publish local bridge discovery after listen`。
 
 ### Task 3: CLI 登录、隔离与只读状态
 
-**接口**：workspace `@collaboration/agent-cli` 的 bin 为 `acb`，构建入口 `apps/cli/dist/main.js`。命令形状 `acb --profile <name> login|status|get <path>`（只有 get 接受 path）。profile 为 1–64 位小写字母、数字、连字符，以字母开头，拒绝 Windows 保留设备名。以 profile 为单位保存 credential.dpapi、state.json 到 spec §6.4 的 agent 目录下。调用 `status` 返回本次 whoami 的 data。
+**接口**：workspace `@witchup/agent-cli` 的 bin 为 `acb`，构建入口 `apps/cli/dist/main.js`。命令形状 `acb --profile <name> login|status|get <path>`（只有 get 接受 path）。profile 为 1–64 位小写字母、数字、连字符，以字母开头，拒绝 Windows 保留设备名。以 profile 为单位保存 credential.dpapi、state.json 到 spec §6.4 的 agent 目录下。调用 `status` 返回本次 whoami 的 data。
 
 - [ ] 在 `apps/cli/test/profile.test.ts` 写 `keepsProfilesIndependent`、`rejectsWrongListenerBeforeAuthorization`、`failedLoginPreservesPreviousIdentity`、`rejectsRedirectAndAbsoluteGet`。分别断言 `assert.notEqual(a.session.id,b.session.id)`、`assert.equal(bearerRequests,0)`、`assert.equal(active.session.id,previous.session.id)`、`assert.equal(redirectTargetHits,0)`。使用临时目录、虚拟时钟与测试凭据，另加 Windows DPAPI 往返用例。
 - [ ] 运行 `node --test apps/cli/test/profile.test.ts`，确认入口或模块缺失。
-- [ ] 实现 `main(argv:string[]):Promise<number>`、`resolveBridge(dataDir:string):Promise<URL>` 和 profile 登录。遵循 API config 的 ACB_DATA_DIR 默认值；每次请求前校验 bridge；禁止跟随重定向。get 白名单以完整路径模式匹配 `/projects`、`/projects/{uuid}/tickets`、`/tickets/{uuid}/context`。只允许相对 API 路径。TTY 无回显登录，校验 whoami 和版本后才原子启用新的凭据及空缓存；登录中断仍能读取旧版本。每次命令按 profile 加进程间锁，身份不匹配即清除旧缓存并结束本次写操作。
+- [ ] 实现 `main(argv:string[]):Promise<number>`、`resolveBridge(dataDir:string):Promise<URL>` 和 profile 登录。遵循 API config 的 WITCHUP_DATA_DIR 默认值；每次请求前校验 bridge；禁止跟随重定向。get 白名单以完整路径模式匹配 `/projects`、`/projects/{uuid}/tickets`、`/tickets/{uuid}/context`。只允许相对 API 路径。TTY 无回显登录，校验 whoami 和版本后才原子启用新的凭据及空缓存；登录中断仍能读取旧版本。每次命令按 profile 加进程间锁，身份不匹配即清除旧缓存并结束本次写操作。
 - [ ] 将 CLI typecheck、build、test 纳入根 `npm run check` 并更新 lockfile。重跑本任务测试，验证不合法 profile、过期凭据、版本不符均非零退出。stderr 仅人读摘要，stdout 的失败对象仅含 code、status、request_id，两个流都没有测试秘密。
 - [ ] 提交 `feat: add profile-scoped external agent login and status`。
 
@@ -102,7 +102,7 @@
 
 ### Task 5: DeepSeek Harness 首个可用版本
 
-**接口**：`npm run agent:install -- dsh`，目标为用户目录下 `.agents/skills/acb-collaboration/SKILL.md`。Skill 给出 PowerShell 调用 `& node $env:ACB_CLI --profile dsh status`；同一工具开启第二个独立身份时由 owner 指定另一个已登录的 profile。
+**接口**：`npm run agent:install -- dsh`，目标为用户目录下 `.agents/skills/witchup/SKILL.md`。Skill 给出 PowerShell 调用 `& node $env:WITCHUP_CLI --profile dsh status`；同一工具开启第二个独立身份时由 owner 指定另一个已登录的 profile。
 
 - [ ] 在 `apps/cli/test/install-skill.test.mjs` 写 `installsDshSkill`，用临时 home 验证 `assert.match(skill,/--profile dsh status/)`，验证二次安装同内容成功，已有不同内容不覆盖。
 - [ ] 运行 `node --test apps/cli/test/install-skill.test.mjs`，确认安装入口缺失。
@@ -112,9 +112,9 @@
 
 ### Task 6: Antigravity 独立验收
 
-**接口**：`npm run agent:install -- antigravity <workspace>` 将任务 5 的 skill 渲染至工作区 `.agents/skills/acb-collaboration/SKILL.md`，默认 profile 为 `antigravity`。本机工作区安装位置见 [Google Antigravity 官方文档](https://antigravity.google/docs/ide/skills/)。
+**接口**：`npm run agent:install -- antigravity <workspace>` 将任务 5 的 skill 渲染至工作区 `.agents/skills/witchup/SKILL.md`，默认 profile 为 `antigravity`。本机工作区安装位置见 [Google Antigravity 官方文档](https://antigravity.google/docs/ide/skills/)。
 
-- [ ] 在安装测试新增 `installsAntigravityWorkspaceSkill`，断言 `assert.equal(relativePath,'.agents/skills/acb-collaboration/SKILL.md')`（路径规范化后），以及 `assert.match(skill,/--profile antigravity status/)`。
+- [ ] 在安装测试新增 `installsAntigravityWorkspaceSkill`，断言 `assert.equal(relativePath,'.agents/skills/witchup/SKILL.md')`（路径规范化后），以及 `assert.match(skill,/--profile antigravity status/)`。
 - [ ] 运行 `node --test apps/cli/test/install-skill.test.mjs`，确认目标尚未识别。
 - [ ] 扩展同一安装函数、命令帮助和接入指南。由 owner 用独立 external 会话登录该 profile。对重复安装沿用任务 5 的保护。
 - [ ] 重跑安装测试；在本机 Antigravity 调用 skill 完成一张新 general 票。让 DSH 同时查询自己的票，核对两个 whoami、execution 和看板活动归属。撤销 Antigravity 凭据后，验证其 status 返回 401、DSH 仍能读取。在 `experiments/dev-external-antigravity/README.md` 记录脱敏结果。
@@ -122,9 +122,9 @@
 
 ### Task 7: Claude Code 独立验收
 
-**接口**：`npm run agent:install -- claude <workspace>` 渲染至 `.claude/skills/acb-collaboration/SKILL.md`，默认 profile 为 `claude`；本机 Claude Code 会话用 `/acb-collaboration` 调用。项目 skill 布局见 [Claude Code 官方文档](https://code.claude.com/docs/en/skills)。
+**接口**：`npm run agent:install -- claude <workspace>` 渲染至 `.claude/skills/witchup/SKILL.md`，默认 profile 为 `claude`；本机 Claude Code 会话用 `/witchup` 调用。项目 skill 布局见 [Claude Code 官方文档](https://code.claude.com/docs/en/skills)。
 
-- [ ] 新增安装用例 `installsClaudeProjectSkill`，断言 `assert.equal(relativePath,'.claude/skills/acb-collaboration/SKILL.md')` 和 `assert.match(skill,/--profile claude status/)`。
+- [ ] 新增安装用例 `installsClaudeProjectSkill`，断言 `assert.equal(relativePath,'.claude/skills/witchup/SKILL.md')` 和 `assert.match(skill,/--profile claude status/)`。
 - [ ] 运行 `node --test apps/cli/test/install-skill.test.mjs`，确认 Claude 安装目标尚未识别。
 - [ ] 扩展同一安装函数和接入指南，在本机 Claude Code 新会话中使用已登录的独立 profile。记录工作目录、安装命令和调用方式。
 - [ ] 运行 `npm run check`；用 Claude Code 完成第三张 general 票，核对每张票的 session 与操作者、Claude 凭据撤销后的 401，以及 Codex 对话仍可打开。在 `experiments/dev-external-claude/README.md` 记录客户端版本和脱敏结果。三个工具分别有真实证据后标记整个计划完成。

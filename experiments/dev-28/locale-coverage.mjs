@@ -30,7 +30,7 @@ export const sourceExclusions=[
 ];
 // Static shell precedes authenticated preference loading. These exact fallback nodes are
 // replaced by paintChrome/home, except explicitly bilingual opening/noscript guidance.
-const chromeFallbacks=['项目 · 协作工作台','跳到工作区','工作空间','返回所有项目','协作工作台','个人工作空间','个人空间','项目导航','所有项目','私有工作空间','本机工作空间','退出会话','保存在本机 · 由你决定下一步','正在打开工作空间… / Opening workspace…','工作台需要 JavaScript 才能安全提交项目。请启用后重新打开；未提交任何改动。 / JavaScript is required to safely submit projects. Enable it and reopen the workbench. No changes were submitted.'];
+const chromeFallbacks=['项目 · witchup','跳到工作区','工作空间','返回所有项目','witchup','个人工作空间','个人空间','项目导航','所有项目','私有工作空间','本机工作空间','退出会话','保存在本机 · 由你决定下一步','正在打开工作空间… / Opening workspace…','工作台需要 JavaScript 才能安全提交项目。请启用后重新打开；未提交任何改动。 / JavaScript is required to safely submit projects. Enable it and reopen the workbench. No changes were submitted.'];
 export async function auditApplicationLocales(){
  const root=new URL('../../apps/web/src/',import.meta.url),sources={};for(const file of await readdir(root))if((file.endsWith('.js')&&file!=='locales.js')||file==='index.html')sources[file]=await readFile(new URL(file,root),'utf8');
  const exclusions=[...sourceExclusions,...chromeFallbacks.sort((a,b)=>b.length-a.length).map(literal=>({file:'index.html',literal,reason:'Explicit static fallback inventory; chrome localized by owner preference after initialization, startup/noscript bilingual'}))];

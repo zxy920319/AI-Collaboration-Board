@@ -42,10 +42,10 @@ jobs:
           } elseif ($env:TEST_SUITE -eq 'api-2') {
             node --experimental-strip-types --test --test-shard=2/2 apps/api/test/*.test.ts
           } else {
-            npm run test -w @collaboration/web
+            npm run test -w @witchup/web
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-            npm run test -w @collaboration/desktop
+            npm run test -w @witchup/desktop
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-            npm run test -w @collaboration/agent-cli
+            npm run test -w @witchup/agent-cli
           }
           exit $LASTEXITCODE

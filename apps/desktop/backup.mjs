@@ -23,6 +23,6 @@ export function createNativeBackupBinding({requireOwner,request,choose=chooseNat
   if(!fields.length||Object.keys(input).length!==fields.length||fields.some(k=>!Object.hasOwn(input,k)))throw Error('INVALID_BACKUP_OPERATION');
   if(input.action==='list')return request(input);if(input.action==='drafts'){if(typeof input.folder!=='string'||!/^recovered-[a-f0-9-]{36}$/.test(input.folder))throw Error('INVALID_BACKUP_OPERATION');return request(input);}
   if(typeof input.password!=='string'||[...input.password].length<12||Buffer.byteLength(input.password)>1024)throw Error('INVALID_BACKUP_PASSPHRASE');if(busy)throw Error('BACKUP_IN_PROGRESS');busy=true;
-  try{const file=await choose(input.action,'collaboration-backup-'+new Date().toISOString().slice(0,10)+'.acb');if(file===null)return {saved:false};if(typeof file!=='string'||!isAbsolute(file))throw Error('INVALID_BACKUP_LOCATION');await requireOwner(source);const result=await request({action:input.action,password:input.password,file});await requireOwner(source);return result;}finally{busy=false;}
+  try{const file=await choose(input.action,'witchup-backup-'+new Date().toISOString().slice(0,10)+'.acb');if(file===null)return {saved:false};if(typeof file!=='string'||!isAbsolute(file))throw Error('INVALID_BACKUP_LOCATION');await requireOwner(source);const result=await request({action:input.action,password:input.password,file});await requireOwner(source);return result;}finally{busy=false;}
  };
 }

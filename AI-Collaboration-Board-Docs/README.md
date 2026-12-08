@@ -1,4 +1,4 @@
-# AI Collaboration Board 开发规格包
+# witchup 开发规格包
 
 版本：0.14；日期：2026-12-01，Europe/London。本包是正式开发输入，不是已实现的软件或发布证明。历史规则的修订见 [版本记录](VERSION-HISTORY.md)。
 

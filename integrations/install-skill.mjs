@@ -9,9 +9,9 @@ export function installSkill(target,root) {
   if(!Object.hasOwn(clients,target))throw Error('UNKNOWN_CLIENT');
   if(target!=='dsh'&&!root)throw Error('WORKSPACE_REQUIRED');
   root??=homedir();
-  const source=readFileSync(new URL('./dsh/acb-collaboration/SKILL.md',import.meta.url),'utf8');
+  const source=readFileSync(new URL('./dsh/witchup/SKILL.md',import.meta.url),'utf8');
   const body=source;
-  const directory=join(resolve(root),target==='claude'?'.claude':'.agents','skills','acb-collaboration');
+  const directory=join(resolve(root),target==='claude'?'.claude':'.agents','skills','witchup');
   let current=parse(directory).root;
   for(const segment of directory.slice(current.length).split(/[\\/]/)) {
     current=join(current,segment);

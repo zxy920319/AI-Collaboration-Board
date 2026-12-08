@@ -42,7 +42,7 @@ async function pinnedExchange(source:string,options:ReadOptions,form?:Buffer):Pr
  if(signal.aborted)throw Error('TOOL_SOURCE_TIMEOUT');authorize();
  const chosen=addresses[0]!,peer=new BlockList();peer.addAddress(chosen.address,chosen.family===4?'ipv4':'ipv6');
  return await new Promise<Buffer>((resolve,reject)=>{
-  const req=request({hostname:chosen.address,family:chosen.family,port:443,path:url.pathname,method:form?'POST':'GET',servername:url.hostname,agent:false,rejectUnauthorized:true,signal,headers:{Host:url.host,Accept:form?'application/json':'application/octet-stream',...(form?{'Content-Type':'application/x-www-form-urlencoded','Content-Length':form.length}:{}),'Accept-Encoding':'identity','User-Agent':'AI-Collaboration-Board/0.1.0'}},res=>{
+  const req=request({hostname:chosen.address,family:chosen.family,port:443,path:url.pathname,method:form?'POST':'GET',servername:url.hostname,agent:false,rejectUnauthorized:true,signal,headers:{Host:url.host,Accept:form?'application/json':'application/octet-stream',...(form?{'Content-Type':'application/x-www-form-urlencoded','Content-Length':form.length}:{}),'Accept-Encoding':'identity','User-Agent':'witchup/0.1.0'}},res=>{
    const fail=(code:string)=>{res.destroy();req.destroy();reject(Error(code));};
    const remote=res.socket.remoteAddress,family=remote?isIP(remote):0;
    if(!remote||!family||!peer.check(remote,family===4?'ipv4':'ipv6')){fail('TOOL_SOURCE_DENIED');return;}

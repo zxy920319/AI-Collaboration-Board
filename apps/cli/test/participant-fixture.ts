@@ -10,7 +10,7 @@ export async function participant(f:Fixture,profile:string) {
   const credential=(await f.write('POST','/sessions/'+session.id+'/credentials',{token_id:parent.id})).json().data;
   await useProfile(f.options,profile,credential.token_secret);
   async function cmd(...args:string[]) {
-    const result=await promisify(execFile)(process.env.ACB_TEST_NODE??process.execPath,[process.env.ACB_TEST_CLI_ENTRY??'src/main.ts','--profile',profile,...args],{cwd:new URL('..',import.meta.url),env:{...process.env,LOCALAPPDATA:f.root,ACB_DATA_DIR:f.root,ACB_AGENT_DIR:f.options.directory}});
+    const result=await promisify(execFile)(process.env.ACB_TEST_NODE??process.execPath,[process.env.ACB_TEST_CLI_ENTRY??'src/main.ts','--profile',profile,...args],{cwd:new URL('..',import.meta.url),env:{...process.env,LOCALAPPDATA:f.root,WITCHUP_DATA_DIR:f.root,WITCHUP_AGENT_DIR:f.options.directory}});
     if(result.stdout.includes(credential.token_secret)||result.stderr.includes(credential.token_secret))throw Error('SECRET_LEAK');
     return JSON.parse(result.stdout);
   }

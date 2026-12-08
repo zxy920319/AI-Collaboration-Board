@@ -1,4 +1,4 @@
-import {acquireNativeFileLease} from '@collaboration/native-runtime/lease';
+import {acquireNativeFileLease} from '@witchup/native-runtime/lease';
 import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import {mkdirSync,lstatSync,readFileSync,writeFileSync,renameSync,unlinkSync,existsSync,realpathSync} from 'node:fs';

@@ -1,9 +1,13 @@
 {
-  "name": "@collaboration/native-runtime",
+  "name": "@witchup/native-runtime",
   "version": "0.1.0",
   "private": true,
   "type": "module",
   "exports": {
+    "./paths": {
+      "types": "./paths.d.ts",
+      "default": "./paths.mjs"
+    },
     "./lease": {
       "types": "./lease.d.ts",
       "default": "./lease.mjs"
