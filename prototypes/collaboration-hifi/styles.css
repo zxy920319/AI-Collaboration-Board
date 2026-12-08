@@ -51,3 +51,7 @@ dialog{background:#fff;border-color:#dcdfe4;color:#172b4d}dialog::backdrop{backg
 @media(max-width:650px){.has-board .board-head{padding:16px}.has-board .board-head h1{font-size:21px}.filters{display:flex;flex-wrap:nowrap;overflow-x:auto;padding-block-end:3px}.filters button{flex:0 0 auto;min-block-size:44px;padding-inline:8px;font-size:13px;gap:5px}.background-dialog .dialog-top{position:sticky;inset-block-start:0;z-index:3}.background-upload input{font-size:13px}}
 :root{--font-mono:"SF Mono","SFMono-Regular","DM Mono",Menlo,Consolas,"Microsoft YaHei",monospace;--font-sans:var(--font-mono);--font-text:var(--font-mono);--font-display:var(--font-mono)}
 body{font-family:var(--font-mono)}.brand-name{white-space:normal;line-height:1.35;min-inline-size:0}.sidebar .brand{min-inline-size:0}.brand .brand-mark{flex-shrink:0}.page-head .row button{white-space:normal;min-inline-size:0}.has-board .board-head .row>button.primary:hover{background:#494fc0;color:#fff;border-color:#494fc0}
+
+/* witchup: use the approved vector mark rather than the old CSS placeholder. */
+.brand img.brand-mark{display:block;inline-size:36px;block-size:36px;flex:0 0 36px;padding:0;background:transparent;border-radius:0;object-fit:contain}
+.brand-name{font-weight:600;letter-spacing:-.025em}

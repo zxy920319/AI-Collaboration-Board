@@ -11,13 +11,13 @@
   "files": [
     {
       "file": "FULL-SPEC.md",
-      "bytes": 461798,
-      "sha256": "bb90f2b3f4e4ecea833429ab535099e2d7da2a8b2a7ffa4bd03f14cdf8235f19"
+      "bytes": 461726,
+      "sha256": "17e4d90d61debc8132f94c253ae99d4069e650a6b8acf86f58d7c668391a5efc"
     },
     {
       "file": "GLOSSARY.md",
-      "bytes": 5622,
-      "sha256": "0e6878fb45b845b33053b3341cf1b2084954c8cec5a5c7243f1b075db6050b62"
+      "bytes": 5611,
+      "sha256": "b74f533d5486cf666d1e8409e557e5c69cfa4ae5143db171451317d5b4939cc6"
     },
     {
       "file": "QUALITY-REPORT.md",
@@ -26,13 +26,13 @@
     },
     {
       "file": "README.md",
-      "bytes": 5021,
-      "sha256": "94dc29acd265dd1299cfaf2c30e6398d0beac53ed7f938139d188980b788e5d0"
+      "bytes": 5006,
+      "sha256": "e72d872d4ee09b15ee275888609ed97c2af815d6c7abc789fbd31d5cc1b1f277"
     },
     {
       "file": "VERSION-HISTORY.md",
-      "bytes": 4518,
-      "sha256": "c9aad9b3bbc261cbb17388e42fa5b327ae308471743eb45c980ec5a257b3c8d4"
+      "bytes": 4510,
+      "sha256": "c75824af502d89472575ce2a882d3adb5db566b2f4d8b329483b70ecb175a69c"
     },
     {
       "file": "contracts/README.md",
@@ -61,13 +61,13 @@
     },
     {
       "file": "contracts/openapi.json",
-      "bytes": 1039780,
-      "sha256": "43354db9dcbf70969551036bdaa3ce981e4f3e23120883182aaea20e2dfb1e59"
+      "bytes": 1039765,
+      "sha256": "ead8c1eeb57e5696f44d5bf629d2ee49e8d77b37009ee3993bb7ee68efa98d0f"
     },
     {
       "file": "docs/00-product-brief.md",
-      "bytes": 4493,
-      "sha256": "509ab158306cc1496da67a507f8509bdaefb8aafd90e8dc0239c9edc51ead9d3"
+      "bytes": 4482,
+      "sha256": "3423678608cd85891bed397370827317cca681cee00d2396151fd9cfcb0c4a95"
     },
     {
       "file": "docs/01-prd.md",
@@ -121,8 +121,8 @@
     },
     {
       "file": "docs/11-bootstrap-prompt.md",
-      "bytes": 2707,
-      "sha256": "759ef17db7267cc153f6533511a85a9bcdea79df0d9df7f8d7a05befa0e28c7a"
+      "bytes": 2699,
+      "sha256": "1db97388e51667ff15ac55356f98c010e256ffbc68c44f247def46edc76ad951"
     },
     {
       "file": "docs/12-references.md",
@@ -141,8 +141,8 @@
     },
     {
       "file": "docs/15-collaboration-mvp.md",
-      "bytes": 24436,
-      "sha256": "63576b6b4d23888d0d39645754b61a82cbf3ca3c19dca97df0d13d998afbb9a2"
+      "bytes": 24425,
+      "sha256": "67780a3447ff9570a9101d1b68b814e931d63771f6e57ce596312f2a2fa91b27"
     },
     {
       "file": "docs/15-implementation-progress.md",
@@ -181,8 +181,8 @@
     },
     {
       "file": "docs/adr/0005-session-nested-cards-retro.md",
-      "bytes": 1433,
-      "sha256": "903e1badfd2be9c62afedb8e9fd989ad49bed9ae676c6c0455a70a6a339f3912"
+      "bytes": 1425,
+      "sha256": "0c5084f28612dabb030798a97b0b4ed7b5f11502e45d4f94cc6a04321838e2f6"
     },
     {
       "file": "docs/adr/0006-scoped-retrospective-documents.md",

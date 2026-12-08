@@ -59,7 +59,7 @@ class Shell {
         if(!held) return 0;
         try {
           Application.EnableVisualStyles();
-          var form=new Form { Text="AI Collaboration Board — DEV-21", Width=960, Height=640 };
+          var form=new Form { Text="witchup — DEV-21", Width=960, Height=640 };
           var browser=new WebBrowser {Dock=DockStyle.Fill, ScriptErrorsSuppressed=true};
           form.Controls.Add(browser);
           string data=root+"-data"; Directory.CreateDirectory(data);

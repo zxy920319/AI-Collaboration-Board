@@ -30,7 +30,7 @@ const install=await run(report.dependency_method,'dependencies');
 if(install.code!==0){report.result='dependency_install_failed';process.exitCode=1;}
 else{
  if(existsSync(join(checkout,'apps/api/dist'))||existsSync(join(checkout,'apps/web/dist')))throw Error('DEPENDENCY_INSTALL_BUILT_SOURCE');
- const command=mode==='prebuild-probe'?'npm run test -w @collaboration/desktop':'npm run check';
+ const command=mode==='prebuild-probe'?'npm run test -w @witchup/desktop':'npm run check';
  const checked=await run(command,mode==='prebuild-probe'?'prebuild-failure':'full-check');
  report.result=mode==='prebuild-probe'?(checked.code!==0&&checked.output.includes('ERR_MODULE_NOT_FOUND')?'expected_missing_compiled_dependency':'unexpected_probe_result'):(checked.code===0?'passed':'failed');
  if(!['passed','expected_missing_compiled_dependency'].includes(report.result))process.exitCode=1;

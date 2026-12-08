@@ -8,8 +8,8 @@ import {installSkill} from '../../../integrations/install-skill.mjs';
 test('DSH install is repeatable and preserves a different existing skill',t=>{
   const root=mkdtempSync(join(tmpdir(),'acb-skill-'));t.after(()=>rmSync(root,{recursive:true,force:true}));
   const path=installSkill('dsh',root),body=readFileSync(path,'utf8');
-  assert.equal(path,join(root,'.agents','skills','acb-collaboration','SKILL.md'));
-  assert.ok(body.includes('--profile $env:ACB_PROFILE status'));
+  assert.equal(path,join(root,'.agents','skills','witchup','SKILL.md'));
+  assert.ok(body.includes('--profile $env:WITCHUP_PROFILE status'));
   assert.ok(!body.includes('{{PROFILE}}'));
   assert.equal(installSkill('dsh',root),path);
   writeFileSync(path,'Existing owner skill');
@@ -21,9 +21,9 @@ test('Antigravity gets its own profile in the documented workspace skill directo
   assert.throws(()=>installSkill('antigravity'),/WORKSPACE_REQUIRED/);
   const root=mkdtempSync(join(tmpdir(),'acb-agy-skill-'));t.after(()=>rmSync(root,{recursive:true,force:true}));
   const path=installSkill('antigravity',root),body=readFileSync(path,'utf8');
-  assert.equal(path,join(root,'.agents','skills','acb-collaboration','SKILL.md'));
-  assert.ok(body.includes('--profile $env:ACB_PROFILE status'));
-  assert.ok(body.includes('ACB_PROFILE'));
+  assert.equal(path,join(root,'.agents','skills','witchup','SKILL.md'));
+  assert.ok(body.includes('--profile $env:WITCHUP_PROFILE status'));
+  assert.ok(body.includes('WITCHUP_PROFILE'));
   assert.equal(installSkill('antigravity',root),path);
 });
 
@@ -31,9 +31,9 @@ test('Claude project skill uses an isolated profile and preserves owner content'
   const root=mkdtempSync(join(tmpdir(),'acb-claude-skill-'));t.after(()=>rmSync(root,{recursive:true,force:true}));
   assert.throws(()=>installSkill('claude'),/WORKSPACE_REQUIRED/);
   const file=installSkill('claude',root),body=readFileSync(file,'utf8');
-  assert.equal(file,join(root,'.claude','skills','acb-collaboration','SKILL.md'));
-  assert.ok(body.includes('--profile $env:ACB_PROFILE status'));
-  assert.ok(body.includes('ACB_PROFILE'));
+  assert.equal(file,join(root,'.claude','skills','witchup','SKILL.md'));
+  assert.ok(body.includes('--profile $env:WITCHUP_PROFILE status'));
+  assert.ok(body.includes('WITCHUP_PROFILE'));
   assert.equal(installSkill('claude',root),file);
   writeFileSync(file,'Owner instructions');
   assert.throws(()=>installSkill('claude',root),/EXISTING_SKILL_DIFFERS/);

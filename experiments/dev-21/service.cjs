@@ -22,7 +22,7 @@ process.stdin.once('data', chunk => {
     if (req.headers.cookie !== `session=${session}`) { res.writeHead(401).end('Unauthorized'); return; }
     if (req.method !== 'GET' || req.url !== '/') { res.writeHead(404).end(); return; }
     res.setHeader('Content-Type', 'text/plain; charset=utf-8');
-    res.end('AI Collaboration Board — DEV-21 bootstrap\nProtected local workbench. Product features are not implemented.');
+    res.end('witchup — DEV-21 bootstrap\nProtected local workbench. Product features are not implemented.');
   });
   server.listen(0, '127.0.0.1', () => process.stdout.write(`${server.address().port}\n`));
 });

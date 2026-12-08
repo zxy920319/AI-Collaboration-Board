@@ -3,7 +3,7 @@
 以下启动请求不含凭据，可复制给正式开发项目；替换资料包根路径即可。
 
 ```text
-请以这套0.14资料包开发本地AI协作工作台，计划MIT开源。
+请以这套0.14资料包开发本地AIwitchup，计划MIT开源。
 入口：<资料包根路径>/README.md。先读docs/15-collaboration-mvp.md、00-product-brief、01-prd、02-ux、03-domain-data、04-ai-protocol、05-api-contract、06-architecture、07-security-ops、08-acceptance与contracts/openapi.json，再读09-roadmap、10-risks-decisions、相关DEV票与GLOSSARY。
 
 已确认主线：下载双击安装器，不要求云注册、支付、部署或用户预装数据库/Node；Projects首页进入To do/In progress/Done三列，卡内可递归子看板。父卡显式验收收口，子卡变化使祖先收口失效。复盘附任务或根看板文档索引，不设第四列。Instructions为平台项目权威原件，owner发布，session显式版本/哈希确认；Spec可导入/修订；References只是资料入口。

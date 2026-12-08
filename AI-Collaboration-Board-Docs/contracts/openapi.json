@@ -1,7 +1,7 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "AI Collaboration Board Local API",
+    "title": "witchup Local API",
     "version": "0.14.0",
     "description": "Implementation baseline; not a claim of shipped business APIs. Single-owner local installer, SQLite, Codex App Server adapter; JSON request/response types and explicit capabilities. Provider credentials and approval secrets are never exported."
   },

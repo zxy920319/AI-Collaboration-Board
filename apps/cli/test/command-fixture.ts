@@ -27,12 +27,12 @@ export async function commandFixture(t:TestContext,configure?:(app:FastifyInstan
   const ticket=(await f.write('POST',`/tickets/${created.id}/transition`,{action:'prepare'},created.etag)).json().data;
   const origin=await f.app.listen({host:'127.0.0.1',port:0});
   const remove=publishBridge(root,origin);t.after(remove);
-  const options={directory:join(root,'AI-Collaboration-Board','agent'),dataDirectory:root};
+  const options={directory:join(root,'witchup','agent'),dataDirectory:root};
   await useProfile(options,'fixture',credential.token_secret);
   let sequence=0;
   function file(value:unknown) {const path=join(root,`input-${sequence++}.json`);writeFileSync(path,JSON.stringify(value));return path;}
   async function cmd(...args:string[]) {
-    const result=await promisify(execFile)(process.env.ACB_TEST_NODE??process.execPath,[process.env.ACB_TEST_CLI_ENTRY??'src/main.ts','--profile','fixture',...args],{cwd:new URL('..',import.meta.url),env:{...process.env,LOCALAPPDATA:root,ACB_DATA_DIR:root}});
+    const result=await promisify(execFile)(process.env.ACB_TEST_NODE??process.execPath,[process.env.ACB_TEST_CLI_ENTRY??'src/main.ts','--profile','fixture',...args],{cwd:new URL('..',import.meta.url),env:{...process.env,LOCALAPPDATA:root,WITCHUP_DATA_DIR:root,WITCHUP_AGENT_DIR:options.directory}});
     assert.ok(!result.stdout.includes(credential.token_secret));
     return JSON.parse(result.stdout);
   }

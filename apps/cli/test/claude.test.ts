@@ -14,7 +14,7 @@ test('Claude profile reads current real API context independently without starti
   await f.write('PATCH','/tickets/'+f.ticket.id,{definition:{...f.definition,spec_ids:[draft.id]}},f.ticket.etag);
   const clients=await Promise.all(['claude','dsh','antigravity'].map(profile=>participant(f,profile)));
   const workspace=join(f.root,'claude-workspace');mkdirSync(workspace);
-  assert.ok(readFileSync(installSkill('claude',workspace),'utf8').includes('--profile $env:ACB_PROFILE status'));
+  assert.ok(readFileSync(installSkill('claude',workspace),'utf8').includes('--profile $env:WITCHUP_PROFILE status'));
   for(const client of clients) {
     const status=await client.cmd('status');assert.equal(status.session.id,client.session.id);
   }

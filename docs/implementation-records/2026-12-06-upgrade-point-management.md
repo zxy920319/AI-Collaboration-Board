@@ -21,7 +21,7 @@
 - Task 1: complete (commits ca9ee51..717b02d, tests: node --experimental-strip-types --test apps/api/test/upgrade-points.test.ts apps/api/test/upgrade.test.ts → ℹ duration_ms 5834.8479)
 - Task 2: complete (commits 717b02d..6e41fac, tests: node --experimental-strip-types --test apps/api/test/upgrade-points.test.ts apps/api/test/upgrade.test.ts apps/api/test/backup-staging.test.ts → ℹ duration_ms 10202.6974)
 - Task 3: complete (commits 6e41fac..8625871, tests: node --experimental-strip-types --test apps/api/test/upgrade-points.test.ts apps/api/test/backup-historical.test.ts apps/api/test/backup-restore.test.ts apps/api/test/backup-format.test.ts apps/api/test/upgrade.test.ts apps/api/test/backup-staging.test.ts → ℹ duration_ms 20478.8201)
-- Task 4: complete (commits 8625871..a5a70ba, tests: npm run test -w @collaboration/desktop → ℹ duration_ms 16376.0782)
+- Task 4: complete (commits 8625871..a5a70ba, tests: npm run test -w @witchup/desktop → ℹ duration_ms 16376.0782)
 
 ## Rulings I made
 

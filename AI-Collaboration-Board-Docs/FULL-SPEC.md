@@ -2,7 +2,7 @@
 
 版本0.14，2026-12-01。分文件原件为权威。当前基线：本地安装包、内嵌 Codex 对话、用户显式交回原 session、Projects 首页与递归三栏看板、权威 Instructions、Spec、References、项目工具清单和来源范围复盘。接口与开发票为待实施契约，不是软件验收证据。由 tools/build_docs.py 生成，请勿双向编辑。
 
-## AI Collaboration Board 开发规格包
+## witchup 开发规格包
 
 原件：[README.md](README.md)
 
@@ -60,7 +60,7 @@ python tools/build_docs.py --check
 原件：[GLOSSARY.md](GLOSSARY.md)
 
 
-面向个人开发者的本地 AI 协作工作台，首版采用双击安装包与内嵌 Codex 对话。下列术语区分任务执行、当前要求、参考资料、决定送达和改进工作。
+面向个人开发者的本地 witchup，首版采用双击安装包与内嵌 Codex 对话。下列术语区分任务执行、当前要求、参考资料、决定送达和改进工作。
 
 ### Language
 
@@ -154,7 +154,7 @@ _Avoid_: 多处独立编辑的相同正文
 
 ### 1. 用户与产品
 
-面向一位人类 owner 同时指导 3–5 个 AI session 的本地 AI 协作工作台。用户双击安装包安装、双击入口启动；应用启动本地服务并打开工作台。托管注册、支付和服务器部署不再是首版使用前提；外部模型服务仍可能需要网络、账号与费用。
+面向一位人类 owner 同时指导 3–5 个 AI session 的本地 witchup。用户双击安装包安装、双击入口启动；应用启动本地服务并打开工作台。托管注册、支付和服务器部署不再是首版使用前提；外部模型服务仍可能需要网络、账号与费用。
 
 多个对话共享当前要求、范围、决定、归属、成果和经验，减少用户重复转述。首页先列 Project 卡，点击项目后进入 To do / In progress / Done。卡可打开递归子看板，父卡聚合有效叶子工作但需要显式验收收口；任务完成、模型本轮结束、人工确认、合并与部署分别记录。
 
@@ -1457,7 +1457,7 @@ DB不可用503；请求超时查同一幂等键。provider超时可能已接受�
 以下启动请求不含凭据，可复制给正式开发项目；替换资料包根路径即可。
 
 ```text
-请以这套0.14资料包开发本地AI协作工作台，计划MIT开源。
+请以这套0.14资料包开发本地AIwitchup，计划MIT开源。
 入口：<资料包根路径>/README.md。先读docs/15-collaboration-mvp.md、00-product-brief、01-prd、02-ux、03-domain-data、04-ai-protocol、05-api-contract、06-architecture、07-security-ops、08-acceptance与contracts/openapi.json，再读09-roadmap、10-risks-decisions、相关DEV票与GLOSSARY。
 
 已确认主线：下载双击安装器，不要求云注册、支付、部署或用户预装数据库/Node；Projects首页进入To do/In progress/Done三列，卡内可递归子看板。父卡显式验收收口，子卡变化使祖先收口失效。复盘附任务或根看板文档索引，不设第四列。Instructions为平台项目权威原件，owner发布，session显式版本/哈希确认；Spec可导入/修订；References只是资料入口。
@@ -1680,7 +1680,7 @@ DEV-20先明确身份/注册/恢复、空间归属、约束及路由、全路径
 
 先内部日常试用再完成公开发布准备；公开注册/隔离、MIT及自行部署方向不取消。其余原需求由DEV-19/20按MVP重新分配：复杂筛选、自助全量逻辑导入等建议后续，具体拆分未定，不擅自删除FR。MVP保留必要证据、隔离、版本保护及运行恢复；需求全集不等于首版必须一次完成。
 
-## PRD：本地多 AI 协作工作台 MVP
+## PRD：本地多 witchup MVP
 
 原件：[docs/15-collaboration-mvp.md](docs/15-collaboration-mvp.md)
 
@@ -2118,7 +2118,7 @@ M0：0.14规格/严格契约/票与支持矩阵一致；M1：双击安装启动�
 状态（2026-12-01）：部分被 ADR-0006（三栏与关联复盘）、ADR-0007（指令/References）及 ADR-0008（本地会话续接）替代；嵌套协作决定保留。
 日期：2026-11-30。用户已确认产品方向与卡内建卡、四栏需求；具体聚合/权限默认值仍供审阅。替代0.12“人先建票并人工指派、专用复盘后续”的产品前提，不改变MIT、个人空间及双部署方向。
 
-用户先在外部AI对话中讨论并形成Spec/tickets，由AI经授权API组织和维护；用户开启并指导3–5个session选择明确任务、拆票和推进。选择“共享上下文与协作工作台”，不止共享任务状态，当前不建设自动编排。
+用户先在外部AI对话中讨论并形成Spec/tickets，由AI经授权API组织和维护；用户开启并指导3–5个session选择明确任务、拆票和推进。选择“共享上下文与witchup”，不止共享任务状态，当前不建设自动编排。
 
 较宽泛的任务卡内可再建卡，点击后进入该工作单元的子看板，四栏为To do / In progress / Done / Retro。Node分类与checklist均不能代替子Ticket。手动retrospective纳入MVP，复用证据、允许零产出、知识审批与原件落实分开。
 
@@ -4521,7 +4521,7 @@ python tools/build_docs.py --check
 
 第15章修订至0.3：按用户确认补充人和AI共用看板、AI执行中维护记录、降低转述成本；分开任务进度、会话运行情况和等待原因，Codex作为首个运行状态接入工具。接口存在性已查证，用户选择本轮跳过端到端验证并进入首轮mockups准备。新增MVP-FR-26至28及验证责任；稳定FR/AT与严格接口映射后续契约化，不声称接入已成功或本轮已制作mockups。
 
-按本轮用户澄清重新定位为用户指导下的多session共享上下文与协作工作台；AI经授权维护Spec/任务并明确认领，用户不重复建卡或先网页指派。新增卡内建卡、递归子看板及To do/In progress/Done/Retro四栏，手动retrospective进入MVP。第15章为当前产品体验原件，区分用户已确认方向和聚合/收口/Retro等建议默认值。同步产品/交互/协议边界、FR-092至FR-103与AT-056至AT-067、DEV-19/20责任和接入模板；旧FR/AT ID保留。API/OpenAPI及严格领域/恢复契约尚待补齐，没有新增运行能力、部署或界面实现。
+按本轮用户澄清重新定位为用户指导下的多session共享上下文与witchup；AI经授权维护Spec/任务并明确认领，用户不重复建卡或先网页指派。新增卡内建卡、递归子看板及To do/In progress/Done/Retro四栏，手动retrospective进入MVP。第15章为当前产品体验原件，区分用户已确认方向和聚合/收口/Retro等建议默认值。同步产品/交互/协议边界、FR-092至FR-103与AT-056至AT-067、DEV-19/20责任和接入模板；旧FR/AT ID保留。API/OpenAPI及严格领域/恢复契约尚待补齐，没有新增运行能力、部署或界面实现。
 
 ### 0.12 2026-11-30
 

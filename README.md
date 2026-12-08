@@ -1,4 +1,6 @@
-# AI Collaboration Board · AI 协作工作台
+# witchup
+
+<img src="apps/web/src/assets/witchup.svg" alt="witchup" width="96" height="96">
 
 A human-guided workspace for coordinating multiple external AI sessions: shared instructions, specifications, task ownership, decisions, evidence and retrospectives. The platform records collaboration and supports explicit user-triggered native Codex operations; it does not autonomously schedule agents.
 
@@ -20,12 +22,14 @@ The native launcher builds the app, starts a private SQLite service on a random 
 To inspect the preserved visual prototype separately:
 
 ```sh
-npm run dev:reference -w @collaboration/web
+npm run dev:reference -w @witchup/web
 ```
 
 The prototype remains an independent in-memory design reference. `npm run dev:api` is a private-stdin bootstrap service entry, intended for the launcher rather than a standalone authenticated browser session. Historical PostgreSQL Compose files are retained as infrastructure history; they are not prerequisites for this app.
 
 ## Documentation and design
+
+- [witchup brand assets and compatibility](docs/branding.md)
 
 - [Documentation map and source precedence](docs/README.md)
 - [Product boundaries](PRODUCT.md) and [visual design system](DESIGN.md)

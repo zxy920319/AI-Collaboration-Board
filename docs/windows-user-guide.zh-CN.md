@@ -5,7 +5,7 @@
 ## 安装和第一张任务
 
 1. 在 Windows x64 上解压完整 ZIP，保留目录结构。电脑需要 Microsoft Edge 或 Google Chrome；无需另装 Node、PostgreSQL 或 Docker。
-2. 打开解压目录中的 `Install.cmd`。安装使用当前 Windows 用户，默认程序目录为 `%LOCALAPPDATA%\Programs\AI-Collaboration-Board`，数据目录为 `%LOCALAPPDATA%\AI-Collaboration-Board\data`。安装后打开工作台。候选未签名，下载安全提示及实际物理双击的验收状态见候选记录；不要把开发命令当作该验收已通过。
+2. 打开解压目录中的 `Install.cmd`。安装使用当前 Windows 用户，默认程序目录为 `%LOCALAPPDATA%\Programs\witchup`，数据目录为 `%LOCALAPPDATA%\witchup\data`。已有受管安装和数据继续使用原目录。安装后打开 witchup。候选未签名，下载安全提示及实际物理双击的验收状态见候选记录；不要把开发命令当作该验收已通过。
 3. 点击“创建项目”，输入名称和唯一项目标识。进入项目后创建任务，保存标题、说明和验收要求。创建项目和普通任务无需登录 AI 账号。
 4. 通过语言控件切换中文或 English。用 Tab / Shift+Tab 移动焦点，Enter 或 Space 操作控件；界面保留可见焦点。实际外部读屏验收另行记录。
 5. 手动任务的完成依照票内验收要求提交成果；在任务或看板关联的复盘入口记录观察和后续行动。AI 停止运行不自动代表任务完成。

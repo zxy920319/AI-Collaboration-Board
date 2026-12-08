@@ -1,6 +1,6 @@
 # AICOLLABORATION-005 DSH 安装与上下文读取
 
-提供可重复安装且保留既有不同内容的 skill 安装入口，支持个人与明确工作区目标。ACB_CLI 定位 Node CLI，ACB_AGENT_DIR 可隔离 profile 而不改变客户端自身的配置目录。profile 根校验使用真实路径核对，避免不必要地遍历受限父目录，并保留对重解析点的拒绝。
+提供可重复安装且保留既有不同内容的 skill 安装入口，支持个人与明确工作区目标。WITCHUP_CLI 定位 Node CLI，WITCHUP_AGENT_DIR 可隔离 profile 而不改变客户端自身的配置目录。profile 根校验使用真实路径核对，避免不必要地遍历受限父目录，并保留对重解析点的拒绝。
 
 DSH 0.2.2-rc.5 在真实 headless 会话中加载安装的 skill，通过独立 dsh profile 执行 status 和指定票 context，实际返回正确 project、session、ticket、Instructions v1 和关联 Spec v1。回读票据仍为 todo，证明读取没有隐式认领或开始。证据为 experiments/dev-external-agents/dsh-read.json，包含脱敏结果和凭据扫描。
 
