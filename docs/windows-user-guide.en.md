@@ -49,3 +49,15 @@ Windows DPAPI protects the access token for the current user. Its scope includes
 A title is enough to save a todo. Discuss details locally, then fill the description and acceptance; starting execution reports all missing fields together. Root usage guidance is built in, while each project's Instructions remain independent. Explicitly ask the AI to update Witchup when confirmed decisions should be saved and read back; ordinary conversation is not continuously synchronized.
 
 Code tickets use isolated work branches. A subproject's integration work branch is its children's target; the subproject itself merges upward. Completion requires acceptance and actual integration, including pushed remote evidence when a remote exists. The ticket's Branch integration and PR results panel records PR summaries and checks and prepares/verifies Git evidence. Confirmed invalidation preserves history, records the reason and evidence, and reopens the original ticket.
+
+
+## Configure a local AI once
+
+Issue a tool credential in the project's AI connection panel. From the extracted distribution directory in PowerShell, run:
+
+```powershell
+.\runtime\node.exe .\apps\cli\dist\main.js --profile local-ai login
+.\runtime\node.exe .\apps\cli\dist\main.js --profile local-ai status
+```
+
+Enter the tool credential in the hidden prompt. Windows DPAPI encrypts the saved authorization. Reuse this profile across sessions without manual registration or session credential issuance. New authorizations remain active until revoked in Witchup. MCP-Login.cmd signs into project MCP tools; it is a separate flow.

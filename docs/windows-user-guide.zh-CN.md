@@ -49,3 +49,15 @@
 只填标题即可保存待办；描述和验收可在本地讨论后补齐，开始执行时一次提示全部缺项。根目录默认使用指令指导 AI 如何使用 Witchup，各项目 Instructions 独立维护。明确要求 AI“更新到 Witchup”时，它应补齐已确认的任务描述与验收，并回读确认；讨论本身不持续同步。
 
 代码任务使用独立工作分支。子项目设置“集成工作分支”后，其子票据合入该分支，子项目再向上一级目标合并。验收通过和实际合并都满足后才完成；有远端还须核实已推送。任务内“分支集成与 PR 成果”可读取目标、保存 PR 摘要与检查、准备并核验 Git 合并。发现成果确已失效时，明确记录原因和证据，保留历史并重开原卡。
+
+
+## 外部本地 AI 一次配置
+
+在项目「AI 接入」为本地 AI 签发工具凭据，然后在发行包解压目录打开 PowerShell：
+
+```powershell
+.\runtime\node.exe .\apps\cli\dist\main.js --profile codex-local login
+.\runtime\node.exe .\apps\cli\dist\main.js --profile codex-local status
+```
+
+login 时在隐藏输入里粘贴工具凭据，CLI 用 Windows DPAPI 加密保存。后续会话复用 codex-local，无需登记 session、签发会话凭据或重复登录。授权默认持续有效，可在 Witchup 撤销。详见 [本地 AI 接入指南](external-agent-login.zh-CN.md)。MCP-Login.cmd 用于项目 MCP 工具登录，与本地 AI 调用 Witchup API 的配置不同。
