@@ -1,3 +1,4 @@
+import {splitChildren} from '../src/executions.js';
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {branchingPanel,createBranchingUI,resultRecords} from '../src/branching.js';
@@ -15,3 +16,5 @@ test('loading a persisted ambiguous operation exposes retry after a page reload'
 test('PR readback renders recorded checks and issues without interpreting submitted HTML',()=>{const html=resultRecords({receipt:null},[{url:'https://example.invalid/pr/1',state:'merged',summary:'<script>unsafe</script>',tests:[{command:'npm test',result:'pass',evidence:'All passed'}],remaining:['Follow up']}]);assert.match(html,/npm test/);assert.match(html,/All passed/);assert.match(html,/Follow up/);assert.ok(html.includes('&lt;script&gt;'));assert.ok(!html.includes('<script>'));});
 
 test('imported non-HTTPS result URLs cannot become executable links',()=>{assert.ok(!resultRecords({receipt:null},[{url:'javascript:alert(1)',state:'open',summary:'Imported',tests:[],remaining:[]}]).includes('href="javascript:'));});
+
+test('a title-only split sends an empty acceptance list rather than a fabricated blank criterion',()=>{const children=splitChildren({title1:'New todo',title2:'   '},{type:'general',priority:'P2',completion_gate:'work_completed',definition:{scope:['Keep'],acceptance:[{id:'old',text:'Parent criterion',required:true}]}});assert.equal(children.length,1);assert.equal(children[0].definition.description,'');assert.deepEqual(children[0].definition.acceptance,[]);assert.deepEqual(children[0].definition.scope,['Keep']);});
