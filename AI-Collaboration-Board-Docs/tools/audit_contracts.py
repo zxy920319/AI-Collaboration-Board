@@ -123,7 +123,7 @@ def audit_baseline(inputs):
                 elif not (method == 'get' and path == BINARY_DOWNLOAD and binary_images(content)):
                     error('NAMED_JSON_SCHEMA', location+' response '+str(status), 'Missing current named JSON success or explicit binary attachment response')
             if not success: error('NAMED_JSON_SCHEMA', location, 'Operation has no current success response declaration')
-            if method in ('post', 'patch') and path not in ('/local/bootstrap', '/auth/logout') and not header(operation, 'Idempotency-Key'):
+            if method in ('post', 'patch') and path not in ('/local/bootstrap', '/auth/logout', '/local/agent/bind') and not header(operation, 'Idempotency-Key'):
                 error('MUTATION_IDEMPOTENCY', location, 'Current common contract requires UUID Idempotency-Key; missing declaration')
             if path in VERSIONED and method in ('post', 'patch') and not header(operation, 'If-Match'):
                 error('VERSION_HEADER', location, 'Missing the declared resource If-Match header')

@@ -63,3 +63,10 @@ npm run docs:check
 `check` runs type checking, HTTP/configuration tests, builds and documentation validation. CI is configured to repeat these Windows-native checks on Node24 and26; remote CI execution is not claimed by local test results. The production UI currently uses native HTML/CSS/JavaScript modules and the approved visual assets; the design prototype is preserved separately. The React baseline remains a future implementation decision, not a claim that React is already present.
 
 MIT licensed. Third-party fonts, icons and photographs retain their own licenses; see [attribution](THIRD_PARTY_NOTICES.md). Contributions: [CONTRIBUTING.md](CONTRIBUTING.md).
+
+
+### Local AI headless access
+
+Authorize the local AI for a project in Witchup, then run `witchup --profile local-ai login` once and enter the **AI tool credential** in the hidden prompt. The Windows CLI encrypts the authorization using DPAPI. Reuse `witchup --profile local-ai status` and other commands across conversations and process restarts; no session registration or manual pairing is needed. Witchup must be running to serve its local API; no browser interaction is needed for subsequent CLI calls.
+
+The CLI automatically uses native session IDs from `CODEX_THREAD_ID`, `CLAUDE_CODE_SESSION_ID`, `GEMINI_SESSION_ID` or `DSH_SESSION_ID`, or `WITCHUP_SESSION_ID` supplied by an adapter. Without one it uses a stable profile default binding. `WITCHUP_PROJECT` selects a project when the authorization has multiple grants. Native IDs keep audit and pending command state separate; unavailable native IDs share the default binding. New AI authorizations remain valid until revoked; existing authorizations retain their original expiry. Existing session-only profiles remain supported; reconfigure them once with an AI tool credential to enable automatic binding across conversations.

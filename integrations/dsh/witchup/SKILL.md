@@ -1,13 +1,13 @@
 ---
 name: witchup
-description: Work on an explicitly selected witchup ticket using the current conversation's independent CLI profile.
+description: Work on an explicitly selected witchup ticket using the configured local AI profile with automatic session binding.
 ---
 
 # External agent collaboration
 
-Use the configured `WITCHUP_CLI` Node entry point and the owner-provisioned profile named by WITCHUP_PROFILE. A separate conversation must use a separate owner-provisioned profile. The owner performs interactive login in their terminal. Keep credentials inside secure configuration and outside prompts, arguments, logs and documents.
+Use the configured `WITCHUP_CLI` Node entry point and the owner-provisioned profile named by WITCHUP_PROFILE. The owner logs in once with the local AI credential. Reuse this profile across conversations; the CLI automatically obtains the current session credential. Keep credentials inside secure configuration and outside prompts, arguments, logs and documents.
 
-Require WITCHUP_PROFILE to be explicitly configured for this conversation. Stop if it is absent. Never infer a profile from the client name.
+Require WITCHUP_PROFILE to be configured once for this local AI. Stop if it is absent. Reuse the configured profile for new conversations. The CLI uses native conversation IDs when available and a stable profile default otherwise; no manual pairing is required.
 
 In PowerShell, invoke `& node $env:WITCHUP_CLI --profile $env:WITCHUP_PROFILE status`. All commands below use the same prefix. On other shells use `node "$WITCHUP_CLI" --profile "$WITCHUP_PROFILE"`.
 

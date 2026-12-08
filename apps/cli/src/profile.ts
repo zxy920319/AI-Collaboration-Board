@@ -4,7 +4,7 @@ import {execFileSync} from 'node:child_process';
 import {mkdirSync,lstatSync,readFileSync,writeFileSync,renameSync,unlinkSync,existsSync,realpathSync} from 'node:fs';
 import {join,resolve} from 'node:path';
 import {randomUUID} from 'node:crypto';
-import {identityAt,resolveBridge,type Identity} from './bridge.ts';
+import {bindAt,identityAt,resolveBridge,type Identity} from './bridge.ts';
 
 type Saved = {credential:string;identity:Identity};
 export type ProfileOptions = {
@@ -13,6 +13,8 @@ export type ProfileOptions = {
   resolveBridge?:(directory:string)=>URL;
   identityAt?:(origin:URL,credential:string)=>Promise<Identity>;
   protect?:(input:Buffer,decode:boolean)=>Buffer;
+  sessionKey?:string;
+  projectId?:string;
 };
 
 export function protect(input:Buffer, decode:boolean):Buffer {
@@ -41,18 +43,42 @@ export function useProfile(options:ProfileOptions,name:string,credential?:string
 export function useProfile<T>(options:ProfileOptions,name:string,credential:string|undefined,action:(access:ProfileAccess)=>Promise<T>):Promise<T>;
 export async function useProfile<T>(options:ProfileOptions, name:string, credential?:string, action?:(access:ProfileAccess)=>Promise<T>):Promise<Identity|T> {
   const directory = profileDirectory(options.directory,name);
-  const lease=await acquireNativeFileLease(directory,'profile.lock','PROFILE_BUSY');
+  const file=join(directory,'credential.dpapi'),crypt=options.protect??protect;
+  // Saved AI authorizations are atomically replaced and read-only during ordinary calls.
+  // They need no global writer lease; only each conversation's command state does.
+  let snapshot:Saved|undefined;
+  if(credential===undefined){try{snapshot=JSON.parse(crypt(readFileSync(file),true).toString('utf8')) as Saved;}catch{}}
+  const sharedAi=snapshot?.credential?.startsWith('acb_');
+  const lease=sharedAi?null:await acquireNativeFileLease(directory,'profile.lock','PROFILE_BUSY');
+  let released=false;
   try {
-    const file=join(directory,'credential.dpapi');
-    const crypt=options.protect??protect;
     let previous:Saved|undefined;
     if(credential===undefined) {
-      try { previous=JSON.parse(crypt(readFileSync(file),true).toString('utf8')) as Saved; }
+      try { previous=sharedAi?snapshot:JSON.parse(crypt(readFileSync(file),true).toString('utf8')) as Saved; }
       catch { throw Error('LOGIN_REQUIRED'); }
+      if(!previous)throw Error('LOGIN_REQUIRED');
       credential=previous.credential;
     }
-    if(!/^acs_[a-f0-9]{64}$/.test(credential))throw Error('SESSION_CREDENTIAL_REQUIRED');
+    if(!/^ac[bs]_[a-f0-9]{64}$/.test(credential))throw Error('INVALID_CREDENTIAL');
     const origin=(options.resolveBridge??resolveBridge)(options.dataDirectory);
+    if(credential.startsWith('acb_')){
+      const sessionKey=options.sessionKey??'profile-default';
+      const sessionCredential=await bindAt(origin,credential,sessionKey,options.projectId);
+      const identity=await (options.identityAt??identityAt)(origin,sessionCredential);
+      if(previous&&previous.identity.agent.id!==identity.agent.id)throw Error('PROFILE_IDENTITY_CHANGED');
+      if(!previous){
+        const temporary=join(directory,randomUUID()+'.tmp');
+        writeFileSync(temporary,crypt(Buffer.from(JSON.stringify({credential,identity})),false),{flag:'wx',mode:0o600});
+        try{renameSync(temporary,file);}finally{if(existsSync(temporary))unlinkSync(temporary);}
+      }
+      const sessionDirectory=profileDirectory(join(directory,'sessions'),'s-'+createHash('sha256').update(JSON.stringify([identity.project.id,identity.session.id])).digest('hex').slice(0,60));
+      // Separate native leases and state for each conversation; one AI profile can serve concurrent sessions.
+      await lease?.close();released=true;
+      if(!action)return identity;
+      const sessionLease=await acquireNativeFileLease(sessionDirectory,'profile.lock','PROFILE_BUSY');
+      try{return await action({identity,origin,credential:sessionCredential,directory:sessionDirectory,crypt});}
+      finally{await sessionLease.close();}
+    }
     const identity=await (options.identityAt??identityAt)(origin,credential);
     if(previous&&(previous.identity.session.id!==identity.session.id||previous.identity.project.id!==identity.project.id||previous.identity.agent.id!==identity.agent.id))throw Error('PROFILE_IDENTITY_CHANGED');
     if(!previous&&existsSync(file)) {
@@ -76,7 +102,7 @@ export async function useProfile<T>(options:ProfileOptions, name:string, credent
       finally { if(existsSync(temporary))unlinkSync(temporary); }
     }
     return action?await action({identity,origin,credential,directory,crypt}):identity;
-  } finally { await lease.close(); }
+  } finally { if(!released)await lease?.close(); }
 }
 
 export function profilePrincipal(identity:Identity):string {

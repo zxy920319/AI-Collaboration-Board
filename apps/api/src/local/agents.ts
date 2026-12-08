@@ -1,4 +1,5 @@
 import {registerAuthorityCheck} from './authority-check.ts';
+import {registerAgentBinding} from './agent-binding.ts';
 import {stablePage,pageQuery} from './page.ts';
 import {createHmac,randomBytes,randomUUID} from 'node:crypto';
 import type {FastifyInstance,FastifyRequest} from 'fastify';
@@ -27,13 +28,15 @@ export function agentAuthority(store:Store,pepper:string,clock:()=>number){
     if(row.revoked||Number(row.expires_at)<=clock()||session&&(row.credential_revoked||Number(row.credential_expires)<=clock()||!row.session_active))throw new CommandError(401,'TOKEN_REVOKED');
     if(row.disabled)throw new CommandError(403,'AGENT_DISABLED');
     const write=!['GET','HEAD'].includes(request.method);
-    if(write&&!session)throw new CommandError(403,'FORBIDDEN');
+    const binding=path==='/local/agent/bind'&&request.method==='POST';
+    if(binding&&session||write&&!session&&!binding)throw new CommandError(403,'FORBIDDEN');
     const window=Math.floor(clock()/60000),id=String(row.agent_id);let rate=rates.get(id);
     if(!rate||rate.window!==window){rate={window,reads:0,writes:0};rates.set(id,rate);}
-    if(charge&&(write?++rate.writes>30:++rate.reads>120))throw new CommandError(429,'RATE_LIMITED');
+    if(charge&&(write&&!binding?++rate.writes>30:++rate.reads>120))throw new CommandError(429,'RATE_LIMITED');
     const grants=db.prepare('SELECT project_id,scopes FROM token_grants WHERE token_id=?').all(String(row.id)).filter(g=>!session||g.project_id===row.session_project).map(g=>({id:String(g.project_id),scopes:JSON.parse(String(g.scopes)) as string[]}));
     const projects=grants.filter(g=>g.scopes.includes('read')).map(g=>g.id);
     const actor:AgentActor={id,tokenId:String(row.id),projects,...(session?{sessionId:String(row.session_id)}:{})};
+    if(binding){actors.set(request,actor);registerAuthorityCheck(request,()=>authorizeRead(request,path,false));return;}
     if(path==='/local/agent/whoami'&&!write){
       if(!session)throw new CommandError(409,'SESSION_CREDENTIAL_REQUIRED');
       const grant=grants.find(g=>g.id===row.session_project&&g.scopes.includes('read'));
@@ -78,6 +81,7 @@ export function agentAuthority(store:Store,pepper:string,clock:()=>number){
   function checkFields(request:FastifyRequest){
     const actor=actors.get(request);if(!actor||['GET','HEAD'].includes(request.method))return;
     const path=request.url.split('?')[0]!.slice('/api/v1'.length),body=(request.body??{}) as Record<string,unknown>;
+    if(path==='/local/agent/bind')return;
     if(!path.endsWith('/instruction/acks')&&!path.endsWith('/tool-reports')&&!/^\/(?:tickets\/[a-f0-9-]{36}\/(?:claim|start|split)|executions\/[a-f0-9-]{36}\/(?:progress|ack|block|resume|stop|handoff|complete|delivery-reports)|tickets\/[a-f0-9-]{36}\/closure)$/.test(path)){
       const encoded=request.headers['x-planning-reason'];let rationale:unknown;
       if(encoded!==undefined){try{if(typeof encoded!=='string'||encoded.length>6000)throw new Error();rationale=decodeURIComponent(encoded);}catch{throw new CommandError(422,'VALIDATION_FAILED',{field:'planning_reason'});}}
@@ -98,6 +102,7 @@ export function agentAuthority(store:Store,pepper:string,clock:()=>number){
   function audit(id:string,action:string,payload:object){db.prepare('INSERT INTO identity_events(object_id,actor_id,action,created_at,payload) VALUES (?,?,?,?,?)').run(id,identity.owner_id,action,new Date(clock()).toISOString(),JSON.stringify(payload));}
   function name(value:string){if(!value.trim()||value.length>200)throw new CommandError(422,'VALIDATION_FAILED',{field:'name'});}
   function register(app:FastifyInstance){
+    registerAgentBinding(app,store,clock,verifier,id=>'acs_'+createHmac('sha256',pepper).update('automatic-session:'+id).digest('hex'));
     app.get('/local/agent/whoami',{schema:{response:{200:{$ref:'AgentIdentityResponse#'}}}},async(request,reply)=>{
       const actor=agentActor(request);
       if(!actor?.identity)return reject(reply,403,'FORBIDDEN');
@@ -125,8 +130,8 @@ export function agentAuthority(store:Store,pepper:string,clock:()=>number){
     });
     app.post<{Params:{id:string};Body:{project_grants:{project_id:string;scopes:string[]}[];expires_at?:string;rotate_token_id?:string}}>('/agents/:id/tokens',{schema:{params,body:{$ref:'TokenCreate#'},response:{201:{$ref:'TokenResponse#'}}}},async(request,reply)=>command(store,request,reply,201,()=>{
       const a=agent(request.params.id);if(a.historical_only)throw new CommandError(403,'HISTORICAL_PRINCIPAL');if(a.disabled)throw new CommandError(403,'AGENT_DISABLED');
-      const input=request.body,expires=input.expires_at?Date.parse(input.expires_at):clock()+90*DAY;
-      if(!Number.isFinite(expires)||expires<=clock()||expires>clock()+90*DAY)throw new CommandError(422,'VALIDATION_FAILED',{field:'expires_at'});
+      const input=request.body,expires=input.expires_at?Date.parse(input.expires_at):Date.parse('9999-12-31T23:59:59.999Z');
+      if(!Number.isFinite(expires)||expires<=clock()||input.expires_at&&expires>clock()+90*DAY)throw new CommandError(422,'VALIDATION_FAILED',{field:'expires_at'});
       if(!input.project_grants.length||new Set(input.project_grants.map(grant=>grant.project_id)).size!==input.project_grants.length)throw new CommandError(422,'VALIDATION_FAILED');
       for(const grant of input.project_grants){if(!db.prepare('SELECT id FROM projects WHERE id=? AND workspace_id=?').get(grant.project_id,identity.workspace_id))throw new CommandError(404,'NOT_FOUND');if(!grant.scopes.length||new Set(grant.scopes).size!==grant.scopes.length)throw new CommandError(422,'VALIDATION_FAILED');}
       if(input.rotate_token_id){const old=token(input.rotate_token_id);if(old.agent_id!==a.id)throw new CommandError(404,'NOT_FOUND');if(old.revoked)throw new CommandError(409,'TOKEN_REVOKED');db.prepare('UPDATE agent_tokens SET revoked=1,row_version=row_version+1 WHERE id=?').run(old.id);audit(old.id,'token.rotated',{});}

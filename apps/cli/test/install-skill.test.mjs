@@ -40,7 +40,7 @@ test('Claude project skill uses an isolated profile and preserves owner content'
   assert.equal(readFileSync(file,'utf8'),'Owner instructions');
 });
 
-test('DSH and Antigravity share one skill with explicit per-conversation profiles',t=>{
+test('DSH and Antigravity share one skill with one configured AI profile',t=>{
  const root=mkdtempSync(join(tmpdir(),'acb-shared-'));t.after(()=>rmSync(root,{recursive:true,force:true}));
  const dsh=installSkill('dsh',root);assert.equal(installSkill('antigravity',root),dsh);
  const body=readFileSync(dsh,'utf8');assert.ok(body.includes('Stop if it is absent'));
