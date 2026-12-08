@@ -17,3 +17,15 @@ test('sessions are observed automatically without manual pairing controls',()=>{
  }
  setLocale('zh-CN');
 });
+
+
+test('managed Codex conversations remain creatable without external pairing controls',()=>{
+ setLocale('en');
+ const html=identities.identityPanel(project,data,{published:null});
+ assert.ok(html.includes('data-identity="managed-new"'));
+ const form=identities.identityForm({kind:'managed-new',path:'/projects/owned-project/sessions',values:{agent_id:'owned-agent'}},active);
+ assert.ok(form.includes('name="agent_id"'));
+ assert.ok(!form.includes('name="provider"'));
+ assert.ok(!form.includes('name="token_id"'));
+ setLocale('zh-CN');
+});
