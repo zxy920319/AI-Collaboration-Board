@@ -46,7 +46,20 @@ test('abrupt owner process exit releases the lease while malformed and reparse l
  const f=await upgradePointFixture(t),file=join(f.root,upgradeLeaseName),module=pathToFileURL(join(import.meta.dirname,'../src/local/upgrade-lease.ts')).href;
  const code=`import {withUpgradeLease} from ${JSON.stringify(module)};await withUpgradeLease(${JSON.stringify(f.root)},async()=>{console.log('OWNED_LEASE_READY');process.stdin.resume();await new Promise(r=>process.stdin.once('end',r));});`;
  const child=spawn(process.execPath,['--experimental-strip-types','--input-type=module','-e',code],{stdio:['pipe','pipe','pipe'],windowsHide:true});
- try{const [ready]=await once(child.stdout,'data');assert.equal(String(ready).trim(),'OWNED_LEASE_READY');await assert.rejects(withUpgradeLease(f.root,async()=>{}),/UPGRADE_RECOVERY_BUSY/);}finally{const exited=once(child,'exit');child.kill();await exited;}
+ const closed=once(child,'close');
+ let stderr='';
+ child.stderr.setEncoding('utf8').on('data',chunk=>{stderr+=chunk;});
+ try {
+  const [ready]=await Promise.race([
+   once(child.stdout,'data',{signal:AbortSignal.timeout(30_000)}),
+   closed.then(([status,signal])=>{throw Error(`Lease worker exited before readiness (${status??signal}): ${stderr}`);})
+  ]);
+  assert.equal(String(ready).trim(),'OWNED_LEASE_READY');
+  await assert.rejects(withUpgradeLease(f.root,async()=>{}),/UPGRADE_RECOVERY_BUSY/);
+ } finally {
+  if(child.exitCode===null && child.signalCode===null)child.kill();
+  await closed;
+ }
  await withUpgradeLease(f.root,async()=>{});
  await writeFile(file,'not an owned lease');await assert.rejects(withUpgradeLease(f.root,async()=>{}),/UPGRADE_RECOVERY_LOCK_INVALID/);assert.equal(await readFile(file,'utf8'),'not an owned lease');
  const {unlink}=await import('node:fs/promises');await unlink(file);const target=join(f.root,'owned-link-target');await mkdir(target);await writeFile(join(target,'keep.txt'),'keep');await symlink(target,file,process.platform==='win32'?'junction':'dir');
