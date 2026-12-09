@@ -24029,6 +24029,190 @@
           }
         }
       }
+    },
+    "/tickets/{ticket_id}/sessions": {
+      "get": {
+        "operationId": "listTicketSessions",
+        "summary": "List sessions associated with this ticket, ordered by this-ticket activity",
+        "security": [
+          {
+            "ownerSession": []
+          },
+          {
+            "agentBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "ticket_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/IfNoneMatch"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success: ExecutionListResponse",
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "对象或context强ETag"
+              },
+              "X-Ticket-ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "context读取返回所属ticket写入标签"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketSessionListResponse"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "If-None-Match命中，无响应正文"
+          },
+          "400": {
+            "description": "统一错误；是否适用见语义契约",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "统一错误；是否适用见语义契约",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "统一错误；是否适用见语义契约",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "统一错误；是否适用见语义契约",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "统一错误；是否适用见语义契约",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "统一错误；是否适用见语义契约",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "统一错误；是否适用见语义契约",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "统一错误；是否适用见语义契约",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "统一错误；是否适用见语义契约",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "统一错误；是否适用见语义契约",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "统一错误；是否适用见语义契约",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -40448,6 +40632,155 @@
             "format": "uuid"
           }
         }
+      },
+      "TicketSession": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "etag": {
+            "type": "string"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "agent_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "provider": {
+            "type": "string",
+            "enum": [
+              "codex",
+              "link_only",
+              "external"
+            ]
+          },
+          "binding_mode": {
+            "type": "string",
+            "enum": [
+              "managed",
+              "external_import",
+              "link_only",
+              "unbound"
+            ]
+          },
+          "thread_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "directory_grant_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "runtime": {
+            "type": "string",
+            "enum": [
+              "unknown",
+              "idle",
+              "running",
+              "waiting_input",
+              "interrupted",
+              "failed",
+              "turn_ended"
+            ]
+          },
+          "expected_turn_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "last_trusted_event_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "writer_state": {
+            "type": "string",
+            "enum": [
+              "held",
+              "unavailable",
+              "none"
+            ]
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "capabilities": {
+            "$ref": "#/components/schemas/SessionCapabilities"
+          },
+          "provider_auth": {
+            "type": "string",
+            "enum": [
+              "unknown",
+              "authenticated",
+              "auth_required",
+              "expired"
+            ]
+          },
+          "linked_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "ticket_activity_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "etag",
+          "project_id",
+          "agent_id",
+          "provider",
+          "binding_mode",
+          "thread_id",
+          "directory_grant_id",
+          "runtime",
+          "expected_turn_id",
+          "last_trusted_event_at",
+          "writer_state",
+          "active",
+          "capabilities",
+          "provider_auth",
+          "linked_at",
+          "ticket_activity_at"
+        ],
+        "additionalProperties": false
+      },
+      "TicketSessionListResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TicketSession"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          },
+          "page": {
+            "$ref": "#/components/schemas/Page"
+          }
+        },
+        "required": [
+          "data",
+          "meta",
+          "page"
+        ],
+        "additionalProperties": false
       }
     }
   }

@@ -10354,5 +10354,156 @@ export const contractSchemas: Record<string, object> ={
       "payload"
     ],
     "$id": "ExportHierarchyEvent"
+  },
+  "TicketSession": {
+    "$id": "TicketSession",
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "etag": {
+        "type": "string"
+      },
+      "project_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "agent_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "provider": {
+        "type": "string",
+        "enum": [
+          "codex",
+          "link_only",
+          "external"
+        ]
+      },
+      "binding_mode": {
+        "type": "string",
+        "enum": [
+          "managed",
+          "external_import",
+          "link_only",
+          "unbound"
+        ]
+      },
+      "thread_id": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "directory_grant_id": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "uuid"
+      },
+      "runtime": {
+        "type": "string",
+        "enum": [
+          "unknown",
+          "idle",
+          "running",
+          "waiting_input",
+          "interrupted",
+          "failed",
+          "turn_ended"
+        ]
+      },
+      "expected_turn_id": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "last_trusted_event_at": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "date-time"
+      },
+      "writer_state": {
+        "type": "string",
+        "enum": [
+          "held",
+          "unavailable",
+          "none"
+        ]
+      },
+      "active": {
+        "type": "boolean"
+      },
+      "capabilities": {
+        "$ref": "SessionCapabilities#"
+      },
+      "provider_auth": {
+        "type": "string",
+        "enum": [
+          "unknown",
+          "authenticated",
+          "auth_required",
+          "expired"
+        ]
+      },
+      "linked_at": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "ticket_activity_at": {
+        "type": "string",
+        "format": "date-time"
+      }
+    },
+    "required": [
+      "id",
+      "etag",
+      "project_id",
+      "agent_id",
+      "provider",
+      "binding_mode",
+      "thread_id",
+      "directory_grant_id",
+      "runtime",
+      "expected_turn_id",
+      "last_trusted_event_at",
+      "writer_state",
+      "active",
+      "capabilities",
+      "provider_auth",
+      "linked_at",
+      "ticket_activity_at"
+    ],
+    "additionalProperties": false
+  },
+  "TicketSessionListResponse": {
+    "$id": "TicketSessionListResponse",
+    "type": "object",
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "TicketSession#"
+        }
+      },
+      "meta": {
+        "$ref": "Meta#"
+      },
+      "page": {
+        "$ref": "Page#"
+      }
+    },
+    "required": [
+      "data",
+      "meta",
+      "page"
+    ],
+    "additionalProperties": false
   }
 };

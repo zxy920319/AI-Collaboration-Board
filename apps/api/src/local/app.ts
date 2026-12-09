@@ -1,3 +1,4 @@
+import {registerTicketSessions} from './ticket-sessions.ts';
 import {registerGitIntegration} from './git-integration.ts';
 import {registerBackgrounds} from './backgrounds.ts';
 import {localAppInfo,registerLocalPreferences} from './local-preferences.ts';
@@ -153,6 +154,7 @@ export function buildLocalApp(options:LocalOptions) {
   const decisions=registerDecisions(app,store,clock,hierarchy,context);
   const tools=registerProjectTools(app,store,clock,options.native);
   registerConversationNative(app,store,clock,hierarchy,context,conversations,decisions,options.native,tools);
+  registerTicketSessions(app,store,clock);
   const execution=registerExecutions(app,store,clock,hierarchy,context,tools);
   registerLifecycle(app,store,clock,hierarchy,context,execution);
   const completions=registerCompletions(app,store,clock,hierarchy,context,execution);
