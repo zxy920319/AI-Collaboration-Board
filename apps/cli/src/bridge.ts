@@ -40,10 +40,10 @@ export class IdentityError extends Error {
   constructor(status:number,code?:string) { super(code&&/^[A-Z_]{1,80}$/.test(code)?code:status===401?'TOKEN_REVOKED':status===403?'FORBIDDEN':'IDENTITY_UNAVAILABLE');this.status=status; }
 }
 
-export async function bindAt(origin:URL,credential:string,sessionKey:string,projectId?:string):Promise<string>{
+export async function bindAt(origin:URL,credential:string,sessionKey:string,projectId?:string,native?:{nativeSessionId:string;cwd:string}):Promise<string>{
   let response:Response;
   try{
-    response=await fetch(new URL('/api/v1/local/agent/bind',origin),{method:'POST',headers:{authorization:'Bearer '+credential,origin:origin.origin,'content-type':'application/json'},body:JSON.stringify({session_key:sessionKey,...(projectId?{project_id:projectId}:{})}),redirect:'error',signal:AbortSignal.timeout(10000)});
+    response=await fetch(new URL('/api/v1/local/agent/bind',origin),{method:'POST',headers:{authorization:'Bearer '+credential,origin:origin.origin,'content-type':'application/json'},body:JSON.stringify({session_key:sessionKey,...(projectId?{project_id:projectId}:{}),...(native?{native_session_id:native.nativeSessionId,cwd:native.cwd}:{})}),redirect:'error',signal:AbortSignal.timeout(10000)});
   }catch{throw Error('BRIDGE_NOT_RUNNING');}
   const result=await response.json() as {data?:{token_secret?:string};error?:{code?:string}};
   if(!response.ok)throw new IdentityError(response.status,result.error?.code);
@@ -66,3 +66,7 @@ export type Identity = {
   scopes:string[];
   credential:{expires_at:string};
 };
+
+export function codexSessionContext(env:NodeJS.ProcessEnv,cwd:string){
+ const id=env.CODEX_THREAD_ID?.trim();if(!id||!/^[-a-zA-Z0-9_]{1,200}$/.test(id))throw Error('CODEX_SESSION_REQUIRED');return {sessionKey:'CODEX_THREAD_ID:'+id,nativeSessionId:id,cwd};
+}

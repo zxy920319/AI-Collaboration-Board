@@ -1,3 +1,4 @@
+import {registerCodexConnection,type CodexConnectionOptions} from './codex-connection.ts';
 import {registerTicketAssessment} from './ticket-assessment.ts';
 import {registerTicketSessions} from './ticket-sessions.ts';
 import {registerGitIntegration} from './git-integration.ts';
@@ -46,7 +47,7 @@ function cookie(request:FastifyRequest,name:string):string {
   const found=(request.headers.cookie??'').split(';').map(x=>x.trim()).filter(x=>x.startsWith(name+'='));
   return found.length===1 ? found[0]!.slice(name.length+1) : '';
 }
-export type LocalOptions={store:Store;pairingCode:string;clock?:()=>number;testPort?:number;tokenPepper?:string;native?:ConversationNativeOptions;nativeBackup?:boolean;installation?:'development'|'installer'};
+export type LocalOptions={codexConnection?:CodexConnectionOptions;store:Store;pairingCode:string;clock?:()=>number;testPort?:number;tokenPepper?:string;native?:ConversationNativeOptions;nativeBackup?:boolean;installation?:'development'|'installer'};
 
 export function buildLocalApp(options:LocalOptions) {
   if(!/^[a-f0-9]{64}$/.test(options.pairingCode)) throw new Error('PAIRING_CODE_INVALID');
@@ -148,7 +149,7 @@ export function buildLocalApp(options:LocalOptions) {
   registerBoard(app,store,clock);registerActivity(app,store,clock);
   registerAttachments(app,store,clock);registerReferences(app,store,clock);registerSpecs(app,store,clock);
   registerInstructions(app,store,clock);
-  authority.register(app);
+  authority.register(app);registerCodexConnection(app,store,clock,authority.verifier,options.codexConnection);
   registerSessions(app,store,clock,authority.verifier);const conversations=registerConversations(app,store,clock);
   const context=registerContext(app,store,clock);
   registerAttention(app,store,clock);

@@ -28,15 +28,16 @@ export function agentAuthority(store:Store,pepper:string,clock:()=>number){
     if(row.revoked||Number(row.expires_at)<=clock()||session&&(row.credential_revoked||Number(row.credential_expires)<=clock()||!row.session_active))throw new CommandError(401,'TOKEN_REVOKED');
     if(row.disabled)throw new CommandError(403,'AGENT_DISABLED');
     const write=!['GET','HEAD'].includes(request.method);
-    const binding=path==='/local/agent/bind'&&request.method==='POST';
+    const binding=path==='/local/agent/bind'&&request.method==='POST';const resolving=path==='/local/agent/resolve-target'&&request.method==='GET';
     if(binding&&session||write&&!session&&!binding)throw new CommandError(403,'FORBIDDEN');
     const window=Math.floor(clock()/60000),id=String(row.agent_id);let rate=rates.get(id);
     if(!rate||rate.window!==window){rate={window,reads:0,writes:0};rates.set(id,rate);}
     if(charge&&(write&&!binding?++rate.writes>30:++rate.reads>120))throw new CommandError(429,'RATE_LIMITED');
-    const grants=db.prepare('SELECT project_id,scopes FROM token_grants WHERE token_id=?').all(String(row.id)).filter(g=>!session||g.project_id===row.session_project).map(g=>({id:String(g.project_id),scopes:JSON.parse(String(g.scopes)) as string[]}));
+    let grants=db.prepare('SELECT project_id,scopes FROM token_grants WHERE token_id=?').all(String(row.id)).filter(g=>!session||g.project_id===row.session_project).map(g=>({id:String(g.project_id),scopes:JSON.parse(String(g.scopes)) as string[]}));
+    const global=db.prepare('SELECT scopes FROM local_agent_connections WHERE token_id=? AND enabled=1').get(String(row.id));if(global){grants=db.prepare('SELECT id FROM projects WHERE workspace_id=?').all(identity.workspace_id).filter(p=>!session||p.id===row.session_project).map(p=>({id:String(p.id),scopes:JSON.parse(String(global.scopes)) as string[]}));}
     const projects=grants.filter(g=>g.scopes.includes('read')).map(g=>g.id);
     const actor:AgentActor={id,tokenId:String(row.id),projects,...(session?{sessionId:String(row.session_id)}:{})};
-    if(binding){actors.set(request,actor);registerAuthorityCheck(request,()=>authorizeRead(request,path,false));return;}
+    if(resolving&&!session||binding){actors.set(request,actor);registerAuthorityCheck(request,()=>authorizeRead(request,path,false));return;}
     if(path==='/local/agent/whoami'&&!write){
       if(!session)throw new CommandError(409,'SESSION_CREDENTIAL_REQUIRED');
       const grant=grants.find(g=>g.id===row.session_project&&g.scopes.includes('read'));

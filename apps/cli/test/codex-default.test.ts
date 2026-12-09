@@ -1,0 +1,26 @@
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import {mkdtempSync,writeFileSync,mkdirSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join,resolve} from 'node:path';
+import {execFile} from 'node:child_process';
+import {promisify} from 'node:util';
+import {localFixture} from '../../api/test/local-fixture.ts';
+import {publishBridge} from '../../api/src/local/bridge-file.ts';
+import {protect} from '../src/profile.ts';
+const execute=promisify(execFile);
+test('default Codex CLI needs no profile or project config and isolates native sessions',{skip:process.platform!=='win32'},async t=>{
+ const root=mkdtempSync(join(tmpdir(),'witchup-default-')),agents=join(root,'agents');t.after(()=>rmSync(root,{recursive:true,force:true}));
+ const f=await localFixture(t,Date.now,undefined,{codexConnection:{detect:()=>({binary:'C:/Codex/codex.exe',version:'test',auth:'authenticated'}),installSkill:()=>{},saveAuthorization:value=>{const folder=join(agents,'codex');mkdirSync(folder,{recursive:true});writeFileSync(join(folder,'credential.dpapi'),protect(Buffer.from(JSON.stringify({version:2,agent_id:value.agentId,credential:value.credential})),false));}}});
+ let status=(await f.read('/local/codex-connection')).json().data;assert.equal((await f.write('POST','/local/codex-connection',{confirm_all_projects:true},status.etag)).statusCode,200);
+ const origin=await f.app.listen({host:'127.0.0.1',port:0});t.after(publishBridge(root,origin));
+ const p=(await f.write('POST','/projects',{name:'New project',key:'NEWCLI',default_ticket_type:'general'})).json().data;
+ const c=(await f.write('POST','/projects/'+p.id+'/tickets',{title:'Only title is enough',type:'general',completion_gate:'work_completed',priority:'P2'})).json().data;
+ const env={...process.env,WITCHUP_DATA_DIR:root,WITCHUP_AGENT_DIR:agents};delete env.WITCHUP_PROJECT;
+ const call=async(args:string[],session?:string)=>{const result=await execute(process.execPath,['--experimental-strip-types',resolve('apps/cli/src/main.ts'),...args],{env:{...env,...(session?{CODEX_THREAD_ID:session}:{})},windowsHide:true});return JSON.parse(result.stdout);};
+ assert.equal((await call(['status'])).connected,true);assert.equal(f.store.db.prepare('SELECT count(*) n FROM collaboration_sessions').get()!.n,0);
+ const a='01900000-0000-7000-8000-000000000001',b='01900000-0000-7000-8000-000000000002';
+ assert.equal((await call(['ticket',c.id],a)).id,c.id);assert.equal((await call(['ticket',c.id],b)).id,c.id);assert.equal((await call(['ticket',c.id],a)).id,c.id);
+ assert.equal(f.store.db.prepare('SELECT count(*) n FROM collaboration_sessions').get()!.n,2);
+ const native=f.store.db.prepare('SELECT record FROM collaboration_sessions ORDER BY rowid').all().map(row=>JSON.parse(String(row.record)));assert.equal(native[0].thread_id,a);assert.equal(native[1].thread_id,b);
+});

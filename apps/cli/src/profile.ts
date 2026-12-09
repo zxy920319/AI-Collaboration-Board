@@ -1,3 +1,4 @@
+import {request} from './protocol.ts';
 import {acquireNativeFileLease} from '@witchup/native-runtime/lease';
 import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
@@ -6,7 +7,7 @@ import {join,resolve} from 'node:path';
 import {randomUUID} from 'node:crypto';
 import {bindAt,identityAt,resolveBridge,type Identity} from './bridge.ts';
 
-type Saved = {credential:string;identity:Identity};
+type Saved = {credential:string;identity?:Identity;agent_id?:string;version?:number};
 export type ProfileOptions = {
   directory:string;
   dataDirectory:string;
@@ -15,6 +16,8 @@ export type ProfileOptions = {
   protect?:(input:Buffer,decode:boolean)=>Buffer;
   sessionKey?:string;
   projectId?:string;
+  target?:{kind:'ticket'|'execution';id:string};
+  native?:{nativeSessionId:string;cwd:string};
 };
 
 export function protect(input:Buffer, decode:boolean):Buffer {
@@ -63,9 +66,10 @@ export async function useProfile<T>(options:ProfileOptions, name:string, credent
     const origin=(options.resolveBridge??resolveBridge)(options.dataDirectory);
     if(credential.startsWith('acb_')){
       const sessionKey=options.sessionKey??'profile-default';
-      const sessionCredential=await bindAt(origin,credential,sessionKey,options.projectId);
+      const resolved=options.projectId?{project_id:options.projectId}:options.target?await request({origin,credential},'GET','/local/agent/resolve-target?kind='+options.target.kind+'&id='+encodeURIComponent(options.target.id)):undefined;
+      const sessionCredential=await bindAt(origin,credential,sessionKey,resolved?.project_id,options.native);
       const identity=await (options.identityAt??identityAt)(origin,sessionCredential);
-      if(previous&&previous.identity.agent.id!==identity.agent.id)throw Error('PROFILE_IDENTITY_CHANGED');
+      if(previous&&(previous.identity?.agent.id??previous.agent_id)!==identity.agent.id)throw Error('PROFILE_IDENTITY_CHANGED');
       if(!previous){
         const temporary=join(directory,randomUUID()+'.tmp');
         writeFileSync(temporary,crypt(Buffer.from(JSON.stringify({credential,identity})),false),{flag:'wx',mode:0o600});
@@ -80,11 +84,12 @@ export async function useProfile<T>(options:ProfileOptions, name:string, credent
       finally{await sessionLease.close();}
     }
     const identity=await (options.identityAt??identityAt)(origin,credential);
-    if(previous&&(previous.identity.session.id!==identity.session.id||previous.identity.project.id!==identity.project.id||previous.identity.agent.id!==identity.agent.id))throw Error('PROFILE_IDENTITY_CHANGED');
+    if(previous&&!previous.identity)throw Error('INVALID_PROFILE');
+    if(previous&&previous.identity&&(previous.identity.session.id!==identity.session.id||previous.identity.project.id!==identity.project.id||(previous.identity?.agent.id??previous.agent_id)!==identity.agent.id))throw Error('PROFILE_IDENTITY_CHANGED');
     if(!previous&&existsSync(file)) {
       const old=JSON.parse(crypt(readFileSync(file),true).toString('utf8')) as Saved;
       const stateFile=join(directory,'state.dpapi');
-      if(old.identity.agent.id===identity.agent.id&&old.identity.project.id===identity.project.id&&old.identity.session.id===identity.session.id&&existsSync(stateFile)) {
+      if(old.identity&&old.identity.agent.id===identity.agent.id&&old.identity.project.id===identity.project.id&&old.identity.session.id===identity.session.id&&existsSync(stateFile)) {
         const state=JSON.parse(crypt(readFileSync(stateFile),true).toString('utf8')) as {principal:string};
         if(state.principal===createHash('sha256').update(old.credential).digest('hex')) {
           state.principal=profilePrincipal(identity);
@@ -107,4 +112,9 @@ export async function useProfile<T>(options:ProfileOptions, name:string, credent
 
 export function profilePrincipal(identity:Identity):string {
   return createHash('sha256').update(JSON.stringify([identity.agent.id,identity.project.id,identity.session.id])).digest('hex');
+}
+
+export async function readGlobalProfile(options:ProfileOptions,name:string,path:string){
+ const directory=profileDirectory(options.directory,name),crypt=options.protect??protect;let saved:Saved;try{saved=JSON.parse(crypt(readFileSync(join(directory,'credential.dpapi')),true).toString('utf8'));}catch{throw Error('LOGIN_REQUIRED');}
+ if(!/^acb_[a-f0-9]{64}$/.test(saved.credential))throw Error('GLOBAL_CONNECTION_REQUIRED');const origin=(options.resolveBridge??resolveBridge)(options.dataDirectory);return request({credential:saved.credential,origin},'GET',path);
 }

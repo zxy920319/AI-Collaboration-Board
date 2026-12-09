@@ -2,10 +2,10 @@
 import {resolve} from 'node:path';
 import {dataDirectory,agentDirectory} from '@witchup/native-runtime/paths';
 import {pathToFileURL} from 'node:url';
-import {useProfile} from './profile.ts';
+import {useProfile,readGlobalProfile} from './profile.ts';
 import {runCommand} from './commands.ts';
 import {ProtocolError} from './protocol.ts';
-import {IdentityError,localSessionKey} from './bridge.ts';
+import {IdentityError,localSessionKey,codexSessionContext} from './bridge.ts';
 
 export async function readCredential(input=process.stdin,output=process.stderr):Promise<string> {
   if(!input.isTTY||!output.isTTY)throw Error('INTERACTIVE_LOGIN_REQUIRED');
@@ -31,8 +31,13 @@ export async function readCredential(input=process.stdin,output=process.stderr):
 
 export async function main(argv:string[]):Promise<number> {
   try {
-    if(argv.length<3||argv[0]!=='--profile'||!['login','status','context','claim','start','progress','complete','block','ack','resume','instruction-ack','retry','ticket','ticket-update','integration','integration-prepare','integration-verify','integration-revoke','pull-requests','pr-update'].includes(argv[2]!))throw Error('USAGE_ACB_PROFILE_NAME_LOGIN_OR_STATUS');
-    const options={directory:agentDirectory(process.env),dataDirectory:dataDirectory(process.env),sessionKey:localSessionKey(process.env),...(process.env.WITCHUP_PROJECT?{projectId:process.env.WITCHUP_PROJECT}:{})};
+    const automatic=argv[0]!=='--profile';if(automatic)argv=['--profile','codex',...argv];
+    if(argv.length<3||argv[0]!=='--profile'||!['login','status','context','claim','start','progress','complete','block','ack','resume','instruction-ack','retry','ticket','ticket-update','integration','integration-prepare','integration-verify','integration-revoke','pull-requests','pr-update','projects','tickets','assessment','assessment-report'].includes(argv[2]!))throw Error('USAGE_ACB_PROFILE_NAME_LOGIN_OR_STATUS');
+    const native=automatic&&!['status','projects'].includes(argv[2]!)?codexSessionContext(process.env,process.cwd()):undefined;
+    const targetKind=['progress','complete','block','ack','resume'].includes(argv[2]!)?'execution':'ticket';
+    const options={...(native?{native,sessionKey:native.sessionKey,...(argv[3]&&argv[2]!=='tickets'?{target:{kind:targetKind as 'ticket'|'execution',id:argv[3]}}:{})}:{}),directory:agentDirectory(process.env),dataDirectory:dataDirectory(process.env),...(!native?{sessionKey:localSessionKey(process.env)}:{}),...(argv[2]==='tickets'&&argv[3]?{projectId:argv[3]}:!automatic&&process.env.WITCHUP_PROJECT?{projectId:process.env.WITCHUP_PROJECT}:{})};
+    if(automatic&&['projects','status'].includes(argv[2]!)){if(argv.length!==3)throw Error('INVALID_ARGUMENTS');const projects=await readGlobalProfile(options,'codex','/projects?limit=100');process.stdout.write(JSON.stringify(argv[2]==='status'?{connected:true,projects}:projects)+'\n');return 0;}
+    if(automatic&&argv[2]==='login')throw Error('CONNECT_IN_WITCHUP_SETTINGS');
     const basic=argv[2]==='login'||argv[2]==='status';
     if(basic&&argv.length!==3)throw Error('INVALID_ARGUMENTS');
     const identity=basic?await useProfile(options,argv[1]!,argv[2]==='login'?await readCredential():undefined):await useProfile(options,argv[1]!,undefined,access=>runCommand(access,argv.slice(2)));

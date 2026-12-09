@@ -1,0 +1,36 @@
+import {existsSync,lstatSync,mkdirSync,readFileSync,writeFileSync,renameSync,unlinkSync,realpathSync} from 'node:fs';
+import {join,resolve,parse,delimiter,isAbsolute} from 'node:path';
+import {randomUUID,createHash} from 'node:crypto';
+import {execFileSync} from 'node:child_process';
+const hash=b=>createHash('sha256').update(b).digest('hex');
+export function protectUserData(input,decode=false){
+ if(process.platform!=='win32')throw Error('OS_SECRET_STORE_UNAVAILABLE');const method=decode?'Unprotect':'Protect';
+ const script=`Add-Type -AssemblyName System.Security; $ErrorActionPreference='Stop'; $b=[Convert]::FromBase64String([Console]::In.ReadToEnd()); [Convert]::ToBase64String([Security.Cryptography.ProtectedData]::${method}($b,$null,[Security.Cryptography.DataProtectionScope]::CurrentUser))`;
+ try{return Buffer.from(execFileSync(join(process.env.SystemRoot??'C:\\Windows','System32','WindowsPowerShell','v1.0','powershell.exe'),['-NoProfile','-NonInteractive','-Command',script],{input:input.toString('base64'),encoding:'utf8',windowsHide:true,stdio:['pipe','pipe','pipe'],timeout:15000}).trim(),'base64');}catch{throw Error('OS_SECRET_STORE_UNAVAILABLE');}
+}
+function directory(path){const absolute=resolve(path);let current=parse(absolute).root;for(const part of absolute.slice(current.length).split(/[\\/]/).filter(Boolean)){current=join(current,part);if(!existsSync(current))mkdirSync(current);if(!lstatSync(current).isDirectory()||lstatSync(current).isSymbolicLink())throw Error('UNSAFE_PROFILE_DIRECTORY');}if(realpathSync.native(absolute).toLowerCase()!==absolute.toLowerCase())throw Error('UNSAFE_PROFILE_DIRECTORY');return absolute;}
+function atomic(file,body){if(existsSync(file)&&lstatSync(file).isSymbolicLink())throw Error('UNSAFE_PROFILE_DIRECTORY');const temp=join(parse(file).dir,randomUUID()+'.tmp');try{writeFileSync(temp,body,{flag:'wx',mode:0o600});renameSync(temp,file);}finally{if(existsSync(temp))unlinkSync(temp);}}
+export function detectCodex(env=process.env){
+ const candidates=[...(env.PATH??env.Path??'').split(delimiter).filter(Boolean).map(p=>join(p,'codex.exe')),join(env.LOCALAPPDATA??'', 'Programs','OpenAI','Codex','bin','codex.exe'),join(env.APPDATA??'','npm','node_modules','@openai','codex-win32-x64','vendor','x86_64-pc-windows-msvc','bin','codex.exe'),join(env.APPDATA??'','npm','node_modules','@openai','codex','vendor','x86_64-pc-windows-msvc','codex','codex.exe')];
+ for(const candidate of candidates){if(!isAbsolute(candidate)||!existsSync(candidate))continue;try{const binary=realpathSync.native(candidate),output=execFileSync(binary,['--version'],{env,encoding:'utf8',windowsHide:true,timeout:8000,stdio:['pipe','pipe','pipe']}),version=output.match(/[0-9]+[.][0-9]+[.][0-9]+(?:[-.a-zA-Z0-9]*)/)?.[0]??null;let auth='unknown';try{execFileSync(binary,['login','status'],{env,windowsHide:true,timeout:8000,stdio:['pipe','pipe','pipe']});auth='authenticated';}catch(error){if(error.status===1)auth='auth_required';}return {binary,version,auth};}catch{}}
+ return {binary:null,version:null,auth:'unknown'};
+}
+export function createCodexConnectionNative({profileDirectory,skillDirectory,sourcePath,nodeBinary,cliEntry,protect=protectUserData,env=process.env}){
+ const credentialFile=join(resolve(profileDirectory),'credential.dpapi');
+ return {
+  detect:()=>detectCodex(env),
+  profileReady(agentId){try{const value=JSON.parse(protect(readFileSync(credentialFile),true).toString('utf8'));return value.agent_id===agentId&&/^acb_[a-f0-9]{64}$/.test(value.credential);}catch{return false;}},
+  saveAuthorization({agentId,credential}){
+   const root=directory(profileDirectory),file=join(root,'credential.dpapi'),marker=join(root,'.witchup-codex-profile');if(existsSync(file)&&!existsSync(marker))throw Error('PROFILE_ALREADY_CONFIGURED');const prior=existsSync(file)?readFileSync(file):null;
+   const data=protect(Buffer.from(JSON.stringify({version:2,agent_id:agentId,credential})));atomic(file,data);if(!existsSync(marker))atomic(marker,'witchup-codex-profile/1');
+   return ()=>{if(prior)atomic(file,prior);else if(existsSync(file))unlinkSync(file);};
+  },
+  installSkill(){
+   const root=directory(skillDirectory),file=join(root,'SKILL.md'),manifest=join(root,'.witchup-managed.json');
+   if(existsSync(file)){let old;try{old=JSON.parse(readFileSync(manifest,'utf8'));}catch{throw Error('CODEX_SKILL_MODIFIED');}if(hash(readFileSync(file))!==old.sha256)throw Error('CODEX_SKILL_MODIFIED');}
+   const body=readFileSync(sourcePath,'utf8').replaceAll('{{NODE}}',nodeBinary.replaceAll("'","''")).replaceAll('{{CLI}}',cliEntry.replaceAll("'","''"));
+   const previous=existsSync(file)?readFileSync(file):null,oldManifest=existsSync(manifest)?readFileSync(manifest):null;
+   try{atomic(file,body);atomic(manifest,JSON.stringify({format:1,sha256:hash(body)}));}catch(error){if(previous)atomic(file,previous);else if(existsSync(file))unlinkSync(file);if(oldManifest)atomic(manifest,oldManifest);else if(existsSync(manifest))unlinkSync(manifest);throw error;}
+  }
+ };
+}

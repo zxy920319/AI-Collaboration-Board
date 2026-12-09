@@ -1,10 +1,13 @@
+import {createCodexConnectionNative} from '@witchup/native-runtime/codex';
+import {agentDirectory} from '@witchup/native-runtime/paths';
+import {homedir} from 'node:os';
 import {publishBridge} from './local/bridge-file.ts';
 import {codexExecutable} from './local/codex/broker.ts';
 import {pickNativeDirectory} from './local/codex/picker.ts';
 import {randomBytes} from 'node:crypto';
 import {existsSync} from 'node:fs';
 import { createInterface } from 'node:readline';
-import { join } from 'node:path';
+import { join,resolve } from 'node:path';
 import { readConfig } from './config.ts';
 import { buildLocalApp } from './local/app.ts';
 import { openStore } from './local/store.ts';
@@ -43,7 +46,9 @@ try {
   const store=openStore(join(config.dataDirectory,'board.sqlite'));
   if(startupUpgrade.status==='created')store.db.prepare("UPDATE local_identity SET locale='zh-CN' WHERE singleton=1").run();
   if(!tokenPepper)throw Error('INVALID_TOKEN_PEPPER');
-  const app=buildLocalApp({store,pairingCode,tokenPepper,nativeBackup:process.connected===true,installation:(process.env.WITCHUP_INSTALLATION??process.env.ACB_INSTALLATION)==='installer'?'installer':'development',native:{dataDirectory:config.dataDirectory,binary:codexExecutable(config.dataDirectory,process.env.WITCHUP_CODEX_BINARY??process.env.ACB_CODEX_BINARY),pickDirectory:pickNativeDirectory}});
+  const repositoryRoot=resolve(import.meta.dirname,'../../..');
+  const codexConnection=createCodexConnectionNative({profileDirectory:join(agentDirectory(process.env),'codex'),skillDirectory:join(homedir(),'.agents','skills','witchup-codex'),sourcePath:join(repositoryRoot,'integrations','codex','witchup','SKILL.md'),nodeBinary:process.execPath,cliEntry:join(repositoryRoot,'apps','cli','dist','main.js')});
+  const app=buildLocalApp({codexConnection,store,pairingCode,tokenPepper,nativeBackup:process.connected===true,installation:(process.env.WITCHUP_INSTALLATION??process.env.ACB_INSTALLATION)==='installer'?'installer':'development',native:{dataDirectory:config.dataDirectory,binary:codexExecutable(config.dataDirectory,process.env.WITCHUP_CODEX_BINARY??process.env.ACB_CODEX_BINARY),pickDirectory:pickNativeDirectory}});
   const backupControl=createBackupControl(store,config.dataDirectory);
   const onNativeMessage=(message:any)=>{if(!message||message.channel!=='acb-backup'||typeof message.id!=='string'||!/^[a-f0-9-]{36}$/.test(message.id))return;void backupControl(message.input,()=>{const hash=message.owner_session_hash;if(typeof hash!=='string'||!/^[a-f0-9]{64}$/.test(hash))throw Error('DRAFT_SESSION_EXPIRED');const live=store.db.prepare('SELECT * FROM owner_sessions WHERE token_hash=?').get(hash),day=86400000;if(!live||live.revoked||Number(live.created_at)+30*day<=Date.now()||Number(live.last_seen_at)+7*day<=Date.now())throw Error('DRAFT_SESSION_EXPIRED');}).then(data=>{if(process.connected)process.send?.({channel:'acb-backup',id:message.id,data});},error=>{const code=error instanceof Error&&/^[A-Z_]{1,80}$/.test(error.message)?error.message:'BACKUP_UNAVAILABLE';if(process.connected)process.send?.({channel:'acb-backup',id:message.id,error:code});});};
   process.on('message',onNativeMessage);app.addHook('onClose',async()=>{process.removeListener('message',onNativeMessage);if(process.connected)process.disconnect?.();});

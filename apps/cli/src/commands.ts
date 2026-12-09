@@ -32,8 +32,11 @@ function fileInput(args:string[]):Record<string,unknown> {
 export async function runCommand(access:ProfileAccess,argv:string[]):Promise<unknown> {
   const [command,id,...args]=argv;
   if(command!=='retry'&&(!id||!/^\b[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(id)))throw Error('TICKET_OR_EXECUTION_UUID_REQUIRED');
-  if(!['context','claim','start','progress','complete','block','ack','resume','instruction-ack','retry','ticket','ticket-update','integration','integration-prepare','integration-verify','integration-revoke','pull-requests','pr-update'].includes(command!))throw Error('UNKNOWN_COMMAND');
+  if(!['context','claim','start','progress','complete','block','ack','resume','instruction-ack','retry','ticket','ticket-update','integration','integration-prepare','integration-verify','integration-revoke','pull-requests','pr-update','tickets','assessment','assessment-report'].includes(command!))throw Error('UNKNOWN_COMMAND');
   const state=loadState(access);
+  if(command==='tickets'){if(args.length)throw Error('INVALID_ARGUMENTS');return request(access,'GET','/projects/'+id+'/tickets?limit=100');}
+  if(command==='assessment'){if(args.length)throw Error('INVALID_ARGUMENTS');return request(access,'GET','/tickets/'+id+'/assessment');}
+  if(command==='assessment-report'){if(state.pending)throw Error('PENDING_OPERATION_REQUIRES_RETRY');const input=fileInput(args),current=await request(access,'GET','/tickets/'+id),ctx=await request(access,'GET','/tickets/'+id+'/context');if(Object.keys(input).some(k=>!['criteria','completion_candidate'].includes(k)))throw Error('INVALID_INPUT_FIELD');state.pending={ticketId:id!,command,path:'/tickets/'+id+'/assessment-reports',body:{...input,session_id:access.identity.session.id,task_version:current.task_version,snapshot_id:ctx.snapshot_id},etag:current.etag,key:randomUUID()};saveState(access,state);return send(state.pending);}
   async function context(ticket:string) {
     const data=await request(access,'GET','/tickets/'+ticket+'/context');
     const previous=state.tickets[ticket];
