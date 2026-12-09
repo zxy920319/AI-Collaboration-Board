@@ -1,3 +1,4 @@
+import {defaultInstructions} from './default-instructions.ts';
 import {withMutationContext} from './mutation-audit.ts';
 import {validateRepository,repositoryView,repositoryMeaning} from './repository.ts';
 import {CommandError,reject} from './commands.ts';
@@ -102,7 +103,7 @@ export function registerProjects(app:FastifyInstance,store:Store,clock:()=>numbe
     const background=input.background??{kind:'solid',asset_id:null,color:'#f5f2eb',shade_percent:0,photographer:null,source_url:null};
     db.prepare('INSERT INTO projects(id,workspace_id,key,name,description,default_ticket_type,directory_grant_id,background,created_at) VALUES (?,?,?,?,?,?,?,?,?)')
       .run(id,identity.workspace_id,input.key!,input.name!,input.description??'',input.default_ticket_type!,input.directory_grant_id??null,JSON.stringify(background),new Date(clock()).toISOString());
-    db.prepare('INSERT INTO instructions(project_id,draft_body) VALUES (?,?)').run(id,'');
+    db.prepare('INSERT INTO instructions(project_id,draft_body) VALUES (?,?)').run(id,defaultInstructions);
     db.prepare('INSERT INTO tool_manifest_revisions VALUES (?,?,?,?,?,?)').run(id,0,digest('[]'),'[]',new Date(clock()).toISOString(),identity.owner_id);
     return find(id)!;
   }));

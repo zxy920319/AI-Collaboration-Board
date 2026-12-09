@@ -46,7 +46,7 @@ Windows DPAPI protects the access token for the current user. Its scope includes
 
 ## Todo capture and branch results
 
-A title is enough to save a todo. Discuss details locally, then fill the description and acceptance; starting execution reports all missing fields together. Root usage guidance is built in, while each project's Instructions remain independent. Explicitly ask the AI to update Witchup when confirmed decisions should be saved and read back; ordinary conversation is not continuously synchronized.
+A title is enough to save a todo. Discuss details locally, then fill the description and acceptance; starting execution reports all missing fields together. New projects receive an independent workflow Instructions draft to edit and publish. Task context includes the shared defaults even before publication. Existing project drafts and publications are preserved. Explicitly ask the AI to update Witchup when confirmed decisions should be saved and read back; ordinary conversation is not continuously synchronized.
 
 Code tickets use isolated work branches. A subproject's integration work branch is its children's target; the subproject itself merges upward. Completion requires acceptance and actual integration, including pushed remote evidence when a remote exists. The ticket's Branch integration and PR results panel records PR summaries and checks and prepares/verifies Git evidence. Confirmed invalidation preserves history, records the reason and evidence, and reopens the original ticket.
 
