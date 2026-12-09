@@ -42,7 +42,7 @@ function profileDirectory(root:string, name:string):string {
   return directory;
 }
 
-export type ProfileAccess = {identity:Identity;origin:URL;credential:string;directory:string;crypt:(input:Buffer,decode:boolean)=>Buffer;offline?:boolean};
+export type ProfileAccess = {identity:Identity;origin:URL;credential:string;directory:string;crypt:(input:Buffer,decode:boolean)=>Buffer;offline?:boolean;queueReports?:boolean};
 export function useProfile(options:ProfileOptions,name:string,credential?:string):Promise<Identity>;
 export function useProfile<T>(options:ProfileOptions,name:string,credential:string|undefined,action:(access:ProfileAccess)=>Promise<T>):Promise<T>;
 export async function useProfile<T>(options:ProfileOptions, name:string, credential?:string, action?:(access:ProfileAccess)=>Promise<T>):Promise<Identity|T> {
@@ -82,7 +82,7 @@ export async function useProfile<T>(options:ProfileOptions, name:string, credent
       await lease?.close();released=true;
       if(!action)return identity;
       const sessionLease=await acquireNativeFileLease(sessionDirectory,'profile.lock','PROFILE_BUSY');
-      try{return await action({identity,origin,credential:sessionCredential,directory:sessionDirectory,crypt});}
+      try{return await action({identity,origin,credential:sessionCredential,directory:sessionDirectory,crypt,queueReports:options.allowOffline===true});}
       finally{await sessionLease.close();}
     }
     const identity=await (options.identityAt??identityAt)(origin,credential);

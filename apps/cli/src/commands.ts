@@ -50,7 +50,7 @@ export async function runCommand(access:ProfileAccess,argv:string[]):Promise<unk
     if(access.offline)return queue(pending);let result;
     try {result=await request(access,pending.method??'POST',pending.path,pending.body,pending.etag,pending.key,{planningReason:pending.reason??'Report results of user-authorized work'});}
     catch(error) {
-      if(access.identity.session.binding_mode==='unbound'&&error instanceof ProtocolError&&(error.status===0||error.status>=500)&&['progress','block','complete','assessment-report'].includes(pending.command))return queue(pending);
+      if(access.queueReports&&error instanceof ProtocolError&&(error.status===0||error.status>=500)&&['progress','block','complete','assessment-report'].includes(pending.command))return queue(pending);
       if(error instanceof ProtocolError&&error.status>=400&&error.status<500&&error.status!==429&&error.status!==408) {
         delete state.pending;saveState(access,state);
         if(error.status===412)await context(pending.ticketId);
