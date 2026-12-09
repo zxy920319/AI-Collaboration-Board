@@ -24213,6 +24213,184 @@
           }
         }
       }
+    },
+    "/tickets/{ticket_id}/assessment": {
+      "get": {
+        "operationId": "readTicketAssessment",
+        "summary": "readTicketAssessment",
+        "security": [
+          {
+            "ownerSession": []
+          },
+          {
+            "agentBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "ticket_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current ticket acceptance assessment",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketAssessmentResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tickets/{ticket_id}/assessment-reports": {
+      "post": {
+        "operationId": "reportTicketAssessment",
+        "summary": "reportTicketAssessment",
+        "security": [
+          {
+            "ownerSession": []
+          },
+          {
+            "agentBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "ticket_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Current ticket acceptance assessment",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketAssessmentResponse"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssessmentReportRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tickets/{ticket_id}/acceptance-waivers": {
+      "post": {
+        "operationId": "waiveTicketAcceptance",
+        "summary": "waiveTicketAcceptance",
+        "security": [
+          {
+            "ownerSession": []
+          },
+          {
+            "agentBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "ticket_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current ticket acceptance assessment",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketAssessmentResponse"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AcceptanceWaiverRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tickets/{ticket_id}/user-close": {
+      "post": {
+        "operationId": "closeTicketByUser",
+        "summary": "closeTicketByUser",
+        "security": [
+          {
+            "ownerSession": []
+          },
+          {
+            "agentBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "ticket_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current ticket acceptance assessment",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketAssessmentResponse"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserCloseRequest"
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -24408,6 +24586,12 @@
           },
           "required": {
             "type": "boolean"
+          },
+          "verification": {
+            "enum": [
+              "agent",
+              "human"
+            ]
           }
         },
         "additionalProperties": false,
@@ -40781,6 +40965,346 @@
           "page"
         ],
         "additionalProperties": false
+      },
+      "TicketAssessment": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "etag",
+          "ticket_id",
+          "task_version",
+          "required",
+          "passed",
+          "waived",
+          "percent",
+          "criteria",
+          "remaining_gates",
+          "disposition",
+          "user_close"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "etag": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "ticket_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "task_version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "required": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "passed": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "waived": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "percent": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 100
+          },
+          "criteria": {
+            "type": "array",
+            "maxItems": 200,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "text",
+                "required",
+                "status",
+                "evidence",
+                "session_id",
+                "observed_at",
+                "verification_source",
+                "waiver"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "text": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200000
+                },
+                "required": {
+                  "type": "boolean"
+                },
+                "verification": {
+                  "enum": [
+                    "agent",
+                    "human"
+                  ]
+                },
+                "status": {
+                  "enum": [
+                    "unverified",
+                    "pass",
+                    "fail",
+                    "awaiting_human",
+                    "waived"
+                  ]
+                },
+                "evidence": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "maxLength": 200000
+                },
+                "session_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid"
+                },
+                "observed_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "verification_source": {
+                  "enum": [
+                    "session_reported",
+                    "owner_confirmed",
+                    null
+                  ]
+                },
+                "waiver": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "additionalProperties": false,
+                  "required": [
+                    "reason",
+                    "created_at"
+                  ],
+                  "properties": {
+                    "reason": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 20000
+                    },
+                    "created_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "remaining_gates": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "disposition": {
+            "enum": [
+              "active",
+              "completed",
+              "completed_with_waivers",
+              "user_closed",
+              "cancelled"
+            ]
+          },
+          "user_close": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": false,
+            "required": [
+              "reason",
+              "created_at"
+            ],
+            "properties": {
+              "reason": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 20000
+              },
+              "created_at": {
+                "type": "string",
+                "format": "date-time"
+              }
+            }
+          }
+        }
+      },
+      "TicketAssessmentResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "data",
+          "meta"
+        ],
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/TicketAssessment"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        }
+      },
+      "AssessmentReportRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "session_id",
+          "task_version",
+          "snapshot_id",
+          "criteria"
+        ],
+        "properties": {
+          "session_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "task_version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "snapshot_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "criteria": {
+            "type": "array",
+            "maxItems": 200,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "criterion_id",
+                "status",
+                "evidence"
+              ],
+              "properties": {
+                "criterion_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "status": {
+                  "enum": [
+                    "pass",
+                    "fail"
+                  ]
+                },
+                "evidence": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 20000
+                }
+              }
+            }
+          },
+          "completion_candidate": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "execution_id",
+              "summary",
+              "result"
+            ],
+            "properties": {
+              "execution_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "summary": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 20000
+              },
+              "result": {
+                "$ref": "#/components/schemas/Result"
+              }
+            }
+          }
+        }
+      },
+      "AcceptanceWaiverRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "task_version",
+          "criterion_ids",
+          "reason"
+        ],
+        "properties": {
+          "task_version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "criterion_ids": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 200,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20000
+          }
+        }
+      },
+      "UserCloseRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "task_version",
+          "reason"
+        ],
+        "properties": {
+          "task_version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20000
+          }
+        }
       }
     }
   }

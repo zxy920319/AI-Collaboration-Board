@@ -4,7 +4,7 @@ import {realpathSync} from 'node:fs';
 import {randomUUID} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {resolve,isAbsolute} from 'node:path';
-import type {FastifyInstance} from 'fastify';
+import type {FastifyInstance,FastifyRequest} from 'fastify';
 import type {Store} from './store.ts';
 import type {Card,registerHierarchy} from './hierarchy.ts';
 import type {registerContext} from './context.ts';
@@ -47,7 +47,7 @@ export function verifiedIntegration(store:Store,c:Card,executionId:string|null,r
  const proof=lastIntegration(store,c);if(!proof||proof.execution_id!==executionId||resultCommit&&proof.result_commit!==resultCommit||!repository||proof.repository_id!==repository.id||proof.configuration_revision!==repository.configuration_revision||proof.target_branch!==repository.integration_branch)return false;
  const executionSession=executionId?store.db.prepare('SELECT session_id FROM executions WHERE id=? AND ticket_id=?').get(executionId,c.id)?.session_id:null;const observed=observe(store,executionSession?{...c,session_id:String(executionSession)}:c,repository);try{gitAt(observed.cwd,'merge-base','--is-ancestor',proof.verification.target_commit,observed.target);return true;}catch{return false;}
 }
-export function registerGitIntegration(app:FastifyInstance,store:Store,clock:()=>number,h:ReturnType<typeof registerHierarchy>,context:ReturnType<typeof registerContext>){
+export function registerGitIntegration(app:FastifyInstance,store:Store,clock:()=>number,h:ReturnType<typeof registerHierarchy>,context:ReturnType<typeof registerContext>,onChanged?:(request:FastifyRequest,ticketId:string)=>void){
  const db=store.db;
  function authorize(request:any,c:Card){const actor=agentActor(request);if(actor){if(!actor.sessionId)throw new CommandError(403,'FORBIDDEN');ticketSessions(store).assertParticipant(c.id,actor.sessionId);const session=db.prepare('SELECT agent_id,active FROM collaboration_sessions WHERE id=? AND project_id=?').get(actor.sessionId,c.project_id);if(!session?.active||session.agent_id!==actor.id)throw new CommandError(403,'FORBIDDEN');}if(c.archived||db.prepare('SELECT archived FROM projects WHERE id=?').get(c.project_id)?.archived)throw new CommandError(409,'ARCHIVED');}
  app.post<{Params:{id:string};Body:{snapshot_id:string;result_commit:string;tests:TestEvidence[];merge_method?:'merge'|'squash'|'rebase'}}>('/tickets/:id/integration/prepare',{schema:{params,body:{$ref:'IntegrationPrepareRequest#'}}},async(request,reply)=>command(store,request,reply,201,()=>{
@@ -75,7 +75,7 @@ export function registerGitIntegration(app:FastifyInstance,store:Store,clock:()=
   if(lease.merge_method==='merge'){if(parents.length!==2||parents[1]!==lease.result_commit)throw new CommandError(409,'MERGE_METHOD_MISMATCH');try{gitAt(observed.cwd,'merge-base','--is-ancestor',lease.result_commit,merge);}catch{throw new CommandError(409,'MERGE_NOT_VERIFIED');}}
   else if(gitAt(observed.cwd,'rev-parse',merge+'^{tree}')!==gitAt(observed.cwd,'rev-parse',lease.result_commit+'^{tree}'))throw new CommandError(409,'MERGE_NOT_VERIFIED');
   const id=randomUUID(),receipt={id,etag:'"integration-'+id+'"',ticket_id:c.id,execution_id:lease.execution_id,snapshot_id:lease.snapshot_id,repository_id:lease.repository_id,configuration_revision:lease.configuration_revision,target_branch:lease.target_branch,result_commit:lease.result_commit,merge_method:lease.merge_method,tests:lease.tests,created_at:new Date(clock()).toISOString(),verification:{target_before:lease.target_before,target_commit:merge,remote:observed.remote,source:'git_verified'}};
-  h.audit(c.project_id,c.id,'integration.verified',{receipt,sha256:contentHash(receipt)});db.prepare('DELETE FROM merge_leases WHERE id=?').run(lease.id);return receipt;
+  h.audit(c.project_id,c.id,'integration.verified',{receipt,sha256:contentHash(receipt)});db.prepare('DELETE FROM merge_leases WHERE id=?').run(lease.id);onChanged?.(request,c.id);return receipt;
  }));
  app.post<{Params:{id:string};Body:{receipt_id:string;confirm_invalidated:true;reason:string;evidence:string}}>('/tickets/:id/integration/revoke',{schema:{params,body:{$ref:'IntegrationRevokeRequest#'}}},async(request,reply)=>command(store,request,reply,200,()=>{
   const c=h.cardById(request.params.id);match(request,c.etag);authorize(request,c);const prior=lastIntegration(store,c);if(!prior||prior.id!==request.body.receipt_id)throw new CommandError(409,'CONTEXT_STALE');

@@ -11,6 +11,12 @@ export const contractSchemas: Record<string, object> ={
       },
       "required": {
         "type": "boolean"
+      },
+      "verification": {
+        "enum": [
+          "agent",
+          "human"
+        ]
       }
     },
     "additionalProperties": false,

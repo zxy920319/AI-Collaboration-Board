@@ -1,3 +1,4 @@
+import {registerTicketAssessment} from './ticket-assessment.ts';
 import {registerTicketSessions} from './ticket-sessions.ts';
 import {registerGitIntegration} from './git-integration.ts';
 import {registerBackgrounds} from './backgrounds.ts';
@@ -158,7 +159,9 @@ export function buildLocalApp(options:LocalOptions) {
   const execution=registerExecutions(app,store,clock,hierarchy,context,tools);
   registerLifecycle(app,store,clock,hierarchy,context,execution);
   const completions=registerCompletions(app,store,clock,hierarchy,context,execution);
-  registerDelivery(app,store,clock,hierarchy,context,completions);registerGitIntegration(app,store,clock,hierarchy,context);
+  const assessment=registerTicketAssessment(app,store,clock,hierarchy,context,execution,completions);
+  completions.setOnCompleted(assessment.reassess);
+  registerDelivery(app,store,clock,hierarchy,context,completions,assessment.reassess);registerGitIntegration(app,store,clock,hierarchy,context,assessment.reassess);
   registerExports(app,store,clock);
   registerImports(app,store);
   },{prefix:'/api/v1'});

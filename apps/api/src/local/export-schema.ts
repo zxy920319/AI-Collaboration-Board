@@ -1,4 +1,4 @@
-// Strict logical schema2 graph, including optional integration metadata.
+// Strict logical schema2 graph. Static copy of the documented export/import contracts.
 export const exportSchemas:Record<string,object>={
   "ExportBundle": {
     "type": "object",
@@ -1101,6 +1101,12 @@ export const exportSchemas:Record<string,object>={
       },
       "required": {
         "type": "boolean"
+      },
+      "verification": {
+        "enum": [
+          "agent",
+          "human"
+        ]
       }
     },
     "additionalProperties": false,
@@ -6409,6 +6415,244 @@ export const exportSchemas:Record<string,object>={
       "payload"
     ]
   },
+  "IntegrationReceipt": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "etag": {
+        "type": "string"
+      },
+      "ticket_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "execution_id": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "snapshot_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "repository_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "configuration_revision": {
+        "type": "integer"
+      },
+      "target_branch": {
+        "type": "string"
+      },
+      "result_commit": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{40}(?:[a-f0-9]{24})?$"
+      },
+      "merge_method": {
+        "enum": [
+          "merge",
+          "squash",
+          "rebase"
+        ]
+      },
+      "tests": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 100,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "command",
+            "result",
+            "observed_at",
+            "evidence"
+          ],
+          "properties": {
+            "command": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "result": {
+              "enum": [
+                "pass",
+                "fail",
+                "not_run"
+              ]
+            },
+            "observed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "evidence": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 20000
+            }
+          }
+        }
+      },
+      "created_at": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "verification": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "target_before": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{40}(?:[a-f0-9]{24})?$"
+          },
+          "target_commit": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{40}(?:[a-f0-9]{24})?$"
+          },
+          "remote": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source": {
+            "const": "git_verified"
+          }
+        },
+        "required": [
+          "target_before",
+          "target_commit",
+          "remote",
+          "source"
+        ]
+      }
+    },
+    "required": [
+      "id",
+      "etag",
+      "ticket_id",
+      "execution_id",
+      "snapshot_id",
+      "repository_id",
+      "configuration_revision",
+      "target_branch",
+      "result_commit",
+      "merge_method",
+      "tests",
+      "created_at",
+      "verification"
+    ]
+  },
+  "PullRequestRecord": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "expected_latest_id": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "uuid"
+      },
+      "url": {
+        "type": "string",
+        "format": "uri",
+        "maxLength": 2048
+      },
+      "state": {
+        "enum": [
+          "draft",
+          "open",
+          "merged",
+          "closed"
+        ]
+      },
+      "summary": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 20000
+      },
+      "tests": {
+        "type": "array",
+        "maxItems": 100,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "command",
+            "result",
+            "observed_at",
+            "evidence"
+          ],
+          "properties": {
+            "command": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "result": {
+              "enum": [
+                "pass",
+                "fail",
+                "not_run"
+              ]
+            },
+            "observed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "evidence": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 20000
+            }
+          }
+        }
+      },
+      "remaining": {
+        "type": "array",
+        "maxItems": 100,
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        }
+      },
+      "id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "etag": {
+        "type": "string"
+      },
+      "ticket_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "created_at": {
+        "type": "string",
+        "format": "date-time"
+      }
+    },
+    "required": [
+      "expected_latest_id",
+      "url",
+      "state",
+      "summary",
+      "tests",
+      "remaining",
+      "id",
+      "etag",
+      "ticket_id",
+      "created_at"
+    ]
+  },
   "ExportIdentityEvent": {
     "type": "object",
     "additionalProperties": false,
@@ -7284,243 +7528,5 @@ export const exportSchemas:Record<string,object>={
       "meta"
     ],
     "additionalProperties": false
-  },
-  "IntegrationReceipt": {
-    "type": "object",
-    "additionalProperties": false,
-    "properties": {
-      "id": {
-        "type": "string",
-        "format": "uuid"
-      },
-      "etag": {
-        "type": "string"
-      },
-      "ticket_id": {
-        "type": "string",
-        "format": "uuid"
-      },
-      "execution_id": {
-        "type": [
-          "string",
-          "null"
-        ]
-      },
-      "snapshot_id": {
-        "type": "string",
-        "format": "uuid"
-      },
-      "repository_id": {
-        "type": "string",
-        "format": "uuid"
-      },
-      "configuration_revision": {
-        "type": "integer"
-      },
-      "target_branch": {
-        "type": "string"
-      },
-      "result_commit": {
-        "type": "string",
-        "pattern": "^[a-f0-9]{40}(?:[a-f0-9]{24})?$"
-      },
-      "merge_method": {
-        "enum": [
-          "merge",
-          "squash",
-          "rebase"
-        ]
-      },
-      "tests": {
-        "type": "array",
-        "minItems": 1,
-        "maxItems": 100,
-        "items": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "command",
-            "result",
-            "observed_at",
-            "evidence"
-          ],
-          "properties": {
-            "command": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 4000
-            },
-            "result": {
-              "enum": [
-                "pass",
-                "fail",
-                "not_run"
-              ]
-            },
-            "observed_at": {
-              "type": "string",
-              "format": "date-time"
-            },
-            "evidence": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 20000
-            }
-          }
-        }
-      },
-      "created_at": {
-        "type": "string",
-        "format": "date-time"
-      },
-      "verification": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "target_before": {
-            "type": "string",
-            "pattern": "^[a-f0-9]{40}(?:[a-f0-9]{24})?$"
-          },
-          "target_commit": {
-            "type": "string",
-            "pattern": "^[a-f0-9]{40}(?:[a-f0-9]{24})?$"
-          },
-          "remote": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "source": {
-            "const": "git_verified"
-          }
-        },
-        "required": [
-          "target_before",
-          "target_commit",
-          "remote",
-          "source"
-        ]
-      }
-    },
-    "required": [
-      "id",
-      "etag",
-      "ticket_id",
-      "execution_id",
-      "snapshot_id",
-      "repository_id",
-      "configuration_revision",
-      "target_branch",
-      "result_commit",
-      "merge_method",
-      "tests",
-      "created_at",
-      "verification"
-    ]
-  },
-  "PullRequestRecord": {
-    "type": "object",
-    "additionalProperties": false,
-    "properties": {
-      "expected_latest_id": {
-        "type": [
-          "string",
-          "null"
-        ],
-        "format": "uuid"
-      },
-      "url": {
-        "type": "string",
-        "format": "uri",
-        "maxLength": 2048
-      },
-      "state": {
-        "enum": [
-          "draft",
-          "open",
-          "merged",
-          "closed"
-        ]
-      },
-      "summary": {
-        "type": "string",
-        "minLength": 1,
-        "maxLength": 20000
-      },
-      "tests": {
-        "type": "array",
-        "maxItems": 100,
-        "items": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "command",
-            "result",
-            "observed_at",
-            "evidence"
-          ],
-          "properties": {
-            "command": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 4000
-            },
-            "result": {
-              "enum": [
-                "pass",
-                "fail",
-                "not_run"
-              ]
-            },
-            "observed_at": {
-              "type": "string",
-              "format": "date-time"
-            },
-            "evidence": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 20000
-            }
-          }
-        }
-      },
-      "remaining": {
-        "type": "array",
-        "maxItems": 100,
-        "items": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 4000
-        }
-      },
-      "id": {
-        "type": "string",
-        "format": "uuid"
-      },
-      "etag": {
-        "type": "string"
-      },
-      "ticket_id": {
-        "type": "string",
-        "format": "uuid"
-      },
-      "created_at": {
-        "type": "string",
-        "format": "date-time"
-      }
-    },
-    "required": [
-      "expected_latest_id",
-      "url",
-      "state",
-      "summary",
-      "tests",
-      "remaining",
-      "id",
-      "etag",
-      "ticket_id",
-      "created_at"
-    ]
   }
 };

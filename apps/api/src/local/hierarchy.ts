@@ -7,7 +7,7 @@ import {auditIdentity,command,CommandError,digest,match,reject,sameJSON} from '.
 import {scopeProgress} from './counts.ts';
 
 type Node={id:string;project_id:string;parent_id:string|null;title:string;position:number;archived:boolean;row_version:number;etag:string};
-export type Definition={description:string;scope:string[];out_of_scope:string[];acceptance:{id:string;text:string;required:boolean}[];spec_ids:string[];depends_on_ids:string[];resource_scopes:string[]};
+export type Definition={description:string;scope:string[];out_of_scope:string[];acceptance:{id:string;text:string;required:boolean;verification?:'agent'|'human'}[];spec_ids:string[];depends_on_ids:string[];resource_scopes:string[]};
 export type Card={work_branch?:string|null;id:string;project_id:string;parent_ticket_id:string|null;node_id:string|null;key:string;title:string;type:'code'|'general';state:'backlog'|'todo'|'in_progress'|'blocked'|'done'|'cancelled';board_column:'todo'|'in_progress'|'done';definition:Definition;task_version:number;row_version:number;assignment_epoch:number;assignee:{kind:'owner'|'agent';id:string}|null;session_id:string|null;completion_gate:'work_completed'|'merged';priority:'P0'|'P1'|'P2'|'P3';tags:string[];position:number;archived:boolean;attention:{kind:string;summary:string};closure_valid:boolean;etag:string};
 type NodeInput={title?:string;parent_id?:string|null;position?:number;archived?:boolean};
 type Transition={action:'prepare'|'block_before_start'|'unblock_before_start'|'cancel'|'reopen';reason?:string;unblock_condition?:string};
