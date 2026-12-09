@@ -2,7 +2,7 @@ import {request} from './protocol.ts';
 import {acquireNativeFileLease} from '@witchup/native-runtime/lease';
 import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
-import {mkdirSync,lstatSync,readFileSync,writeFileSync,renameSync,unlinkSync,existsSync,realpathSync} from 'node:fs';
+import {mkdirSync,lstatSync,readFileSync,writeFileSync,renameSync,unlinkSync,existsSync,realpathSync,readdirSync} from 'node:fs';
 import {join,resolve} from 'node:path';
 import {randomUUID} from 'node:crypto';
 import {bindAt,identityAt,resolveBridge,type Identity} from './bridge.ts';
@@ -18,6 +18,7 @@ export type ProfileOptions = {
   projectId?:string;
   target?:{kind:'ticket'|'execution';id:string};
   native?:{nativeSessionId:string;cwd:string};
+  allowOffline?:boolean;
 };
 
 export function protect(input:Buffer, decode:boolean):Buffer {
@@ -41,7 +42,7 @@ function profileDirectory(root:string, name:string):string {
   return directory;
 }
 
-export type ProfileAccess = {identity:Identity;origin:URL;credential:string;directory:string;crypt:(input:Buffer,decode:boolean)=>Buffer};
+export type ProfileAccess = {identity:Identity;origin:URL;credential:string;directory:string;crypt:(input:Buffer,decode:boolean)=>Buffer;offline?:boolean};
 export function useProfile(options:ProfileOptions,name:string,credential?:string):Promise<Identity>;
 export function useProfile<T>(options:ProfileOptions,name:string,credential:string|undefined,action:(access:ProfileAccess)=>Promise<T>):Promise<T>;
 export async function useProfile<T>(options:ProfileOptions, name:string, credential?:string, action?:(access:ProfileAccess)=>Promise<T>):Promise<Identity|T> {
@@ -76,6 +77,7 @@ export async function useProfile<T>(options:ProfileOptions, name:string, credent
         try{renameSync(temporary,file);}finally{if(existsSync(temporary))unlinkSync(temporary);}
       }
       const sessionDirectory=profileDirectory(join(directory,'sessions'),'s-'+createHash('sha256').update(JSON.stringify([identity.project.id,identity.session.id])).digest('hex').slice(0,60));
+      if(options.native){const cacheDir=profileDirectory(directory,'bindings'),cacheFile=join(cacheDir,'b-'+createHash('sha256').update(sessionKey).digest('hex')+'.dpapi');let cached:any={sessionKey,native:options.native,projects:{}};if(existsSync(cacheFile))cached=JSON.parse(crypt(readFileSync(cacheFile),true).toString('utf8'));cached.projects[identity.project.id]={identity,credential:sessionCredential,directory:sessionDirectory,origin:origin.origin};const tmp=cacheFile+'.'+randomUUID()+'.tmp';writeFileSync(tmp,crypt(Buffer.from(JSON.stringify(cached)),false),{flag:'wx',mode:0o600});renameSync(tmp,cacheFile);}
       // Separate native leases and state for each conversation; one AI profile can serve concurrent sessions.
       await lease?.close();released=true;
       if(!action)return identity;
@@ -107,6 +109,10 @@ export async function useProfile<T>(options:ProfileOptions, name:string, credent
       finally { if(existsSync(temporary))unlinkSync(temporary); }
     }
     return action?await action({identity,origin,credential,directory,crypt}):identity;
+  } catch(error){
+    const transient=error instanceof Error&&(['BRIDGE_NOT_RUNNING','SERVICE_EXPLICITLY_STOPPED'].includes(error.message)||'status' in error&&typeof error.status==='number'&&(error.status===0||error.status>=500));
+    if(options.allowOffline&&options.native&&action&&credential?.startsWith('acb_')&&transient){for(const binding of knownBindings(options,name)){if(binding.sessionKey!==options.sessionKey)continue;const stateFile=join(binding.directory,'state.dpapi');if(!existsSync(stateFile))continue;const state=JSON.parse(crypt(readFileSync(stateFile),true).toString('utf8'));const found=Object.entries(state.tickets??{}).some(([id,ticket]:[string,any])=>options.target?.kind==='execution'?ticket.execution===options.target.id:id===options.target?.id&&ticket.execution);if(!found)continue;const offlineLease=await acquireNativeFileLease(binding.directory,'profile.lock','PROFILE_BUSY');try{return await action({...binding,origin:new URL(binding.origin),crypt,offline:true});}finally{await offlineLease.close();}}}
+    throw error;
   } finally { if(!released)await lease?.close(); }
 }
 
@@ -117,4 +123,8 @@ export function profilePrincipal(identity:Identity):string {
 export async function readGlobalProfile(options:ProfileOptions,name:string,path:string){
  const directory=profileDirectory(options.directory,name),crypt=options.protect??protect;let saved:Saved;try{saved=JSON.parse(crypt(readFileSync(join(directory,'credential.dpapi')),true).toString('utf8'));}catch{throw Error('LOGIN_REQUIRED');}
  if(!/^acb_[a-f0-9]{64}$/.test(saved.credential))throw Error('GLOBAL_CONNECTION_REQUIRED');const origin=(options.resolveBridge??resolveBridge)(options.dataDirectory);return request({credential:saved.credential,origin},'GET',path);
+}
+
+export function knownBindings(options:ProfileOptions,name:string):{sessionKey:string;native:{nativeSessionId:string;cwd:string};projectId:string;identity:Identity;credential:string;directory:string;origin:string}[]{
+ const root=join(options.directory,name,'bindings');if(!existsSync(root))return [];const crypt=options.protect??protect,result:any[]=[];for(const file of readdirSync(root)){if(!/^b-[a-f0-9]{64}\.dpapi$/.test(file))continue;const cached=JSON.parse(crypt(readFileSync(join(root,file)),true).toString('utf8'));for(const [projectId,binding] of Object.entries(cached.projects??{}))result.push({...(binding as object),projectId,sessionKey:cached.sessionKey,native:cached.native});}return result;
 }

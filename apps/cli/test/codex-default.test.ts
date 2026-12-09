@@ -1,3 +1,5 @@
+import {buildLocalApp} from '../../api/src/local/app.ts';
+import {flushAllReports} from '../src/outbox-worker.ts';
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {mkdtempSync,writeFileSync,mkdirSync,rmSync} from 'node:fs';
@@ -23,4 +25,13 @@ test('default Codex CLI needs no profile or project config and isolates native s
  assert.equal((await call(['ticket',c.id],a)).id,c.id);assert.equal((await call(['ticket',c.id],b)).id,c.id);assert.equal((await call(['ticket',c.id],a)).id,c.id);
  assert.equal(f.store.db.prepare('SELECT count(*) n FROM collaboration_sessions').get()!.n,2);
  const native=f.store.db.prepare('SELECT record FROM collaboration_sessions ORDER BY rowid').all().map(row=>JSON.parse(String(row.record)));assert.equal(native[0].thread_id,a);assert.equal(native[1].thread_id,b);
+ let current=(await f.read('/tickets/'+c.id)).json().data;await f.write('PATCH','/tickets/'+c.id,{definition:{description:'Offline report task',scope:[],out_of_scope:[],acceptance:[{id:'AC-1',text:'Proof',required:true}],spec_ids:[],depends_on_ids:[],resource_scopes:[]}},current.etag);
+ await call(['context',c.id],a);await call(['claim',c.id],a);await call(['context',c.id],a);
+ const report=join(root,'workspace.json');writeFileSync(report,JSON.stringify({host_label:'host',workspace_label:'logical',workspace_mode:'logical',checks_summary:'Checked'}));const started=await call(['start',c.id,'--from-file',report],a);
+ await f.app.close();const progress=join(root,'progress.json');writeFileSync(progress,JSON.stringify({summary:'Authorized work continued while service was unavailable'}));
+ const queued=await call(['progress',started.execution.id,'--from-file',progress],a);assert.equal(queued.queued,true);assert.equal(queued.delivered,false);
+ const restarted=buildLocalApp({store:f.store,pairingCode:'f'.repeat(64),tokenPepper:'e'.repeat(64)});const nextOrigin=await restarted.listen({host:'127.0.0.1',port:0});t.after(()=>restarted.close());t.after(publishBridge(root,nextOrigin));
+ const drained=await flushAllReports({directory:agents,dataDirectory:root});assert.equal(drained.delivered,1);const row=f.store.db.prepare('SELECT record FROM execution_progress WHERE execution_id=? ORDER BY sequence DESC LIMIT 1').get(started.execution.id)!;assert.equal(JSON.parse(String(row.record)).summary,'Authorized work continued while service was unavailable');
+
+
 });

@@ -1,10 +1,11 @@
+import {enqueueReport,flushReports} from './outbox.ts';
 import {readFileSync,writeFileSync,renameSync,existsSync,unlinkSync} from 'node:fs';
 import {join} from 'node:path';
 import {randomUUID,createHash} from 'node:crypto';
 import {profilePrincipal,type ProfileAccess} from './profile.ts';
 import {request,ProtocolError} from './protocol.ts';
 
-type TicketState={etag:string;epoch:number;snapshot:string;execution?:string};
+type TicketState={etag:string;epoch:number;snapshot:string;taskVersion?:number;execution?:string};
 type Pending={method?:'POST'|'PATCH';reason?:string;ticketId:string;command:string;path:string;body:Record<string,unknown>;etag?:string;key:string};
 type State={principal:string;tickets:Record<string,TicketState>;pending?:Pending};
 
@@ -36,17 +37,20 @@ export async function runCommand(access:ProfileAccess,argv:string[]):Promise<unk
   const state=loadState(access);
   if(command==='tickets'){if(args.length)throw Error('INVALID_ARGUMENTS');return request(access,'GET','/projects/'+id+'/tickets?limit=100');}
   if(command==='assessment'){if(args.length)throw Error('INVALID_ARGUMENTS');return request(access,'GET','/tickets/'+id+'/assessment');}
+  if(command==='assessment-report'&&access.offline){const body=fileInput(args),ticket=state.tickets[id!];if(!ticket?.taskVersion)throw Error('CONTEXT_REQUIRED');if(Object.keys(body).some(k=>!['criteria','completion_candidate'].includes(k)))throw Error('INVALID_INPUT_FIELD');return queue({ticketId:id!,command,path:'/tickets/'+id+'/assessment-reports',body:{...body,session_id:access.identity.session.id,task_version:ticket.taskVersion,snapshot_id:ticket.snapshot},etag:ticket.etag,key:randomUUID()});}
   if(command==='assessment-report'){if(state.pending)throw Error('PENDING_OPERATION_REQUIRES_RETRY');const input=fileInput(args),current=await request(access,'GET','/tickets/'+id),ctx=await request(access,'GET','/tickets/'+id+'/context');if(Object.keys(input).some(k=>!['criteria','completion_candidate'].includes(k)))throw Error('INVALID_INPUT_FIELD');state.pending={ticketId:id!,command,path:'/tickets/'+id+'/assessment-reports',body:{...input,session_id:access.identity.session.id,task_version:current.task_version,snapshot_id:ctx.snapshot_id},etag:current.etag,key:randomUUID()};saveState(access,state);return send(state.pending);}
   async function context(ticket:string) {
     const data=await request(access,'GET','/tickets/'+ticket+'/context');
     const previous=state.tickets[ticket];
-    state.tickets[ticket]={etag:data.ticket.etag,epoch:data.content.ticket.assignment_epoch,snapshot:data.snapshot_id,...(previous?.execution?{execution:previous.execution}:{})};
+    state.tickets[ticket]={etag:data.ticket.etag,epoch:data.content.ticket.assignment_epoch,snapshot:data.snapshot_id,taskVersion:data.content.ticket.task_version,...(previous?.execution?{execution:previous.execution}:{})};
     saveState(access,state);return data;
   }
+  function queue(pending:Pending){const ticket=state.tickets[pending.ticketId];if(!ticket?.execution||!ticket.taskVersion||!['progress','block','complete','assessment-report'].includes(pending.command))throw Error('OFFLINE_REPORT_UNAVAILABLE');const queued=enqueueReport(access,{...pending,etag:pending.etag??ticket.etag,taskVersion:ticket.taskVersion,epoch:ticket.epoch,snapshot:ticket.snapshot});delete state.pending;saveState(access,state);return queued;}
   async function send(pending:Pending) {
-    let result;
+    if(access.offline)return queue(pending);let result;
     try {result=await request(access,pending.method??'POST',pending.path,pending.body,pending.etag,pending.key,{planningReason:pending.reason??'Report results of user-authorized work'});}
     catch(error) {
+      if(access.identity.session.binding_mode==='unbound'&&error instanceof ProtocolError&&(error.status===0||error.status>=500)&&['progress','block','complete','assessment-report'].includes(pending.command))return queue(pending);
       if(error instanceof ProtocolError&&error.status>=400&&error.status<500&&error.status!==429&&error.status!==408) {
         delete state.pending;saveState(access,state);
         if(error.status===412)await context(pending.ticketId);
@@ -126,7 +130,7 @@ export async function runCommand(access:ProfileAccess,argv:string[]):Promise<unk
     body=fileInput(args);
     const allowed=command==='block'?['reason','unblock_condition','next_step']:command==='progress'?['summary','next_step','evidence','client_reported_at']:['summary','acceptance_results','result','review_requested'];
     if(Object.keys(body).some(key=>!allowed.includes(key)))throw Error('INVALID_INPUT_FIELD');
-    body={...body,expected_assignment_epoch:ticket.epoch,...(command==='complete'?{snapshot_id:ticket.snapshot}:{})};
+    if(command==='progress'&&!body.client_reported_at)body.client_reported_at=new Date().toISOString();body={...body,expected_assignment_epoch:ticket.epoch,...(command==='complete'?{snapshot_id:ticket.snapshot}:{})};
   }
   const path=executionCommand?'/executions/'+id+'/'+command:'/tickets/'+id+'/'+command;
   state.pending={ticketId,command:command!,path,body,key:randomUUID(),...(command==='progress'?{}:{etag:ticket.etag})};
