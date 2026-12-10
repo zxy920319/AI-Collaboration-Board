@@ -3150,6 +3150,16 @@
           },
           {
             "$ref": "#/components/parameters/IdempotencyKey"
+          },
+          {
+            "name": "X-Client-Reported-At",
+            "in": "header",
+            "required": false,
+            "description": "Original client-reported occurrence time, retained in immutable hierarchy history separately from server receipt time. Replayed commands retain their first audit fact.",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
           }
         ],
         "responses": {
@@ -3510,6 +3520,16 @@
           },
           {
             "$ref": "#/components/parameters/IfMatch"
+          },
+          {
+            "name": "X-Client-Reported-At",
+            "in": "header",
+            "required": false,
+            "description": "Original client-reported occurrence time, retained in immutable hierarchy history separately from server receipt time. Replayed commands retain their first audit fact.",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
           }
         ],
         "responses": {
@@ -3688,6 +3708,16 @@
           },
           {
             "$ref": "#/components/parameters/IfMatch"
+          },
+          {
+            "name": "X-Client-Reported-At",
+            "in": "header",
+            "required": false,
+            "description": "Original client-reported occurrence time, retained in immutable hierarchy history separately from server receipt time. Replayed commands retain their first audit fact.",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
           }
         ],
         "responses": {
@@ -3866,6 +3896,16 @@
           },
           {
             "$ref": "#/components/parameters/IfMatch"
+          },
+          {
+            "name": "X-Client-Reported-At",
+            "in": "header",
+            "required": false,
+            "description": "Original client-reported occurrence time, retained in immutable hierarchy history separately from server receipt time. Replayed commands retain their first audit fact.",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
           }
         ],
         "responses": {
@@ -4044,6 +4084,16 @@
           },
           {
             "$ref": "#/components/parameters/IfMatch"
+          },
+          {
+            "name": "X-Client-Reported-At",
+            "in": "header",
+            "required": false,
+            "description": "Original client-reported occurrence time, retained in immutable hierarchy history separately from server receipt time. Replayed commands retain their first audit fact.",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
           }
         ],
         "responses": {
@@ -4222,6 +4272,16 @@
           },
           {
             "$ref": "#/components/parameters/IfMatch"
+          },
+          {
+            "name": "X-Client-Reported-At",
+            "in": "header",
+            "required": false,
+            "description": "Original client-reported occurrence time, retained in immutable hierarchy history separately from server receipt time. Replayed commands retain their first audit fact.",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
           }
         ],
         "responses": {
@@ -4400,6 +4460,16 @@
           },
           {
             "$ref": "#/components/parameters/IfMatch"
+          },
+          {
+            "name": "X-Client-Reported-At",
+            "in": "header",
+            "required": false,
+            "description": "Original client-reported occurrence time, retained in immutable hierarchy history separately from server receipt time. Replayed commands retain their first audit fact.",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
           }
         ],
         "responses": {
@@ -8719,6 +8789,16 @@
           },
           {
             "$ref": "#/components/parameters/IdempotencyKey"
+          },
+          {
+            "name": "X-Client-Reported-At",
+            "in": "header",
+            "required": false,
+            "description": "Original client-reported occurrence time, retained in immutable hierarchy history separately from server receipt time. Replayed commands retain their first audit fact.",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
           }
         ],
         "responses": {
@@ -24324,6 +24404,16 @@
           },
           {
             "$ref": "#/components/parameters/IfMatch"
+          },
+          {
+            "name": "X-Client-Reported-At",
+            "in": "header",
+            "required": false,
+            "description": "Original client-reported occurrence time, retained in immutable hierarchy history separately from server receipt time. Replayed commands retain their first audit fact.",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
           }
         ],
         "responses": {
@@ -37552,6 +37642,90 @@
               "target_session_id": {
                 "type": "string",
                 "format": "uuid"
+              },
+              "criteria": {
+                "type": "array",
+                "maxItems": 200,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "criterion_id",
+                    "status",
+                    "evidence"
+                  ],
+                  "properties": {
+                    "criterion_id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    "status": {
+                      "enum": [
+                        "pass",
+                        "fail"
+                      ]
+                    },
+                    "evidence": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 20000
+                    }
+                  }
+                }
+              },
+              "candidate": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "execution_id",
+                  "summary",
+                  "result"
+                ],
+                "properties": {
+                  "execution_id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "summary": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 20000
+                  },
+                  "result": {
+                    "$ref": "#/components/schemas/Result"
+                  }
+                }
+              },
+              "criterion_ids": {
+                "type": "array",
+                "maxItems": 200,
+                "items": {
+                  "type": "string",
+                  "maxLength": 200
+                }
+              },
+              "evidence_signature": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "verification_source": {
+                "enum": [
+                  "owner_confirmed",
+                  "session_reported"
+                ]
+              },
+              "created_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "code": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "client_reported_at": {
+                "type": "string",
+                "format": "date-time"
               }
             },
             "required": []
@@ -37682,6 +37856,9 @@
                 "type": "integer",
                 "minimum": 0,
                 "maximum": 100000
+              },
+              "all_projects": {
+                "type": "boolean"
               }
             },
             "required": []
@@ -41677,6 +41854,40 @@
                 "format": "date-time"
               }
             }
+          },
+          "evidence_signature": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "completion_candidate": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "execution_id",
+                  "summary",
+                  "result"
+                ],
+                "properties": {
+                  "execution_id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "summary": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 20000
+                  },
+                  "result": {
+                    "$ref": "#/components/schemas/Result"
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         }
       },
@@ -41774,6 +41985,10 @@
                 "$ref": "#/components/schemas/Result"
               }
             }
+          },
+          "expected_evidence_signature": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
           }
         }
       },
@@ -41877,6 +42092,15 @@
               },
               "needs_login": {
                 "type": "boolean"
+              },
+              "connection_error": {
+                "enum": [
+                  null,
+                  "CODEX_NOT_FOUND",
+                  "CODEX_LOGIN_REQUIRED",
+                  "LOCAL_PROFILE_UNAVAILABLE",
+                  "CLI_ACCESS_UNAVAILABLE"
+                ]
               }
             },
             "required": [
@@ -41964,6 +42188,15 @@
               },
               "needs_login": {
                 "type": "boolean"
+              },
+              "connection_error": {
+                "enum": [
+                  null,
+                  "CODEX_NOT_FOUND",
+                  "CODEX_LOGIN_REQUIRED",
+                  "LOCAL_PROFILE_UNAVAILABLE",
+                  "CLI_ACCESS_UNAVAILABLE"
+                ]
               }
             },
             "required": [
@@ -42053,6 +42286,15 @@
               },
               "needs_login": {
                 "type": "boolean"
+              },
+              "connection_error": {
+                "enum": [
+                  null,
+                  "CODEX_NOT_FOUND",
+                  "CODEX_LOGIN_REQUIRED",
+                  "LOCAL_PROFILE_UNAVAILABLE",
+                  "CLI_ACCESS_UNAVAILABLE"
+                ]
               }
             },
             "required": [

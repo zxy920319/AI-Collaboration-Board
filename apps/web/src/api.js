@@ -23,7 +23,7 @@ export function createApi(fetcher=globalThis.fetch.bind(globalThis)) {
   }
   return {
     read:path=>request(path),
-    observeConnection(status){if(status.connected===true)localPending.delete('POST:/local/codex-connection');if(status.authorized===false)localPending.delete('DELETE:/local/codex-connection');},
+    observeConnection(status){if(status.authorized===true||status.connected===true)localPending.delete('POST:/local/codex-connection');if(status.authorized===false)localPending.delete('DELETE:/local/codex-connection');},
     observeStartup(status){const pending=localPending.get('POST:/local/startup');if(pending&&status.available&&JSON.parse(pending.body).enabled===status.enabled)localPending.delete('POST:/local/startup');},
     async localAction(method,path,body,etag){
       const valid=method==='POST'&&/^\/(?:sessions\/[a-f0-9-]{36}\/open-original|tickets\/[a-f0-9-]{36}\/session-handoff|local\/(?:codex-connection|startup))$/.test(path)||method==='DELETE'&&path==='/local/codex-connection';if(!valid)throw Error('INVALID_OPERATION');
@@ -70,7 +70,7 @@ export function createApi(fetcher=globalThis.fetch.bind(globalThis)) {
       const result=await request(operation.path,{method:operation.method,headers,body:operation.body},true);
       {
         const data=result.data;
-        if(/^\/tickets\/[a-f0-9-]{36}\/(?:acceptance-waivers|user-close)$/.test(operation.path)){if(!data||typeof data.id!=='string'||typeof data.etag!=='string'||!Number.isInteger(data.required)||!Number.isInteger(data.passed)||typeof data.disposition!=='string')throw new ApiError(200,'DELIVERY_UNKNOWN');return result;}
+        if(/^\/tickets\/[a-f0-9-]{36}\/(?:assessment-reports|acceptance-waivers|user-close)$/.test(operation.path)){if(!data||typeof data.id!=='string'||typeof data.etag!=='string'||!Number.isInteger(data.required)||!Number.isInteger(data.passed)||typeof data.disposition!=='string')throw new ApiError(200,'DELIVERY_UNKNOWN');return result;}
         if(/^\/tool-sync-intents\/[a-f0-9-]{36}\/reconcile$/.test(operation.path)){if(!validToolIntent(data))throw new ApiError(200,'DELIVERY_UNKNOWN');return result;}
         if(operation.path==='/local/preferences'){if(!validLocalApp(data))throw new ApiError(200,'DELIVERY_UNKNOWN');return result;}
         if(operation.path==='/workspace/import/preview'){if(!validRecoveryPreview(data))throw new ApiError(200,'INVALID_RESPONSE');return result;}

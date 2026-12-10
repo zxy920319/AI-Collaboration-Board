@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {renderAssessment} from '../src/assessment.js';
+import {renderAssessment,renderTicketProgress} from '../src/assessment.js';
 import {setLocale} from '../src/locale.js';
 setLocale('en');
 const ticket={id:'owned',state:'in_progress'};
@@ -11,4 +11,8 @@ test('native labelled progress counts only passed required criteria and keeps wa
 test('zero criteria and user-closed unfinished tickets never imply accepted success',()=>{
  const zero=renderAssessment(ticket,{...assessment,required:0,passed:0});assert.ok(!zero.includes('100%'));assert.ok(!zero.includes('<progress'));
  const closed=renderAssessment({...ticket,state:'cancelled'},{...assessment,disposition:'user_closed',user_close:{reason:'User stopped scope'}});assert.match(closed,/Closed by user/);assert.match(closed,/3 \/ 5/);assert.match(closed,/User stopped scope/);
+});
+
+test('progress uses its recorded session provenance even when execution response omits session_id',()=>{
+ const entries=[{execution_id:'e1',session_id:'s1',summary:'First writer',created_at:'2026-12-10T10:00:00Z'},{execution_id:'e2',session_id:'s2',summary:'Second writer',created_at:'2026-12-10T10:01:00Z'}];const html=renderTicketProgress(entries,[{id:'e1'},{id:'e2'}],[{id:'s1',native_session_id:'native-one'},{id:'s2',native_session_id:'native-two'}]);assert.match(html,/native-one/);assert.match(html,/native-two/);
 });

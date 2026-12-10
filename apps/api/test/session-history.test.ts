@@ -52,3 +52,9 @@ test('original-session opening resolves native metadata on the server and never 
  assert.equal((await f.write('POST','/sessions/'+f.sessions[0].id+'/open-original',{cwd:'other'})).statusCode,400);
  assert.equal((await f.post(0,'/sessions/'+f.sessions[0].id+'/open-original',{})).statusCode,403);
 });
+
+test('handoff retains this session native ID, next step, blockers and exact artifact references',async t=>{
+ const f=await participantFixture(t),c=await f.card(),a=await f.start(0,c.id);f.store.db.prepare("UPDATE collaboration_sessions SET record=json_set(record,'$.thread_id',?,'$.native_cwd',?) WHERE id=?").run('019b0000-0000-7000-8000-000000000001','C:/owned/work',f.sessions[0].id);
+ const progress=await f.post(0,'/executions/'+a.execution.id+'/progress',{expected_assignment_epoch:a.ticket.assignment_epoch,summary:'Verified partial output',next_step:'Check remaining integration',evidence:[{kind:'document',uri:'artifact:exact-output'}]});assert.equal(progress.statusCode,201,progress.body);const current=(await f.ownerRead('/tickets/'+c.id)).json().data;await f.post(0,'/executions/'+a.execution.id+'/block',{expected_assignment_epoch:current.assignment_epoch,reason:'Need user decision',unblock_condition:'User supplies repository target',next_step:'Recheck target after decision'},current.etag);
+ const r=await f.write('POST','/tickets/'+c.id+'/session-handoff',{session_id:f.sessions[0].id});assert.equal(r.statusCode,200,r.body);for(const value of ['019b0000-0000-7000-8000-000000000001','Check remaining integration','artifact:exact-output','Need user decision','User supplies repository target','Recheck target after decision'])assert.ok(r.json().data.body.includes(value),value);
+});

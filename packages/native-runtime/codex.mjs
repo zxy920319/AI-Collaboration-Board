@@ -1,7 +1,7 @@
 import {existsSync,lstatSync,mkdirSync,readFileSync,writeFileSync,renameSync,unlinkSync,realpathSync} from 'node:fs';
 import {join,resolve,parse,delimiter,isAbsolute,dirname} from 'node:path';
 import {randomUUID,createHash} from 'node:crypto';
-import {execFileSync} from 'node:child_process';
+import {execFileSync,execFile} from 'node:child_process';
 const hash=b=>createHash('sha256').update(b).digest('hex');
 export function protectUserData(input,decode=false){
  if(process.platform!=='win32')throw Error('OS_SECRET_STORE_UNAVAILABLE');const method=decode?'Unprotect':'Protect';
@@ -17,6 +17,7 @@ export function detectCodex(env=process.env){
 }
 export function createCodexConnectionNative({profileDirectory,skillDirectory,sourcePath,nodeBinary,cliEntry,cliLauncher,protect=protectUserData,env=process.env}){
  const credentialFile=join(resolve(profileDirectory),'credential.dpapi');
+ function assertSelectedWorkspace(){if(!cliLauncher)return;try{const selected=JSON.parse(readFileSync(join(dirname(resolve(cliLauncher)),'installation.json'),'utf8')).data_directory;if(typeof selected!=='string')throw Error();const actual=env.WITCHUP_DATA_DIR??env.ACB_DATA_DIR??selected;if(resolve(actual).toLowerCase()!==resolve(selected).toLowerCase())throw Error();}catch{throw Error('CODEX_WORKSPACE_NOT_SELECTED');}}
  function ownedSkill(){
   if(!cliLauncher)return false;
   try{const root=resolve(skillDirectory),file=join(root,'SKILL.md'),manifest=join(root,'.witchup-managed.json');directory(root);if(lstatSync(file).isSymbolicLink()||lstatSync(manifest).isSymbolicLink())return false;const saved=JSON.parse(readFileSync(manifest,'utf8'));return saved.installation_root?.toLowerCase()===dirname(resolve(cliLauncher)).toLowerCase()&&saved.sha256===hash(readFileSync(file));}catch{return false;}
@@ -24,8 +25,10 @@ export function createCodexConnectionNative({profileDirectory,skillDirectory,sou
 
  return {
   detect:()=>detectCodex(env),
+  async verifyAccess(){assertSelectedWorkspace();const binary=cliLauncher?join(env.SystemRoot??'C:\\Windows','System32','WindowsPowerShell','v1.0','powershell.exe'):nodeBinary,args=cliLauncher?['-NoProfile','-NonInteractive','-File',cliLauncher,'status']:[cliEntry,'status'];return new Promise(finish=>{execFile(binary,args,{env:{...env,WITCHUP_AGENT_DIR:dirname(resolve(profileDirectory))},windowsHide:true,encoding:'utf8',timeout:30000,maxBuffer:1024*1024},(error,stdout)=>{if(error){finish(false);return;}try{finish(JSON.parse(stdout).connected===true);}catch{finish(false);}});});},
   profileReady(agentId){try{const value=JSON.parse(protect(readFileSync(credentialFile),true).toString('utf8'));return value.agent_id===agentId&&/^acb_[a-f0-9]{64}$/.test(value.credential);}catch{return false;}},
   saveAuthorization({agentId,credential}){
+   assertSelectedWorkspace();
    const root=directory(profileDirectory),file=join(root,'credential.dpapi'),marker=join(root,'.witchup-codex-profile');if(existsSync(file)&&!existsSync(marker))throw Error('PROFILE_ALREADY_CONFIGURED');const prior=existsSync(file)?readFileSync(file):null;
    const data=protect(Buffer.from(JSON.stringify({version:2,agent_id:agentId,credential})));atomic(file,data);if(!existsSync(marker))atomic(marker,'witchup-codex-profile/1');
    return ()=>{if(prior)atomic(file,prior);else if(existsSync(file))unlinkSync(file);};
@@ -34,7 +37,7 @@ export function createCodexConnectionNative({profileDirectory,skillDirectory,sou
   removeSkill(){if(!ownedSkill())return false;unlinkSync(join(skillDirectory,'SKILL.md'));unlinkSync(join(skillDirectory,'.witchup-managed.json'));return true;},
   installSkill(){
    const root=directory(skillDirectory),file=join(root,'SKILL.md'),manifest=join(root,'.witchup-managed.json');
-   if(existsSync(file)){let old;try{old=JSON.parse(readFileSync(manifest,'utf8'));}catch{throw Error('CODEX_SKILL_MODIFIED');}if(hash(readFileSync(file))!==old.sha256)throw Error('CODEX_SKILL_MODIFIED');}
+   if(existsSync(file)){let old;try{old=JSON.parse(readFileSync(manifest,'utf8'));}catch{throw Error('CODEX_SKILL_MODIFIED');}if(hash(readFileSync(file))!==old.sha256)throw Error('CODEX_SKILL_MODIFIED');if(old.installation_root&&(!cliLauncher||old.installation_root.toLowerCase()!==dirname(resolve(cliLauncher)).toLowerCase()))throw Error('CODEX_SKILL_OWNED_BY_OTHER_INSTALLATION');}
    const quote=value=>value.replaceAll("'","''"),command=cliLauncher?"& '"+quote(join(env.SystemRoot??'C:\\Windows','System32','WindowsPowerShell','v1.0','powershell.exe'))+"' -NoProfile -File '"+quote(cliLauncher)+"'":"& '"+quote(nodeBinary)+"' '"+quote(cliEntry)+"'";
    const body=readFileSync(sourcePath,'utf8').replaceAll('{{WITCHUP}}',command).replaceAll('{{NODE}}',nodeBinary.replaceAll("'","''")).replaceAll('{{CLI}}',cliEntry.replaceAll("'","''"));
    const previous=existsSync(file)?readFileSync(file):null,oldManifest=existsSync(manifest)?readFileSync(manifest):null;

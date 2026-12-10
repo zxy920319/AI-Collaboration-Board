@@ -28,7 +28,7 @@ export async function inspectSessionWriter({sessionId,codexHome=process.env.CODE
 async function inspect(binary,known,{sessionId}={}){return inspectSessionWriter({binary,known,sessionId});}
 async function launch(input){
  // Only the validated UUID goes in ArgumentList; all paths arrive via JSON stdin.
- return ps(`$ErrorActionPreference='Stop'; $i=[Console]::In.ReadToEnd()|ConvertFrom-Json; $p=Start-Process -FilePath $i.binary -ArgumentList @('resume',$i.sessionId) -WorkingDirectory $i.cwd -PassThru; @{pid=$p.Id;started_at=$p.StartTime.ToUniversalTime().ToString('o')}|ConvertTo-Json -Compress`,input);
+ return ps(`$ErrorActionPreference='Stop'; $i=[Console]::In.ReadToEnd()|ConvertFrom-Json; if($env:TERM -eq 'dumb'){$env:TERM=$null}; $p=Start-Process -FilePath $i.binary -ArgumentList @('resume',$i.sessionId) -WorkingDirectory $i.cwd -PassThru; @{pid=$p.Id;started_at=$p.StartTime.ToUniversalTime().ToString('o')}|ConvertTo-Json -Compress`,input);
 }
 export function createSessionLauncher({detect=detectCodex,lookup=lookupNativeSession,inspect:inspectProcesses=inspect,launch:launchTerminal=launch}={}){
  const opened=new Map(),pending=new Set();

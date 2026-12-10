@@ -32,3 +32,13 @@ test('each linked participant can report its ticket PR without exclusive ownersh
  const result=await f.post(1,'/tickets/'+c.id+'/pull-request',{expected_latest_id:null,url:'https://github.com/example/repo/pull/1',state:'draft',summary:'Second participant result',tests:[],remaining:[]},current.etag);
  assert.equal(result.statusCode,201,result.body);
 });
+
+test('participants block and resume only their own execution while ticket shows unresolved blockers',async t=>{
+ const f=await participantFixture(t),c=await f.card(),a=await f.start(0,c.id),b=await f.start(1,c.id);
+ const current=async()=>(await f.ownerRead('/tickets/'+c.id)).json().data;
+ let card=await current();let r=await f.post(0,'/executions/'+a.execution.id+'/block',{expected_assignment_epoch:card.assignment_epoch,reason:'A needs information',unblock_condition:'A receives information',next_step:'A waits'},card.etag);assert.equal(r.statusCode,200,r.body);
+ card=await current();let ctx=(await f.read(1,'/tickets/'+c.id+'/context')).json().data;r=await f.post(1,'/executions/'+b.execution.id+'/resume',{expected_assignment_epoch:card.assignment_epoch,snapshot_id:ctx.snapshot_id},card.etag);assert.equal(r.statusCode,409,'B must not clear A blockage');
+ r=await f.post(1,'/executions/'+b.execution.id+'/block',{expected_assignment_epoch:card.assignment_epoch,reason:'B needs a decision',unblock_condition:'B receives decision',next_step:'B waits'},card.etag);assert.equal(r.statusCode,200,r.body);
+ card=await current();ctx=(await f.read(0,'/tickets/'+c.id+'/context')).json().data;r=await f.post(0,'/executions/'+a.execution.id+'/resume',{expected_assignment_epoch:card.assignment_epoch,snapshot_id:ctx.snapshot_id},card.etag);assert.equal(r.statusCode,200,r.body);assert.equal(r.json().data.ticket.state,'blocked');assert.match(r.json().data.ticket.attention.summary,/B needs/);
+ card=await current();ctx=(await f.read(1,'/tickets/'+c.id+'/context')).json().data;r=await f.post(1,'/executions/'+b.execution.id+'/resume',{expected_assignment_epoch:card.assignment_epoch,snapshot_id:ctx.snapshot_id},card.etag);assert.equal(r.statusCode,200,r.body);assert.equal(r.json().data.ticket.state,'in_progress');
+});

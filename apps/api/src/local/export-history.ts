@@ -26,7 +26,7 @@ export function readExportHistory(store:Store,payload:ExportPayload,selection:Se
   if(projectOnly&&Array.isArray(detail.project_ids))detail.project_ids=detail.project_ids.filter((id:string)=>projectIds.has(id));add('identity_events',{...row,payload:detail});
  }
  for(const row of db.prepare("SELECT scope,key,input_hash,json_extract(response,'$.id') resource_id,json_extract(response,'$.ticket.id') ticket_id,json_extract(response,'$.created_at') created_at FROM idempotency WHERE scope LIKE ? ORDER BY scope,key").iterate(identity.workspace_id+':%')){
-  const parts=String(row.scope).split(':'),methodAt=parts.findIndex(p=>p==='POST'||p==='PATCH');if(methodAt<2)throw new CommandError(422,'CHECKSUM_MISMATCH');const route=parts.slice(methodAt+1).join(':');
+  const parts=String(row.scope).split(':'),methodAt=parts.findIndex(p=>p==='POST'||p==='PATCH'||p==='DELETE');if(methodAt<2)throw new CommandError(422,'CHECKSUM_MISMATCH');const route=parts.slice(methodAt+1).join(':');
   if(/\/(?:tokens|credentials|session-credentials|auth|local)(?:\/|$)/.test(route))continue;
   const resource=typeof row.resource_id==='string'&&uuid.test(row.resource_id)?row.resource_id:typeof row.ticket_id==='string'&&uuid.test(row.ticket_id)?row.ticket_id:null;
   if(projectOnly&&!route.split('/').some(id=>ids.has(id))&&!(resource&&ids.has(resource)))continue;

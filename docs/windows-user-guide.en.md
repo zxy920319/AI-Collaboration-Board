@@ -73,3 +73,5 @@ Task pages show requirements, acceptance progress and a collapsible related-sess
 Passed and waived criteria are separate. Automatic leaf completion retains actual Git and human gates; early user closure is recorded truthfully. A brief outage allows already-authorized work to continue, with key reports reconciled later. Reconnection cannot overwrite newer requirements or revoked authority. Parent completion still requires explicit current-version user acceptance.
 
 These instructions describe the candidate behavior. Consult its implementation record for exact tests and unverified installation, provider and OS-sign-in scenarios; older candidate evidence does not establish acceptance of this build.
+
+An isolated recovery copy cannot replace the selected installation’s global Codex CLI authorization. CODEX_WORKSPACE_NOT_SELECTED preserves the original selected data directory and connection.

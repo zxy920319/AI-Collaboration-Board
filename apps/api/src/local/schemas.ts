@@ -10345,6 +10345,90 @@ export const contractSchemas: Record<string, object> ={
           "target_session_id": {
             "type": "string",
             "format": "uuid"
+          },
+          "criteria": {
+            "type": "array",
+            "maxItems": 200,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "criterion_id",
+                "status",
+                "evidence"
+              ],
+              "properties": {
+                "criterion_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "status": {
+                  "enum": [
+                    "pass",
+                    "fail"
+                  ]
+                },
+                "evidence": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 20000
+                }
+              }
+            }
+          },
+          "candidate": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "execution_id",
+              "summary",
+              "result"
+            ],
+            "properties": {
+              "execution_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "summary": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 20000
+              },
+              "result": {
+                "$ref": "Result#"
+              }
+            }
+          },
+          "criterion_ids": {
+            "type": "array",
+            "maxItems": 200,
+            "items": {
+              "type": "string",
+              "maxLength": 200
+            }
+          },
+          "evidence_signature": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "verification_source": {
+            "enum": [
+              "owner_confirmed",
+              "session_reported"
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "code": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "client_reported_at": {
+            "type": "string",
+            "format": "date-time"
           }
         },
         "required": []
@@ -10540,5 +10624,138 @@ export const contractSchemas: Record<string, object> ={
       "page"
     ],
     "additionalProperties": false
+  },
+  "ExportIdentityEvent": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "sequence": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "object_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "action": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "actor_id": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "created_at": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "payload": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "disabled": {
+            "type": "boolean"
+          },
+          "agent_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "session_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "token_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "project_ids": {
+            "type": "array",
+            "maxItems": 10000,
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 20000
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "manifest_revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "source": {
+            "enum": [
+              "owner_confirmed",
+              "session_reported",
+              "native_observed"
+            ]
+          },
+          "entry_ids": {
+            "type": "array",
+            "maxItems": 1000,
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "authorization": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "import_schema_version": {
+            "const": 2
+          },
+          "source_workspace_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "target_workspace_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "restored_objects": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000
+          },
+          "sessions_unbound": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000
+          },
+          "executions_stopped": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000
+          },
+          "all_projects": {
+            "type": "boolean"
+          }
+        },
+        "required": []
+      }
+    },
+    "required": [
+      "sequence",
+      "object_id",
+      "action",
+      "actor_id",
+      "created_at",
+      "payload"
+    ],
+    "$id": "ExportIdentityEvent"
   }
 };

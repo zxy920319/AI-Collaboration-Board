@@ -204,3 +204,7 @@ catalogs['zh-CN']['settings.profileMissing']='授权仍有效，但本机连接�
 
 const startupCopy={'settings.startupLabel':['登录 Windows 后自动运行 Witchup','Start Witchup when I sign in'],'settings.startupInstall':['安装后可在这里管理登录自启。','Install Witchup to manage login startup here.'],'settings.startupModified':['检测到用户修改的启动配置，已保留；此处不覆盖。','User-modified startup configuration is preserved and cannot be overwritten here.'],'settings.startupSaved':['登录自启设置已保存并核对','Login startup setting saved and verified']};
 for(const [key,[zh,en]]of Object.entries(startupCopy)){catalogs['zh-CN'][key]=zh;catalogs.en[key]=en;}
+
+catalogs['zh-CN']['acceptance.review']='验收当前成果';catalogs.en['acceptance.review']='Review current result';catalogs['zh-CN']['acceptance.outcome']='待验收成果';catalogs.en['acceptance.outcome']='Result awaiting acceptance';
+
+catalogs['zh-CN']['settings.loginCommand']='在终端运行并按 Codex 提示登录：';catalogs.en['settings.loginCommand']='Run this in a terminal and follow Codex sign-in:';catalogs['zh-CN']['settings.refreshLogin']='重新检测登录';catalogs.en['settings.refreshLogin']='Check sign-in again';catalogs['zh-CN']['settings.profileMissing']='授权已保存，本机 CLI 连接验证尚未通过。';catalogs.en['settings.profileMissing']='Authorization is saved; local CLI access has not been verified.';

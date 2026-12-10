@@ -4,7 +4,7 @@
 
 ## 安装和第一张任务
 
-1. 在 Windows x64 上解压完整 ZIP，保留目录结构。电脑需要 Microsoft Edge 或 Google Chrome；无需另装 Node、PostgreSQL 或 Docker。
+1. 在 Windows x64 上解压完整 ZIP，保留目录结构。使用系统默认的现代浏览器；本候选实际验证了 Microsoft Edge 与 Google Chrome，其他浏览器尚未单独验收。无需另装 Node、PostgreSQL 或 Docker。
 2. 打开解压目录中的 `Install.cmd`。安装使用当前 Windows 用户，默认程序目录为 `%LOCALAPPDATA%\Programs\witchup`，数据目录为 `%LOCALAPPDATA%\witchup\data`。已有受管安装和数据继续使用原目录。安装后打开 witchup。候选未签名，下载安全提示及实际物理双击的验收状态见候选记录；不要把开发命令当作该验收已通过。
 3. 点击“创建项目”，输入名称和唯一项目标识。进入项目后创建任务，保存标题、说明和验收要求。创建项目和普通任务无需登录 AI 账号。
 4. 通过语言控件切换中文或 English。用 Tab / Shift+Tab 移动焦点，Enter 或 Space 操作控件；界面保留可见焦点。实际外部读屏验收另行记录。
@@ -64,3 +64,5 @@
 ## 旧版显式 profile 接入
 
 旧 profile 继续兼容，用法见 [本地 AI 接入指南](external-agent-login.zh-CN.md)。新用户通过设置的一次 Codex CLI 连接，通常无需此路径。MCP-Login.cmd 属于旧内嵌会话的项目工具登录，与 Codex CLI 访问 Witchup 的授权不同。
+
+独立恢复副本不会接管当前主安装的全局 Codex CLI 连接；若它不是安装配置选中的数据目录，连接操作返回 CODEX_WORKSPACE_NOT_SELECTED，主连接和原数据保持可用。

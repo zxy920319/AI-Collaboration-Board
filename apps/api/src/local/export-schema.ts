@@ -6400,6 +6400,90 @@ export const exportSchemas:Record<string,object>={
           "target_session_id": {
             "type": "string",
             "format": "uuid"
+          },
+          "criteria": {
+            "type": "array",
+            "maxItems": 200,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "criterion_id",
+                "status",
+                "evidence"
+              ],
+              "properties": {
+                "criterion_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "status": {
+                  "enum": [
+                    "pass",
+                    "fail"
+                  ]
+                },
+                "evidence": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 20000
+                }
+              }
+            }
+          },
+          "candidate": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "execution_id",
+              "summary",
+              "result"
+            ],
+            "properties": {
+              "execution_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "summary": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 20000
+              },
+              "result": {
+                "$ref": "Result#"
+              }
+            }
+          },
+          "criterion_ids": {
+            "type": "array",
+            "maxItems": 200,
+            "items": {
+              "type": "string",
+              "maxLength": 200
+            }
+          },
+          "evidence_signature": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "verification_source": {
+            "enum": [
+              "owner_confirmed",
+              "session_reported"
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "code": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "client_reported_at": {
+            "type": "string",
+            "format": "date-time"
           }
         },
         "required": []
@@ -6768,6 +6852,9 @@ export const exportSchemas:Record<string,object>={
             "type": "integer",
             "minimum": 0,
             "maximum": 100000
+          },
+          "all_projects": {
+            "type": "boolean"
           }
         },
         "required": []

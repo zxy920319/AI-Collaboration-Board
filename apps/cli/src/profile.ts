@@ -124,6 +124,7 @@ export function profilePrincipal(identity:Identity):string {
   return createHash('sha256').update(JSON.stringify([identity.agent.id,identity.project.id,identity.session.id])).digest('hex');
 }
 
+export function authorizationFingerprint(options:ProfileOptions,name:string){const crypt=options.protect??protect,saved=JSON.parse(crypt(readFileSync(join(profileDirectory(options.directory,name),'credential.dpapi')),true).toString('utf8'));return createHash('sha256').update(String(saved.credential)).digest('hex');}
 export async function readGlobalProfile(options:ProfileOptions,name:string,path:string){
  const directory=profileDirectory(options.directory,name),crypt=options.protect??protect;let saved:Saved;try{saved=JSON.parse(crypt(readFileSync(join(directory,'credential.dpapi')),true).toString('utf8'));}catch{throw Error('LOGIN_REQUIRED');}
  if(!/^acb_[a-f0-9]{64}$/.test(saved.credential))throw Error('GLOBAL_CONNECTION_REQUIRED');const origin=(options.resolveBridge??resolveBridge)(options.dataDirectory);const access={credential:saved.credential,origin};
