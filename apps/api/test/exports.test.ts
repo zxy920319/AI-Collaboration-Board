@@ -64,3 +64,12 @@ test('owned protocol fixture exports complete observed history and unknown origi
 test('Markdown keeps hostile source syntax literal and remains bounded with many backtick runs',async t=>{
  const f=await fixture(t);for(let n=0;n<2;n++)await f.create('POST',f.base+'/specs/import',{title:'<script>Never render this title</script>',body:'`a'.repeat(99999),source_reference_id:null,language:'en',source_label:'Untrusted source '+n});const r=await f.read(f.base+'/export?format=markdown');assert.equal(r.statusCode,200,r.body);assert.ok(r.body.includes('&lt;script&gt;Never render this title&lt;/script&gt;'));assert.ok(r.body.includes('```\nOriginal work <script>kept as text</script>\n```'));assert.ok(Buffer.byteLength(r.body,'utf8')<=10*1024*1024);
 });
+
+
+test('actual native CLI bindings export without their private cwd while preserving the original session',async t=>{
+ const f=await fixture(t),nativeId='019b0000-0000-7000-8000-000000000077';
+ const bound=await f.app.inject({method:'POST',url:'/api/v1/local/agent/bind',headers:{host:f.headers.host,origin:f.headers.origin,authorization:'Bearer '+f.token.token_secret},payload:{session_key:'CODEX_THREAD_ID:'+nativeId,project_id:f.p.id,native_session_id:nativeId,cwd:f.privateRoot}});assert.equal(bound.statusCode,200,bound.body);const sessionId=bound.json().data.session_id;
+ const before=String(f.store.db.prepare('SELECT record FROM collaboration_sessions WHERE id=?').get(sessionId)!.record);assert.equal(JSON.parse(before).native_cwd,f.privateRoot);
+ for(const path of ['/workspace/export',f.base+'/export',f.base+'/export?format=markdown']){const result=await f.read(path);assert.equal(result.statusCode,200,result.body);assert.equal(result.body.includes(JSON.stringify(f.privateRoot).slice(1,-1)),false,'The native working directory must remain private');if(!path.includes('markdown')){const session=result.json().data.payload.sessions.find((s:any)=>s.id===sessionId);assert.equal(session.thread_id,nativeId);assert.equal(Object.hasOwn(session,'native_cwd'),false);assert.equal(Object.hasOwn(session,'automatic_binding_key'),false);}}
+ assert.equal(String(f.store.db.prepare('SELECT record FROM collaboration_sessions WHERE id=?').get(sessionId)!.record),before,'Export must not erase the original session metadata');
+});
