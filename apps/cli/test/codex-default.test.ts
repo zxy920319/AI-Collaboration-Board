@@ -5,6 +5,7 @@ import {test} from 'node:test';
 import {mkdtempSync,writeFileSync,mkdirSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join,resolve} from 'node:path';
+import {fileURLToPath} from 'node:url';
 import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
 import {localFixture} from '../../api/test/local-fixture.ts';
@@ -19,7 +20,7 @@ test('default Codex CLI needs no profile or project config and isolates native s
  const p=(await f.write('POST','/projects',{name:'New project',key:'NEWCLI',default_ticket_type:'general'})).json().data;
  const c=(await f.write('POST','/projects/'+p.id+'/tickets',{title:'Only title is enough',type:'general',completion_gate:'work_completed',priority:'P2'})).json().data;
  const env={...process.env,WITCHUP_DATA_DIR:root,WITCHUP_AGENT_DIR:agents};delete env.WITCHUP_PROJECT;
- const call=async(args:string[],session?:string)=>{const result=await execute(process.execPath,['--experimental-strip-types',resolve('apps/cli/src/main.ts'),...args],{env:{...env,...(session?{CODEX_THREAD_ID:session}:{})},windowsHide:true});return JSON.parse(result.stdout);};
+ const call=async(args:string[],session?:string)=>{const result=await execute(process.execPath,['--experimental-strip-types',fileURLToPath(new URL('../src/main.ts',import.meta.url)),...args],{env:{...env,...(session?{CODEX_THREAD_ID:session}:{})},windowsHide:true});return JSON.parse(result.stdout);};
  assert.equal((await call(['status'])).connected,true);assert.equal(f.store.db.prepare('SELECT count(*) n FROM collaboration_sessions').get()!.n,0);
  const a='01900000-0000-7000-8000-000000000001',b='01900000-0000-7000-8000-000000000002';
  assert.equal((await call(['ticket',c.id],a)).id,c.id);assert.equal((await call(['ticket',c.id],b)).id,c.id);assert.equal((await call(['ticket',c.id],a)).id,c.id);
@@ -43,7 +44,7 @@ test('concurrent native project caches retain every project and instruction ack 
  const cards=[];for(const p of [project,other])cards.push((await f.write('POST','/projects/'+p.id+'/tickets',{title:'Read authorized task',type:'general',completion_gate:'work_completed',priority:'P2'})).json().data);
  let instruction=(await f.read('/projects/'+project.id+'/instruction')).json().data;instruction=(await f.write('PATCH','/projects/'+project.id+'/instruction',{body:'Current instruction to acknowledge'},instruction.etag)).json().data;await f.write('POST','/projects/'+project.id+'/instruction/publish',{change_note:'v1'},instruction.etag);instruction=(await f.read('/projects/'+project.id+'/instruction')).json().data.published;
  const origin=await f.app.listen({host:'127.0.0.1',port:0});t.after(publishBridge(root,origin));const env={...process.env,WITCHUP_DATA_DIR:root,WITCHUP_AGENT_DIR:agents};delete env.WITCHUP_PROJECT;
- const call=async(args:string[],session:string)=>JSON.parse((await execute(process.execPath,['--experimental-strip-types',resolve('apps/cli/src/main.ts'),...args],{env:{...env,CODEX_THREAD_ID:session},windowsHide:true})).stdout);
+ const call=async(args:string[],session:string)=>JSON.parse((await execute(process.execPath,['--experimental-strip-types',fileURLToPath(new URL('../src/main.ts',import.meta.url)),...args],{env:{...env,CODEX_THREAD_ID:session},windowsHide:true})).stdout);
  for(let i=1;i<=3;i++){const native='019b0000-0000-7000-8000-00000000000'+i;await Promise.all(cards.map(c=>call(['ticket',c.id],native)));const cached=knownBindings({directory:agents,dataDirectory:root},'codex').filter(c=>c.sessionKey==='CODEX_THREAD_ID:'+native);assert.equal(cached.length,2,'A shared native session must retain both project caches');}
  const acknowledgment=await call(['instruction-ack',project.id,'--revision',String(instruction.revision),'--sha256',instruction.sha256],'019b0000-0000-7000-8000-000000000001');assert.equal(acknowledgment.project_id,project.id);
 });
