@@ -44,3 +44,8 @@ Projects、嵌套卡与owner任务准备已连接实际SQLite；运行 `npm run 
 ## Current acceptance work · 2026-12-07
 
 [Candidate identity and measured limitations](2026-12-07-candidate-handoff.md), [per-ticket acceptance ledger](implementation-records/2026-12-07-acceptance-ledger.md) and [reference performance diagnosis](implementation-records/2026-12-07-reference-performance.md) supersede earlier unexecuted-installation/provider statements. The candidate contains a bundled runtime and bilingual user guides; actual standard-user clean Windows installation and real host Codex have evidence. Publication, combined acceptance and remaining latency/accessibility gaps remain explicit.
+
+
+## Explicit local code acceptance · 2026-12-10
+
+[Local completion gate semantics and verification boundary](implementation-records/2026-12-10-local-completion-gate.md) records the explicitly configured work_completed exception; merged defaults and truthful integration/deployment evidence remain.

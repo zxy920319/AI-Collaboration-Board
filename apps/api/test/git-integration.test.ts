@@ -9,7 +9,7 @@ import {execFileSync} from 'node:child_process';
 import {localFixture} from './local-fixture.ts';
 import {grantDirectory} from '../src/local/files.ts';
 const definition={description:'Work',scope:[],out_of_scope:[],acceptance:[{id:'AC',text:'Proof',required:true}],spec_ids:[],depends_on_ids:[],resource_scopes:[]};
-test('only verified Git integration completes code work; stale target and fabricated reports cannot pass',async t=>{
+for(const local of [false,true])test(local?'explicit local gate does not re-observe unavailable Git even when an earlier merge receipt exists':'only verified Git integration completes code work; stale target and fabricated reports cannot pass',async t=>{
  const cwd=mkdtempSync(join(tmpdir(),'witchup-merge-')),git=(...args:string[])=>execFileSync('git',['-C',cwd,...args],{encoding:'utf8',windowsHide:true}).trim();
  git('init','-b','main');git('config','user.name','Witchup Test');git('config','user.email','test@example.invalid');writeFileSync(join(cwd,'work.txt'),'base');git('add','.');git('commit','-m','base');const base=git('rev-parse','HEAD');git('checkout','-b','ticket/one');writeFileSync(join(cwd,'work.txt'),'result');git('commit','-am','result');const result=git('rev-parse','HEAD');
  const f=await localFixture(t);let p=(await f.write('POST','/projects',{name:'Merge',key:'MERGE',default_ticket_type:'code'})).json().data;
@@ -24,6 +24,14 @@ test('only verified Git integration completes code work; stale target and fabric
  const fake=await f.write('POST','/tickets/'+c.id+'/integration/verify',{lease_id:lease.id,merge_commit:result},c.etag);assert.equal(fake.statusCode,409,fake.body);
  git('checkout','main');git('merge','--no-ff','ticket/one','-m','merge ticket');const merged=git('rev-parse','HEAD');
  const verified=await f.write('POST','/tickets/'+c.id+'/integration/verify',{lease_id:lease.id,merge_commit:merged},c.etag);assert.equal(verified.statusCode,201,verified.body);assert.equal(verified.json().data.verification.target_commit,merged);
+ if(local){
+  c=(await f.read('/tickets/'+c.id)).json().data;
+  c=(await f.write('PATCH','/tickets/'+c.id,{completion_gate:'work_completed'},c.etag)).json().data;
+  snapshot=(await f.read('/tickets/'+c.id+'/context')).json().data;
+  const ack=await f.write('POST','/executions/'+e.id+'/ack',{expected_assignment_epoch:c.assignment_epoch,snapshot_id:snapshot.snapshot_id,workspace_report:e.workspace_report},c.etag);assert.equal(ack.statusCode,200,ack.body);
+  complete.snapshot_id=snapshot.snapshot_id;
+  git('checkout','ticket/one');git('branch','-D','main'); // This temporary test repository no longer exposes the verified target.
+ }
  const latest=(await f.read('/tickets/'+c.id)).json().data;const done=await f.write('POST','/executions/'+e.id+'/complete',complete,latest.etag);assert.equal(done.statusCode,200,done.body);assert.equal(done.json().data.ticket.state,'done');
  const finished=(await f.read('/tickets/'+c.id)).json().data;
  const revoke=await f.write('POST','/tickets/'+c.id+'/integration/revoke',{receipt_id:verified.json().data.id,confirm_invalidated:true,reason:'Result was reverted',evidence:'Regression confirmed after revert'},finished.etag);assert.equal(revoke.statusCode,200,revoke.body);assert.equal(revoke.json().data.state,'todo');
