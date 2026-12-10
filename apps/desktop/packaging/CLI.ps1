@@ -1,5 +1,8 @@
 $CLIArgs=$args
 $ErrorActionPreference='Stop'
+# The approved gateway loads only its packaged entry and dependencies.
+$env:NODE_OPTIONS=$null
+$env:NODE_PATH=$null
 $root=[IO.Path]::GetFullPath($PSScriptRoot).TrimEnd('\')
 if ([IO.File]::ReadAllText((Join-Path $root '.acb-package')) -cne 'AI-Collaboration-Board managed package v1') {throw 'Application is not installed'}
 $current=Get-Content -LiteralPath (Join-Path $root 'current.json') -Raw -Encoding UTF8 | ConvertFrom-Json
