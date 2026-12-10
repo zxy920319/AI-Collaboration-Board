@@ -86,10 +86,12 @@ test('parent human acceptance binds to the actual child results before automatic
  confirmation=await f.write('POST','/tickets/'+parent.id+'/assessment-reports',{session_id:null,task_version:parent.task_version,snapshot_id:ctx.snapshot_id,criteria:[{criterion_id:'P-1',status:'pass',evidence:'User explicitly accepts current child result'}]},parent.etag);assert.equal(confirmation.statusCode,201,confirmation.body);assert.equal((await f.ownerRead('/tickets/'+parent.id)).json().data.state,'done');
 });
 
-test('legacy child completion also rechecks a parent with recorded acceptance',async t=>{
+test('parent approval must explicitly accept the current completed child result even for ordinary criteria',async t=>{
  const f=await participantFixture(t);let parent=await f.card('Parent');const child=(await f.write('POST','/projects/'+f.project.id+'/tickets',{parent_ticket_id:parent.id,node_id:null,title:'Child',type:'general',definition,completion_gate:'work_completed',priority:'P2'})).json().data;
  parent=(await f.ownerRead('/tickets/'+parent.id)).json().data;let ctx=(await f.ownerRead('/tickets/'+parent.id+'/context')).json().data;
  await f.write('POST','/tickets/'+parent.id+'/assessment-reports',{session_id:null,task_version:parent.task_version,snapshot_id:ctx.snapshot_id,criteria:[{criterion_id:'AC-1',status:'pass',evidence:'Parent criterion independently checked'}]},parent.etag);
  const a=await f.start(0,child.id);ctx=(await f.read(0,'/tickets/'+child.id+'/context')).json().data;
- const r=await f.post(0,'/executions/'+a.execution.id+'/complete',{expected_assignment_epoch:a.ticket.assignment_epoch,snapshot_id:ctx.snapshot_id,summary:'Legacy child result',acceptance_results:[{id:'AC-1',status:'pass',evidence:'Actual child proof'}],result},a.ticket.etag);assert.equal(r.statusCode,200,r.body);assert.equal((await f.ownerRead('/tickets/'+parent.id)).json().data.state,'done');
+ const r=await f.post(0,'/executions/'+a.execution.id+'/complete',{expected_assignment_epoch:a.ticket.assignment_epoch,snapshot_id:ctx.snapshot_id,summary:'Legacy child result',acceptance_results:[{id:'AC-1',status:'pass',evidence:'Actual child proof'}],result},a.ticket.etag);assert.equal(r.statusCode,200,r.body);assert.notEqual((await f.ownerRead('/tickets/'+parent.id)).json().data.state,'done');
+ parent=(await f.ownerRead('/tickets/'+parent.id)).json().data;ctx=(await f.ownerRead('/tickets/'+parent.id+'/context')).json().data;
+ const accepted=await f.write('POST','/tickets/'+parent.id+'/assessment-reports',{session_id:null,task_version:parent.task_version,snapshot_id:ctx.snapshot_id,criteria:[{criterion_id:'AC-1',status:'pass',evidence:'User explicitly accepts current completed child result'}]},parent.etag);assert.equal(accepted.statusCode,201,accepted.body);assert.equal((await f.ownerRead('/tickets/'+parent.id)).json().data.state,'done');
 });
