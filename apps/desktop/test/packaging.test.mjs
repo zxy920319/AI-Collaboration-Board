@@ -12,20 +12,20 @@ test('package manager verifies staged files, preserves previous version on failu
  t.after(()=>rm(scratch,{recursive:true,force:true}));
  const source=join(scratch,'source'),root=join(scratch,'installed'),data=join(scratch,'data');
  await mkdir(source);await mkdir(data);await writeFile(join(data,'keep.txt'),'user data');await writeFile(join(data,'.acb-data'),'AI-Collaboration-Board local data\n');
- for(const name of ['Manage.ps1','Launch.cmd','Rollback.cmd','Uninstall.cmd','Uninstall-And-Delete-Data.cmd'])await cp(new URL('../packaging/'+name,import.meta.url),join(source,name));
+ for(const name of ['Manage.ps1','Launch.cmd','Rollback.cmd','Uninstall.cmd','Uninstall-And-Delete-Data.cmd','CLI.ps1','Startup.ps1'])await cp(new URL('../packaging/'+name,import.meta.url),join(source,name));
  const deep='node_modules/'+('nested-package-name/'.repeat(10))+'fixture.txt';
  await mkdir(join(source,deep,'..'),{recursive:true});await writeFile(join(source,deep),'deep fixture');
  await writeFile(join(source,'payload.txt'),'first');
  async function manifest(version){
   const files=[];
-  for(const path of ['Manage.ps1','Launch.cmd','Rollback.cmd','Uninstall.cmd','Uninstall-And-Delete-Data.cmd','payload.txt',deep])files.push({path,sha256:createHash('sha256').update(await readFile(join(source,path))).digest('hex')});
+  for(const path of ['Manage.ps1','Launch.cmd','Rollback.cmd','Uninstall.cmd','Uninstall-And-Delete-Data.cmd','CLI.ps1','Startup.ps1','payload.txt',deep])files.push({path,sha256:createHash('sha256').update(await readFile(join(source,path))).digest('hex')});
   await writeFile(join(source,'package-manifest.json'),JSON.stringify({platform:'win32',arch:'x64',version,files}));
  }
  const powershell=join(process.env.SystemRoot,'System32/WindowsPowerShell/v1.0/powershell.exe');
- const run=action=>execFileSync(powershell,['-NoProfile','-ExecutionPolicy','Bypass','-File',join(source,'Manage.ps1'),'-Action',action,'-Root',root,'-NoLaunch','-DataDirectory',data],{encoding:'utf8',windowsHide:true,stdio:'pipe'});
+ const run=action=>execFileSync(powershell,['-NoProfile','-ExecutionPolicy','Bypass','-File',join(source,'Manage.ps1'),'-Action',action,'-Root',root,'-NoLaunch','-NoStartup','-DataDirectory',data],{encoding:'utf8',windowsHide:true,stdio:'pipe'});
  await manifest('0.1.0-first');
  const interrupted=join(scratch,'interrupted');await mkdir(interrupted);await writeFile(join(interrupted,'.acb-package'),'AI-Collaboration-Board managed package v1');await mkdir(join(interrupted,'current.json'));
- const resume=()=>execFileSync(powershell,['-NoProfile','-ExecutionPolicy','Bypass','-File',join(source,'Manage.ps1'),'-Action','install','-Root',interrupted,'-DataDirectory',data,'-NoLaunch'],{windowsHide:true,stdio:'pipe'});
+ const resume=()=>execFileSync(powershell,['-NoProfile','-ExecutionPolicy','Bypass','-File',join(source,'Manage.ps1'),'-Action','install','-Root',interrupted,'-DataDirectory',data,'-NoLaunch','-NoStartup'],{windowsHide:true,stdio:'pipe'});
  assert.throws(resume);await rm(join(interrupted,'current.json'),{recursive:true});assert.doesNotThrow(resume);
  assert.ok(await readFile(join(interrupted,'current.json'),'utf8'));
  run('install');
@@ -44,7 +44,7 @@ test('package manager verifies staged files, preserves previous version on failu
  run('uninstall');assert.equal(await readFile(join(data,'keep.txt'),'utf8'),'user data');
  assert.deepEqual((await readdir(root)).sort(),['.acb-package','.package-lock','installation.json']);
  assert.equal(JSON.parse(await readFile(join(root,'installation.json'),'utf8')).data_directory,data);
- execFileSync(powershell,['-NoProfile','-ExecutionPolicy','Bypass','-File',join(source,'Manage.ps1'),'-Action','install','-Root',root,'-NoLaunch'],{windowsHide:true,stdio:'pipe'});
+ execFileSync(powershell,['-NoProfile','-ExecutionPolicy','Bypass','-File',join(source,'Manage.ps1'),'-Action','install','-Root',root,'-NoLaunch','-NoStartup'],{windowsHide:true,stdio:'pipe'});
  assert.ok(await readFile(join(root,'current.json'),'utf8'));
  assert.equal(JSON.parse(await readFile(join(root,'installation.json'),'utf8')).data_directory,data);
  await rm(join(data,'.acb-data'));

@@ -14,6 +14,7 @@ await access(join(runtime,'LICENSE'));
 execFileSync(process.env.ComSpec??'cmd.exe',['/d','/s','/c','npm run build'],{cwd:repository,stdio:'inherit'});
 const head=execFileSync('git',['rev-parse','HEAD'],{cwd:repository,encoding:'utf8'}).trim();
 const dirty=execFileSync('git',['status','--porcelain','--untracked-files=normal'],{cwd:repository,encoding:'utf8'}).trim().length>0;
+if(dirty)throw Error('Package builds require a committed clean checkpoint');
 const rootPackage=JSON.parse(await readFile(join(repository,'package.json'),'utf8'));
 const lockBytes=await readFile(join(repository,'package-lock.json'));
 const lock=JSON.parse(lockBytes);
@@ -25,7 +26,7 @@ for(const name of ['package.json','package-lock.json','LICENSE','THIRD_PARTY_NOT
 for(const name of ['windows-user-guide.zh-CN.md','windows-user-guide.en.md'])await cp(join(repository,'docs',name),join(stage,'docs',name));
 for(const name of ['apps/cli/package.json','apps/cli/dist','integrations','docs/external-agent-login.zh-CN.md','apps/api/package.json','apps/api/dist','apps/web/package.json','apps/web/dist','apps/desktop/package.json','packages/contracts/package.json'])await cp(join(repository,name),join(stage,name),{recursive:true});
 await cp(join(repository,'packages/native-runtime'),join(stage,'node_modules/@witchup/native-runtime'),{recursive:true});
-for(const name of await readdir(join(repository,'apps/desktop')))if(name.endsWith('.mjs'))await cp(join(repository,'apps/desktop',name),join(stage,'apps/desktop',name));
+for(const name of await readdir(join(repository,'apps/desktop')))if(name.endsWith('.mjs')||name==='tray.ps1')await cp(join(repository,'apps/desktop',name),join(stage,'apps/desktop',name));
 for(const name of ['fonts','backgrounds','icons'])await cp(join(repository,'prototypes/collaboration-hifi/assets',name),join(stage,'prototypes/collaboration-hifi/assets',name),{recursive:true});
 await mkdir(join(stage,'runtime'));
 for(const name of ['node.exe','LICENSE'])await cp(join(runtime,name),join(stage,'runtime',name));
@@ -46,7 +47,7 @@ const codexVersion=execFileSync(codexBinary,['--version'],{encoding:'utf8',windo
 if(codexVersion!=='codex-cli 0.172.0')throw Error('Packaged native provider must match the pinned supported version');
 await writeFile(join(stage,'DEPENDENCIES.json'),JSON.stringify(dependencies,null,2)+'\n');
 await writeFile(join(stage,'Start.cmd'),'@echo off\r\nsetlocal\r\ncd /d "%~dp0"\r\nset "DATABASE_URL="\r\nset "HOST=127.0.0.1"\r\nset "PORT=0"\r\nset "WITCHUP_CODEX_BINARY="\r\nset "ACB_CODEX_BINARY="\r\nset "WITCHUP_INSTALLATION="\r\nset "ACB_INSTALLATION="\r\n"%~dp0runtime\\node.exe" "%~dp0apps\\desktop\\launch.mjs"\r\nif errorlevel 1 pause\r\n');
-for(const name of ['Install.cmd','MCP-Login.cmd','Manage.ps1','Launch.cmd','Rollback.cmd','Uninstall.cmd','Uninstall-And-Delete-Data.cmd'])await cp(join(import.meta.dirname,name),join(stage,name));
+for(const name of ['Install.cmd','MCP-Login.cmd','Manage.ps1','Launch.cmd','Rollback.cmd','Uninstall.cmd','Uninstall-And-Delete-Data.cmd','CLI.ps1','Startup.ps1'])await cp(join(import.meta.dirname,name),join(stage,name));
 await writeFile(join(stage,'PACKAGE.md'),'# Windows x64 candidate\n\nRun Install.cmd to install for the current Windows user and open the workbench. Use Launch.cmd in the installed directory to open it again. Start.cmd runs this extracted candidate directly. Node is bundled. Microsoft Edge or Google Chrome must be installed.\n\nUser guides: docs/windows-user-guide.zh-CN.md and docs/windows-user-guide.en.md.\n\nUninstall-And-Delete-Data.cmd offers a separate confirmation to permanently remove the selected owned business data directory. Sibling browser profiles and caches are retained. Uninstall.cmd removes application files and preserves application data in %LOCALAPPDATA%/witchup/data (or the retained existing data directory). Close the workbench before package management. Upgrades keep previous version directories. Rollback.cmd verifies and selects the previous program version. It preserves current application data. A newer database may need its matching program version or an isolated recovery copy. Data migrations use the existing application backup/recovery flow.\n\nThis candidate is unsigned. Acceptance results are recorded separately for each exact candidate; inspect the matching evidence before release. Source and file hashes are recorded in package-manifest.json. A dirty source revision is explicitly marked and requires the recorded source file hashes to identify the build.\n');
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 async function inventory(root,prefix=''){

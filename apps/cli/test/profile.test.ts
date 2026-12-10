@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
+import {mkdtempSync,readFileSync,rmSync,writeFileSync,mkdirSync} from 'node:fs';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {spawnSync,execFile} from 'node:child_process';
@@ -9,7 +9,7 @@ import {createServer} from 'node:http';
 import {identityAt} from '../src/bridge.ts';
 import {readCredential} from '../src/main.ts';
 import {PassThrough} from 'node:stream';
-import {useProfile,protect} from '../src/profile.ts';
+import {useProfile,protect,readGlobalProfile} from '../src/profile.ts';
 import {resolveBridge} from '../src/bridge.ts';
 import {publishBridge} from '../../api/src/local/bridge-file.ts';
 import {localFixture} from '../../api/test/local-fixture.ts';
@@ -140,4 +140,10 @@ test('CLI identifies an unusable profile location without exposing filesystem pa
  assert.equal(result.status,1);
  assert.equal(JSON.parse(result.stdout).code,'PROFILE_STORAGE_UNAVAILABLE');
  assert.ok(!result.stdout.includes(root));assert.ok(!result.stderr.includes(root));
+});
+
+test('global project listing follows cursors beyond the first hundred projects',async t=>{
+ const root=mkdtempSync(join(tmpdir(),'witchup-project-pages-'));t.after(()=>rmSync(root,{recursive:true,force:true}));mkdirSync(join(root,'codex'));writeFileSync(join(root,'codex','credential.dpapi'),JSON.stringify({credential:'acb_'+'a'.repeat(64)}));const seen=[];
+ const server=createServer((req,res)=>{seen.push(req.url);const second=new URL(req.url,'http://localhost').searchParams.has('cursor');res.setHeader('content-type','application/json');res.end(JSON.stringify({data:second?[{id:'future-project'}]:Array.from({length:100},(_,id)=>({id:String(id)})),page:{next_cursor:second?null:'page two',has_more:!second}}));});await new Promise(r=>server.listen(0,'127.0.0.1',r));t.after(()=>new Promise(r=>server.close(r)));const address=server.address();
+ const projects=await readGlobalProfile({directory:root,dataDirectory:root,protect:b=>b,resolveBridge:()=>new URL('http://127.0.0.1:'+address.port)},'codex','/projects?limit=100');assert.equal(projects.length,101);assert.equal(projects[100].id,'future-project');assert.ok(seen[1].includes('cursor=page+two'));
 });

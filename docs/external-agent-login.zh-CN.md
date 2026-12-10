@@ -1,5 +1,7 @@
 # 本地 AI 一次配置与自动会话绑定
 
+> 新版 Codex CLI 默认入口：Witchup 设置 → Codex CLI → 一次连接全部当前及未来项目；复用本机已有模型登录。以下显式 profile 流程为旧版本及兼容接入保留，不是新版普通用户必做步骤。
+
 使用此版本的 Witchup；CLI 可使用发行包内的 Node，无需另装运行时。运行后，数据目录会生成不含凭据的 bridge.json。
 
 1. 在项目「AI 接入／协作身份与凭据」添加本地 AI 工具身份，例如 Codex 本地 AI。
@@ -74,3 +76,10 @@ node .\apps\cli\dist\main.js --profile codex-local status
 ```
 
 未安装系统 Node 时，可从已安装版本目录使用其 runtime/node.exe 与 apps/cli/dist/main.js。不要把本轮用户成功登录扩大解释为所有解压路径均已验证。
+
+
+## Codex CLI 队列核对
+
+新版自动连接支持 `outbox <TICKET_UUID>` 查看本会话该票的原始排队事实、幂等键和冲突原因。用户核对后，`outbox-resolve <TICKET_UUID> --from-file <JSON>` 记录 `{ "key": "原键", "disposition": "archive", "reason": "明确处理理由" }`，保留原事实并解除该项对后续报告的阻挡；`retry_original` 按原键和原上下文再次对账，不允许覆盖新要求。明确撤销/拒绝后后台停止该绑定自动重试，授权变化后才重新核对。
+
+全局“已连接”需要已检测并登录的独立 Codex 和真实 Witchup CLI 只读调用通过。仅写入授权文件显示“授权已保存，尚未验证”。已有运行中的 Codex 聊天是否允许本机 CLI 访问还受其自身沙箱政策约束；拒绝时应保留真实失败，不关闭沙箱或开放凭据目录。首次模型登录由 `codex login` 发起，不能仅打开设备授权网页而没有设备码。

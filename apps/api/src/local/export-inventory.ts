@@ -1,6 +1,8 @@
 /** Frozen logical-export coverage. New tables/columns require an explicit policy and DTO. */
 export type ExportTablePolicy={collections:readonly string[];columns:Record<string,'typed'|'exclude'|'derived'>;reason:string};
 export const exportTableInventory:Record<string,ExportTablePolicy>={
+ "local_agent_connections":{"collections":[],"columns":{"provider":"exclude","agent_id":"exclude","token_id":"exclude","enabled":"exclude","row_version":"exclude","scopes":"exclude"},"reason":"Machine-local live authorization policy; never restore global access from logical history."},
+ "ticket_sessions":{"collections":[],"columns":{"ticket_id":"derived","session_id":"derived","linked_at":"derived"},"reason":"Derived participation index rebuilt from exported executions and immutable claim events; no separate authority or plaintext credentials."},
  "merge_leases":{"collections":[],"columns":{"target_key":"exclude","id":"exclude","ticket_id":"exclude","expires_at":"exclude","record":"exclude"},"reason":"Ephemeral target integration leases; never restore execution authority."},
  "historical_principals":{"collections":["principals"],"columns":{"id":"typed","record":"typed"},"reason":"Historical authorship only; never authentication."},
  "historical_workspaces":{"collections":["workspaces"],"columns":{"id":"typed","record":"typed"},"reason":"Historical workspace provenance without effective permissions."},

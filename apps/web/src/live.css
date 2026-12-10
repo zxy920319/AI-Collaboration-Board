@@ -221,3 +221,17 @@ summary{min-block-size:44px;box-sizing:border-box}.board-filters select{min-bloc
 .topbar{block-size:auto;min-block-size:56px;padding-block:12px}.topbar>.row{min-inline-size:0;justify-content:flex-end}
 
 .tool-sync-record,.tool-sync-pin{min-inline-size:0;overflow-wrap:anywhere}.tool-sync-record .live-actions{flex-wrap:wrap}
+.ticket-assessment,.ticket-progress,.ticket-sessions,.ticket-advanced{min-inline-size:0;margin-block:18px;padding:20px;border:1px solid var(--line,#dfe3dd);border-radius:12px;background:var(--surface,#fff);overflow-wrap:anywhere}
+.ticket-assessment h2,.ticket-progress h2{margin-block:0 12px;font-size:18px}
+.ticket-assessment progress{display:block;inline-size:100%;margin-block:12px;accent-color:var(--accent,#4b7458)}
+.acceptance-evidence,.related-session-list{padding-inline-start:20px;margin-block:16px}
+.acceptance-evidence li,.related-session-list>li{padding-block:12px;border-block-start:1px solid var(--line,#e3e5e0)}
+.acceptance-evidence p,.ticket-progress p{white-space:pre-wrap}
+.ticket-sessions>summary,.ticket-advanced>summary{cursor:pointer;font-weight:600;min-block-size:24px}
+.related-content{padding-block-start:16px}
+.related-content textarea{display:block;box-sizing:border-box;inline-size:100%;resize:vertical;margin-block:12px;min-inline-size:0}
+.related-session-list .row{flex-wrap:wrap;gap:10px}
+.ticket-progress article+article{border-block-start:1px solid var(--line,#e3e5e0);margin-block-start:12px}
+.connection-consent{display:flex;align-items:flex-start;gap:10px;margin-block:18px}
+.connection-consent input{inline-size:auto;flex:none}
+@media(max-width:700px){.ticket-assessment,.ticket-progress,.ticket-sessions,.ticket-advanced{padding:14px}.ticket-sessions button{min-block-size:42px}.related-session-list{padding-inline-start:16px}}

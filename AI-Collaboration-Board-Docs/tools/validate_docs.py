@@ -91,7 +91,7 @@ for tid in byid:visit(tid)
 contract=load('contracts/openapi.json')
 check(contract.get('openapi')=='3.1.0','Unexpected OpenAPI version')
 api=(ROOT/'docs/05-api-contract.md').read_text(encoding='utf-8')
-prose_routes=set(re.findall(r'^\| (GET|POST|PATCH) (\S+) \|',api,re.M))
+prose_routes=set(re.findall(r'^\| (GET|POST|PATCH|DELETE) (\S+) \|',api,re.M))
 machine_routes={(method.upper(),path) for path,methods in contract['paths'].items() for method in methods}
 check(prose_routes==machine_routes,'API route mismatch: '+str(sorted(prose_routes^machine_routes)))
 ops=[]

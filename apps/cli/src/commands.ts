@@ -1,11 +1,12 @@
+import {enqueueReport,flushReports,readOutbox,resolveOutbox} from './outbox.ts';
 import {readFileSync,writeFileSync,renameSync,existsSync,unlinkSync} from 'node:fs';
 import {join} from 'node:path';
 import {randomUUID,createHash} from 'node:crypto';
 import {profilePrincipal,type ProfileAccess} from './profile.ts';
 import {request,ProtocolError} from './protocol.ts';
 
-type TicketState={etag:string;epoch:number;snapshot:string;execution?:string};
-type Pending={method?:'POST'|'PATCH';reason?:string;ticketId:string;command:string;path:string;body:Record<string,unknown>;etag?:string;key:string};
+type TicketState={etag:string;epoch:number;snapshot:string;taskVersion?:number;execution?:string};
+type Pending={occurredAt?:string;method?:'POST'|'PATCH';reason?:string;ticketId:string;command:string;path:string;body:Record<string,unknown>;etag?:string;key:string};
 type State={principal:string;tickets:Record<string,TicketState>;pending?:Pending};
 
 export function loadState(access:ProfileAccess):State {
@@ -32,18 +33,27 @@ function fileInput(args:string[]):Record<string,unknown> {
 export async function runCommand(access:ProfileAccess,argv:string[]):Promise<unknown> {
   const [command,id,...args]=argv;
   if(command!=='retry'&&(!id||!/^\b[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(id)))throw Error('TICKET_OR_EXECUTION_UUID_REQUIRED');
-  if(!['context','claim','start','progress','complete','block','ack','resume','instruction-ack','retry','ticket','ticket-update','integration','integration-prepare','integration-verify','integration-revoke','pull-requests','pr-update'].includes(command!))throw Error('UNKNOWN_COMMAND');
+  if(!['context','claim','start','progress','complete','block','ack','resume','instruction-ack','retry','ticket','ticket-update','integration','integration-prepare','integration-verify','integration-revoke','pull-requests','pr-update','tickets','assessment','assessment-report','outbox','outbox-resolve','release'].includes(command!))throw Error('UNKNOWN_COMMAND');
   const state=loadState(access);
+  if(command==='outbox'){if(args.length)throw Error('INVALID_ARGUMENTS');return {ticket_id:id,events:readOutbox(access).filter(e=>e.ticketId===id)};}
+  if(command==='outbox-resolve')return resolveOutbox(access,id!,fileInput(args));
+  if(command==='tickets'){if(args.length)throw Error('INVALID_ARGUMENTS');return request(access,'GET','/projects/'+id+'/tickets?limit=100');}
+  if(command==='assessment'){if(args.length)throw Error('INVALID_ARGUMENTS');return request(access,'GET','/tickets/'+id+'/assessment');}
+  if(command==='assessment-report'&&access.offline){const body=fileInput(args),ticket=state.tickets[id!];if(!ticket?.taskVersion)throw Error('CONTEXT_REQUIRED');if(Object.keys(body).some(k=>!['criteria','completion_candidate'].includes(k)))throw Error('INVALID_INPUT_FIELD');return queue({ticketId:id!,command,path:'/tickets/'+id+'/assessment-reports',body:{...body,session_id:access.identity.session.id,task_version:ticket.taskVersion,snapshot_id:ticket.snapshot},etag:ticket.etag,key:randomUUID()});}
+  if(command==='assessment-report'){if(state.pending)throw Error('PENDING_OPERATION_REQUIRES_RETRY');const input=fileInput(args),current=await request(access,'GET','/tickets/'+id),ctx=await request(access,'GET','/tickets/'+id+'/context');if(Object.keys(input).some(k=>!['criteria','completion_candidate'].includes(k)))throw Error('INVALID_INPUT_FIELD');state.pending={occurredAt:new Date().toISOString(),ticketId:id!,command,path:'/tickets/'+id+'/assessment-reports',body:{...input,session_id:access.identity.session.id,task_version:current.task_version,snapshot_id:ctx.snapshot_id},etag:current.etag,key:randomUUID()};saveState(access,state);return send(state.pending);}
   async function context(ticket:string) {
     const data=await request(access,'GET','/tickets/'+ticket+'/context');
+    if(access.queueReports)await request(access,'POST','/tickets/'+ticket+'/sessions',{session_id:access.identity.session.id},undefined,randomUUID(),{planningReason:'Associate the current user-requested Codex chat with this ticket'});
     const previous=state.tickets[ticket];
-    state.tickets[ticket]={etag:data.ticket.etag,epoch:data.content.ticket.assignment_epoch,snapshot:data.snapshot_id,...(previous?.execution?{execution:previous.execution}:{})};
+    state.tickets[ticket]={etag:data.ticket.etag,epoch:data.content.ticket.assignment_epoch,snapshot:data.snapshot_id,taskVersion:data.content.ticket.task_version,...(previous?.execution?{execution:previous.execution}:{})};
     saveState(access,state);return data;
   }
+  function queue(pending:Pending){const ticket=state.tickets[pending.ticketId];if(!ticket?.execution||!ticket.taskVersion||!['progress','block','complete','assessment-report'].includes(pending.command))throw Error('OFFLINE_REPORT_UNAVAILABLE');const queued=enqueueReport(access,{...pending,etag:pending.etag??ticket.etag,taskVersion:ticket.taskVersion,epoch:ticket.epoch,snapshot:ticket.snapshot});delete state.pending;saveState(access,state);return queued;}
   async function send(pending:Pending) {
-    let result;
-    try {result=await request(access,pending.method??'POST',pending.path,pending.body,pending.etag,pending.key,{planningReason:pending.reason??'Report results of user-authorized work'});}
+    if(access.offline)return queue(pending);let result;
+    try {result=await request(access,pending.method??'POST',pending.path,pending.body,pending.etag,pending.key,{planningReason:pending.reason??'Report results of user-authorized work',...(pending.occurredAt?{clientReportedAt:pending.occurredAt}:{})});}
     catch(error) {
+      if(access.queueReports&&error instanceof ProtocolError&&(error.status===0||error.status>=500)&&['progress','block','complete','assessment-report'].includes(pending.command))return queue(pending);
       if(error instanceof ProtocolError&&error.status>=400&&error.status<500&&error.status!==429&&error.status!==408) {
         delete state.pending;saveState(access,state);
         if(error.status===412)await context(pending.ticketId);
@@ -55,7 +65,7 @@ export async function runCommand(access:ProfileAccess,argv:string[]):Promise<unk
     if(current&&ticket) {
       ticket.etag=current.etag;ticket.epoch=current.assignment_epoch;
       if(result.execution)ticket.execution=result.execution.id;
-      if(pending.command==='complete')delete ticket.execution;
+      if(['complete','release'].includes(pending.command))delete ticket.execution;
     }
     if(['ticket-update','integration-prepare','integration-verify','integration-revoke','pr-update'].includes(pending.command)){
       const readback=await request(access,'GET','/tickets/'+pending.ticketId+(pending.command==='ticket-update'?'':pending.command==='pr-update'?'/pull-requests':'/integration'));
@@ -71,7 +81,7 @@ export async function runCommand(access:ProfileAccess,argv:string[]):Promise<unk
   if(command==='instruction-ack') {
     if(state.pending)throw Error('PENDING_OPERATION_REQUIRES_RETRY');
     if(args.length!==4||args[0]!=='--revision'||args[2]!=='--sha256'||!/^[1-9][0-9]*$/.test(args[1]!)||!/^[a-f0-9]{64}$/.test(args[3]!))throw Error('INVALID_ARGUMENTS');
-    state.pending={ticketId:id!,command,path:'/projects/'+id+'/instruction/acks',body:{session_id:access.identity.session.id,revision:Number(args[1]),sha256:args[3]},key:randomUUID()};
+    state.pending={occurredAt:new Date().toISOString(),ticketId:id!,command,path:'/projects/'+id+'/instruction/acks',body:{session_id:access.identity.session.id,revision:Number(args[1]),sha256:args[3]},key:randomUUID()};
     saveState(access,state);return send(state.pending);
   }
   if(['ticket','integration','pull-requests'].includes(command!)){
@@ -87,7 +97,7 @@ export async function runCommand(access:ProfileAccess,argv:string[]):Promise<unk
     if(command==='integration-prepare'){const snapshot=await context(id!);body.snapshot_id=snapshot.snapshot_id;}
     if(command==='pr-update'&&!Object.hasOwn(body,'expected_latest_id')){const records=await request(access,'GET','/tickets/'+id+'/pull-requests');body.expected_latest_id=records.at(-1)?.id??null;}
     const suffix=command==='ticket-update'?'':command==='pr-update'?'/pull-request':'/integration/'+command!.slice('integration-'.length);
-    state.pending={ticketId:id!,command:command!,path:'/tickets/'+id+suffix,method:command==='ticket-update'?'PATCH':'POST',reason,body,key:randomUUID(),etag:current.etag};
+    state.pending={occurredAt:new Date().toISOString(),ticketId:id!,command:command!,path:'/tickets/'+id+suffix,method:command==='ticket-update'?'PATCH':'POST',reason,body,key:randomUUID(),etag:current.etag};
     saveState(access,state);const result=await send(state.pending);
     const saved=await request(access,'GET','/tickets/'+id+(command==='ticket-update'?'':command==='pr-update'?'/pull-requests':'/integration'));
     if(command==='ticket-update'&&Object.entries(body).some(([k,v])=>JSON.stringify(saved[k])!==JSON.stringify(v)))throw Error('READBACK_MISMATCH');
@@ -98,7 +108,7 @@ export async function runCommand(access:ProfileAccess,argv:string[]):Promise<unk
     return context(id!);
   }
   if(state.pending)throw Error('PENDING_OPERATION_REQUIRES_RETRY');
-  const executionCommand=['progress','complete','block','ack','resume'].includes(command!);
+  const executionCommand=['progress','complete','block','ack','resume','release'].includes(command!);
   const entry=executionCommand?Object.entries(state.tickets).find(([,ticket])=>ticket.execution===id):[id!,state.tickets[id!]] as const;
   if(!entry?.[1])throw Error('CONTEXT_REQUIRED');
   const ticketId=entry[0],ticket=entry[1];
@@ -114,6 +124,8 @@ export async function runCommand(access:ProfileAccess,argv:string[]):Promise<unk
       report={host_label:args[1],workspace_label:args[3],checks_summary:args[5],workspace_mode:'logical'};
     }
     body={workspace_report:report,snapshot_id:ticket.snapshot,expected_assignment_epoch:ticket.epoch};
+  } else if(command==='release') {
+    const current=await request(access,'GET','/tickets/'+ticketId);if(!['done','cancelled'].includes(current.state))throw new ProtocolError('TICKET_NOT_CLOSED',409);const input=fileInput(args);if(Object.keys(input).some(k=>k!=='reason')||typeof input.reason!=='string'||!input.reason.trim())throw Error('INVALID_INPUT');body={reason:input.reason,clear_assignee:false};ticket.etag=current.etag;ticket.epoch=current.assignment_epoch;
   } else if(command==='resume') {
     if(args.length)throw Error('INVALID_ARGUMENTS');
     body={snapshot_id:ticket.snapshot,expected_assignment_epoch:ticket.epoch};
@@ -123,10 +135,10 @@ export async function runCommand(access:ProfileAccess,argv:string[]):Promise<unk
     body=fileInput(args);
     const allowed=command==='block'?['reason','unblock_condition','next_step']:command==='progress'?['summary','next_step','evidence','client_reported_at']:['summary','acceptance_results','result','review_requested'];
     if(Object.keys(body).some(key=>!allowed.includes(key)))throw Error('INVALID_INPUT_FIELD');
-    body={...body,expected_assignment_epoch:ticket.epoch,...(command==='complete'?{snapshot_id:ticket.snapshot}:{})};
+    if(command==='progress'&&!body.client_reported_at)body.client_reported_at=new Date().toISOString();body={...body,expected_assignment_epoch:ticket.epoch,...(command==='complete'?{snapshot_id:ticket.snapshot}:{})};
   }
-  const path=executionCommand?'/executions/'+id+'/'+command:'/tickets/'+id+'/'+command;
-  state.pending={ticketId,command:command!,path,body,key:randomUUID(),...(command==='progress'?{}:{etag:ticket.etag})};
+  const path=executionCommand?'/executions/'+id+'/'+(command==='release'?'stop':command):'/tickets/'+id+'/'+command;
+  state.pending={occurredAt:new Date().toISOString(),ticketId,command:command!,path,body,key:randomUUID(),...(command==='progress'?{}:{etag:ticket.etag})};
   saveState(access,state);
   return send(state.pending);
 }
