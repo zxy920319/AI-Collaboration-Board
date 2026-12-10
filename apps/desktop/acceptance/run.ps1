@@ -1,4 +1,4 @@
-param([Parameter(Mandatory=$true)][string]$CandidateDirectory,[switch]$UseApprovedFixtureRule,[switch]$ApproveModelReview,[switch]$NativeDialogs,[switch]$ResumeFixture)
+param([Parameter(Mandatory=$true)][string]$CandidateDirectory,[switch]$UseApprovedFixtureRule,[switch]$ApproveModelReview,[switch]$NativeDialogs,[switch]$ResumeFixture,[switch]$FinishAfterCompletion)
 $ErrorActionPreference='Stop'
 if($UseApprovedFixtureRule -and -not $ApproveModelReview){throw 'Fixed gateway approval alone does not authorize automatic model review; explicit approval and -ApproveModelReview are required'}
 if($ApproveModelReview -and -not $UseApprovedFixtureRule){throw 'Automatic model review requires the exact fixture gateway rule'}
@@ -24,7 +24,8 @@ try{
   try{$bytes=[Text.UTF8Encoding]::new($false).GetBytes($content);$stream.Write($bytes,0,$bytes.Length)}finally{$stream.Dispose()}
  }
  $flags=@();if($NativeDialogs){$flags+='--native-dialogs'};if($UseApprovedFixtureRule){$flags+='--approved-fixed-cli-rule'};if($ApproveModelReview){$flags+='--approve-model-review'}
- $entry=if($ResumeFixture){'resume.mjs'}else{'codex-cli.mjs'}
+ if($FinishAfterCompletion -and ($ResumeFixture -or $NativeDialogs)){throw 'FinishAfterCompletion runs only independent release/revocation checks'}
+ $entry=if($FinishAfterCompletion){'finish.mjs'}elseif($ResumeFixture){'resume.mjs'}else{'codex-cli.mjs'}
  & $node (Join-Path $PSScriptRoot $entry) $candidate @flags
  if($LASTEXITCODE){throw 'Real-client acceptance did not pass. Keep the private fixture report and diagnose the actual failure.'}
 }finally{
