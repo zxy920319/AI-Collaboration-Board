@@ -10528,6 +10528,10 @@ export const contractSchemas: Record<string, object> ={
       },
       "page": {
         "$ref": "Page#"
+      },
+      "total_count": {
+        "type": "integer",
+        "minimum": 0
       }
     },
     "required": [

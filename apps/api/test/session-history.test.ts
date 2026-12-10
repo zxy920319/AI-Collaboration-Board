@@ -1,3 +1,4 @@
+import type {NativeBridgeInput} from '../src/local/native-browser.ts';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {participantFixture} from './participant-fixture.ts';
@@ -45,9 +46,9 @@ test('session pagination expires when activity on this ticket changes despite un
 });
 
 test('original-session opening resolves native metadata on the server and never accepts browser paths',async t=>{
- let input;const f=await participantFixture(t,{nativeBridge:async value=>{input=value;return {opened:true,availability:'opened',reason:null};}}),a=await f.card();
+ let input:NativeBridgeInput|undefined;const f=await participantFixture(t,{nativeBridge:async value=>{input=value;return {opened:true,availability:'opened',reason:null};}}),a=await f.card();
  const nativeId='019b0000-0000-7000-8000-000000000001';f.store.db.prepare("UPDATE collaboration_sessions SET record=json_set(record,'$.thread_id',?,'$.native_cwd',?) WHERE id=?").run(nativeId,'C:\\work\\original',f.sessions[0].id);await f.post(0,'/tickets/'+a.id+'/sessions',{session_id:f.sessions[0].id});
- const opened=await f.write('POST','/sessions/'+f.sessions[0].id+'/open-original',{});assert.equal(opened.statusCode,200,opened.body);assert.equal(input.name,'__witchupOpenSession');assert.deepEqual(input.args,[{sessionId:nativeId,cwd:'C:\\work\\original'}]);
+ const opened=await f.write('POST','/sessions/'+f.sessions[0].id+'/open-original',{});assert.equal(opened.statusCode,200,opened.body);assert.ok(input);assert.equal(input.name,'__witchupOpenSession');assert.deepEqual(input.args,[{sessionId:nativeId,cwd:'C:\\work\\original'}]);
  assert.equal((await f.write('POST','/sessions/'+f.sessions[0].id+'/open-original',{cwd:'other'})).statusCode,400);
  assert.equal((await f.post(0,'/sessions/'+f.sessions[0].id+'/open-original',{})).statusCode,403);
 });

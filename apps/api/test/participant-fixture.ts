@@ -3,8 +3,8 @@ import {randomUUID} from 'node:crypto';
 import {localFixture} from './local-fixture.ts';
 import type {LocalOptions} from '../src/local/app.ts';
 export const definition={description:'Work against recorded requirements',scope:[],out_of_scope:[],acceptance:[{id:'AC-1',text:'Proof',required:true}],spec_ids:[],depends_on_ids:[],resource_scopes:[]};
-export async function participantFixture(t:Parameters<typeof localFixture>[0],options:Partial<LocalOptions>={}){
- const f=await localFixture(t,Date.now,undefined,options),project=(await f.write('POST','/projects',{name:'Participants',key:'PART',default_ticket_type:'general'})).json().data;
+export async function participantFixture(t:Parameters<typeof localFixture>[0],options:Partial<LocalOptions>={},configure?:Parameters<typeof localFixture>[2]){
+ const f=await localFixture(t,Date.now,configure,options),project=(await f.write('POST','/projects',{name:'Participants',key:'PART',default_ticket_type:'general'})).json().data;
  let inst=(await f.read('/projects/'+project.id+'/instruction')).json().data;inst=(await f.write('PATCH','/projects/'+project.id+'/instruction',{body:'Current project rules'},inst.etag)).json().data;await f.write('POST','/projects/'+project.id+'/instruction/publish',{change_note:'v1'},inst.etag);
  const agent=(await f.write('POST','/agents',{name:'Codex'})).json().data;
  const token=(await f.write('POST','/agents/'+agent.id+'/tokens',{project_grants:[{project_id:project.id,scopes:['read','claim','execution:start','execution:report','execution:complete','plan:write']}]})).json().data;

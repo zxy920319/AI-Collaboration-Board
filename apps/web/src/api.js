@@ -6,7 +6,7 @@ export class ApiError extends Error {
   constructor(status,code,details) {super(code);this.status=status;this.code=code;this.details=details;}
 }
 export function createApi(fetcher=globalThis.fetch.bind(globalThis)) {
-  let csrf,beforeMutation;
+  let csrf,beforeMutation;const localPending=new Map();
   async function request(path,options={},mutation=false) {
     let response;
     try {response=await fetcher('/api/v1'+path,{...options,credentials:'same-origin',cache:'no-store'});}
@@ -23,6 +23,15 @@ export function createApi(fetcher=globalThis.fetch.bind(globalThis)) {
   }
   return {
     read:path=>request(path),
+    observeConnection(status){if(status.connected===true)localPending.delete('POST:/local/codex-connection');if(status.authorized===false)localPending.delete('DELETE:/local/codex-connection');},
+    async localAction(method,path,body,etag){
+      const valid=method==='POST'&&/^\/(?:sessions\/[a-f0-9-]{36}\/open-original|tickets\/[a-f0-9-]{36}\/session-handoff|local\/codex-connection)$/.test(path)||method==='DELETE'&&path==='/local/codex-connection';if(!valid)throw Error('INVALID_OPERATION');
+      const signature=method+':'+path,retain=path==='/local/codex-connection',serialized=JSON.stringify(body),previous=retain?localPending.get(signature):null;if(previous&&previous.body!==serialized)throw new ApiError(409,'PENDING_OPERATION_REQUIRES_RETRY');const operation=previous??{method,path,body:serialized,key:crypto.randomUUID(),etag};if(retain)localPending.set(signature,operation);
+      try{await beforeMutation?.(operation);csrf??=(await request('/auth/csrf')).data.csrf_token;
+      const result=await request(path,{method,headers:{'Content-Type':'application/json','X-CSRF-Token':csrf,'Idempotency-Key':operation.key,...(operation.etag?{'If-Match':operation.etag}:{})},body:operation.body},true);
+      if(path.endsWith('/open-original')&&typeof result.data?.opened!=='boolean'||path.endsWith('/session-handoff')&&(typeof result.data?.body!=='string'||!Number.isFinite(Date.parse(result.data?.generated_at)))||path==='/local/codex-connection'&&(typeof result.data?.connected!=='boolean'||typeof result.data?.etag!=='string'))throw new ApiError(200,'DELIVERY_UNKNOWN');if(retain)localPending.delete(signature);return result;
+      }catch(error){if(retain&&error.mutationResponse&&error.code!=='DELIVERY_UNKNOWN'&&error.status>=400&&error.status<500&&![408,429].includes(error.status))localPending.delete(signature);throw error;}
+    },
     async exportFile(path){
       if(!/^\/(?:workspace|projects\/[a-f0-9-]{36})\/export(?:\?format=(?:json|markdown))?$/.test(path))throw Error('INVALID_OPERATION');
       let response;try{response=await fetcher('/api/v1'+path,{credentials:'same-origin',cache:'no-store'});}catch{throw new ApiError(0,'SERVICE_UNAVAILABLE');}
@@ -59,6 +68,7 @@ export function createApi(fetcher=globalThis.fetch.bind(globalThis)) {
       const result=await request(operation.path,{method:operation.method,headers,body:operation.body},true);
       {
         const data=result.data;
+        if(/^\/tickets\/[a-f0-9-]{36}\/(?:acceptance-waivers|user-close)$/.test(operation.path)){if(!data||typeof data.id!=='string'||typeof data.etag!=='string'||!Number.isInteger(data.required)||!Number.isInteger(data.passed)||typeof data.disposition!=='string')throw new ApiError(200,'DELIVERY_UNKNOWN');return result;}
         if(/^\/tool-sync-intents\/[a-f0-9-]{36}\/reconcile$/.test(operation.path)){if(!validToolIntent(data))throw new ApiError(200,'DELIVERY_UNKNOWN');return result;}
         if(operation.path==='/local/preferences'){if(!validLocalApp(data))throw new ApiError(200,'DELIVERY_UNKNOWN');return result;}
         if(operation.path==='/workspace/import/preview'){if(!validRecoveryPreview(data))throw new ApiError(200,'INVALID_RESPONSE');return result;}

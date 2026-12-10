@@ -33,3 +33,9 @@ test('database publication failure rolls back the prepared native authorization'
  f.store.db.exec("CREATE TRIGGER reject_connection BEFORE INSERT ON local_agent_connections BEGIN SELECT RAISE(ABORT,'INJECTED_FAILURE'); END;");const status=(await f.read('/local/codex-connection')).json().data;
  const result=await f.write('POST','/local/codex-connection',{confirm_all_projects:true},status.etag);assert.equal(result.statusCode,503,result.body);assert.equal(saved,'previous encrypted profile');assert.equal(f.store.db.prepare('SELECT count(*) n FROM agent_tokens').get()!.n,0);assert.equal((await f.read('/local/codex-connection')).json().data.connected,false);
 });
+
+test('lost local profile does not hide an authorization that still needs global revocation',async t=>{
+ let ready=true;const f=await localFixture(t,Date.now,undefined,{codexConnection:{detect:()=>({binary:'owned',version:'test',auth:'authenticated'}),saveAuthorization:()=>{},installSkill:()=>{},profileReady:()=>ready}});
+ let status=(await f.read('/local/codex-connection')).json().data;await f.write('POST','/local/codex-connection',{confirm_all_projects:true},status.etag);ready=false;status=(await f.read('/local/codex-connection')).json().data;assert.equal(status.connected,false);assert.equal(status.authorized,true);
+ const revoked=await f.app.inject({method:'DELETE',url:'/api/v1/local/codex-connection',headers:{...f.headers,'idempotency-key':randomUUID(),'if-match':status.etag},payload:{reason:'User revoked remaining authorization'}});assert.equal(revoked.statusCode,200,revoked.body);assert.equal(revoked.json().data.authorized,false);
+});
