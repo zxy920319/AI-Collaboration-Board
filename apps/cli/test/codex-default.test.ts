@@ -55,3 +55,18 @@ test('concurrent native project caches retain every project and instruction ack 
 test('native connection verifies actual protected CLI read access after committing its authorization',{skip:process.platform!=='win32',timeout:60000},async t=>{
  const {createCodexConnectionNative}=await import('../../../packages/native-runtime/codex.mjs');const root=mkdtempSync(join(tmpdir(),'witchup-native-read-check-')),agents=join(root,'agents');t.after(()=>rmSync(root,{recursive:true,force:true}));const native=createCodexConnectionNative({profileDirectory:join(agents,'codex'),skillDirectory:join(root,'skill'),sourcePath:fileURLToPath(new URL('../../../integrations/codex/witchup/SKILL.md',import.meta.url)),nodeBinary:process.execPath,cliEntry:fileURLToPath(new URL('../dist/main.js',import.meta.url)),env:{...process.env,WITCHUP_DATA_DIR:root,WITCHUP_AGENT_DIR:agents}});native.detect=()=>({binary:'owned test CLI detection',version:'test',auth:'authenticated'});const f=await localFixture(t,Date.now,undefined,{codexConnection:native}),origin=await f.app.listen({host:'127.0.0.1',port:0});t.after(publishBridge(root,origin));const before=(await f.read('/local/codex-connection')).json().data;const connected=await f.write('POST','/local/codex-connection',{confirm_all_projects:true},before.etag);assert.equal(connected.statusCode,200,connected.body);assert.equal(connected.json().data.authorized,true,connected.body);assert.equal(connected.json().data.connected,false,connected.body);const verified=(await f.read('/local/codex-connection')).json().data;assert.equal(verified.connected,true);assert.equal(verified.connection_error,null);
 });
+
+
+test('native foreground report waits for the actual background session lease without executing twice',{skip:process.platform!=='win32',timeout:45000},async t=>{
+ const {useProfile,knownBindings}=await import('../src/profile.ts'),{acquireNativeFileLease}=await import('@witchup/native-runtime/lease');
+ const root=mkdtempSync(join(tmpdir(),'witchup-foreground-lease-')),agents=join(root,'agents'),crypt=(b:Buffer)=>b;t.after(()=>rmSync(root,{recursive:true,force:true}));
+ const f=await localFixture(t,Date.now,undefined,{codexConnection:{verifyAccess:async()=>true,detect:()=>({binary:'owned',version:'test',auth:'authenticated'}),installSkill:()=>{},saveAuthorization:value=>{const folder=join(agents,'codex');mkdirSync(folder,{recursive:true});writeFileSync(join(folder,'credential.dpapi'),JSON.stringify({version:2,agent_id:value.agentId,credential:value.credential}));}}});
+ const status=(await f.read('/local/codex-connection')).json().data;assert.equal((await f.write('POST','/local/codex-connection',{confirm_all_projects:true},status.etag)).statusCode,200);
+ const project=(await f.write('POST','/projects',{name:'Owned concurrency fixture',key:'LEASE',default_ticket_type:'general'})).json().data;
+ const origin=await f.app.listen({host:'127.0.0.1',port:0});t.after(publishBridge(root,origin));
+ const options={directory:agents,dataDirectory:root,protect:crypt,projectId:project.id,sessionKey:'CODEX_THREAD_ID:019b0000-0000-7000-8000-000000000099',native:{nativeSessionId:'019b0000-0000-7000-8000-000000000099',cwd:root}};
+ await useProfile(options,'codex',undefined,async()=>{});const binding=knownBindings(options,'codex')[0]!;
+ const held=await acquireNativeFileLease(binding.directory,'profile.lock','PROFILE_BUSY');let released=false,calls=0;
+ const timer=setTimeout(()=>{released=true;void held.close();},4000);
+ try{await assert.doesNotReject(useProfile(options,'codex',undefined,async()=>{assert.equal(released,true,'Must wait until the owner releases its lease');calls++;}));assert.equal(calls,1);}finally{clearTimeout(timer);await held.close();}
+});

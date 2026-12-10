@@ -43,6 +43,14 @@ function profileDirectory(root:string, name:string):string {
 }
 
 export type ProfileAccess = {identity:Identity;origin:URL;credential:string;directory:string;crypt:(input:Buffer,decode:boolean)=>Buffer;offline?:boolean;queueReports?:boolean};
+// Native foreground commands and the background outbox share the same OS lease.
+// Wait for brief ownership changes without retrying the command or removing a lock.
+async function acquireSessionLease(options:ProfileOptions,directory:string){
+  const deadline=Date.now()+(options.native?15000:0);
+  for(;;){try{return await acquireNativeFileLease(directory,'profile.lock','PROFILE_BUSY');}
+    catch(error){if(!(error instanceof Error)||error.message!=='PROFILE_BUSY'||Date.now()>=deadline)throw error;await new Promise(resolve=>setTimeout(resolve,100));}}
+}
+
 export function useProfile(options:ProfileOptions,name:string,credential?:string):Promise<Identity>;
 export function useProfile<T>(options:ProfileOptions,name:string,credential:string|undefined,action:(access:ProfileAccess)=>Promise<T>):Promise<T>;
 export async function useProfile<T>(options:ProfileOptions, name:string, credential?:string, action?:(access:ProfileAccess)=>Promise<T>):Promise<Identity|T> {
@@ -85,7 +93,7 @@ export async function useProfile<T>(options:ProfileOptions, name:string, credent
       // Separate native leases and state for each conversation; one AI profile can serve concurrent sessions.
       await lease?.close();released=true;
       if(!action)return identity;
-      const sessionLease=await acquireNativeFileLease(sessionDirectory,'profile.lock','PROFILE_BUSY');
+      const sessionLease=await acquireSessionLease(options,sessionDirectory);
       try{return await action({identity,origin,credential:sessionCredential,directory:sessionDirectory,crypt,queueReports:options.allowOffline===true});}
       finally{await sessionLease.close();}
     }
@@ -115,7 +123,7 @@ export async function useProfile<T>(options:ProfileOptions, name:string, credent
     return action?await action({identity,origin,credential,directory,crypt}):identity;
   } catch(error){
     const transient=error instanceof Error&&(['BRIDGE_NOT_RUNNING','SERVICE_EXPLICITLY_STOPPED'].includes(error.message)||'status' in error&&typeof error.status==='number'&&(error.status===0||error.status>=500));
-    if(options.allowOffline&&options.native&&action&&credential?.startsWith('acb_')&&transient){for(const binding of knownBindings(options,name)){if(binding.sessionKey!==options.sessionKey)continue;const stateFile=join(binding.directory,'state.dpapi');if(!existsSync(stateFile))continue;const state=JSON.parse(crypt(readFileSync(stateFile),true).toString('utf8'));const found=Object.entries(state.tickets??{}).some(([id,ticket]:[string,any])=>options.target?.kind==='execution'?ticket.execution===options.target.id:id===options.target?.id&&ticket.execution);if(!found)continue;const offlineLease=await acquireNativeFileLease(binding.directory,'profile.lock','PROFILE_BUSY');try{return await action({...binding,origin:new URL(binding.origin),crypt,offline:true});}finally{await offlineLease.close();}}}
+    if(options.allowOffline&&options.native&&action&&credential?.startsWith('acb_')&&transient){for(const binding of knownBindings(options,name)){if(binding.sessionKey!==options.sessionKey)continue;const stateFile=join(binding.directory,'state.dpapi');if(!existsSync(stateFile))continue;const state=JSON.parse(crypt(readFileSync(stateFile),true).toString('utf8'));const found=Object.entries(state.tickets??{}).some(([id,ticket]:[string,any])=>options.target?.kind==='execution'?ticket.execution===options.target.id:id===options.target?.id&&ticket.execution);if(!found)continue;const offlineLease=await acquireSessionLease(options,binding.directory);try{return await action({...binding,origin:new URL(binding.origin),crypt,offline:true});}finally{await offlineLease.close();}}}
     throw error;
   } finally { if(!released)await lease?.close(); }
 }
