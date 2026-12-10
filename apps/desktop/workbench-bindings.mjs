@@ -1,3 +1,4 @@
+import {openOriginalSession} from './session-launch.mjs';
 import {createHash,createHmac,randomBytes,randomUUID,timingSafeEqual} from 'node:crypto';
 import {resolve,join} from 'node:path';
 import {execFile} from 'node:child_process';
@@ -18,6 +19,7 @@ export async function registerWorkbenchBindings(runtime,{context,dataDirectory,o
       const proof=response.headers()['x-local-proof'];
       if(!alive()||response.status()!==200||typeof proof!=='string'||proof.length!==expected.length||!timingSafeEqual(Buffer.from(proof),Buffer.from(expected)))throw new Error('DRAFT_SESSION_EXPIRED');
     }
+    await context.exposeBinding('__witchupOpenSession',async(source,input)=>{await requireOwner(source);return openOriginalSession({...input,check:()=>requireOwner(source)});});
     const backupRequest=async input=>{const cookies=await context.cookies(runtime.origin),session=cookies.find(cookie=>cookie.name==='session')?.value;if(!session)throw Error('DRAFT_SESSION_EXPIRED');return runtime.backup(input,{ownerSessionHash:createHash('sha256').update(session).digest('hex')});};
     const nativeBackup=createNativeBackupBinding({requireOwner,request:backupRequest,choose:chooseBackupFile});
     await context.exposeBinding('__acbBackup',nativeBackup);

@@ -41,6 +41,7 @@ export async function runCommand(access:ProfileAccess,argv:string[]):Promise<unk
   if(command==='assessment-report'){if(state.pending)throw Error('PENDING_OPERATION_REQUIRES_RETRY');const input=fileInput(args),current=await request(access,'GET','/tickets/'+id),ctx=await request(access,'GET','/tickets/'+id+'/context');if(Object.keys(input).some(k=>!['criteria','completion_candidate'].includes(k)))throw Error('INVALID_INPUT_FIELD');state.pending={ticketId:id!,command,path:'/tickets/'+id+'/assessment-reports',body:{...input,session_id:access.identity.session.id,task_version:current.task_version,snapshot_id:ctx.snapshot_id},etag:current.etag,key:randomUUID()};saveState(access,state);return send(state.pending);}
   async function context(ticket:string) {
     const data=await request(access,'GET','/tickets/'+ticket+'/context');
+    if(access.queueReports)await request(access,'POST','/tickets/'+ticket+'/sessions',{session_id:access.identity.session.id},undefined,randomUUID(),{planningReason:'Associate the current user-requested Codex chat with this ticket'});
     const previous=state.tickets[ticket];
     state.tickets[ticket]={etag:data.ticket.etag,epoch:data.content.ticket.assignment_epoch,snapshot:data.snapshot_id,taskVersion:data.content.ticket.task_version,...(previous?.execution?{execution:previous.execution}:{})};
     saveState(access,state);return data;

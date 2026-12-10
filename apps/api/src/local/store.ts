@@ -284,6 +284,11 @@ CREATE TRIGGER claimed_participant_link AFTER INSERT ON hierarchy_events WHEN NE
 END;
 `},{version:32,sql:`
 CREATE TABLE local_agent_connections(provider TEXT PRIMARY KEY,agent_id TEXT NOT NULL REFERENCES agents(id),token_id TEXT NOT NULL REFERENCES agent_tokens(id),enabled INTEGER NOT NULL CHECK(enabled IN(0,1)),row_version INTEGER NOT NULL,scopes TEXT NOT NULL CHECK(json_valid(scopes))) STRICT;
+`},{version:33,sql:`
+CREATE TRIGGER linked_participant AFTER INSERT ON hierarchy_events WHEN NEW.action='ticket.session_linked' BEGIN
+ INSERT OR IGNORE INTO ticket_sessions SELECT NEW.object_id,s.id,NEW.created_at FROM collaboration_sessions s JOIN tickets t ON t.project_id=s.project_id WHERE t.id=NEW.object_id AND s.id=json_extract(NEW.payload,'$.target_session_id');
+END;
+INSERT OR IGNORE INTO ticket_sessions SELECT e.object_id,s.id,e.created_at FROM hierarchy_events e JOIN collaboration_sessions s ON s.id=coalesce(json_extract(e.payload,'$.target_session_id'),json_extract(e.payload,'$.session_id')) JOIN tickets t ON t.id=e.object_id AND t.project_id=s.project_id WHERE e.action='ticket.claimed';
 `}];
 
 const digest=(sql:string)=>createHash('sha256').update(sql).digest('hex');

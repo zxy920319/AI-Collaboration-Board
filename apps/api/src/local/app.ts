@@ -1,3 +1,4 @@
+import {registerSessionHistory} from './session-history.ts';
 import {registerBrowserSession} from './browser-session.ts';
 import {registerNativeBrowser,type NativeBridge} from './native-browser.ts';
 import {registerCodexConnection,type CodexConnectionOptions} from './codex-connection.ts';
@@ -159,7 +160,7 @@ export function buildLocalApp(options:LocalOptions) {
   registerInstructions(app,store,clock);
   authority.register(app);registerCodexConnection(app,store,clock,authority.verifier,options.codexConnection);
   registerSessions(app,store,clock,authority.verifier);const conversations=registerConversations(app,store,clock);
-  const context=registerContext(app,store,clock);
+  const context=registerContext(app,store,clock);registerSessionHistory(app,store,clock,context,options.nativeBridge,ownerToken);
   registerAttention(app,store,clock);
   const decisions=registerDecisions(app,store,clock,hierarchy,context);
   const tools=registerProjectTools(app,store,clock,options.native);

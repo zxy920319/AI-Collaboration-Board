@@ -10465,6 +10465,31 @@ export const contractSchemas: Record<string, object> ={
       "ticket_activity_at": {
         "type": "string",
         "format": "date-time"
+      },
+      "native_session_id": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "original_cwd": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 8000
+      },
+      "availability": {
+        "enum": [
+          "unknown",
+          "unavailable"
+        ]
+      },
+      "unavailable_reason": {
+        "type": [
+          "string",
+          "null"
+        ]
       }
     },
     "required": [
