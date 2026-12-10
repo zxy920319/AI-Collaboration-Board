@@ -20,6 +20,7 @@ test('full acceptance with a valid candidate automatically completes once withou
  r=await report(f,1,c.id,['AC-3','AC-4','AC-5'],{execution_id:b.execution.id,summary:'All ticket requirements verified',result});assert.equal(r.statusCode,201,r.body);
  const ticket=(await f.read(0,'/tickets/'+c.id)).json().data;assert.equal(ticket.state,'done');assert.equal(f.store.db.prepare('SELECT state FROM executions WHERE id=?').get(a.execution.id)!.state,'active');assert.equal((await f.ownerRead('/sessions/'+f.sessions[0].id)).json().data.active,true);
  assert.equal(f.store.db.prepare('SELECT count(*) n FROM completions WHERE ticket_id=?').get(c.id)!.n,1);
+ const related=(await f.read(0,'/tickets/'+c.id+'/sessions')).json().data;assert.equal(related.find((row:any)=>row.id===f.sessions[1].id).ticket_execution_state,'completed');assert.equal(related.find((row:any)=>row.id===f.sessions[0].id).ticket_execution_state,'active');
  const stopped=await f.post(0,'/executions/'+a.execution.id+'/stop',{reason:'Participant wrapping up',clear_assignee:true},ticket.etag);assert.equal(stopped.statusCode,200,stopped.body);assert.equal((await f.read(0,'/tickets/'+c.id)).json().data.state,'done');
 });
 

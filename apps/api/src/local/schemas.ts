@@ -10574,6 +10574,18 @@ export const contractSchemas: Record<string, object> ={
           "string",
           "null"
         ]
+      },
+      "ticket_execution_state": {
+        "type": "string",
+        "enum": [
+          "unknown",
+          "active",
+          "blocked",
+          "completed",
+          "stopped",
+          "handed_off"
+        ],
+        "description": "Last known participation on this ticket, independent of native session availability or process activity."
       }
     },
     "required": [
@@ -10593,7 +10605,8 @@ export const contractSchemas: Record<string, object> ={
       "capabilities",
       "provider_auth",
       "linked_at",
-      "ticket_activity_at"
+      "ticket_activity_at",
+      "ticket_execution_state"
     ],
     "additionalProperties": false
   },

@@ -12,9 +12,17 @@ export function ticketSessions(store:Store){
   db.prepare('INSERT OR IGNORE INTO ticket_sessions(ticket_id,session_id,linked_at) VALUES (?,?,?)').run(ticketId,sessionId,at);
  }
  function assertParticipant(ticketId:string,sessionId:string){if(!db.prepare('SELECT 1 FROM ticket_sessions WHERE ticket_id=? AND session_id=?').get(ticketId,sessionId))throw new CommandError(403,'FORBIDDEN');}
- function list(ticketId:string){return db.prepare(`SELECT s.record,l.linked_at,
-  (SELECT max(coalesce(json_extract(e.record,'$.last_report_at'),json_extract(e.record,'$.started_at'))) FROM executions e WHERE e.ticket_id=l.ticket_id AND e.session_id=l.session_id) activity_at
-  FROM ticket_sessions l JOIN collaboration_sessions s ON s.id=l.session_id WHERE l.ticket_id=? ORDER BY coalesce(activity_at,l.linked_at) DESC,s.id`).all(ticketId).map(row=>{const s=JSON.parse(String(row.record));return {...s,native_session_id:s.provider==='external'&&s.automatic_binding_key?s.thread_id:null,original_cwd:s.native_cwd??null,availability:s.thread_id&&s.native_cwd?'unknown':'unavailable',unavailable_reason:s.thread_id&&s.native_cwd?null:'SESSION_METADATA_UNAVAILABLE',linked_at:String(row.linked_at),ticket_activity_at:row.activity_at??row.linked_at};});}
+ function list(ticketId:string){
+  const executions=db.prepare('SELECT id,session_id,record FROM executions WHERE ticket_id=? ORDER BY rowid').all(ticketId).map(row=>({id:String(row.id),sessionId:row.session_id,record:JSON.parse(String(row.record))}));
+  const events=db.prepare("SELECT action,created_at,payload FROM hierarchy_events WHERE object_id=? AND (action GLOB 'execution.*' OR action GLOB 'assessment.*' OR action='ticket.session_linked' OR action='ticket.claimed')").all(ticketId).map(row=>({created_at:String(row.created_at),payload:JSON.parse(String(row.payload))}));
+  return db.prepare('SELECT s.record,l.linked_at FROM ticket_sessions l JOIN collaboration_sessions s ON s.id=l.session_id WHERE l.ticket_id=?').all(ticketId).map(row=>{
+   const s=JSON.parse(String(row.record)),own=executions.filter(e=>e.sessionId===s.id),ids=new Set(own.map(e=>e.id));
+   const latest=own.findLast(e=>e.record.state==='active')??own.at(-1),e=latest?.record;
+   const state=!e?'unknown':e.state==='active'&&e.blockage&&!e.blockage.resolved_at?'blocked':e.state;
+   const times=[String(row.linked_at),...own.flatMap(({record:r})=>[r.started_at,r.last_report_at,r.ended_at,r.blockage?.blocked_at,r.blockage?.resolved_at]),...events.filter(event=>event.payload.execution_id?ids.has(event.payload.execution_id):event.payload.session_id===s.id||event.payload.target_session_id===s.id).map(event=>event.created_at)].filter((time):time is string=>typeof time==='string');
+   return {...s,native_session_id:s.provider==='external'&&s.automatic_binding_key?s.thread_id:null,original_cwd:s.native_cwd??null,availability:s.thread_id&&s.native_cwd?'unknown':'unavailable',unavailable_reason:s.thread_id&&s.native_cwd?null:'SESSION_METADATA_UNAVAILABLE',linked_at:String(row.linked_at),ticket_activity_at:times.sort().at(-1)!,ticket_execution_state:state};
+  }).sort((a,b)=>b.ticket_activity_at.localeCompare(a.ticket_activity_at)||a.id.localeCompare(b.id));
+ }
  return {link,list,assertParticipant};
 }
 export function registerTicketSessions(app:FastifyInstance,store:Store,clock:()=>number){

@@ -208,3 +208,6 @@ for(const [key,[zh,en]]of Object.entries(startupCopy)){catalogs['zh-CN'][key]=zh
 catalogs['zh-CN']['acceptance.review']='验收当前成果';catalogs.en['acceptance.review']='Review current result';catalogs['zh-CN']['acceptance.outcome']='待验收成果';catalogs.en['acceptance.outcome']='Result awaiting acceptance';
 
 catalogs['zh-CN']['settings.loginCommand']='在终端运行并按 Codex 提示登录：';catalogs.en['settings.loginCommand']='Run this in a terminal and follow Codex sign-in:';catalogs['zh-CN']['settings.refreshLogin']='重新检测登录';catalogs.en['settings.refreshLogin']='Check sign-in again';catalogs['zh-CN']['settings.profileMissing']='授权已保存，本机 CLI 连接验证尚未通过。';catalogs.en['settings.profileMissing']='Authorization is saved; local CLI access has not been verified.';
+
+const participationCopy={participation:['本票最后已知参与状态','Last known participation'],'participation.unknown':['未知','Unknown'],'participation.active':['参与中','Participating'],'participation.blocked':['阻塞','Blocked'],'participation.completed':['已完成','Completed'],'participation.stopped':['已结束参与','Ended'],'participation.handed_off':['已交接','Handed off']};
+for(const [key,[zh,en]]of Object.entries(participationCopy)){catalogs['zh-CN']['related.'+key]=zh;catalogs.en['related.'+key]=en;}

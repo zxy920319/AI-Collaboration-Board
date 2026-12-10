@@ -12,3 +12,10 @@ test('disclosure preference is per ticket and data access remains paged',async()
  assert.match(controller.render({parent:{id:'ticket'},relatedSessions:data}),/<details[^>]* open/);assert.ok(!controller.render({parent:{id:'other'},relatedSessions:data}).includes(' open>'));
  await controller.read({id:'ticket'});assert.match(calls[0],/limit=20/);
 });
+
+test('last known participation is separate from original-session availability and unknown is explicit',()=>{
+ for(const [state,label] of [['blocked','Blocked'],['completed','Completed'],['active','Participating'],[undefined,'Unknown']]){
+  const html=renderRelatedSessions({parent:{id:'ticket'},relatedSessions:{...data,data:[{...data.data[0],ticket_execution_state:state,availability:'unavailable',unavailable_reason:'SESSION_RECORD_MISSING'}]}});
+  assert.match(html,new RegExp('Last known participation: '+label));assert.match(html,/Codex no longer has this session record/);assert.ok(!html.includes('role="alert"'));
+ }
+});

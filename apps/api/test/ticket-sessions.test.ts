@@ -42,3 +42,24 @@ test('participants block and resume only their own execution while ticket shows 
  card=await current();ctx=(await f.read(0,'/tickets/'+c.id+'/context')).json().data;r=await f.post(0,'/executions/'+a.execution.id+'/resume',{expected_assignment_epoch:card.assignment_epoch,snapshot_id:ctx.snapshot_id},card.etag);assert.equal(r.statusCode,200,r.body);assert.equal(r.json().data.ticket.state,'blocked');assert.match(r.json().data.ticket.attention.summary,/B needs/);
  card=await current();ctx=(await f.read(1,'/tickets/'+c.id+'/context')).json().data;r=await f.post(1,'/executions/'+b.execution.id+'/resume',{expected_assignment_epoch:card.assignment_epoch,snapshot_id:ctx.snapshot_id},card.etag);assert.equal(r.statusCode,200,r.body);assert.equal(r.json().data.ticket.state,'in_progress');
 });
+
+test('related rows show per-ticket execution state and count block, resume, stop and attributable assessment activity',async t=>{
+ const f=await participantFixture(t),c=await f.card(),other=await f.card('Other ticket'),a=await f.start(0,c.id),b=await f.start(1,c.id);await f.start(0,other.id,'other-directory');
+ const list=async()=>{const r=await f.read(0,'/tickets/'+c.id+'/sessions');assert.equal(r.statusCode,200,r.body);return r.json().data;};
+ let card=(await f.ownerRead('/tickets/'+c.id)).json().data;
+ const blocked=await f.post(0,'/executions/'+a.execution.id+'/block',{expected_assignment_epoch:card.assignment_epoch,reason:'Needs a decision',unblock_condition:'Decision arrives',next_step:'Wait'},card.etag);assert.equal(blocked.statusCode,200,blocked.body);
+ let rows=await list();assert.equal(rows[0].id,f.sessions[0].id);assert.equal(rows[0].ticket_execution_state,'blocked');assert.ok(rows[0].ticket_activity_at>=blocked.json().data.execution.blockage.blocked_at);
+ card=(await f.ownerRead('/tickets/'+c.id)).json().data;
+ const stopped=await f.post(1,'/executions/'+b.execution.id+'/stop',{reason:'Participant finished its contribution',clear_assignee:true},card.etag);assert.equal(stopped.statusCode,200,stopped.body);
+ rows=await list();assert.equal(rows[0].id,f.sessions[1].id);assert.equal(rows[0].ticket_execution_state,'stopped');assert.ok(rows[0].ticket_activity_at>=stopped.json().data.execution.ended_at);
+ const at='2099-01-01T00:00:00.000Z';f.store.db.prepare('INSERT INTO hierarchy_events(project_id,object_id,action,actor_id,created_at,payload) VALUES(?,?,?,?,?,?)').run(f.project.id,c.id,'assessment.reported',f.agent.id,at,JSON.stringify({session_id:f.sessions[0].id}));
+ f.store.db.prepare('INSERT INTO hierarchy_events(project_id,object_id,action,actor_id,created_at,payload) VALUES(?,?,?,?,?,?)').run(f.project.id,other.id,'assessment.reported',f.agent.id,'2100-01-01T00:00:00.000Z',JSON.stringify({session_id:f.sessions[1].id}));
+ rows=await list();assert.equal(rows[0].id,f.sessions[0].id);assert.equal(rows[0].ticket_activity_at,at);assert.equal(rows[0].ticket_execution_state,'blocked');
+ card=(await f.ownerRead('/tickets/'+c.id)).json().data;const ctx=(await f.read(0,'/tickets/'+c.id+'/context')).json().data;const resumed=await f.post(0,'/executions/'+a.execution.id+'/resume',{expected_assignment_epoch:card.assignment_epoch,snapshot_id:ctx.snapshot_id},card.etag);assert.equal(resumed.statusCode,200,resumed.body);assert.equal((await list())[0].ticket_execution_state,'active');
+});
+
+
+test('linked session without an execution has unknown participation',async t=>{
+ const f=await participantFixture(t),c=await f.card();const r=await f.post(0,'/tickets/'+c.id+'/sessions',{session_id:f.sessions[0].id});assert.equal(r.statusCode,201,r.body);
+ const row=(await f.read(0,'/tickets/'+c.id+'/sessions')).json().data[0];assert.equal(row.ticket_execution_state,'unknown');const event=f.store.db.prepare("SELECT max(created_at) at FROM hierarchy_events WHERE object_id=? AND action='ticket.session_linked' AND json_extract(payload,'$.target_session_id')=?").get(c.id,f.sessions[0].id)!;assert.equal(row.ticket_activity_at,[row.linked_at,String(event.at)].sort().at(-1));
+});
