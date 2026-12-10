@@ -1,3 +1,4 @@
+import {prepareNativeClient} from './native-client.js';
 import {captureDocumentFields} from './document-model.js';
 import {t,formatDate,getLocale,onBeforeLocaleChange,onLocaleChange} from './locale.js';
 import {installValidationFeedback,installDialogFocus,captureInterfaceState,restoreInterfaceState,authorityExpired} from './accessibility.js';
@@ -243,4 +244,4 @@ document.addEventListener('click',event=>{if(event.target.closest('[data-sync-no
 document.addEventListener('change',event=>{if(event.target.matches('[data-sync-fast]'))polling.setFast(event.target.checked);});
 const disposeBeforeLocale=onBeforeLocaleChange(()=>{localeView=captureInterfaceState();}),disposeAfterLocale=onLocaleChange(()=>restoreInterfaceState(localeView));
 const disposeValidation=installValidationFeedback(),disposeDialogFocus=installDialogFocus();window.addEventListener('pagehide',()=>{disposeValidation();disposeDialogFocus();disposeBeforeLocale();disposeAfterLocale();},{once:true});
-void start();
+void prepareNativeClient().then(start).catch(()=>failure({code:'SERVICE_UNAVAILABLE'}));

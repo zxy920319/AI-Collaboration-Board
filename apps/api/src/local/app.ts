@@ -1,3 +1,5 @@
+import {registerBrowserSession} from './browser-session.ts';
+import {registerNativeBrowser,type NativeBridge} from './native-browser.ts';
 import {registerCodexConnection,type CodexConnectionOptions} from './codex-connection.ts';
 import {registerTicketAssessment} from './ticket-assessment.ts';
 import {registerTicketSessions} from './ticket-sessions.ts';
@@ -47,15 +49,20 @@ function cookie(request:FastifyRequest,name:string):string {
   const found=(request.headers.cookie??'').split(';').map(x=>x.trim()).filter(x=>x.startsWith(name+'='));
   return found.length===1 ? found[0]!.slice(name.length+1) : '';
 }
-export type LocalOptions={codexConnection?:CodexConnectionOptions;store:Store;pairingCode:string;clock?:()=>number;testPort?:number;tokenPepper?:string;native?:ConversationNativeOptions;nativeBackup?:boolean;installation?:'development'|'installer'};
+export type LocalOptions={browserAccess?:boolean;nativeBridge?:NativeBridge;codexConnection?:CodexConnectionOptions;store:Store;pairingCode:string;clock?:()=>number;testPort?:number;tokenPepper?:string;native?:ConversationNativeOptions;nativeBackup?:boolean;installation?:'development'|'installer'};
 
 export function buildLocalApp(options:LocalOptions) {
   if(!/^[a-f0-9]{64}$/.test(options.pairingCode)) throw new Error('PAIRING_CODE_INVALID');
-  const {store}=options;const clock=options.clock??Date.now;registerMutationFunctions(store.db,clock);
+  const {store}=options;const ownerCookieName=options.browserAccess?'witchup_'+store.identity.workspace_id.replaceAll('-','').slice(0,16):'session';const ownerToken=(request:FastifyRequest)=>cookie(request,ownerCookieName);const clock=options.clock??Date.now;registerMutationFunctions(store.db,clock);
   const authority=agentAuthority(store,options.tokenPepper??(options.testPort?'e'.repeat(64):''),clock);
   const started=clock();let pairingHash=hash(options.pairingCode);
   const pending=new Map<string,{csrf:string;expires:number}>();
   const root=Fastify({logger:false,genReqId:()=>randomUUID(),bodyLimit:512*1024,trustProxy:false,ajv:{customOptions:{removeAdditional:false,coerceTypes:false}}});
+  if(options.browserAccess)root.addHook('onRequest',async(request,reply)=>{
+   if(request.method!=='GET'||request.url.startsWith('/api/v1')||!/^\/(?:projects\/[a-f0-9-]{36}(?:\/tickets\/[a-f0-9-]{36})?)?(?:\?.*)?$/.test(request.url))return;
+   const port=request.raw.socket.localPort??options.testPort;if(request.headers.host!=='127.0.0.1:'+port)return reply.code(403).send('Forbidden');const value=ownerToken(request),session=value?store.db.prepare('SELECT * FROM owner_sessions WHERE token_hash=?').get(hash(value)):null;
+   if(!session||session.revoked||Number(session.created_at)+30*DAY<=clock()||Number(session.last_seen_at)+7*DAY<=clock())return reply.redirect('/api/v1/local/browser-session?return_to='+encodeURIComponent(request.url));
+  });
   void root.register(async app=>{
   const wrap=(request:FastifyRequest,data:unknown)=>({data,meta:{request_id:request.id}});
   app.setErrorHandler((error,_request,reply)=>{
@@ -75,7 +82,7 @@ export function buildLocalApp(options:LocalOptions) {
     if(write && origin!==expectedOrigin) return fail(reply,403,'INVALID_ORIGIN');
     const path=request.url.split('?')[0]!.slice('/api/v1'.length);
     if(request.headers.authorization!==undefined){try{authority.authorizeRead(request,path);return;}catch(error){if(error instanceof CommandError){if(error.status===429)reply.header('Retry-After','60');return reject(reply,error.status,error.message);}throw error;}}
-    if(path==='/auth/csrf' && request.method==='GET') return;
+    if(path==='/auth/csrf' && request.method==='GET'||path==='/local/browser-session'&&request.method==='GET') return;
     if(path==='/health/live' || path==='/health/ready') return;
     if(path==='/local/bootstrap' && request.method==='POST') {
       const pre=hash(cookie(request,'acb_pair'));
@@ -84,7 +91,7 @@ export function buildLocalApp(options:LocalOptions) {
         return fail(reply,403,'FORBIDDEN');
       return;
     }
-    const ownerCookie=cookie(request,'session');
+    const ownerCookie=ownerToken(request);
     const session=store.db.prepare('SELECT * FROM owner_sessions WHERE token_hash=?').get(hash(ownerCookie));
     if(!ownerCookie || !session || session.revoked || Number(session.created_at)+30*DAY<=clock() || Number(session.last_seen_at)+7*DAY<=clock())
       return fail(reply,401,'UNAUTHENTICATED');
@@ -94,10 +101,11 @@ export function buildLocalApp(options:LocalOptions) {
     store.db.prepare('UPDATE owner_sessions SET last_seen_at=? WHERE token_hash=?').run(clock(),hash(ownerCookie));
   });
   app.addHook('preValidation',async(request,reply)=>{try{authority.checkFields(request);}catch(error){if(error instanceof CommandError)return reject(reply,error.status,error.message);throw error;}});
+  registerBrowserSession(app,store,clock,ownerCookieName,options.browserAccess===true);registerNativeBrowser(app,options.nativeBridge,ownerToken);
   app.get('/health/live',async()=>({status:'ok'}));
   app.get('/health/ready',async()=>{store.db.prepare('SELECT 1').get();return {status:'ready'};});
   app.get('/auth/csrf',async(request,reply)=>{
-    const ownerCookie=cookie(request,'session');
+    const ownerCookie=ownerToken(request);
     const session=ownerCookie && store.db.prepare('SELECT * FROM owner_sessions WHERE token_hash=?').get(hash(ownerCookie));
     if(session && !session.revoked && Number(session.created_at)+30*DAY>clock() && Number(session.last_seen_at)+7*DAY>clock())
       return wrap(request,{csrf_token:hash(ownerCookie+':csrf')});
@@ -121,14 +129,14 @@ export function buildLocalApp(options:LocalOptions) {
     } catch(error) {store.db.exec('ROLLBACK');throw error;}
     pairingHash='';pending.delete(hash(cookie(request,'acb_pair')));
     reply.header('Set-Cookie',[
-      `session=${value}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${30*24*60*60}`,
+      `${ownerCookieName}=${value}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${30*24*60*60}`,
       'acb_pair=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0',
     ]);
     return reply.code(201).send(wrap(request,{authenticated:true,csrf_token:hash(value+':csrf'),owner_id:store.identity.owner_id,expires_at:new Date(now+30*DAY).toISOString()}));
   });
   app.post('/auth/logout',async(request,reply)=>{
-    store.db.prepare('UPDATE owner_sessions SET revoked=1 WHERE token_hash=?').run(hash(cookie(request,'session')));
-    reply.header('Set-Cookie','session=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0');
+    store.db.prepare('UPDATE owner_sessions SET revoked=1 WHERE token_hash=?').run(hash(ownerToken(request)));
+    reply.header('Set-Cookie',ownerCookieName+'=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0');
     return wrap(request,{accepted:true});
   });
   app.get('/local/app',async(request,reply)=>{
