@@ -61,3 +61,15 @@ Issue a tool credential in the project's AI connection panel. From the extracted
 ```
 
 Enter the tool credential in the hidden prompt. Windows DPAPI encrypts the saved authorization. Reuse this profile across sessions without manual registration or session credential issuance. New authorizations remain active until revoked in Witchup. MCP-Login.cmd signs into project MCP tools; it is a separate flow.
+
+## Background service and Codex CLI
+
+Witchup runs as a current-user tray app, with login startup enabled by default. Change it in Settings. Use your normal browser; closing all pages leaves the service and external Codex tasks running. Reopen to see synchronized progress. Use the tray Quit command before upgrading or uninstalling.
+
+Settings detects an existing standalone Codex CLI and reuses its own model login. Connect once for all current and future Witchup projects; revoke there at any time. No port, token copying, profile or per-chat setup is needed. Witchup does not install or upgrade the external CLI. Phase one starts from an existing Codex CLI chat using the witchup-codex skill; launching new agent tasks from Witchup comes later. Legacy explicit-profile instructions remain available for compatibility.
+
+Task pages show requirements, acceptance progress and a collapsible related-session area below the task. Tickets and sessions are many-to-many. Only linked sessions are recorded. Open uses the exact native session and original directory without sending a prompt. If unavailable, explicitly generate and copy an SSOT handoff. No whole-history import or remote Codex stop is provided. Old managed conversations remain on their separate chat page.
+
+Passed and waived criteria are separate. Automatic leaf completion retains actual Git and human gates; early user closure is recorded truthfully. A brief outage allows already-authorized work to continue, with key reports reconciled later. Reconnection cannot overwrite newer requirements or revoked authority. Parent completion still requires explicit current-version user acceptance.
+
+These instructions describe the candidate behavior. Consult its implementation record for exact tests and unverified installation, provider and OS-sign-in scenarios; older candidate evidence does not establish acceptance of this build.

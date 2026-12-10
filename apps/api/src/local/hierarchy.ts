@@ -1,3 +1,4 @@
+import {ticketSessions} from './ticket-sessions.ts';
 import {validBranch} from './branch-target.ts';
 import {tags as normalizeTags,cancelledAncestor,blockage,searchTicketIds} from './ticket-meta.ts';
 import {randomBytes,randomUUID} from 'node:crypto';
@@ -156,6 +157,7 @@ export function registerHierarchy(app:FastifyInstance,store:Store,clock:()=>numb
     all.set(card.id,card);validateGraph(all);
     if(structural)for(const id of affected){const descendant=all.get(id)!;if(id!==card.id){descendant.node_id=card.node_id;descendant.row_version++;}save(descendant);}
     else save(card);
+    if(('session_id' in input||'assignee' in input)&&card.session_id){ticketSessions(store).link(card.id,card.session_id,new Date(clock()).toISOString());audit(card.project_id,card.id,'ticket.session_linked',{target_session_id:card.session_id});}
     if(input.position!==undefined){const peers=ordered([...all.values()].filter(c=>c.parent_ticket_id===card.parent_ticket_id&&c.node_id===card.node_id&&c.state===card.state&&c.board_column===card.board_column&&!c.archived));peers.forEach((value,index)=>{const position=(index+1)*1024;if(value.position!==position){value.position=position;if(value.id!==card.id)value.row_version++;save(value);}});}
     if(structural||definitionChanged)invalidateMany([old.parent_ticket_id,card.parent_ticket_id],all);
     if(definitionChanged)audit(card.project_id,card.id,'context.invalidated',{task_version:card.task_version,previous_task_version:old.task_version,source:'owner'});

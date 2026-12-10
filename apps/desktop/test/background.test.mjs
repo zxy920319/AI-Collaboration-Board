@@ -35,3 +35,8 @@ test('repeated background launch discovers the existing listener and occupied re
  await first.stop();first=undefined;const server=createServer();await new Promise(r=>server.listen(0,'127.0.0.1',r));
  try{await assert.rejects(startRuntime({dataDirectory:root,background:true,port:server.address().port}),/STARTUP_FAILED/);}finally{await new Promise(r=>server.close(r));}
 });
+
+test('an installed background never starts a version that lost the selected pointer',async t=>{
+ const {assertInstalledVersion}=await import('../background.mjs');const root=mkdtempSync(join(tmpdir(),'witchup-version-pointer-'));t.after(()=>rmSync(root,{recursive:true,force:true}));const {writeFileSync,mkdirSync}=await import('node:fs');mkdirSync(join(root,'versions','v1'),{recursive:true});writeFileSync(join(root,'current.json'),JSON.stringify({version:'v2'}));
+ assert.throws(()=>assertInstalledVersion({installationRoot:root,packageDirectory:join(root,'versions','v1')}),/INSTALLATION_VERSION_CHANGED/);writeFileSync(join(root,'current.json'),JSON.stringify({version:'v1'}));assert.doesNotThrow(()=>assertInstalledVersion({installationRoot:root,packageDirectory:join(root,'versions','v1')}));
+});

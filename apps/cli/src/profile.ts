@@ -77,7 +77,11 @@ export async function useProfile<T>(options:ProfileOptions, name:string, credent
         try{renameSync(temporary,file);}finally{if(existsSync(temporary))unlinkSync(temporary);}
       }
       const sessionDirectory=profileDirectory(join(directory,'sessions'),'s-'+createHash('sha256').update(JSON.stringify([identity.project.id,identity.session.id])).digest('hex').slice(0,60));
-      if(options.native){const cacheDir=profileDirectory(directory,'bindings'),cacheFile=join(cacheDir,'b-'+createHash('sha256').update(sessionKey).digest('hex')+'.dpapi');let cached:any={sessionKey,native:options.native,projects:{}};if(existsSync(cacheFile))cached=JSON.parse(crypt(readFileSync(cacheFile),true).toString('utf8'));cached.projects[identity.project.id]={identity,credential:sessionCredential,directory:sessionDirectory,origin:origin.origin};const tmp=cacheFile+'.'+randomUUID()+'.tmp';writeFileSync(tmp,crypt(Buffer.from(JSON.stringify(cached)),false),{flag:'wx',mode:0o600});renameSync(tmp,cacheFile);}
+      if(options.native){
+        const cacheDir=profileDirectory(directory,'bindings'),cacheFile=join(cacheDir,'b-'+createHash('sha256').update(sessionKey).digest('hex')+'-p-'+identity.project.id.replaceAll('-','')+'.dpapi');
+        const cached={version:2,sessionKey,native:options.native,projects:{[identity.project.id]:{identity,credential:sessionCredential,directory:sessionDirectory,origin:origin.origin}}},tmp=cacheFile+'.'+randomUUID()+'.tmp';
+        try{writeFileSync(tmp,crypt(Buffer.from(JSON.stringify(cached)),false),{flag:'wx',mode:0o600});renameSync(tmp,cacheFile);}finally{if(existsSync(tmp))unlinkSync(tmp);}
+      }
       // Separate native leases and state for each conversation; one AI profile can serve concurrent sessions.
       await lease?.close();released=true;
       if(!action)return identity;
@@ -122,9 +126,15 @@ export function profilePrincipal(identity:Identity):string {
 
 export async function readGlobalProfile(options:ProfileOptions,name:string,path:string){
  const directory=profileDirectory(options.directory,name),crypt=options.protect??protect;let saved:Saved;try{saved=JSON.parse(crypt(readFileSync(join(directory,'credential.dpapi')),true).toString('utf8'));}catch{throw Error('LOGIN_REQUIRED');}
- if(!/^acb_[a-f0-9]{64}$/.test(saved.credential))throw Error('GLOBAL_CONNECTION_REQUIRED');const origin=(options.resolveBridge??resolveBridge)(options.dataDirectory);return request({credential:saved.credential,origin},'GET',path);
+ if(!/^acb_[a-f0-9]{64}$/.test(saved.credential))throw Error('GLOBAL_CONNECTION_REQUIRED');const origin=(options.resolveBridge??resolveBridge)(options.dataDirectory);const access={credential:saved.credential,origin};
+ if(!path.startsWith('/projects?'))return request(access,'GET',path);
+ const collection:any[]=[],seen=new Set<string>();let next=path;
+ for(;;){const result=await request(access,'GET',next,undefined,undefined,undefined,{envelope:true});if(!Array.isArray(result.data))throw Error('INVALID_PROJECT_LIST');collection.push(...result.data);if(!result.page?.has_more)return collection;const cursor=result.page.next_cursor;if(typeof cursor!=='string'||seen.has(cursor))throw Error('INVALID_PROJECT_CURSOR');seen.add(cursor);const url=new URL(path,'http://localhost');url.searchParams.set('cursor',cursor);next=url.pathname+url.search;}
+
 }
 
 export function knownBindings(options:ProfileOptions,name:string):{sessionKey:string;native:{nativeSessionId:string;cwd:string};projectId:string;identity:Identity;credential:string;directory:string;origin:string}[]{
- const root=join(options.directory,name,'bindings');if(!existsSync(root))return [];const crypt=options.protect??protect,result:any[]=[];for(const file of readdirSync(root)){if(!/^b-[a-f0-9]{64}\.dpapi$/.test(file))continue;const cached=JSON.parse(crypt(readFileSync(join(root,file)),true).toString('utf8'));for(const [projectId,binding] of Object.entries(cached.projects??{}))result.push({...(binding as object),projectId,sessionKey:cached.sessionKey,native:cached.native});}return result;
+ const root=join(options.directory,name,'bindings');if(!existsSync(root))return [];const crypt=options.protect??protect,result=new Map<string,{version:number;binding:any}>();
+ for(const file of readdirSync(root)){if(!/^b-[a-f0-9]{64}(?:-p-[a-f0-9]{32})?\.dpapi$/.test(file))continue;const cached=JSON.parse(crypt(readFileSync(join(root,file)),true).toString('utf8'));for(const [projectId,binding] of Object.entries(cached.projects??{})){const key=cached.sessionKey+':'+projectId,version=cached.version??1;if((result.get(key)?.version??0)>version)continue;result.set(key,{version,binding:{...(binding as object),projectId,sessionKey:cached.sessionKey,native:cached.native}});}}
+ return [...result.values()].map(row=>row.binding);
 }

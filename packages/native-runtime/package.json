@@ -19,6 +19,10 @@
     "./service": {
       "types": "./service.d.ts",
       "default": "./service.mjs"
+    },
+    "./startup": {
+      "types": "./startup.d.ts",
+      "default": "./startup.mjs"
     }
   }
 }

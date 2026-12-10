@@ -16,10 +16,16 @@ export function lookupNativeSession(sessionId,{codexHome=process.env.CODEX_HOME?
 }
 const powershell=()=>join(process.env.SystemRoot??'C:\\Windows','System32','WindowsPowerShell','v1.0','powershell.exe');
 async function ps(script,input){return new Promise((resolve,reject)=>{const child=execFile(powershell(),['-NoProfile','-NonInteractive','-Command',script],{windowsHide:true,encoding:'utf8',timeout:15000,maxBuffer:16384},(error,stdout)=>{if(error)reject(Error('SESSION_NATIVE_UNAVAILABLE'));else try{resolve(JSON.parse(stdout));}catch{reject(Error('SESSION_NATIVE_UNAVAILABLE'));}});child.stdin.end(JSON.stringify(input));});}
-async function inspect(binary,known){
- if(process.platform!=='win32')throw Error('CAPABILITY_UNAVAILABLE');
- return ps(`$ErrorActionPreference='Stop'; $i=[Console]::In.ReadToEnd()|ConvertFrom-Json; $all=@(Get-CimInstance Win32_Process -Filter "Name='codex.exe'" | Where-Object {$_.ExecutablePath -eq $i.binary}); $knownAlive=$false; if($i.known){foreach($p in $all){if($p.ProcessId -eq $i.known.pid -and ([DateTime]$p.CreationDate).ToUniversalTime().ToString('o') -eq $i.known.started_at){$knownAlive=$true}}}; @{active=($all.Count -gt 0);knownAlive=$knownAlive}|ConvertTo-Json -Compress`,{binary,known});
+export async function inspectSessionWriter({sessionId,codexHome=process.env.CODEX_HOME??join(homedir(),'.codex'),binary,known}={}){
+ if(!uuid.test(sessionId))throw Error('INVALID_SESSION_ID');if(process.platform!=='win32')throw Error('CAPABILITY_UNAVAILABLE');
+ const result=await ps(`$ErrorActionPreference='Stop'; $i=[Console]::In.ReadToEnd()|ConvertFrom-Json
+ if($i.known){try{$p=Get-Process -Id $i.known.pid -ErrorAction Stop;if($p.Path -eq $i.binary -and [Math]::Abs(($p.StartTime.ToUniversalTime()-[DateTime]::Parse($i.known.started_at).ToUniversalTime()).TotalSeconds) -lt 1){@{active=$true;knownAlive=$true;exact=$true}|ConvertTo-Json -Compress;exit 0}}catch{}}
+ $directory=Join-Path $i.codexHome 'thread-writer-locks';if(-not (Test-Path -LiteralPath $directory -PathType Container)){@{reason='SESSION_ACTIVITY_UNCERTAIN'}|ConvertTo-Json -Compress;exit 0}
+ $file=Join-Path $directory ($i.sessionId+'.lock');$stream=$null;$active=$false;$reason=$null
+ try{if(Test-Path -LiteralPath $file){$stream=[IO.File]::Open($file,[IO.FileMode]::Open,[IO.FileAccess]::ReadWrite,[IO.FileShare]'ReadWrite,Delete');$stream.Lock(0,1);$stream.Unlock(0,1)}}catch [UnauthorizedAccessException]{$reason='SESSION_RECORD_DENIED'}catch [IO.IOException]{if(($_.Exception.HResult -band 65535) -in @(32,33)){$active=$true}elseif(($_.Exception.HResult -band 65535) -notin @(2,3)){$reason='SESSION_ACTIVITY_UNCERTAIN'}}finally{if($null -ne $stream){$stream.Dispose()}}
+ @{active=$active;knownAlive=$false;exact=$true;reason=$reason}|ConvertTo-Json -Compress`,{binary,known,sessionId,codexHome});if(result.reason)throw Error(result.reason);return result;
 }
+async function inspect(binary,known,{sessionId}={}){return inspectSessionWriter({binary,known,sessionId});}
 async function launch(input){
  // Only the validated UUID goes in ArgumentList; all paths arrive via JSON stdin.
  return ps(`$ErrorActionPreference='Stop'; $i=[Console]::In.ReadToEnd()|ConvertFrom-Json; $p=Start-Process -FilePath $i.binary -ArgumentList @('resume',$i.sessionId) -WorkingDirectory $i.cwd -PassThru; @{pid=$p.Id;started_at=$p.StartTime.ToUniversalTime().ToString('o')}|ConvertTo-Json -Compress`,input);
@@ -32,9 +38,9 @@ export function createSessionLauncher({detect=detectCodex,lookup=lookupNativeSes
   try{
    if(typeof cwd!=='string'||!isAbsolute(cwd))return unavailable('WORKING_DIRECTORY_MISSING');try{if(!statSync(cwd).isDirectory())return unavailable('WORKING_DIRECTORY_MISSING');}catch(error){return unavailable(['EACCES','EPERM'].includes(error.code)?'WORKING_DIRECTORY_DENIED':'WORKING_DIRECTORY_MISSING');}
    const {binary}=await detect();if(!binary)return unavailable('CODEX_NOT_FOUND');const record=await lookup(sessionId);if(!record.available)return unavailable(record.reason);
-   const running=await inspectProcesses(binary,opened.get(sessionId));if(running.knownAlive)return unavailable('SESSION_ALREADY_OPEN');opened.delete(sessionId);if(running.active)return unavailable('SESSION_ACTIVITY_UNCERTAIN');
+   const running=await inspectProcesses(binary,opened.get(sessionId),{sessionId});if(running.knownAlive)return unavailable('SESSION_ALREADY_OPEN');opened.delete(sessionId);if(running.active)return unavailable(running.exact?'SESSION_ALREADY_OPEN':'SESSION_ACTIVITY_UNCERTAIN');
    await check();const process=await launchTerminal({binary,sessionId,cwd});opened.set(sessionId,process);return {opened:true,availability:'opened',reason:null,native_session_id:sessionId};
-  }catch(error){if(['UNAUTHENTICATED','DRAFT_SESSION_EXPIRED'].includes(error.message))throw error;return unavailable(error.message==='CAPABILITY_UNAVAILABLE'?'CAPABILITY_UNAVAILABLE':'SESSION_NATIVE_UNAVAILABLE');}finally{pending.delete(sessionId);}
+  }catch(error){if(['UNAUTHENTICATED','DRAFT_SESSION_EXPIRED'].includes(error.message))throw error;return unavailable(['CAPABILITY_UNAVAILABLE','SESSION_ACTIVITY_UNCERTAIN','SESSION_RECORD_DENIED'].includes(error.message)?error.message:'SESSION_NATIVE_UNAVAILABLE');}finally{pending.delete(sessionId);}
  };
 }
 export const openOriginalSession=createSessionLauncher();

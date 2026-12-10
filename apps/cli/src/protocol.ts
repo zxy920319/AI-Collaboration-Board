@@ -8,7 +8,7 @@ export class ProtocolError extends Error {
   }
 }
 
-type Transport = {fetch?:typeof fetch;sleep?:(milliseconds:number)=>Promise<void>;planningReason?:string;expectedContext?:string};
+type Transport = {fetch?:typeof fetch;sleep?:(milliseconds:number)=>Promise<void>;planningReason?:string;expectedContext?:string;envelope?:boolean};
 export async function request(access:Pick<ProfileAccess,'credential'|'origin'>,method:string,path:string,body?:object,etag?:string,key?:string,transport:Transport={}):Promise<any> {
   const headers:Record<string,string>={authorization:'Bearer '+access.credential,origin:access.origin.origin};
   if(body){headers['content-type']='application/json';headers['idempotency-key']=key!;}
@@ -31,7 +31,7 @@ export async function request(access:Pick<ProfileAccess,'credential'|'origin'>,m
     try {result=await response.json() as typeof result;}
     catch {throw new ProtocolError('DELIVERY_UNKNOWN',response.status);}
     if(!response.ok)throw new ProtocolError(result.error?.code??'REQUEST_FAILED',response.status,result.meta?.request_id??null);
-    return result.data;
+    return transport.envelope?result:result.data;
   }
   throw new ProtocolError('RATE_LIMITED',429);
 }

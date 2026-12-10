@@ -1,3 +1,4 @@
+import {registerLocalStartup,type StartupOptions} from './local-startup.ts';
 import {registerSessionHistory} from './session-history.ts';
 import {registerBrowserSession} from './browser-session.ts';
 import {registerNativeBrowser,type NativeBridge} from './native-browser.ts';
@@ -50,7 +51,7 @@ function cookie(request:FastifyRequest,name:string):string {
   const found=(request.headers.cookie??'').split(';').map(x=>x.trim()).filter(x=>x.startsWith(name+'='));
   return found.length===1 ? found[0]!.slice(name.length+1) : '';
 }
-export type LocalOptions={browserAccess?:boolean;nativeBridge?:NativeBridge;codexConnection?:CodexConnectionOptions;store:Store;pairingCode:string;clock?:()=>number;testPort?:number;tokenPepper?:string;native?:ConversationNativeOptions;nativeBackup?:boolean;installation?:'development'|'installer'};
+export type LocalOptions={startup?:StartupOptions;browserAccess?:boolean;nativeBridge?:NativeBridge;codexConnection?:CodexConnectionOptions;store:Store;pairingCode:string;clock?:()=>number;testPort?:number;tokenPepper?:string;native?:ConversationNativeOptions;nativeBackup?:boolean;installation?:'development'|'installer'};
 
 export function buildLocalApp(options:LocalOptions) {
   if(!/^[a-f0-9]{64}$/.test(options.pairingCode)) throw new Error('PAIRING_CODE_INVALID');
@@ -102,7 +103,7 @@ export function buildLocalApp(options:LocalOptions) {
     store.db.prepare('UPDATE owner_sessions SET last_seen_at=? WHERE token_hash=?').run(clock(),hash(ownerCookie));
   });
   app.addHook('preValidation',async(request,reply)=>{try{authority.checkFields(request);}catch(error){if(error instanceof CommandError)return reject(reply,error.status,error.message);throw error;}});
-  registerBrowserSession(app,store,clock,ownerCookieName,options.browserAccess===true);registerNativeBrowser(app,options.nativeBridge,ownerToken);
+  registerLocalStartup(app,options.startup);registerBrowserSession(app,store,clock,ownerCookieName,options.browserAccess===true);registerNativeBrowser(app,options.nativeBridge,ownerToken);
   app.get('/health/live',async()=>({status:'ok'}));
   app.get('/health/ready',async()=>{store.db.prepare('SELECT 1').get();return {status:'ready'};});
   app.get('/auth/csrf',async(request,reply)=>{

@@ -35,3 +35,15 @@ test('default Codex CLI needs no profile or project config and isolates native s
 
 
 });
+
+test('concurrent native project caches retain every project and instruction ack resolves the project ID',{skip:process.platform!=='win32',timeout:90000},async t=>{
+ const {knownBindings}=await import('../src/profile.ts');const root=mkdtempSync(join(tmpdir(),'witchup-concurrent-native-')),agents=join(root,'agents');t.after(()=>rmSync(root,{recursive:true,force:true}));
+ const f=await localFixture(t,Date.now,undefined,{codexConnection:{detect:()=>({binary:'owned',version:'test',auth:'authenticated'}),installSkill:()=>{},saveAuthorization:value=>{const folder=join(agents,'codex');mkdirSync(folder,{recursive:true});writeFileSync(join(folder,'credential.dpapi'),protect(Buffer.from(JSON.stringify({version:2,agent_id:value.agentId,credential:value.credential})),false));}}});let status=(await f.read('/local/codex-connection')).json().data;await f.write('POST','/local/codex-connection',{confirm_all_projects:true},status.etag);
+ const project=(await f.write('POST','/projects',{name:'First',key:'CACHEA',default_ticket_type:'general'})).json().data,other=(await f.write('POST','/projects',{name:'Second',key:'CACHEB',default_ticket_type:'general'})).json().data;
+ const cards=[];for(const p of [project,other])cards.push((await f.write('POST','/projects/'+p.id+'/tickets',{title:'Read authorized task',type:'general',completion_gate:'work_completed',priority:'P2'})).json().data);
+ let instruction=(await f.read('/projects/'+project.id+'/instruction')).json().data;instruction=(await f.write('PATCH','/projects/'+project.id+'/instruction',{body:'Current instruction to acknowledge'},instruction.etag)).json().data;await f.write('POST','/projects/'+project.id+'/instruction/publish',{change_note:'v1'},instruction.etag);instruction=(await f.read('/projects/'+project.id+'/instruction')).json().data.published;
+ const origin=await f.app.listen({host:'127.0.0.1',port:0});t.after(publishBridge(root,origin));const env={...process.env,WITCHUP_DATA_DIR:root,WITCHUP_AGENT_DIR:agents};delete env.WITCHUP_PROJECT;
+ const call=async(args:string[],session:string)=>JSON.parse((await execute(process.execPath,['--experimental-strip-types',resolve('apps/cli/src/main.ts'),...args],{env:{...env,CODEX_THREAD_ID:session},windowsHide:true})).stdout);
+ for(let i=1;i<=3;i++){const native='019b0000-0000-7000-8000-00000000000'+i;await Promise.all(cards.map(c=>call(['ticket',c.id],native)));const cached=knownBindings({directory:agents,dataDirectory:root},'codex').filter(c=>c.sessionKey==='CODEX_THREAD_ID:'+native);assert.equal(cached.length,2,'A shared native session must retain both project caches');}
+ const acknowledgment=await call(['instruction-ack',project.id,'--revision',String(instruction.revision),'--sha256',instruction.sha256],'019b0000-0000-7000-8000-000000000001');assert.equal(acknowledgment.project_id,project.id);
+});

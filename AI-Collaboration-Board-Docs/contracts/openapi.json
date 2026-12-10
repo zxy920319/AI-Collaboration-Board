@@ -24212,6 +24212,52 @@
             }
           }
         }
+      },
+      "post": {
+        "summary": "associateTicketSession",
+        "operationId": "associateTicketSession",
+        "parameters": [
+          {
+            "name": "ticket_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/associateTicketSessionResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Current authority or source denied"
+          },
+          "409": {
+            "description": "Unavailable capability or conflicting current state"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/associateTicketSessionRequest"
+              }
+            }
+          }
+        }
       }
     },
     "/tickets/{ticket_id}/assessment": {
@@ -24272,6 +24318,12 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          },
+          {
+            "$ref": "#/components/parameters/IfMatch"
           }
         ],
         "responses": {
@@ -24319,6 +24371,12 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          },
+          {
+            "$ref": "#/components/parameters/IfMatch"
           }
         ],
         "responses": {
@@ -24366,6 +24424,12 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          },
+          {
+            "$ref": "#/components/parameters/IfMatch"
           }
         ],
         "responses": {
@@ -24390,6 +24454,425 @@
             }
           }
         }
+      }
+    },
+    "/local/codex-connection": {
+      "get": {
+        "summary": "getCodexConnection",
+        "operationId": "getCodexConnection",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/getCodexConnectionResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Current authority or source denied"
+          },
+          "409": {
+            "description": "Unavailable capability or conflicting current state"
+          }
+        }
+      },
+      "post": {
+        "summary": "connectCodex",
+        "operationId": "connectCodex",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          },
+          {
+            "$ref": "#/components/parameters/IfMatch"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/connectCodexResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Current authority or source denied"
+          },
+          "409": {
+            "description": "Unavailable capability or conflicting current state"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/connectCodexRequest"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "revokeCodexConnection",
+        "operationId": "revokeCodexConnection",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          },
+          {
+            "$ref": "#/components/parameters/IfMatch"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/revokeCodexConnectionResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Current authority or source denied"
+          },
+          "409": {
+            "description": "Unavailable capability or conflicting current state"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/revokeCodexConnectionRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/local/agent/resolve-target": {
+      "get": {
+        "summary": "resolveAgentTarget",
+        "operationId": "resolveAgentTarget",
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "enum": [
+                "ticket",
+                "execution"
+              ]
+            }
+          },
+          {
+            "name": "id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/resolveAgentTargetResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Current authority or source denied"
+          },
+          "409": {
+            "description": "Unavailable capability or conflicting current state"
+          }
+        }
+      }
+    },
+    "/local/startup": {
+      "get": {
+        "summary": "getLoginStartup",
+        "operationId": "getLoginStartup",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/getLoginStartupResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Current authority or source denied"
+          },
+          "409": {
+            "description": "Unavailable capability or conflicting current state"
+          }
+        }
+      },
+      "post": {
+        "summary": "setLoginStartup",
+        "operationId": "setLoginStartup",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IfMatch"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/setLoginStartupResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Current authority or source denied"
+          },
+          "409": {
+            "description": "Unavailable capability or conflicting current state"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/setLoginStartupRequest"
+              }
+            }
+          }
+        },
+        "description": "Owner-only native compare-and-set. Repeating the desired state reconciles unknown delivery; no business event or execution is created."
+      }
+    },
+    "/local/native/capabilities": {
+      "get": {
+        "summary": "getNativeCapabilities",
+        "operationId": "getNativeCapabilities",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/getNativeCapabilitiesResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Current authority or source denied"
+          },
+          "409": {
+            "description": "Unavailable capability or conflicting current state"
+          }
+        }
+      }
+    },
+    "/local/native": {
+      "post": {
+        "summary": "invokeNativeAction",
+        "operationId": "invokeNativeAction",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/invokeNativeActionResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Current authority or source denied"
+          },
+          "409": {
+            "description": "Unavailable capability or conflicting current state"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/invokeNativeActionRequest"
+              }
+            }
+          }
+        },
+        "description": "Owner-only private IPC adapter. Native actions apply their existing payload and owner/page-claim checks. Transport retries do not imply arbitrary action replay."
+      }
+    },
+    "/local/browser-session": {
+      "get": {
+        "summary": "Open a same-origin owner browser session",
+        "operationId": "openLocalBrowserSession",
+        "parameters": [
+          {
+            "name": "return_to",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "302": {
+            "description": "Validated local top-level navigation only. HttpOnly SameSite=Strict cookie; redirect to an allowlisted local path."
+          },
+          "403": {
+            "description": "Cross-site, fetch, embedded or unavailable entry"
+          }
+        }
+      }
+    },
+    "/local/native/events": {
+      "get": {
+        "summary": "Keep this browser page native claims alive",
+        "operationId": "nativePagePresence",
+        "parameters": [
+          {
+            "name": "page_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Owner-authorized SSE comments; disconnect releases page claims, never service or Codex",
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sessions/{session_id}/open-original": {
+      "post": {
+        "summary": "openOriginalCodexSession",
+        "operationId": "openOriginalCodexSession",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/openOriginalCodexSessionResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Current authority or source denied"
+          },
+          "409": {
+            "description": "Unavailable capability or conflicting current state"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/openOriginalCodexSessionRequest"
+              }
+            }
+          }
+        },
+        "description": "Owner only. Resolve linked metadata server-side; exact ID and original cwd, no prompt or --last. Repeated active opens are refused by native writer ownership."
+      }
+    },
+    "/tickets/{ticket_id}/session-handoff": {
+      "post": {
+        "summary": "previewSessionHandoff",
+        "operationId": "previewSessionHandoff",
+        "parameters": [
+          {
+            "name": "ticket_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/previewSessionHandoffResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Current authority or source denied"
+          },
+          "409": {
+            "description": "Unavailable capability or conflicting current state"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/previewSessionHandoffRequest"
+              }
+            }
+          }
+        },
+        "description": "Explicit owner read-only preview; no execution or handoff mutation. Missing transcript and unsynchronized work are identified."
       }
     }
   },
@@ -41343,6 +41826,668 @@
             "maxLength": 20000
           }
         }
+      },
+      "getCodexConnectionResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "const": "codex"
+              },
+              "etag": {
+                "type": "string"
+              },
+              "detected": {
+                "type": "boolean"
+              },
+              "version": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "auth": {
+                "enum": [
+                  "authenticated",
+                  "auth_required",
+                  "unknown"
+                ]
+              },
+              "authorized": {
+                "type": "boolean"
+              },
+              "connected": {
+                "type": "boolean"
+              },
+              "all_projects": {
+                "const": true
+              },
+              "agent_id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "disabled": {
+                "type": "boolean"
+              },
+              "needs_login": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "etag",
+              "detected",
+              "version",
+              "auth",
+              "authorized",
+              "connected",
+              "all_projects",
+              "agent_id",
+              "disabled",
+              "needs_login"
+            ]
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "connectCodexRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "confirm_all_projects": {
+            "const": true
+          }
+        },
+        "required": [
+          "confirm_all_projects"
+        ]
+      },
+      "connectCodexResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "const": "codex"
+              },
+              "etag": {
+                "type": "string"
+              },
+              "detected": {
+                "type": "boolean"
+              },
+              "version": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "auth": {
+                "enum": [
+                  "authenticated",
+                  "auth_required",
+                  "unknown"
+                ]
+              },
+              "authorized": {
+                "type": "boolean"
+              },
+              "connected": {
+                "type": "boolean"
+              },
+              "all_projects": {
+                "const": true
+              },
+              "agent_id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "disabled": {
+                "type": "boolean"
+              },
+              "needs_login": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "etag",
+              "detected",
+              "version",
+              "auth",
+              "authorized",
+              "connected",
+              "all_projects",
+              "agent_id",
+              "disabled",
+              "needs_login"
+            ]
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "revokeCodexConnectionRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "revokeCodexConnectionResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "const": "codex"
+              },
+              "etag": {
+                "type": "string"
+              },
+              "detected": {
+                "type": "boolean"
+              },
+              "version": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "auth": {
+                "enum": [
+                  "authenticated",
+                  "auth_required",
+                  "unknown"
+                ]
+              },
+              "authorized": {
+                "type": "boolean"
+              },
+              "connected": {
+                "type": "boolean"
+              },
+              "all_projects": {
+                "const": true
+              },
+              "agent_id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "disabled": {
+                "type": "boolean"
+              },
+              "needs_login": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "etag",
+              "detected",
+              "version",
+              "auth",
+              "authorized",
+              "connected",
+              "all_projects",
+              "agent_id",
+              "disabled",
+              "needs_login"
+            ]
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "resolveAgentTargetResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "project_id": {
+                "type": "string",
+                "format": "uuid"
+              }
+            },
+            "required": [
+              "project_id"
+            ]
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "getLoginStartupResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "available": {
+                "type": "boolean"
+              },
+              "enabled": {
+                "type": "boolean"
+              },
+              "managed": {
+                "type": "boolean"
+              },
+              "reason": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "etag": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "available",
+              "enabled",
+              "managed",
+              "reason",
+              "etag"
+            ]
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "setLoginStartupRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "enabled"
+        ]
+      },
+      "setLoginStartupResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "available": {
+                "type": "boolean"
+              },
+              "enabled": {
+                "type": "boolean"
+              },
+              "managed": {
+                "type": "boolean"
+              },
+              "reason": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "etag": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "available",
+              "enabled",
+              "managed",
+              "reason",
+              "etag"
+            ]
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "getNativeCapabilitiesResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "enabled": {
+                "type": "boolean"
+              },
+              "names": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "enabled",
+              "names"
+            ]
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "NativeJsonValue": {
+        "anyOf": [
+          {
+            "type": [
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          {
+            "type": "array",
+            "maxItems": 10000,
+            "items": {
+              "$ref": "#/components/schemas/NativeJsonValue"
+            }
+          },
+          {
+            "type": "object",
+            "maxProperties": 1000,
+            "additionalProperties": false,
+            "patternProperties": {
+              "^.{1,256}$": {
+                "$ref": "#/components/schemas/NativeJsonValue"
+              }
+            }
+          }
+        ]
+      },
+      "invokeNativeActionRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "enum": [
+              "__acbBackup",
+              "__acbOpenRecoveredWorkspace",
+              "__acbExportFile",
+              "__acbClaimRecoveryDraft",
+              "__acbClaimBackgroundDraft",
+              "__acbClaimDecisionDraft",
+              "__acbReadDrafts",
+              "__acbPersistDraft",
+              "__acbClearDrafts",
+              "__acbOpenCodexLogin"
+            ]
+          },
+          "args": {
+            "type": "array",
+            "maxItems": 6,
+            "items": {
+              "$ref": "#/components/schemas/NativeJsonValue"
+            }
+          },
+          "page_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "page_url": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 8000
+          }
+        },
+        "required": [
+          "name",
+          "args",
+          "page_id",
+          "page_url"
+        ]
+      },
+      "invokeNativeActionResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/NativeJsonValue"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "associateTicketSessionRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "session_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "session_id"
+        ]
+      },
+      "associateTicketSessionResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "etag": {
+                "type": "string"
+              },
+              "ticket_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "session_id": {
+                "type": "string",
+                "format": "uuid"
+              }
+            },
+            "required": [
+              "id",
+              "etag",
+              "ticket_id",
+              "session_id"
+            ]
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "openOriginalCodexSessionRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {},
+        "required": []
+      },
+      "openOriginalCodexSessionResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "opened": {
+                "type": "boolean"
+              },
+              "availability": {
+                "enum": [
+                  "available",
+                  "unavailable"
+                ]
+              },
+              "reason": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "native_session_id": {
+                "type": "string",
+                "format": "uuid"
+              }
+            },
+            "required": [
+              "opened",
+              "native_session_id"
+            ]
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "previewSessionHandoffRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "session_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "session_id"
+        ]
+      },
+      "previewSessionHandoffResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "generated_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "body": {
+                "type": "string"
+              },
+              "source_gaps": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "sources": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "generated_at",
+              "body",
+              "source_gaps",
+              "sources"
+            ]
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
       }
     }
   }

@@ -24,11 +24,13 @@ export function createApi(fetcher=globalThis.fetch.bind(globalThis)) {
   return {
     read:path=>request(path),
     observeConnection(status){if(status.connected===true)localPending.delete('POST:/local/codex-connection');if(status.authorized===false)localPending.delete('DELETE:/local/codex-connection');},
+    observeStartup(status){const pending=localPending.get('POST:/local/startup');if(pending&&status.available&&JSON.parse(pending.body).enabled===status.enabled)localPending.delete('POST:/local/startup');},
     async localAction(method,path,body,etag){
-      const valid=method==='POST'&&/^\/(?:sessions\/[a-f0-9-]{36}\/open-original|tickets\/[a-f0-9-]{36}\/session-handoff|local\/codex-connection)$/.test(path)||method==='DELETE'&&path==='/local/codex-connection';if(!valid)throw Error('INVALID_OPERATION');
-      const signature=method+':'+path,retain=path==='/local/codex-connection',serialized=JSON.stringify(body),previous=retain?localPending.get(signature):null;if(previous&&previous.body!==serialized)throw new ApiError(409,'PENDING_OPERATION_REQUIRES_RETRY');const operation=previous??{method,path,body:serialized,key:crypto.randomUUID(),etag};if(retain)localPending.set(signature,operation);
+      const valid=method==='POST'&&/^\/(?:sessions\/[a-f0-9-]{36}\/open-original|tickets\/[a-f0-9-]{36}\/session-handoff|local\/(?:codex-connection|startup))$/.test(path)||method==='DELETE'&&path==='/local/codex-connection';if(!valid)throw Error('INVALID_OPERATION');
+      const signature=method+':'+path,retain=['/local/codex-connection','/local/startup'].includes(path),serialized=JSON.stringify(body),previous=retain?localPending.get(signature):null;if(previous&&previous.body!==serialized)throw new ApiError(409,'PENDING_OPERATION_REQUIRES_RETRY');const operation=previous??{method,path,body:serialized,key:crypto.randomUUID(),etag};if(retain)localPending.set(signature,operation);
       try{await beforeMutation?.(operation);csrf??=(await request('/auth/csrf')).data.csrf_token;
       const result=await request(path,{method,headers:{'Content-Type':'application/json','X-CSRF-Token':csrf,'Idempotency-Key':operation.key,...(operation.etag?{'If-Match':operation.etag}:{})},body:operation.body},true);
+      if(path==='/local/startup'&&(typeof result.data?.enabled!=='boolean'||typeof result.data?.available!=='boolean'||typeof result.data?.etag!=='string'))throw new ApiError(200,'DELIVERY_UNKNOWN');
       if(path.endsWith('/open-original')&&typeof result.data?.opened!=='boolean'||path.endsWith('/session-handoff')&&(typeof result.data?.body!=='string'||!Number.isFinite(Date.parse(result.data?.generated_at)))||path==='/local/codex-connection'&&(typeof result.data?.connected!=='boolean'||typeof result.data?.etag!=='string'))throw new ApiError(200,'DELIVERY_UNKNOWN');if(retain)localPending.delete(signature);return result;
       }catch(error){if(retain&&error.mutationResponse&&error.code!=='DELIVERY_UNKNOWN'&&error.status>=400&&error.status<500&&![408,429].includes(error.status))localPending.delete(signature);throw error;}
     },

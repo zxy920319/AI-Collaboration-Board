@@ -4,7 +4,7 @@ import json
 import re
 import sys
 
-METHODS = {'get', 'post', 'patch'}
+METHODS = {'get', 'post', 'patch', 'delete'}
 REPLY = '/sessions/{session_id}/requests/{request_id}/reply'
 VERSIONED = {
     REPLY,
@@ -120,10 +120,11 @@ def audit_baseline(inputs):
                 media = content.get('application/json')
                 if media is not None:
                     named_json(media.get('schema'), location+' response '+str(status))
-                elif not (method == 'get' and path == BINARY_DOWNLOAD and binary_images(content)):
+                elif not (method == 'get' and (path == BINARY_DOWNLOAD and binary_images(content) or path == '/local/native/events' and set(content) == {'text/event-stream'})):
                     error('NAMED_JSON_SCHEMA', location+' response '+str(status), 'Missing current named JSON success or explicit binary attachment response')
+            if method == 'get' and path == '/local/browser-session' and '302' in operation.get('responses', {}): success = True
             if not success: error('NAMED_JSON_SCHEMA', location, 'Operation has no current success response declaration')
-            if method in ('post', 'patch') and path not in ('/local/bootstrap', '/auth/logout', '/local/agent/bind') and not header(operation, 'Idempotency-Key'):
+            if method in ('post', 'patch') and path not in ('/local/bootstrap', '/auth/logout', '/local/agent/bind', '/local/startup', '/local/native', '/sessions/{session_id}/open-original', '/tickets/{ticket_id}/session-handoff') and not header(operation, 'Idempotency-Key'):
                 error('MUTATION_IDEMPOTENCY', location, 'Current common contract requires UUID Idempotency-Key; missing declaration')
             if path in VERSIONED and method in ('post', 'patch') and not header(operation, 'If-Match'):
                 error('VERSION_HEADER', location, 'Missing the declared resource If-Match header')
@@ -133,7 +134,7 @@ def audit_baseline(inputs):
         error('PROVIDER_REPLY_ETAG_TARGET', REPLY, 'Provider replies match the original provider_request ETag, not the session ETag')
     if 'provider reply用provider request ETag' not in inputs['api_prose']:
         error('PROVIDER_REPLY_ETAG_PROSE', 'docs/05-api-contract.md', 'Common prose must distinguish provider request ETag from session ETag')
-    count = re.search(r'(\d+)\s*项\s*GET/POST/PATCH', inputs['readme'])
+    count = re.search(r'(\d+)\s*项\s*GET/POST/PATCH/DELETE', inputs['readme'])
     if not count or int(count.group(1)) != len(operations):
         error('SUMMARY_OPERATIONS', 'contracts/README.md', 'Summary count differs from current '+str(len(operations))+' operations')
 

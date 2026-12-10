@@ -1,5 +1,5 @@
 import {existsSync,lstatSync,mkdirSync,readFileSync,writeFileSync,renameSync,unlinkSync,realpathSync} from 'node:fs';
-import {join,resolve,parse,delimiter,isAbsolute} from 'node:path';
+import {join,resolve,parse,delimiter,isAbsolute,dirname} from 'node:path';
 import {randomUUID,createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 const hash=b=>createHash('sha256').update(b).digest('hex');
@@ -15,8 +15,13 @@ export function detectCodex(env=process.env){
  for(const candidate of candidates){if(!isAbsolute(candidate)||!existsSync(candidate))continue;try{const binary=realpathSync.native(candidate),output=execFileSync(binary,['--version'],{env,encoding:'utf8',windowsHide:true,timeout:8000,stdio:['pipe','pipe','pipe']}),version=output.match(/[0-9]+[.][0-9]+[.][0-9]+(?:[-.a-zA-Z0-9]*)/)?.[0]??null;let auth='unknown';try{execFileSync(binary,['login','status'],{env,windowsHide:true,timeout:8000,stdio:['pipe','pipe','pipe']});auth='authenticated';}catch(error){if(error.status===1)auth='auth_required';}return {binary,version,auth};}catch{}}
  return {binary:null,version:null,auth:'unknown'};
 }
-export function createCodexConnectionNative({profileDirectory,skillDirectory,sourcePath,nodeBinary,cliEntry,protect=protectUserData,env=process.env}){
+export function createCodexConnectionNative({profileDirectory,skillDirectory,sourcePath,nodeBinary,cliEntry,cliLauncher,protect=protectUserData,env=process.env}){
  const credentialFile=join(resolve(profileDirectory),'credential.dpapi');
+ function ownedSkill(){
+  if(!cliLauncher)return false;
+  try{const root=resolve(skillDirectory),file=join(root,'SKILL.md'),manifest=join(root,'.witchup-managed.json');directory(root);if(lstatSync(file).isSymbolicLink()||lstatSync(manifest).isSymbolicLink())return false;const saved=JSON.parse(readFileSync(manifest,'utf8'));return saved.installation_root?.toLowerCase()===dirname(resolve(cliLauncher)).toLowerCase()&&saved.sha256===hash(readFileSync(file));}catch{return false;}
+ }
+
  return {
   detect:()=>detectCodex(env),
   profileReady(agentId){try{const value=JSON.parse(protect(readFileSync(credentialFile),true).toString('utf8'));return value.agent_id===agentId&&/^acb_[a-f0-9]{64}$/.test(value.credential);}catch{return false;}},
@@ -25,12 +30,15 @@ export function createCodexConnectionNative({profileDirectory,skillDirectory,sou
    const data=protect(Buffer.from(JSON.stringify({version:2,agent_id:agentId,credential})));atomic(file,data);if(!existsSync(marker))atomic(marker,'witchup-codex-profile/1');
    return ()=>{if(prior)atomic(file,prior);else if(existsSync(file))unlinkSync(file);};
   },
+  refreshSkill(){if(!ownedSkill())return false;this.installSkill();return true;},
+  removeSkill(){if(!ownedSkill())return false;unlinkSync(join(skillDirectory,'SKILL.md'));unlinkSync(join(skillDirectory,'.witchup-managed.json'));return true;},
   installSkill(){
    const root=directory(skillDirectory),file=join(root,'SKILL.md'),manifest=join(root,'.witchup-managed.json');
    if(existsSync(file)){let old;try{old=JSON.parse(readFileSync(manifest,'utf8'));}catch{throw Error('CODEX_SKILL_MODIFIED');}if(hash(readFileSync(file))!==old.sha256)throw Error('CODEX_SKILL_MODIFIED');}
-   const body=readFileSync(sourcePath,'utf8').replaceAll('{{NODE}}',nodeBinary.replaceAll("'","''")).replaceAll('{{CLI}}',cliEntry.replaceAll("'","''"));
+   const quote=value=>value.replaceAll("'","''"),command=cliLauncher?"& '"+quote(join(env.SystemRoot??'C:\\Windows','System32','WindowsPowerShell','v1.0','powershell.exe'))+"' -NoProfile -File '"+quote(cliLauncher)+"'":"& '"+quote(nodeBinary)+"' '"+quote(cliEntry)+"'";
+   const body=readFileSync(sourcePath,'utf8').replaceAll('{{WITCHUP}}',command).replaceAll('{{NODE}}',nodeBinary.replaceAll("'","''")).replaceAll('{{CLI}}',cliEntry.replaceAll("'","''"));
    const previous=existsSync(file)?readFileSync(file):null,oldManifest=existsSync(manifest)?readFileSync(manifest):null;
-   try{atomic(file,body);atomic(manifest,JSON.stringify({format:1,sha256:hash(body)}));}catch(error){if(previous)atomic(file,previous);else if(existsSync(file))unlinkSync(file);if(oldManifest)atomic(manifest,oldManifest);else if(existsSync(manifest))unlinkSync(manifest);throw error;}
+   try{atomic(file,body);atomic(manifest,JSON.stringify({format:2,sha256:hash(body),installation_root:cliLauncher?dirname(resolve(cliLauncher)):null}));}catch(error){if(previous)atomic(file,previous);else if(existsSync(file))unlinkSync(file);if(oldManifest)atomic(manifest,oldManifest);else if(existsSync(manifest))unlinkSync(manifest);throw error;}
   }
  };
 }

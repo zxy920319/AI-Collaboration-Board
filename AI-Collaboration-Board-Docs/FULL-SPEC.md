@@ -1112,6 +1112,38 @@ work_branch 表示子项目自身工作分支；其子票据的目标取最近�
 
 自动绑定的外部 session 在 Git 集成时使用项目已明确授权且未撤销的 read_write 目录；缺失或只读仍拒绝。受管 Codex session 保持自身目录授权边界，不因项目目录存在而自动回退。代理请求不能自行指定路径或创建原生授权。
 
+
+### 后台、外部 Codex CLI 与验收增量（2026-12-10）
+
+| 接口 | 语义 |
+| --- | --- |
+| GET /tickets/{ticket_id}/sessions | List sessions associated with this ticket, ordered by this-ticket activity |
+| POST /tickets/{ticket_id}/sessions | associateTicketSession |
+| GET /tickets/{ticket_id}/assessment | readTicketAssessment |
+| POST /tickets/{ticket_id}/assessment-reports | reportTicketAssessment |
+| POST /tickets/{ticket_id}/acceptance-waivers | waiveTicketAcceptance |
+| POST /tickets/{ticket_id}/user-close | closeTicketByUser |
+| GET /local/codex-connection | getCodexConnection |
+| POST /local/codex-connection | connectCodex |
+| DELETE /local/codex-connection | revokeCodexConnection |
+| GET /local/agent/resolve-target | resolveAgentTarget |
+| GET /local/startup | getLoginStartup |
+| POST /local/startup | setLoginStartup |
+| GET /local/native/capabilities | getNativeCapabilities |
+| POST /local/native | invokeNativeAction |
+| GET /local/browser-session | Open a same-origin owner browser session |
+| GET /local/native/events | Keep this browser page native claims alive |
+| POST /sessions/{session_id}/open-original | openOriginalCodexSession |
+| POST /tickets/{ticket_id}/session-handoff | previewSessionHandoff |
+
+普通浏览器入口仅接受本机合法 Host、顶层文档导航及 none/same-origin Fetch Metadata；不开放跨站授权或通配 CORS。浏览器 Cookie 为 HttpOnly、SameSite=Strict，关闭页面只释放页面草稿占用，不结束服务或外部 Codex。
+
+全局 Codex 授权包含当前及未来项目。模型账号由已安装 Codex 自己管理；Witchup 仅以当前 Windows 用户 DPAPI 保存自己的 API 授权。撤销立即阻止重新绑定及派生会话请求，不终止外部进程。native/startup/open-original/handoff 是有各自语义的原生/只读适配，不承诺通用业务幂等记录；startup 重复目标状态对账，open-original 由原生写入锁避免第二写入者，其余操作保留既有能力协议。
+
+TicketSession 是票与会话多对多关联，只有当前关联票的活动用于排序、计数及游标签名。会话可有多条 execution；归属和启动检查按当前参与者及精确 execution。所有验收项通过并满足实际 Git、依赖、人工门槛才自动完成普通叶子；豁免不计入通过数，用户未完成关闭不产生成功成果或自动解锁依赖。父卡保留当前要求版本对应的明确用户验收。
+
+离线报告使用原幂等键、原 ETag 与 expected-context，恢复后先核对要求、归属及 execution；冲突保留 needs_review，不用旧快照覆盖新事实。进度报告、Agent 存活观察、送达和验收是分别记录的事实。
+
 ## 本地安装与技术架构（0.14）
 
 原件：[docs/06-architecture.md](docs/06-architecture.md)
@@ -4469,7 +4501,7 @@ ready 表示依赖成果已接收、可开始；in_progress 表示已经实施�
 原件：[contracts/README.md](contracts/README.md)
 
 
-`openapi.json`与docs/05-api-contract.md是同一150项GET/POST/PATCH本地首版接口基线；`implementation-tickets.json`定义实施依赖及FR/AT映射。它们定义当前规格与实施责任，不代表全部软件、provider或安装场景已经验收。
+`openapi.json`与docs/05-api-contract.md是同一168项GET/POST/PATCH/DELETE本地首版接口基线；`implementation-tickets.json`定义实施依赖及FR/AT映射。它们定义当前规格与实施责任，不代表全部软件、provider或安装场景已经验收。
 
 所有成功JSON响应使用命名严格schema，新增请求不接受自由对象；附件GET为受授权图片二进制。保留执行ETag、幂等、epoch、context与完成校验。Codex App Server适配是显式用户操作，发送/运行/验收独立；能力不可用时禁用，不假成功。
 

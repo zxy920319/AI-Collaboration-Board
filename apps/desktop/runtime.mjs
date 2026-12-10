@@ -21,9 +21,10 @@ export function browserExecutable() {
     if(existsSync(path))return path;
   throw new Error('SUPPORTED_BROWSER_REQUIRED');
 }
-export async function startRuntime({dataDirectory,codexBinary,serverEntry,startupTimeoutMs=15000,upgradeTimeoutMs=300000,background=false,port=0}) {
+export async function startRuntime({dataDirectory,codexBinary,serverEntry,startupTimeoutMs=15000,upgradeTimeoutMs=300000,background=false,port=0,beforeStart}) {
   if(!serverEntry)secureDataDirectory(resolve(dataDirectory));
   const dataLease=await acquireNativeFileLease(resolve(dataDirectory),'.acb-runtime-lock','LOCAL_WORKBENCH_BUSY');
+  try{beforeStart?.();}catch(error){await dataLease.close();throw error;}
   const pairingCode=randomBytes(32).toString('hex');
   const env={...process.env,WITCHUP_DATA_DIR:resolve(dataDirectory),ACB_DATA_DIR:resolve(dataDirectory),HOST:'127.0.0.1',PORT:String(port),...(background?{WITCHUP_BACKGROUND:'1'}:{})};delete env.DATABASE_URL;if(codexBinary){env.WITCHUP_CODEX_BINARY=resolve(codexBinary);env.ACB_CODEX_BINARY=resolve(codexBinary);}
   const child=spawn(process.execPath,[serverEntry??join(repository,'apps/api/dist/server.js')],{cwd:repository,env,stdio:['pipe','pipe','pipe','ipc'],windowsHide:true});

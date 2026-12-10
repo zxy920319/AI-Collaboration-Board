@@ -30,3 +30,9 @@ test('revoked owner during metadata inspection never launches a terminal',async(
  let calls=0;const launcher=native.createSessionLauncher({detect:()=>({binary:'known'}),lookup:()=>({available:true}),inspect:async()=>({active:false}),launch:async()=>{calls++;}});
  await assert.rejects(launcher({sessionId:id,cwd:process.cwd(),check:async()=>{throw Error('DRAFT_SESSION_EXPIRED');}}),/DRAFT_SESSION_EXPIRED/);assert.equal(calls,0);
 });
+
+test('native writer probe checks only the exact session lock and ignores unrelated writers',{skip:process.platform!=='win32'},async t=>{
+ const {mkdirSync}=await import('node:fs');const {acquireNativeFileLease}=await import('../../../packages/native-runtime/lease.mjs');const root=mkdtempSync(join(tmpdir(),'witchup-exact-writer-')),locks=join(root,'thread-writer-locks');mkdirSync(locks);writeFileSync(join(locks,id+'.lock'),'');writeFileSync(join(locks,'other.lock'),'');let held;
+ t.after(async()=>{await held?.close();assert.ok(root.startsWith(join(tmpdir(),'witchup-exact-writer-')));rmSync(root,{recursive:true,force:true});});
+ const probe=()=>native.inspectSessionWriter({sessionId:id,codexHome:root,binary:'owned-codex.exe'});assert.equal((await probe()).active,false);held=await acquireNativeFileLease(locks,'other.lock','BUSY');assert.equal((await probe()).active,false);await held.close();held=await acquireNativeFileLease(locks,id+'.lock','BUSY');assert.equal((await probe()).active,true);await held.close();held=null;assert.equal((await probe()).active,false);
+});
