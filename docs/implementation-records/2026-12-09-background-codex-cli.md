@@ -110,3 +110,9 @@ Ticket 与 session 多对多；写入按明确 execution，工作目录和分支
 仅原生文件选择器的 [人工夹具](../../apps/desktop/acceptance/native-dialogs.mjs) 已准备并通过语法检查，实际选择未验证。当前机器本地入口为dist/Run-Native-Dialogs-Acceptance.cmd，不启动模型或更改审批规则。用户按打印路径完成四个本地选择后，应核对native-dialog-report.json中的实际文件与恢复副本证据。Windows真实重新登录仍未执行；不会自动退出用户登录会话。
 
 b42e627对应CI36已观察5个job成功、Node24 API第一分片仍运行；此处不是最终远端通过声明。后续仅验收驱动/记录提交也须核对新PR head。PR仍为草稿，未合并、未部署，所有未通过项保留在Witchup实施票。
+
+## 原生目录人工验收脚本修正
+
+用户实际执行原生目录选择后，验收驱动在读取grant.canonical_root时TypeError。DirectoryGrant公开DTO按契约只含id/display_label/access/revoked，真实路径是私有字段；这是驱动错误，不是目录未保存。已在隔离SQLite中核对用户实际选择的授权：目录匹配测试workspace、read_write且未撤销。
+
+修正以公开grant ID只读核对隔离存储中的实际授权；不向API添加私有路径，也不凭display_label认定正确目录。真实DTO缺少私有字段的回归先失败、修复后通过；另覆盖同名错误目录与失效/只读授权，共3项通过。桌面组65/65通过，驱动语法检查通过。用户原失败报告保留，运行时仍b42e627、安装包未替换；当前本地入口复用该次真实选择，继续后三个文件选择。目录已验证不代表导出/备份/恢复或历史写锁、Windows新登录通过；这些仍读取实际报告核对。
