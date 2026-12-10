@@ -83,3 +83,45 @@ test('changing the integration target invalidates an earlier exact-commit owner 
 
 test('parent closure rolls back a late failure and all cancelled work never becomes a fake complete tree',async t=>{const f=await setup(t),parent=await f.card('Aggregate'),child=await f.start(await f.card('Child',{parent_ticket_id:parent.id})),done=await f.write('POST','/executions/'+child.execution.id+'/complete',f.input(child),child.ticket.etag);assert.equal(done.statusCode,200);let c=(await f.read('/tickets/'+parent.id)).json().data,preview=(await f.read('/tickets/'+parent.id+'/closure-preview')).json().data,snapshot=(await f.read('/tickets/'+parent.id+'/context')).json().data;const body={snapshot_id:snapshot.snapshot_id,expected_descendant_signature:preview.descendant_signature,summary:'Explicit closure',acceptance_results:f.input(child).acceptance_results,session_id:null},key=randomUUID();f.store.db.exec("CREATE TRIGGER fail_parent_done BEFORE UPDATE ON tickets WHEN NEW.id='"+parent.id+"' AND json_extract(NEW.record,'$.state')='done' BEGIN SELECT RAISE(ABORT,'PARENT_AFTER_EVIDENCE_FAILURE'); END;");assert.equal((await f.write('POST','/tickets/'+parent.id+'/closure',body,c.etag,key)).statusCode,503);assert.equal(f.store.db.prepare('SELECT count(*) n FROM parent_closures').get()!.n,0);assert.equal((await f.read('/tickets/'+parent.id)).json().data.state,'todo');f.store.db.exec('DROP TRIGGER fail_parent_done');assert.equal((await f.write('POST','/tickets/'+parent.id+'/closure',body,c.etag,key)).statusCode,201);let leaf=(await f.read('/tickets/'+child.ticket.id)).json().data;leaf=(await f.write('POST','/tickets/'+leaf.id+'/transition',{action:'reopen',reason:'Scope withdrawn'},leaf.etag)).json().data;await f.write('POST','/tickets/'+leaf.id+'/transition',{action:'cancel',reason:'Work no longer needed'},leaf.etag);preview=(await f.read('/tickets/'+parent.id+'/closure-preview')).json().data;assert.equal(preview.eligible,false);assert.equal(preview.effective_leaves,0);assert.equal((await f.read(f.base+'/progress?parent_ticket_id='+parent.id)).json().data.ratio,null);assert.equal((await f.read('/tickets/'+parent.id)).json().data.has_children,true);assert.equal((await f.read('/tickets/'+parent.id+'/closures')).json().data[0].valid,false);});
 test('metadata-only edits on accepted work with archived references preserve result and parent closure',async t=>{const f=await setup(t),doc=(await f.write('POST',f.base+'/specs',{title:'Original spec',body:'Original requirement'})).json().data;await f.write('POST','/specs/'+doc.id+'/publish',{change_note:'v1'},doc.etag);const parent=await f.card('Aggregate'),leaf=await f.card('Accepted',{parent_ticket_id:parent.id,definition:{...definition,spec_ids:[doc.id]}}),started=await f.start(leaf);const done=await f.write('POST','/executions/'+started.execution.id+'/complete',f.input(started),started.ticket.etag);assert.equal(done.statusCode,200,done.body);let p=(await f.read('/tickets/'+parent.id)).json().data;const preview=(await f.read('/tickets/'+parent.id+'/closure-preview')).json().data,snapshot=(await f.read('/tickets/'+parent.id+'/context')).json().data;assert.equal((await f.write('POST','/tickets/'+parent.id+'/closure',{snapshot_id:snapshot.snapshot_id,expected_descendant_signature:preview.descendant_signature,summary:'Accepted aggregation',acceptance_results:f.input(started).acceptance_results,session_id:null},p.etag)).statusCode,201);const latestDoc=(await f.read('/specs/'+doc.id)).json().data;assert.equal((await f.write('PATCH','/specs/'+doc.id,{archived:true},latestDoc.etag)).statusCode,200);const old=(await f.read('/tickets/'+leaf.id)).json().data,edited=await f.write('PATCH','/tickets/'+leaf.id,{tags:['Ready']},old.etag);assert.equal(edited.statusCode,200,edited.body);assert.equal(edited.json().data.state,'done');assert.equal(edited.json().data.task_version,old.task_version);assert.deepEqual(edited.json().data.definition,old.definition);p=(await f.read('/tickets/'+parent.id)).json().data;assert.equal(p.state,'done');assert.equal(p.closure_valid,true);});
+
+
+test('explicit work_completed code accepts local evidence, feeds dependencies and closes a local code parent without claiming a merge',async t=>{
+ const f=await setup(t);let p=(await f.read(f.base)).json().data;
+ p=(await f.write('PATCH',f.base,{repository:{canonical_url:'https://example.invalid/team/repo.git',integration_branch:'phase2'}},p.etag)).json().data;
+ let parent=await f.card('Local code parent',{type:'code'});
+ assert.equal(parent.completion_gate,'merged','code creation keeps the conservative default');
+ parent=(await f.write('PATCH','/tickets/'+parent.id,{completion_gate:'work_completed'},parent.etag)).json().data;
+ let leaf=await f.card('Local code leaf',{type:'code',parent_ticket_id:parent.id});
+ leaf=(await f.write('PATCH','/tickets/'+leaf.id,{completion_gate:'work_completed'},leaf.etag)).json().data;
+ const started=await f.start(leaf,{repository_id:p.repository.id,repository_identity_match:true,branch:'codex/local',base_commit:'a'.repeat(40),dirty:false});
+ const body=f.input(started),path='/executions/'+started.execution.id+'/complete';
+ const malformed=await f.write('POST',path,body,started.ticket.etag);assert.equal(malformed.statusCode,422,'local gate still requires code evidence');
+ body.result={...body.result,repository_id:p.repository.id,base_commit:'a'.repeat(40),result_commit:'b'.repeat(40),changed_paths:['src/work.ts'],tests:[{command:'actual test',result:'pass',observed_at:'2026-12-10T00:00:00Z',evidence:'Saved local test report'}]} as any;
+ const done=await f.write('POST',path,body,started.ticket.etag);assert.equal(done.statusCode,200,done.body);
+ const completion=(await f.read('/tickets/'+leaf.id+'/completions')).json().data[0];
+ assert.equal(completion.integration_state,'not_merged');assert.equal(completion.deployment_state,'not_deployed');assert.equal(completion.is_current,true);
+ const consumer=await f.card('Consume local code',{definition:{...definition,depends_on_ids:[leaf.id]}});
+ const snapshot=(await f.read('/tickets/'+consumer.id+'/context')).json().data;
+ assert.equal(snapshot.content.dependencies[0].completion_id,done.json().data.completion_id);assert.equal(snapshot.content.dependencies[0].result_commit,'b'.repeat(40));
+ const dependent=await f.start(consumer,{dependency_checks:[{ticket_id:leaf.id,completion_id:done.json().data.completion_id,included:true,evidence:'Read exact accepted local result'}]});assert.equal(dependent.ticket.state,'in_progress');
+ const preview=(await f.read('/tickets/'+parent.id+'/closure-preview')).json().data;assert.equal(preview.eligible,true,JSON.stringify(preview));
+ parent=(await f.read('/tickets/'+parent.id)).json().data;
+ const parentContext=(await f.read('/tickets/'+parent.id+'/context')).json().data;
+ const closed=await f.write('POST','/tickets/'+parent.id+'/closure',{snapshot_id:parentContext.snapshot_id,expected_descendant_signature:preview.descendant_signature,summary:'Local aggregate accepted',acceptance_results:body.acceptance_results,session_id:null},parent.etag);assert.equal(closed.statusCode,201,closed.body);
+});
+
+
+test('merged parent still rejects an accepted but unmerged local code leaf',async t=>{
+ const f=await setup(t);let p=(await f.read(f.base)).json().data;
+ p=(await f.write('PATCH',f.base,{repository:{canonical_url:'https://example.invalid/team/repo.git',integration_branch:'phase2'}},p.etag)).json().data;
+ const parent=await f.card('Merged aggregate',{completion_gate:'merged'});
+ let leaf=await f.card('Explicit local result',{type:'code',parent_ticket_id:parent.id});
+ leaf=(await f.write('PATCH','/tickets/'+leaf.id,{completion_gate:'work_completed'},leaf.etag)).json().data;
+ const started=await f.start(leaf,{repository_id:p.repository.id,repository_identity_match:true,branch:'codex/local',base_commit:'a'.repeat(40),dirty:false});
+ const body=f.input(started);body.result={...body.result,repository_id:p.repository.id,base_commit:'a'.repeat(40),result_commit:'b'.repeat(40),changed_paths:['src/work.ts'],tests:[{command:'actual test',result:'pass',observed_at:'2026-12-10T00:00:00Z',evidence:'Local report'}]} as any;
+ const done=await f.write('POST','/executions/'+started.execution.id+'/complete',body,started.ticket.etag);assert.equal(done.statusCode,200,done.body);
+ const preview=(await f.read('/tickets/'+parent.id+'/closure-preview')).json().data;
+ assert.equal(preview.eligible,false);assert.ok(preview.blockers.some((b:any)=>b.ticket_id===leaf.id&&b.reason==='MERGE_CONFIRMATION_REQUIRED'));
+ const current=(await f.read('/tickets/'+parent.id)).json().data,snapshot=(await f.read('/tickets/'+parent.id+'/context')).json().data;
+ const closed=await f.write('POST','/tickets/'+parent.id+'/closure',{snapshot_id:snapshot.snapshot_id,expected_descendant_signature:preview.descendant_signature,summary:'Unmerged aggregate must stay open',acceptance_results:body.acceptance_results,session_id:null},current.etag);assert.equal(closed.statusCode,409,closed.body);
+});
