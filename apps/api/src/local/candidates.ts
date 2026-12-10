@@ -30,7 +30,7 @@ export function registerCandidates(app:FastifyInstance,store:Store,clock:()=>num
  const principal=(request:FastifyRequest)=>{const actor=agentActor(request);return actor?actor.id+':'+(actor.sessionId??'tool'):identity.owner_id;};
  function project(id:string,write=false){const row=db.prepare('SELECT * FROM projects WHERE id=? AND workspace_id=?').get(id,identity.workspace_id);if(!row)throw new CommandError(404,'NOT_FOUND');if(write&&row.archived)throw new CommandError(409,'ARCHIVED');return row;}
  function find(id:string):Candidate {const row=db.prepare('SELECT c.record FROM knowledge_candidates c JOIN projects p ON p.id=c.project_id WHERE c.id=? AND p.workspace_id=?').get(id,identity.workspace_id);if(!row)throw new CommandError(404,'NOT_FOUND');return JSON.parse(String(row.record));}
- function owner(request:FastifyRequest){if(agentActor(request))throw new CommandError(403,'FORBIDDEN');}
+ function owner(request:FastifyRequest){if(agentActor(request)&&!agentActor(request)!.scopes?.includes('review:write'))throw new CommandError(403,'FORBIDDEN');}
  function nonempty(value:string,field:string){if(!value.trim())throw new CommandError(422,'VALIDATION_FAILED',{field});}
  function append(value:Candidate){db.prepare('INSERT INTO knowledge_candidate_revisions VALUES(?,?,?,?,?,?)').run(randomUUID(),value.id,value.revision,JSON.stringify(value),JSON.stringify(provenance()),now());}
  function save(value:Candidate){value.revision++;value.etag='"candidate-'+value.id+'-v'+value.revision+'"';value.updated_at=now();db.prepare('UPDATE knowledge_candidates SET state=?,row_version=?,record=? WHERE id=?').run(value.state,value.revision,JSON.stringify(value),value.id);append(value);return value;}
@@ -113,7 +113,7 @@ export function registerCandidates(app:FastifyInstance,store:Store,clock:()=>num
    }
    c.state='approved';
   }
-  c.approval={...input,actor_id:identity.owner_id,created_at:now()};return save(c);
+  c.approval={...input,actor_id:auditIdentity(store).actor_id,created_at:now()};return save(c);
  }));
  app.post<{Params:{id:string};Body:Proof}>('/knowledge-candidates/:id/implementation',{schema:{params,body:{$ref:'CandidateImplementation#'},response:{200:{$ref:'CandidateResponse#'}}}},async(request,reply)=>command(store,request,reply,200,()=>{
   owner(request);const c=find(request.params.id),input=request.body;project(c.project_id,true);match(request,c.etag);nonempty(input.receipt,'receipt');if(c.state!=='approved')throw new CommandError(409,'CANDIDATE_NOT_PENDING');
@@ -121,20 +121,20 @@ export function registerCandidates(app:FastifyInstance,store:Store,clock:()=>num
    if(c.approval?.classification!=='improvement'||!c.implementation.ticket_id||input.ticket_id!==c.implementation.ticket_id)throw new CommandError(409,'ACTION_NOT_IMPLEMENTED');
    const accepted=acceptedResult(store,c.implementation.ticket_id);
    if(accepted.kind==='completion'?input.completion_id!==accepted.id||input.closure_id!==null:input.closure_id!==accepted.id||input.completion_id!==null)throw new CommandError(409,'ACTION_NOT_IMPLEMENTED');
-   c.state='implemented';c.implementation={...c.implementation,status:'applied_to_completion',completion_id:accepted.kind==='completion'?accepted.id:null,closure_id:accepted.kind==='closure'?accepted.id:null,receipt:input.receipt,actor_id:identity.owner_id,recorded_at:now()};return save(c);
+   c.state='implemented';c.implementation={...c.implementation,status:'applied_to_completion',completion_id:accepted.kind==='completion'?accepted.id:null,closure_id:accepted.kind==='closure'?accepted.id:null,receipt:input.receipt,actor_id:auditIdentity(store).actor_id,recorded_at:now()};return save(c);
   }
   const target=c.implementation.target;if(!target)throw new CommandError(409,'ACTION_NOT_IMPLEMENTED');
   const prior=replacements(c.project_id,c.replaces),current=publication(c.project_id,target);
   if(input.kind==='repository_report'){
    if(target.kind!=='repository'||!input.commit||!input.path?.trim()||!input.evidence?.trim()||c.replaces.length)throw new CommandError(422,'VALIDATION_FAILED');
-   c.implementation={...c.implementation,status:'pending_external_verification',receipt:input.receipt,actor_id:identity.owner_id,recorded_at:now(),repository_report:{commit:input.commit,path:input.path,evidence:input.evidence}};
+   c.implementation={...c.implementation,status:'pending_external_verification',receipt:input.receipt,actor_id:auditIdentity(store).actor_id,recorded_at:now(),repository_report:{commit:input.commit,path:input.path,evidence:input.evidence}};
    return save(c);
   }
   if(input.kind!=='publication'||target.kind==='repository'||current.revision<=Number(c.implementation.baseline_revision)||input.revision!==current.revision||input.sha256!==current.sha256)throw new CommandError(409,'ORIGINAL_NOT_IMPLEMENTED');
   if(c.change_type==='retire'){if(input.excerpt!==null)throw new CommandError(422,'VALIDATION_FAILED',{field:'excerpt'});}
   else if(!input.excerpt?.trim()||!current.body.includes(input.excerpt))throw new CommandError(409,'ORIGINAL_NOT_IMPLEMENTED');
   for(const old of prior){const excerpt=old.implementation.excerpt;if(excerpt&&current.body.includes(excerpt))throw new CommandError(409,'OBSOLETE_ORIGINAL_REMAINS');}
-  c.state='implemented';c.implementation={...c.implementation,status:c.change_type==='retire'?'retired_original':'applied_to_revision',revision:current.revision,sha256:current.sha256,excerpt:input.excerpt??null,receipt:input.receipt,actor_id:identity.owner_id,recorded_at:now()};
+  c.state='implemented';c.implementation={...c.implementation,status:c.change_type==='retire'?'retired_original':'applied_to_revision',revision:current.revision,sha256:current.sha256,excerpt:input.excerpt??null,receipt:input.receipt,actor_id:auditIdentity(store).actor_id,recorded_at:now()};
   for(const old of prior){old.state='retired';old.superseded_by=c.id;save(old);}
   return save(c);
  }));

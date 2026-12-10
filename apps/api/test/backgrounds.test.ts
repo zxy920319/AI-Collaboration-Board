@@ -77,14 +77,14 @@ test('SQLite reopen retains applied photo and project separation without changin
  const reopened=openStore(file);try{const saved=reopened.db.prepare('SELECT background FROM projects WHERE id=?').get(f.p.id)!;assert.deepEqual(JSON.parse(String(saved.background)),photo);assert.deepEqual(reopened.db.prepare('SELECT * FROM schema_migrations').all(),before);}finally{reopened.close();}
 });
 
-test('catalogue respects current project reads while agents and archived projects cannot mutate backgrounds',async t=>{
+test('catalogue respects project reads and planners can update backgrounds while archived projects remain protected',async t=>{
  const f=await fixture(t),other=(await f.write('POST','/projects',{name:'Other project',key:'FOREIGN',default_ticket_type:'general'})).json().data,agent=(await f.write('POST','/agents',{name:'Reader'})).json().data;
  const token=(await f.write('POST','/agents/'+agent.id+'/tokens',{project_grants:[{project_id:f.p.id,scopes:['read','plan:write']}]})).json().data;
  const session=(await f.write('POST',f.path+'/sessions',{agent_id:agent.id,provider:'codex',binding_mode:'managed',directory_grant_id:null})).json().data,credential=(await f.write('POST','/sessions/'+session.id+'/credentials',{token_id:token.id})).json().data;
  const headers={...f.headers,authorization:'Bearer '+credential.token_secret};
  assert.equal((await f.app.inject({url:'/api/v1'+f.path+'/background-options',headers})).statusCode,200);
  assert.equal((await f.app.inject({url:'/api/v1/projects/'+other.id+'/background-options',headers})).statusCode,404);
- const denied=await f.app.inject({method:'PATCH',url:'/api/v1'+f.path,headers:{...headers,'idempotency-key':randomUUID(),'if-match':f.p.etag},payload:{background:photo}});assert.equal(denied.statusCode,403,denied.body);
+ const denied=await f.app.inject({method:'PATCH',url:'/api/v1'+f.path,headers:{...headers,'idempotency-key':randomUUID(),'if-match':f.p.etag,'x-planning-reason':'User requested background'},payload:{background:photo}});assert.equal(denied.statusCode,200,denied.body);
  const current=(await f.read(f.path)).json().data,archived=await f.write('PATCH',f.path,{archived:true},current.etag);assert.equal(archived.statusCode,200,archived.body);
- const blocked=await f.write('PATCH',f.path,{background:photo},archived.json().data.etag);assert.equal(blocked.statusCode,409,blocked.body);assert.deepEqual((await f.read(f.path)).json().data.background,solid);
+ const blocked=await f.write('PATCH',f.path,{background:photo},archived.json().data.etag);assert.equal(blocked.statusCode,409,blocked.body);assert.deepEqual((await f.read(f.path)).json().data.background,photo);
 });

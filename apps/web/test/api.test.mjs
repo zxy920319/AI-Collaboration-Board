@@ -55,3 +55,19 @@ test('unknown connection delivery retains the original request key and ETag unti
  let lost=true;const sent=[];const api=createApi(async(url,options={})=>{if(url.endsWith('/auth/csrf'))return Response.json({data:{csrf_token:'cookie-csrf'}});sent.push(options);if(lost){lost=false;throw Error('response lost');}return Response.json({data:{id:'codex',etag:'"connection-v1"',connected:true}});});
  await assert.rejects(api.localAction('POST','/local/codex-connection',{confirm_all_projects:true},'"connection-v0"'),error=>error.code==='DELIVERY_UNKNOWN');await api.localAction('POST','/local/codex-connection',{confirm_all_projects:true},'"connection-v0"');assert.equal(sent[0].headers['Idempotency-Key'],sent[1].headers['Idempotency-Key']);assert.equal(sent[0].headers['If-Match'],sent[1].headers['If-Match']);
 });
+
+test('an uncertain management permission update retains its original key until the requested grant set is observed',async()=>{
+  let lost=true;const sent=[];
+  const api=createApi(async(url,options={})=>{
+    if(url.endsWith('/auth/csrf'))return Response.json({data:{csrf_token:'cookie-csrf'}});
+    sent.push(options);
+    if(lost){lost=false;throw new TypeError('Response lost');}
+    return Response.json({data:{connected:true,authorized:true,etag:'"connection-v2"',scopes:['read','plan:write','instruction:publish']}});
+  });
+  const path='/local/codex-connection',body={confirm_all_projects:true,management_scopes:['instruction:publish']};
+  await assert.rejects(api.localAction('POST',path,body,'"connection-v1"'));
+  api.observeConnection({connected:true,authorized:true,scopes:['read','plan:write']});
+  await assert.rejects(api.localAction('POST',path,{confirm_all_projects:true,management_scopes:['review:write']},'"connection-v1"'),error=>error.code==='PENDING_OPERATION_REQUIRES_RETRY');
+  await api.localAction('POST',path,body,'"connection-v1"');
+  assert.equal(sent.length,2);assert.equal(sent[0].headers['Idempotency-Key'],sent[1].headers['Idempotency-Key']);assert.equal(sent[0].headers['If-Match'],sent[1].headers['If-Match']);
+});

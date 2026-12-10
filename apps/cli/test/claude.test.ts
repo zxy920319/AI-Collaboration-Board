@@ -12,7 +12,9 @@ test('Claude profile reads current real API context independently without starti
   const draft=(await f.write('POST','/projects/'+f.project.id+'/specs',{title:'Claude automation',body:'Exact current spec'})).json().data;
   await f.write('POST','/specs/'+draft.id+'/publish',{change_note:'Automation'},draft.etag);
   await f.write('PATCH','/tickets/'+f.ticket.id,{definition:{...f.definition,spec_ids:[draft.id]}},f.ticket.etag);
-  const clients=await Promise.all(['claude','dsh','antigravity'].map(profile=>participant(f,profile)));
+  // DPAPI setup is synchronous; keep the in-process HTTP fixture responsive.
+  const clients=[];
+  for(const profile of ['claude','dsh','antigravity'])clients.push(await participant(f,profile));
   const workspace=join(f.root,'claude-workspace');mkdirSync(workspace);
   assert.ok(readFileSync(installSkill('claude',workspace),'utf8').includes('--profile $env:WITCHUP_PROFILE status'));
   for(const client of clients) {

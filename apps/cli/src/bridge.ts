@@ -64,6 +64,7 @@ export type Identity = {
   project:{id:string;key:string;name:string};
   session:{id:string;binding_mode:string;capabilities:Record<string,unknown>};
   scopes:string[];
+  workspace_scopes?:string[];
   credential:{expires_at:string};
 };
 

@@ -34,7 +34,7 @@ export function agentAuthority(store:Store,pepper:string,clock:()=>number){
     if(!rate||rate.window!==window){rate={window,reads:0,writes:0};rates.set(id,rate);}
     if(charge&&(write&&!binding?++rate.writes>30:++rate.reads>120))throw new CommandError(429,'RATE_LIMITED');
     let grants=db.prepare('SELECT project_id,scopes FROM token_grants WHERE token_id=?').all(String(row.id)).filter(g=>!session||g.project_id===row.session_project).map(g=>({id:String(g.project_id),scopes:JSON.parse(String(g.scopes)) as string[]}));
-    const global=db.prepare('SELECT scopes FROM local_agent_connections WHERE token_id=? AND enabled=1').get(String(row.id));if(global){grants=db.prepare('SELECT id FROM projects WHERE workspace_id=?').all(identity.workspace_id).filter(p=>!session||p.id===row.session_project).map(p=>({id:String(p.id),scopes:JSON.parse(String(global.scopes)) as string[]}));}
+    const global=db.prepare('SELECT scopes FROM local_agent_connections WHERE token_id=? AND enabled=1').get(String(row.id));if(global){grants=db.prepare('SELECT id FROM projects WHERE workspace_id=?').all(identity.workspace_id).filter(p=>!session||p.id===row.session_project||request.method==='GET'&&JSON.parse(String(global.scopes)).includes('project:create')&&/^\/projects(?:\/[a-f0-9-]{36})?$/.test(path)).map(p=>({id:String(p.id),scopes:JSON.parse(String(global.scopes)) as string[]}));}
     const projects=grants.filter(g=>g.scopes.includes('read')).map(g=>g.id);
     const actor:AgentActor={id,tokenId:String(row.id),projects,...(session?{sessionId:String(row.session_id)}:{})};
     if(resolving&&!session||binding){actors.set(request,actor);registerAuthorityCheck(request,()=>authorizeRead(request,path,false));return;}
@@ -46,19 +46,27 @@ export function agentAuthority(store:Store,pepper:string,clock:()=>number){
       const record=JSON.parse(String(s.record));
       const project=db.prepare('SELECT id,key,name FROM projects WHERE id=?').get(String(row.session_project))!;
       const agent=db.prepare('SELECT id,name FROM agents WHERE id=?').get(id)!;
-      actor.identity={contract_version:'0.14',agent,project,session:{id:record.id,binding_mode:record.binding_mode,capabilities:record.capabilities},scopes:grant.scopes,credential:{expires_at:new Date(Math.min(Number(row.expires_at),Number(row.credential_expires))).toISOString()}};
+      actor.identity={contract_version:'0.14',agent,project,session:{id:record.id,binding_mode:record.binding_mode,capabilities:record.capabilities},scopes:grant.scopes,workspace_scopes:global?JSON.parse(String(global.scopes)):[],credential:{expires_at:new Date(Math.min(Number(row.expires_at),Number(row.credential_expires))).toISOString()}};
       actors.set(request,actor);registerAuthorityCheck(request,()=>authorizeRead(request,path,false));return;
+    }
+    if(path==='/projects'&&request.method==='POST'){
+      const workspaceGrant = global ? JSON.parse(String(global.scopes)) as string[] : [];
+      if(!session || !workspaceGrant.includes('project:create'))throw new CommandError(403,'FORBIDDEN');
+      actor.scopes=workspaceGrant;
+      actors.set(request,actor);
+      registerAuthorityCheck(request,()=>{authorizeRead(request,path,false);checkFields(request);});
+      return;
     }
     if(path==='/projects'&&!write){actors.set(request,actor);registerAuthorityCheck(request,()=>{authorizeRead(request,path,false);checkFields(request);});return;}
     if(!write&&(/^\/projects\/[a-f0-9-]{36}\/sessions$/.test(path)||path.startsWith('/sessions/')&&!/^\/sessions\/[a-f0-9-]{36}\/(?:tool-reports|capabilities)$/.test(path)))throw new CommandError(403,'FORBIDDEN');
     let projectId:string|undefined;
     const executionPath=/^\/executions\/([a-f0-9-]{36})\/(?:progress|ack|block|resume|stop|handoff|acknowledgements|complete|delivery-reports)$/.exec(path);
-    const projectPath=/^\/projects\/([a-f0-9-]{36})(?:\/(?:background-options|knowledge-candidates|retrospectives|references|nodes|tickets|ticket-index|ticket-outline|ticket-order|activity|progress|specs|sessions|instruction|tools)(?:\/(?:publish|acks|readiness|revisions\/[0-9]+))?)?$/.exec(path);
+    const projectPath=/^\/projects\/([a-f0-9-]{36})(?:\/(?:background-options|knowledge-candidates|retrospectives|references|nodes|tickets|ticket-index|ticket-outline|ticket-order|activity|progress|specs|sessions|instruction|tools)(?:\/(?:publish|import|acks|readiness|revisions\/[0-9]+))?)?$/.exec(path);
     if(executionPath){const row=db.prepare('SELECT t.project_id FROM executions e JOIN tickets t ON t.id=e.ticket_id WHERE e.id=?').get(executionPath[1]!);projectId=row?String(row.project_id):undefined;}else if(projectPath)projectId=projectPath[1];
     else{
-      const object=/^\/(knowledge-candidates|retrospectives|references|tickets|specs|sessions)\/([a-f0-9-]{36})(?:\/(?:action-result|review|implementation|revisions|integration(?:\/(?:prepare|verify|revoke))?|pull-requests?|children|sessions|assessment|assessment-reports|acceptance-waivers|user-close|claim|start|split|executions|completions|closures|closure-preview|closure|confirmations|tool-reports|capabilities|context(?:\/changes)?|publish|transition|revisions\/[1-9][0-9]*))?$/.exec(path);
+      const object=/^\/(knowledge-candidates|retrospectives|references|nodes|tickets|specs|sessions)\/([a-f0-9-]{36})(?:\/(?:action-result|review|implementation|actions|source|check-source|revisions|integration(?:\/(?:prepare|verify|revoke))?|pull-requests?|children|sessions|assessment|assessment-reports|acceptance-waivers|user-close|claim|start|split|executions|completions|closures|closure-preview|closure|confirmations|tool-reports|capabilities|context(?:\/changes)?|publish|transition|revisions\/[1-9][0-9]*))?$/.exec(path);
       if(!object)throw new CommandError(403,'FORBIDDEN');
-      const table=object[1]==='knowledge-candidates'?'knowledge_candidates':object[1]==='retrospectives'?'retrospectives':object[1]==='references'?'project_references':object[1]==='tickets'?'tickets':object[1]==='specs'?'specs':'collaboration_sessions';
+      const table=object[1]==='knowledge-candidates'?'knowledge_candidates':object[1]==='retrospectives'?'retrospectives':object[1]==='references'?'project_references':object[1]==='nodes'?'nodes':object[1]==='tickets'?'tickets':object[1]==='specs'?'specs':'collaboration_sessions';
       const found=db.prepare(`SELECT project_id FROM ${table} WHERE id=?`).get(object[2]!);projectId=found?String(found.project_id):undefined;
     }
     const ownReport=/^\/sessions\/([a-f0-9-]{36})\/tool-reports$/.exec(path);if(ownReport&&actor.sessionId!==ownReport[1])throw new CommandError(403,'FORBIDDEN');
@@ -69,21 +77,33 @@ export function agentAuthority(store:Store,pepper:string,clock:()=>number){
     if(historyWrite&&!grant.scopes.includes('read'))throw new CommandError(403,'FORBIDDEN');
     let scope='read';
     if(write){
-      const plan=request.method==='POST'&&(/^\/projects\/[a-f0-9-]{36}\/(?:knowledge-candidates|retrospectives|tickets|specs)$/.test(path)||/^\/(?:specs\/[a-f0-9-]{36}\/publish|tickets\/[a-f0-9-]{36}\/transition)$/.test(path))||request.method==='PATCH'&&/^\/(?:retrospectives|tickets|specs)\/[a-f0-9-]{36}$/.test(path);
+      const plan=request.method==='POST'&&(/^\/projects\/[a-f0-9-]{36}\/(?:knowledge-candidates|retrospectives|tickets|specs(?:\/import)?)$/.test(path)||/^\/(?:specs\/[a-f0-9-]{36}\/publish|tickets\/[a-f0-9-]{36}\/transition)$/.test(path))||request.method==='PATCH'&&/^\/(?:retrospectives|tickets|specs)\/[a-f0-9-]{36}$/.test(path);
+      const managementPlan = request.method==='PATCH' && (
+        /^\/projects\/[a-f0-9-]{36}(?:\/(?:instruction|tools))?$/.test(path) ||
+        /^\/(?:nodes|references)\/[a-f0-9-]{36}$/.test(path)
+      ) || request.method==='POST' && (
+        /^\/projects\/[a-f0-9-]{36}\/(?:nodes|references|ticket-order)$/.test(path) ||
+        /^\/references\/[a-f0-9-]{36}\/check-source$/.test(path) ||
+        /^\/retrospectives\/[a-f0-9-]{36}\/actions$/.test(path)
+      );
+      const instructionPublish = request.method==='POST' && /^\/projects\/[a-f0-9-]{36}\/instruction\/publish$/.test(path);
+      const reviewWrite = request.method==='POST' && /^\/knowledge-candidates\/[a-f0-9-]{36}\/(?:review|implementation)$/.test(path);
       const ack=request.method==='POST'&&/^\/projects\/[a-f0-9-]{36}\/instruction\/acks$/.test(path);
       const report=request.method==='POST'&&!!ownReport;
       const sessionLink=request.method==='POST'&&/^\/tickets\/[a-f0-9-]{36}\/sessions$/.test(path);
       const assessmentReport=request.method==='POST'&&/^\/tickets\/[a-f0-9-]{36}\/assessment-reports$/.test(path);
       const integration=request.method==='POST'&&/^\/tickets\/[a-f0-9-]{36}\/(?:integration\/(?:prepare|verify|revoke)|pull-request)$/.test(path);
       const execution=request.method==='POST'&&/^\/tickets\/[a-f0-9-]{36}\/(?:claim|start|split)$/.test(path);
-      const parentClosure=request.method==='POST'&&/^\/tickets\/[a-f0-9-]{36}\/closure$/.test(path);if(!plan&&!ack&&!report&&!execution&&!executionPath&&!parentClosure&&!integration&&!assessmentReport&&!sessionLink)throw new CommandError(403,'FORBIDDEN');scope=sessionLink?'read':assessmentReport?'execution:report':integration?'execution:report':parentClosure?'execution:complete':executionPath?(path.endsWith('/complete')?'execution:complete':'execution:report'):execution?(path.endsWith('/claim')?'claim':path.endsWith('/start')?'execution:start':'execution:report'):plan?'plan:write':'read';if(path.endsWith('/split')&&!grant.scopes.includes('plan:write'))throw new CommandError(403,'FORBIDDEN');
+      const parentClosure=request.method==='POST'&&/^\/tickets\/[a-f0-9-]{36}\/closure$/.test(path);if(!managementPlan&&!instructionPublish&&!reviewWrite&&!plan&&!ack&&!report&&!execution&&!executionPath&&!parentClosure&&!integration&&!assessmentReport&&!sessionLink)throw new CommandError(403,'FORBIDDEN');scope=instructionPublish?'instruction:publish':reviewWrite?'review:write':managementPlan?'plan:write':sessionLink?'read':assessmentReport?'execution:report':integration?'execution:report':parentClosure?'execution:complete':executionPath?(path.endsWith('/complete')?'execution:complete':'execution:report'):execution?(path.endsWith('/claim')?'claim':path.endsWith('/start')?'execution:start':'execution:report'):plan?'plan:write':'read';if(path.endsWith('/split')&&!grant.scopes.includes('plan:write'))throw new CommandError(403,'FORBIDDEN');
     }
+    if(!grant.scopes.includes('read'))throw new CommandError(403,'FORBIDDEN');
     if(!grant.scopes.includes(scope))throw new CommandError(403,'FORBIDDEN');actor.scopes=grant.scopes;
     actors.set(request,actor);registerAuthorityCheck(request,()=>{authorizeRead(request,path,false);checkFields(request);});
   }
   function checkFields(request:FastifyRequest){
     const actor=actors.get(request);if(!actor||['GET','HEAD'].includes(request.method))return;
     const path=request.url.split('?')[0]!.slice('/api/v1'.length),body=(request.body??{}) as Record<string,unknown>;
+    if(path==='/projects'&&body.directory_grant_id)throw new CommandError(403,'DIRECTORY_DENIED');
     if(path==='/local/agent/bind')return;if(path.endsWith('/assessment-reports')&&body.completion_candidate&&!actor.scopes?.includes('execution:complete'))throw new CommandError(403,'FORBIDDEN');
     if(!path.endsWith('/instruction/acks')&&!path.endsWith('/tool-reports')&&!/^\/(?:tickets\/[a-f0-9-]{36}\/(?:claim|start|split)|executions\/[a-f0-9-]{36}\/(?:progress|ack|block|resume|stop|handoff|complete|delivery-reports)|tickets\/[a-f0-9-]{36}\/closure)$/.test(path)){
       const encoded=request.headers['x-planning-reason'];let rationale:unknown;
@@ -94,10 +114,17 @@ export function agentAuthority(store:Store,pepper:string,clock:()=>number){
       actor.planningReason=rationale.trim();if(typeof request.headers['if-match']==='string')actor.sourceEtag=request.headers['if-match'];
     }
     if(request.method==='PATCH'){
-      const allowed=path.startsWith('/retrospectives/')?['title','body','source_ids','unknowns','state','receipt']:path.startsWith('/tickets/')?['title','definition','completion_gate','priority','tags','work_branch']:['title','body'];
+      const allowed = path.startsWith('/retrospectives/') ? ['title','body','source_ids','unknowns','state','receipt']
+        : path.startsWith('/tickets/') ? ['title','definition','completion_gate','priority','tags','work_branch','parent_ticket_id','node_id','position','archived']
+        : path.startsWith('/nodes/') ? ['title','parent_id','position','archived']
+        : path.startsWith('/references/') ? ['title','kind','locator','attachment_id','access_condition','provenance','language','archived','ticket_ids','spec_ids','local_source']
+        : path.endsWith('/instruction') ? ['body']
+        : path.endsWith('/tools') ? ['entries']
+        : path.startsWith('/projects/') ? ['name','description','archived','background']
+        : ['title','body','archived'];
       if(Object.keys(body).some(key=>!allowed.includes(key)))throw new CommandError(403,'FORBIDDEN');
     }
-    if(path.endsWith('/transition')&&body.action!=='reopen')throw new CommandError(403,'FORBIDDEN');
+
     if(path.endsWith('/instruction/acks')&&body.session_id!==actor.sessionId)throw new CommandError(403,'FORBIDDEN');
   }
   function agent(id:string){const row=db.prepare('SELECT * FROM agents WHERE id=? AND workspace_id=?').get(id,identity.workspace_id);if(!row)throw new CommandError(404,'NOT_FOUND');return {id:String(row.id),etag:`"agent-${id}-v${row.row_version}"`,name:String(row.name),disabled:!!row.disabled,historical_only:!!row.historical_only};}

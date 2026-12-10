@@ -1,3 +1,4 @@
+import {managementPending,runManagement} from './management.ts';
 import {enqueueReport,flushReports,readOutbox,resolveOutbox} from './outbox.ts';
 import {readFileSync,writeFileSync,renameSync,existsSync,unlinkSync} from 'node:fs';
 import {join} from 'node:path';
@@ -32,6 +33,13 @@ function fileInput(args:string[]):Record<string,unknown> {
 
 export async function runCommand(access:ProfileAccess,argv:string[]):Promise<unknown> {
   const [command,id,...args]=argv;
+  if(command==='manage'){
+    const legacy=loadState(access);
+    if(legacy.pending)throw Error('PENDING_OPERATION_REQUIRES_RETRY');
+    return runManagement(access,id!,args);
+  }
+  const reads=['context','ticket','integration','pull-requests','tickets','assessment','outbox'];
+  if(!reads.includes(command!)&&managementPending(access))throw Error('PENDING_MANAGEMENT_REQUIRES_RETRY');
   if(command!=='retry'&&(!id||!/^\b[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(id)))throw Error('TICKET_OR_EXECUTION_UUID_REQUIRED');
   if(!['context','claim','start','progress','complete','block','ack','resume','instruction-ack','retry','ticket','ticket-update','integration','integration-prepare','integration-verify','integration-revoke','pull-requests','pr-update','tickets','assessment','assessment-report','outbox','outbox-resolve','release'].includes(command!))throw Error('UNKNOWN_COMMAND');
   const state=loadState(access);

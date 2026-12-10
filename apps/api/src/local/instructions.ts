@@ -27,19 +27,19 @@ export function registerInstructions(app:FastifyInstance,store:Store,clock:()=>n
     db.prepare('UPDATE projects SET row_version=row_version+1 WHERE id=?').run(id);
   }
   app.get<{Params:{id:string}}>('/projects/:id/instruction',{schema:{params,response:{200:{$ref:'InstructionDocumentResponse#'}}}},async(request,reply)=>{
-    try{const data=current(request.params.id),agent=agentActor(request);if(agent)data.draft_body=null;const tag=agent?data.etag.slice(0,-1)+'-published\"':data.etag;reply.header('ETag',tag);if(request.headers['if-none-match']===tag)return reply.code(304).send();return {data,meta:{request_id:request.id}};}
+    try{const data=current(request.params.id),agent=agentActor(request)&&!agentActor(request)!.scopes?.includes('plan:write');if(agent)data.draft_body=null;const tag=agent?data.etag.slice(0,-1)+'-published\"':data.etag;reply.header('ETag',tag);if(request.headers['if-none-match']===tag)return reply.code(304).send();return {data,meta:{request_id:request.id}};}
     catch(error){if(error instanceof CommandError)return reject(reply,error.status,error.message);throw error;}
   });
   app.patch<{Params:{id:string};Body:{body:string}}>('/projects/:id/instruction',{schema:{params,body:{$ref:'InstructionPatch#'},response:{200:{$ref:'InstructionDocumentResponse#'}}}},async(request,reply)=>command(store,request,reply,200,()=>{
     const id=request.params.id,old=current(id);match(request,old.etag);project(id,true);
     db.prepare('UPDATE instructions SET draft_body=?,row_version=row_version+1 WHERE project_id=?').run(request.body.body,id);
-    audit(id,id,'instruction.draft_updated',{source:'owner'});return current(id);
+    audit(id,id,'instruction.draft_updated',{});return current(id);
   }));
   app.post<{Params:{id:string};Body:{change_note:string}}>('/projects/:id/instruction/publish',{schema:{params,body:{$ref:'PublishRequest#'},response:{200:{$ref:'RevisionResponse#'}}}},async(request,reply)=>command(store,request,reply,200,()=>{
     const id=request.params.id,old=current(id);match(request,old.etag);project(id,true);
     if(!request.body.change_note.trim()||!old.draft_body?.trim())throw new CommandError(422,'VALIDATION_FAILED',{field:request.body.change_note.trim()?'body':'change_note'});
     const body=old.draft_body.replace(/\r\n?/g,'\n'),no=(old.published?.revision??0)+1;
-    db.prepare('INSERT INTO instruction_revisions VALUES (?,?,?,?,?,?,?,?)').run(randomUUID(),id,no,body,digest(body),new Date(clock()).toISOString(),identity.owner_id,request.body.change_note);
+    db.prepare('INSERT INTO instruction_revisions VALUES (?,?,?,?,?,?,?,?)').run(randomUUID(),id,no,body,digest(body),new Date(clock()).toISOString(),auditIdentity(store).actor_id,request.body.change_note);
     db.prepare('UPDATE instructions SET published_revision=?,row_version=row_version+1 WHERE project_id=?').run(no,id);
     for(const row of db.prepare('SELECT id,record,active_execution_id FROM tickets WHERE project_id=?').all(id)){
       const card=JSON.parse(String(row.record));
@@ -49,7 +49,7 @@ export function registerInstructions(app:FastifyInstance,store:Store,clock:()=>n
         audit(id,card.id,'context.invalidated',{instruction_revision:no});
       }
     }
-    audit(id,id,'instruction.published',{revision:no,sha256:digest(body),change_note:request.body.change_note,source:'owner'});
+    audit(id,id,'instruction.published',{revision:no,sha256:digest(body),change_note:request.body.change_note});
     return {...revision(id,no),etag:current(id).etag};
   }));
   app.get<{Params:{id:string;revision:string}}>('/projects/:id/instruction/revisions/:revision',{schema:{params:{...params,required:['id','revision'],properties:{...params.properties,revision:{type:'string',pattern:'^[1-9][0-9]{0,8}$'}}},response:{200:{$ref:'RevisionResponse#'}}}},async(request,reply)=>{

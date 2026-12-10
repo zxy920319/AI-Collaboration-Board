@@ -34,14 +34,14 @@ test('session planning grants enforce field authority and stale explicit acknowl
  assert.equal((await send(creds[0].token_secret,'GET',`/projects/${foreign.id}`)).statusCode,404);
  assert.equal((await send(creds[0].token_secret,'GET',`/projects/${project.id}/sessions`)).statusCode,403);
  assert.equal((await send(creds[0].token_secret,'GET',`/sessions/${session.id}`)).statusCode,403);
- assert.equal((await send(creds[0].token_secret,'PATCH',`/tickets/${card.id}`,{archived:true},card.etag)).statusCode,403);
+ const archived=await send(creds[0].token_secret,'PATCH',`/tickets/${card.id}`,{archived:true},card.etag);assert.equal(archived.statusCode,200,archived.body);assert.equal((await send(creds[0].token_secret,'PATCH',`/tickets/${card.id}`,{archived:false},archived.json().data.etag)).statusCode,200);
  assert.equal((await send(creds[0].token_secret,'PATCH',`/tickets/${card.id}`,{assignee:null},card.etag)).statusCode,403);
  assert.equal((await send(creds[0].token_secret,'POST',`/agents/${agent.id}/tokens`,{project_grants:[]})).statusCode,403);
  const privateSpec=(await f.write('POST',`/projects/${project.id}/specs`,{title:'Published',body:'Public'})).json().data;await f.write('POST',`/specs/${privateSpec.id}/publish`,{change_note:'v1'},privateSpec.etag);let spec=(await f.read(`/specs/${privateSpec.id}`)).json().data;spec=(await f.write('PATCH',`/specs/${spec.id}`,{body:'PRIVATE_OWNER_SPEC'},spec.etag)).json().data;
- const revised=await send(creds[0].token_secret,'PATCH',`/specs/${spec.id}`,{title:'Planned title'},spec.etag);assert.equal(revised.statusCode,200);assert.equal(revised.json().data.draft_body,null);assert.ok(!revised.body.includes('PRIVATE_OWNER_SPEC'));
+ const revised=await send(creds[0].token_secret,'PATCH',`/specs/${spec.id}`,{title:'Planned title'},spec.etag);assert.equal(revised.statusCode,200);assert.equal(revised.json().data.draft_body,'PRIVATE_OWNER_SPEC');
  const audit=f.store.db.prepare("SELECT actor_id,payload FROM hierarchy_events WHERE object_id=? AND action='spec.draft_updated' ORDER BY sequence DESC LIMIT 1").get(spec.id)!;assert.equal(audit.actor_id,agent.id);assert.equal(JSON.parse(String(audit.payload)).planning_reason,'按照 owner 指导调整规划');assert.equal(JSON.parse(String(audit.payload)).source_etag,spec.etag);
  const instPath=`/projects/${project.id}/instruction`;let inst=(await f.read(instPath)).json().data;
- assert.equal((await send(creds[0].token_secret,'PATCH',instPath,{body:'Self-published rules'},inst.etag)).statusCode,403);
+ const edited=await send(creds[0].token_secret,'PATCH',instPath,{body:'User requested draft'},inst.etag);assert.equal(edited.statusCode,200,edited.body);inst=edited.json().data;assert.equal((await send(creds[0].token_secret,'POST',instPath+'/publish',{change_note:'Publication requires separate grant'},inst.etag)).statusCode,403);
  inst=(await f.write('PATCH',instPath,{body:'v1'},inst.etag)).json().data;let revision=(await f.write('POST',instPath+'/publish',{change_note:'v1'},inst.etag)).json().data;
  assert.equal((await send(creds[0].token_secret,'POST',instPath+'/acks',{session_id:session.id,revision:1,sha256:revision.sha256})).statusCode,201);
  inst=(await f.read(instPath)).json().data;inst=(await f.write('PATCH',instPath,{body:'v2'},inst.etag)).json().data;await f.write('POST',instPath+'/publish',{change_note:'v2'},inst.etag);

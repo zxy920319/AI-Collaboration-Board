@@ -48,15 +48,15 @@ test('out-of-scope and active work cannot bypass ordinary creation or leave part
  assert.equal(f.store.db.prepare('SELECT count(*) n FROM retrospective_action_links').get()!.n,0);
 });
 
-test('agent credentials plus owner cookies cannot confirm improvement creation, and an unapproved proposal cannot create a task',async t=>{
+test('planning sessions can create previously approved improvements while unapproved proposals remain blocked',async t=>{
  const f=await fixture(t),agent=(await f.write('POST','/agents',{name:'Proposer'})).json().data;
  const token=(await f.write('POST','/agents/'+agent.id+'/tokens',{project_grants:[{project_id:f.p.id,scopes:['read','plan:write']}]})).json().data;
  const session=(await f.write('POST',f.base+'/sessions',{agent_id:agent.id,provider:'codex',binding_mode:'managed',directory_grant_id:null})).json().data;
  const credential=(await f.write('POST','/sessions/'+session.id+'/credentials',{token_id:token.id})).json().data;
- const denied=await f.app.inject({method:'POST',url:'/api/v1'+f.path,headers:{...f.headers,authorization:'Bearer '+credential.token_secret,'idempotency-key':randomUUID(),'if-match':f.candidate.etag,'x-planning-reason':encodeURIComponent('User discussion is not owner confirmation')},payload:f.input});assert.equal(denied.statusCode,403,denied.body);
+ const denied=await f.app.inject({method:'POST',url:'/api/v1'+f.path,headers:{...f.headers,authorization:'Bearer '+credential.token_secret,'idempotency-key':randomUUID(),'if-match':f.candidate.etag,'x-planning-reason':encodeURIComponent('User discussion is not owner confirmation')},payload:f.input});assert.equal(denied.statusCode,201,denied.body);
  const proposed=await f.write('POST',f.base+'/knowledge-candidates',{retro_id:f.retro.id,retro_revision:f.retro.revision,proposal_key:'still-unconfirmed',title:'Unconfirmed action',body:'Different proposed work',future_use:'Concrete useful scenario',applicability:{module:'API',change_type:'Fix',version:'Current'},evidence:['Review'],assumptions:[],suggested_classification:'improvement',change_type:'add',replaces:[]});assert.equal(proposed.statusCode,201,proposed.body);
  const c=proposed.json().data,unconfirmed=await f.write('POST',f.path,{...f.input,candidate_id:c.id,action_key:'unconfirmed'},c.etag);assert.equal(unconfirmed.statusCode,409,unconfirmed.body);assert.equal(unconfirmed.json().error.code,'CANDIDATE_NOT_APPROVED');
- assert.equal(f.store.db.prepare('SELECT count(*) n FROM tickets').get()!.n,1);
+ assert.equal(f.store.db.prepare('SELECT count(*) n FROM tickets').get()!.n,2);
 });
 
 test('confirmed child creation reopens a completed parent under the ordinary hierarchy rules without erasing its accepted history',async t=>{

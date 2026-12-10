@@ -23,7 +23,7 @@ export function createApi(fetcher=globalThis.fetch.bind(globalThis)) {
   }
   return {
     read:path=>request(path),
-    observeConnection(status){if(status.authorized===true||status.connected===true)localPending.delete('POST:/local/codex-connection');if(status.authorized===false)localPending.delete('DELETE:/local/codex-connection');},
+    observeConnection(status){const pending=localPending.get('POST:/local/codex-connection');if(pending&&(status.authorized===true||status.connected===true)){const expected=JSON.parse(pending.body).management_scopes;if(expected===undefined||expected.length===(status.scopes??[]).filter(s=>['project:create','instruction:publish','review:write'].includes(s)).length&&expected.every(s=>status.scopes?.includes(s)))localPending.delete('POST:/local/codex-connection');}if(status.authorized===false)localPending.delete('DELETE:/local/codex-connection');},
     observeStartup(status){const pending=localPending.get('POST:/local/startup');if(pending&&status.available&&JSON.parse(pending.body).enabled===status.enabled)localPending.delete('POST:/local/startup');},
     async localAction(method,path,body,etag){
       const valid=method==='POST'&&/^\/(?:sessions\/[a-f0-9-]{36}\/open-original|tickets\/[a-f0-9-]{36}\/session-handoff|local\/(?:codex-connection|startup))$/.test(path)||method==='DELETE'&&path==='/local/codex-connection';if(!valid)throw Error('INVALID_OPERATION');

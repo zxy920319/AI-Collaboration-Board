@@ -2834,6 +2834,9 @@ export const contractSchemas: Record<string, object> ={
                 "enum": [
                   "read",
                   "plan:write",
+                  "project:create",
+                  "instruction:publish",
+                  "review:write",
                   "claim",
                   "execution:start",
                   "execution:report",
@@ -2882,6 +2885,9 @@ export const contractSchemas: Record<string, object> ={
                 "enum": [
                   "read",
                   "plan:write",
+                  "project:create",
+                  "instruction:publish",
+                  "review:write",
                   "claim",
                   "execution:start",
                   "execution:report",
@@ -9218,6 +9224,7 @@ export const contractSchemas: Record<string, object> ={
               "type": "string"
             }
           },
+          "workspace_scopes": {"type":"array","items":{"type":"string"}},
           "credential": {
             "type": "object",
             "additionalProperties": false,

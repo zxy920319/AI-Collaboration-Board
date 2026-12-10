@@ -83,3 +83,23 @@ node .\apps\cli\dist\main.js --profile codex-local status
 新版自动连接支持 `outbox <TICKET_UUID>` 查看本会话该票的原始排队事实、幂等键和冲突原因。用户核对后，`outbox-resolve <TICKET_UUID> --from-file <JSON>` 记录 `{ "key": "原键", "disposition": "archive", "reason": "明确处理理由" }`，保留原事实并解除该项对后续报告的阻挡；`retry_original` 按原键和原上下文再次对账，不允许覆盖新要求。明确撤销/拒绝后后台停止该绑定自动重试，授权变化后才重新核对。
 
 全局“已连接”需要已检测并登录的独立 Codex 和真实 Witchup CLI 只读调用通过。仅写入授权文件显示“授权已保存，尚未验证”。已有运行中的 Codex 聊天是否允许本机 CLI 访问还受其自身沙箱政策约束；拒绝时应保留真实失败，不关闭沙箱或开放凭据目录。首次模型登录由 `codex login` 发起，不能仅打开设备授权网页而没有设备码。
+
+## Headless 项目管理
+
+通过一次连接和获授权会话，可在关闭全部网页时使用项目管理命令。已安装版本需要包含本节对应的 management 能力。先用能力查询核对当前授权。
+
+```powershell
+witchup manage <project UUID> --capabilities
+witchup manage <project UUID> --from-file operation.json
+witchup manage <project UUID> --retry
+```
+
+旧版显式 profile 仍可使用 `node apps/cli/dist/main.js --profile codex-local manage <project UUID> --from-file operation.json`。文件不保存任何凭据。
+
+读取请求形如 `{"operation":"spec.list","query":{"limit":"100","include_archived":"true"}}`。结果保留 data、page 与 next_cursor，后续请求用 query.cursor 翻页。新建草稿使用 `{"operation":"spec.create","body":{"title":"需求","body":"已确认内容"},"reason":"用户要求记录规格"}`。修改使用上次读取的对象 id、etag、body 和 reason。发布使用当前 etag 以及 body.change_note，发布后自动读回该修订。
+
+操作目录覆盖 project、node、ticket、instruction、spec、reference、retrospective、candidate、tools、activity 与 progress。适用对象通过 update 的 archived 字段归档或恢复。任务的认领、启动、进度、完成与 Git 集成继续使用正式生命周期命令。引用本机文件继续要求有效目录授权。
+
+plan:write 可组织项目元数据、看板与任务，维护参考资料和文档草稿，发布 Spec，并从已经批准的改进候选生成关联任务。Instructions 发布另需 instruction:publish。受托审批与落实记录另需 review:write，必须附当前候选版本和决定回执，审计保留实际审批者。新项目创建需全项目连接上的 project:create。设置页可勾选并保存这三项权限，撤回即时作用于旧会话。已有连接和旧 profile 的有效授权可复用。
+
+写请求在发出前以 DPAPI 保存操作、目标对象、版本和幂等键。送达未知时用 --retry 原键对账；确认原写入成功后回读对象。delivery_confirmed 表示服务已确认原写入，readback_matches 表示回读仍为该版本。其他会话已推进对象时，两者分别如实返回。版本冲突必须重读后决定，权限拒绝需处理授权，禁止盲目覆盖或换键重复创建。

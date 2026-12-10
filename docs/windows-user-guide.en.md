@@ -75,3 +75,7 @@ Passed and waived criteria are separate. Automatic leaf completion retains actua
 These instructions describe the candidate behavior. Consult its implementation record for exact tests and unverified installation, provider and OS-sign-in scenarios; older candidate evidence does not establish acceptance of this build.
 
 An isolated recovery copy cannot replace the selected installation’s global Codex CLI authorization. CODEX_WORKSPACE_NOT_SELECTED preserves the original selected data directory and connection.
+
+## Headless management permissions
+
+Settings offers separate permissions to create projects, publish project Instructions, and review experience or improvement proposals. Save or withdraw each permission once for the connected CLI. Use `manage <project UUID> --capabilities` and `--from-file` for project operations. Mutations require the previously read object version and return readback. Retry unknown delivery with the original operation using `--retry`. See the [local AI guide](external-agent-login.zh-CN.md).
