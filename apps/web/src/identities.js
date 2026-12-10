@@ -1,7 +1,7 @@
 import {t,onLocaleChange} from './locale.js';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-const executionScopes=[['claim','claim','identity.scope.claim'],['start','execution:start','identity.scope.start'],['report','execution:report','identity.scope.report'],['complete','execution:complete','identity.scope.complete']];
+const executionScopes=[['publish','instruction:publish','permissions.publish'],['review','review:write','permissions.review'],['claim','claim','identity.scope.claim'],['start','execution:start','identity.scope.start'],['report','execution:report','identity.scope.report'],['complete','execution:complete','identity.scope.complete']];
 export function identityForm(state,active,message=()=>state.error??''){
     if(state.result){
       const result=state.result,secret=result.token_secret;

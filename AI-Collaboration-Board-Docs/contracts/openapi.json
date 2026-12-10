@@ -799,7 +799,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Owner, or a session under an enabled workspace-wide connection with explicit project:create. A project-bound grant alone cannot create a project. Idempotency and audit are scoped to the real actor and session."
       }
     },
     "/projects/{project_id}": {
@@ -1844,6 +1845,163 @@
             }
           }
         }
+      },
+      "get": {
+        "operationId": "get_nodes_node_id",
+        "summary": "Read a same-project node including its archived state",
+        "security": [
+          {
+            "ownerSession": [],
+            "csrfHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "node_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success: NodeResponse",
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "对象或context强ETag"
+              },
+              "X-Ticket-ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "context读取返回所属ticket写入标签"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NodeResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "统一错误；是否适用见语义契约",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "统一错误；是否适用见语义契约",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "统一错误；是否适用见语义契约",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "统一错误；是否适用见语义契约",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "统一错误；是否适用见语义契约",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "统一错误；是否适用见语义契约",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "统一错误；是否适用见语义契约",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "统一错误；是否适用见语义契约",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "统一错误；是否适用见语义契约",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "统一错误；是否适用见语义契约",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "统一错误；是否适用见语义契约",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/projects/{project_id}/tickets": {
@@ -2248,7 +2406,7 @@
             }
           }
         },
-        "description": "Agent requires project plan:write grant; owner-only assignment, archive and approval fields remain protected by field-level authorization. Ordinary child creation under active parent is rejected with ACTIVE_EXECUTION; use POST /tickets/{ticket_id}/split for atomic conversion."
+        "description": "Agent requires project plan:write grant; assignment and approval fields remain protected. Planning sessions can organize and archive business objects under the same lifecycle and graph rules as the UI. Ordinary child creation under active parent is rejected with ACTIVE_EXECUTION; use POST /tickets/{ticket_id}/split for atomic conversion."
       }
     },
     "/tickets/{ticket_id}": {
@@ -2602,7 +2760,7 @@
             }
           }
         },
-        "description": "Agent requires project plan:write grant; owner-only assignment, archive and approval fields remain protected by field-level authorization."
+        "description": "Agent requires project plan:write grant; assignment and approval fields remain protected. Planning sessions can organize and archive business objects under the same lifecycle and graph rules as the UI."
       }
     },
     "/tickets/{ticket_id}/context": {
@@ -5202,6 +5360,18 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "include_archived",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            }
           }
         ],
         "responses": {
@@ -5342,7 +5512,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Planning sessions can list drafts and read their exact edit ETag. Read-only agents receive only published projections. include_archived=true includes archived documents for recovery."
       },
       "post": {
         "operationId": "post_projects_project_id_specs",
@@ -5526,7 +5697,7 @@
             }
           }
         },
-        "description": "Agent requires project plan:write grant; owner-only assignment, archive and approval fields remain protected by field-level authorization."
+        "description": "Agent requires project plan:write grant; assignment and approval fields remain protected. Planning sessions can organize and archive business objects under the same lifecycle and graph rules as the UI."
       }
     },
     "/specs/{spec_id}": {
@@ -5891,7 +6062,7 @@
             }
           }
         },
-        "description": "Agent requires project plan:write grant; owner-only assignment, archive and approval fields remain protected by field-level authorization."
+        "description": "Agent requires project plan:write grant; assignment and approval fields remain protected. Planning sessions can organize and archive business objects under the same lifecycle and graph rules as the UI."
       }
     },
     "/specs/{spec_id}/publish": {
@@ -6593,7 +6764,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Owner or session with project plan:write. Editors read drafts and use the exact document ETag. Ordinary readers receive published content only."
       }
     },
     "/projects/{project_id}/instruction/publish": {
@@ -6768,7 +6940,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Owner or session with explicit instruction:publish. Publication requires the current document ETag and a change note. Revision and audit record the real actor."
       }
     },
     "/projects/{project_id}/activity": {
@@ -15537,7 +15710,7 @@
             }
           }
         },
-        "description": "If-Match is the approved candidate ETag. New HTTP-key retries of the same confirmed action return its linked ticket before stale candidate-version checks. The action link is immutable and separate from the closed retrospective original. Logical action_key is immutable: a substitute key for an already linked candidate is rejected with ACTION_KEY_CHANGED; only a new HTTP idempotency key may replay the same logical action."
+        "description": "Owner or project plan:write session may create a task from an already approved improvement candidate. Requires the candidate ETag, approved classification and same-source scope. Creation cannot approve a proposal."
       }
     },
     "/projects/{project_id}/documents": {
@@ -22370,7 +22543,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Owner or explicitly delegated project review:write session. Requires current candidate ETag and decision receipt. Reviewer identity is preserved and is never attributed to the owner."
       }
     },
     "/knowledge-candidates/{candidate_id}/implementation": {
@@ -22534,7 +22708,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Owner or explicitly delegated project review:write session. Requires current candidate ETag, a receipt and actual publication or accepted-task evidence."
       }
     },
     "/retrospectives/{retro_id}/revisions/{revision}": {
@@ -26201,6 +26376,9 @@
                     "enum": [
                       "read",
                       "plan:write",
+                      "project:create",
+                      "instruction:publish",
+                      "review:write",
                       "claim",
                       "execution:start",
                       "execution:report",
@@ -30968,6 +31146,9 @@
                     "enum": [
                       "read",
                       "plan:write",
+                      "project:create",
+                      "instruction:publish",
+                      "review:write",
                       "claim",
                       "execution:start",
                       "execution:report",
@@ -40723,6 +40904,12 @@
                 "required": [
                   "expires_at"
                 ]
+              },
+              "workspace_scopes": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
               }
             },
             "required": [
@@ -42145,6 +42332,17 @@
         "properties": {
           "confirm_all_projects": {
             "const": true
+          },
+          "management_scopes": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "project:create",
+                "instruction:publish",
+                "review:write"
+              ]
+            }
           }
         },
         "required": [
@@ -42210,6 +42408,12 @@
                   "LOCAL_PROFILE_UNAVAILABLE",
                   "CLI_ACCESS_UNAVAILABLE"
                 ]
+              },
+              "scopes": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
               }
             },
             "required": [

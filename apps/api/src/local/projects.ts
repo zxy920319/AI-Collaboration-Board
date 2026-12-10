@@ -45,7 +45,9 @@ export function registerProjects(app:FastifyInstance,store:Store,clock:()=>numbe
     const key=request.headers['idempotency-key'];
     if(!key) return fail(request,reply,428,'PRECONDITION_REQUIRED');
     if(typeof key!=='string'||!uuid.test(key)) return fail(request,reply,400,'VALIDATION_FAILED');
-    const scope=`${identity.workspace_id}:${identity.owner_id}:${request.method}:${request.url.split('?')[0]}`;
+    const actor=agentActor(request);
+    const principal=actor?actor.id+':'+actor.sessionId:identity.owner_id;
+    const scope=`${identity.workspace_id}:${principal}:${request.method}:${request.url.split('?')[0]}`;
     const inputHash=digest(JSON.stringify(normalize(request.body)));
     db.exec('BEGIN IMMEDIATE');
     try {
@@ -56,7 +58,7 @@ export function registerProjects(app:FastifyInstance,store:Store,clock:()=>numbe
         const result=JSON.parse(String(previous.response));if(result.repository)result.repository=repositoryView(result.repository);db.exec('COMMIT');
         return reply.code(status).header('ETag',result.etag).send(wrap(request,result,true));
       }
-      const data=project(withMutationContext({request_id:request.id,actor_id:identity.owner_id,session_id:null,source:'owner',reason:null,operation:request.method+' '+request.routeOptions.url},operation));
+      const data=project(withMutationContext({request_id:request.id,actor_id:actor?.id??identity.owner_id,session_id:actor?.sessionId??null,source:actor?'session':'owner',reason:actor?.planningReason??null,operation:request.method+' '+request.routeOptions.url},operation));
       db.prepare('INSERT INTO idempotency VALUES (?,?,?,?)').run(scope,key,inputHash,JSON.stringify(data));
       db.exec('COMMIT');
       return reply.code(status).header('ETag',data.etag).send(wrap(request,data));
@@ -104,7 +106,7 @@ export function registerProjects(app:FastifyInstance,store:Store,clock:()=>numbe
     db.prepare('INSERT INTO projects(id,workspace_id,key,name,description,default_ticket_type,directory_grant_id,background,created_at) VALUES (?,?,?,?,?,?,?,?,?)')
       .run(id,identity.workspace_id,input.key!,input.name!,input.description??'',input.default_ticket_type!,input.directory_grant_id??null,JSON.stringify(background),new Date(clock()).toISOString());
     db.prepare('INSERT INTO instructions(project_id,draft_body) VALUES (?,?)').run(id,defaultInstructions);
-    db.prepare('INSERT INTO tool_manifest_revisions VALUES (?,?,?,?,?,?)').run(id,0,digest('[]'),'[]',new Date(clock()).toISOString(),identity.owner_id);
+    db.prepare('INSERT INTO tool_manifest_revisions VALUES (?,?,?,?,?,?)').run(id,0,digest('[]'),'[]',new Date(clock()).toISOString(),agentActor(request)?.id??identity.owner_id);
     return find(id)!;
   }));
   const params={type:'object',required:['id'],additionalProperties:false,properties:{id:{type:'string',format:'uuid'}}};

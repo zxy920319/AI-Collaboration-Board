@@ -72,6 +72,13 @@ export function registerHierarchy(app:FastifyInstance,store:Store,clock:()=>numb
     if(offset+limit<items.length){db.prepare('DELETE FROM hierarchy_cursors WHERE expires_at<=?').run(clock());const saved=db.prepare('SELECT token FROM hierarchy_cursors WHERE scope=? AND signature=? AND page_offset=? AND page_limit=? AND expires_at>?').get(scope,signature,offset+limit,limit,clock());if(saved)next=String(saved.token);else{next=randomBytes(32).toString('hex');db.prepare('INSERT INTO hierarchy_cursors VALUES (?,?,?,?,?,?)').run(next,scope,signature,offset+limit,limit,clock()+15*60*1000);}}
     return {data,meta:{request_id:request.id},page:{has_more:next!==null,next_cursor:next}};
   }
+  app.get<{Params:{id:string}}>('/nodes/:id',{schema:{params,response:{200:{$ref:'NodeResponse#'}}}},async(request,reply)=>read(request,reply,()=>{
+    const row=db.prepare('SELECT project_id FROM nodes WHERE id=?').get(request.params.id);
+    if(!row)throw new CommandError(404,'NOT_FOUND');
+    project(String(row.project_id));
+    const value=nodes(String(row.project_id)).get(request.params.id)!;
+    reply.header('ETag',value.etag);return value;
+  }));
   app.get<{Params:{id:string};Querystring:{include_archived?:string;limit?:string;cursor?:string}}>('/projects/:id/nodes',{schema:{params,querystring:{type:'object',additionalProperties:false,properties:{...pageProperties,include_archived:{type:'string',enum:['true','false']}}},response:{200:{$ref:'NodeListResponse#'}}}},async(request,reply)=>{
     try {project(request.params.id);const tree=nodes(request.params.id);const items=ordered([...tree.values()].filter(node=>request.query.include_archived==='true'||visibleNode(node.id,tree)));return list(request,reply,items,{include_archived:request.query.include_archived==='true'});}catch(error){if(error instanceof CommandError)return reject(reply,error.status,error.message);throw error;}
   });
@@ -160,7 +167,7 @@ export function registerHierarchy(app:FastifyInstance,store:Store,clock:()=>numb
     if(('session_id' in input||'assignee' in input)&&card.session_id){ticketSessions(store).link(card.id,card.session_id,new Date(clock()).toISOString());audit(card.project_id,card.id,'ticket.session_linked',{target_session_id:card.session_id});}
     if(input.position!==undefined){const peers=ordered([...all.values()].filter(c=>c.parent_ticket_id===card.parent_ticket_id&&c.node_id===card.node_id&&c.state===card.state&&c.board_column===card.board_column&&!c.archived));peers.forEach((value,index)=>{const position=(index+1)*1024;if(value.position!==position){value.position=position;if(value.id!==card.id)value.row_version++;save(value);}});}
     if(structural||definitionChanged)invalidateMany([old.parent_ticket_id,card.parent_ticket_id],all);
-    if(definitionChanged)audit(card.project_id,card.id,'context.invalidated',{task_version:card.task_version,previous_task_version:old.task_version,source:'owner'});
+    if(definitionChanged)audit(card.project_id,card.id,'context.invalidated',{task_version:card.task_version,previous_task_version:old.task_version});
     audit(old.project_id,card.id,'ticket.updated',{before_parent:old.parent_ticket_id,parent_ticket_id:card.parent_ticket_id,archived:card.archived,task_version:card.task_version,etag:card.etag});return card;
   }));
   app.post<{Params:{id:string};Body:Transition}>('/tickets/:id/transition',{schema:{params,body:{$ref:'TransitionRequest#'},response:{200:{$ref:'TicketResponse#'}}}},async(request,reply)=>command(store,request,reply,200,()=>{

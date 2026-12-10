@@ -3,7 +3,7 @@ import {SecretVault} from './secrets.ts';
 import {randomUUID} from 'node:crypto';
 import type {FastifyInstance} from 'fastify';
 import type {Store} from './store.ts';
-import {command,CommandError,match,reject} from './commands.ts';
+import {auditIdentity,command,CommandError,match,reject} from './commands.ts';
 import {agentActor} from './agents.ts';
 import {contentHash} from './canonical.ts';
 import {ifNoneMatch} from './conditional.ts';
@@ -92,7 +92,7 @@ export function registerProjectTools(app:FastifyInstance,store:Store,clock:()=>n
     for(let i=0;i<entries.length;i++)for(let j=i+1;j<entries.length;j++){const a=entries[i]!,b=entries[j]!;if(a.kind===b.kind&&a.name===b.name&&a.adapters.some(provider=>b.adapters.includes(provider)))throw new CommandError(422,'VALIDATION_FAILED',{field:'entries'});}
     const hash=contentHash(entries);if(hash===old.sha256)return old;const no=old.revision+1;
     db.prepare('UPDATE projects SET tool_manifest=?,tool_manifest_revision=?,row_version=row_version+1 WHERE id=?').run(JSON.stringify(entries),no,old.project_id);
-    db.prepare('INSERT INTO tool_manifest_revisions VALUES (?,?,?,?,?,?)').run(old.project_id,no,hash,JSON.stringify(entries),now(),identity.owner_id);audit(old.project_id,identity.owner_id,'tools.manifest_updated',{revision:no,sha256:hash});
+    db.prepare('INSERT INTO tool_manifest_revisions VALUES (?,?,?,?,?,?)').run(old.project_id,no,hash,JSON.stringify(entries),now(),auditIdentity(store).actor_id);audit(old.project_id,auditIdentity(store).actor_id,'tools.manifest_updated',{revision:no,sha256:hash});
     for(const row of db.prepare('SELECT id,record,active_execution_id FROM tickets WHERE project_id=?').all(old.project_id)){const card=JSON.parse(String(row.record));if(row.active_execution_id!==null||card.state==='in_progress'){card.attention={kind:'context_changed',summary:'工具清单已更新，请重新核对环境与上下文'};card.row_version++;card.etag=`"ticket-${card.id}-v${card.row_version}"`;db.prepare('UPDATE tickets SET record=? WHERE id=?').run(JSON.stringify(card),card.id);}}
     return current(old.project_id);
   }));

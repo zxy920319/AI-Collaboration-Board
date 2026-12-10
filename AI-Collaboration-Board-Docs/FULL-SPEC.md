@@ -684,7 +684,8 @@ AI 可在规划 grant 内建立父/子卡和更新 Spec，来源、理由与版�
 | GET /projects/{project_id}/nodes | owner/授权agent | 分类树稳定分页；默认排除归档祖先，可显式查归档历史 |
 | GET /projects/{project_id}/progress | owner/授权agent | 有效叶子进度；node_id 与 parent_ticket_id 互斥；空范围 ratio=null |
 | POST /projects/{project_id}/nodes | owner | 创建Node |
-| PATCH /nodes/{node_id} | owner | 改名/移动/排序/归档，验证子树约束 |
+| GET /nodes/{node_id} | owner / project read | Read a node and its edit version, including archived nodes |
+| PATCH /nodes/{node_id} | owner / plan:write | 改名/移动/排序/归档，验证子树约束 |
 | GET /projects/{project_id}/tickets | owner/授权agent | node_id、include_descendants、state、q等过滤 |
 | POST /projects/{project_id}/tickets | owner/授权agent | owner或plan:write agent创建任务 |
 | GET /tickets/{ticket_id} | owner/授权agent | 当前任务与状态、ETag |
@@ -1143,6 +1144,14 @@ work_branch 表示子项目自身工作分支；其子票据的目标取最近�
 TicketSession 是票与会话多对多关联，只有当前关联票的活动用于排序、计数及游标签名。会话可有多条 execution；归属和启动检查按当前参与者及精确 execution。所有验收项通过并满足实际 Git、依赖、人工门槛才自动完成普通叶子；豁免不计入通过数，用户未完成关闭不产生成功成果或自动解锁依赖。父卡保留当前要求版本对应的明确用户验收。
 
 离线报告使用原幂等键、原 ETag 与 expected-context，恢复后先核对要求、归属及 execution；冲突保留 needs_review，不用旧快照覆盖新事实。进度报告、Agent 存活观察、送达和验收是分别记录的事实。
+
+### Headless management authorization
+
+Project plan:write now includes same-project business metadata, node and ticket organization, references, draft Instructions, Spec editing/publication, tool manifest metadata and creating actions from approved improvement candidates. Assignment, native filesystem grants and credential administration retain their dedicated protocols. Read-only agents receive published document projections. Editors receive drafts and their document ETags, including across conversations.
+
+Publishing Instructions requires instruction:publish. Proposal review and implementation receipts require explicit review:write delegation and the candidate ETag. Histories retain the real reviewer identity. Creating a project requires project:create on an enabled all-project connection. Owner settings can update or withdraw these optional grants using the existing versioned connection endpoint. Existing derived sessions consult current grants on every call.
+
+The management CLI accepts only catalogued operations. Pending writes preserve the business object, request body, expected version and UUID before dispatch. Retry replays the original request, then reads the object or exact publication revision. A newer readback is returned with readback_matches=false and confirmed delivery. Paginated reads preserve next_cursor. The source guide documents command inputs and permission setup.
 
 ## 本地安装与技术架构（0.14）
 
@@ -4501,7 +4510,7 @@ ready 表示依赖成果已接收、可开始；in_progress 表示已经实施�
 原件：[contracts/README.md](contracts/README.md)
 
 
-`openapi.json`与docs/05-api-contract.md是同一168项GET/POST/PATCH/DELETE本地首版接口基线；`implementation-tickets.json`定义实施依赖及FR/AT映射。它们定义当前规格与实施责任，不代表全部软件、provider或安装场景已经验收。
+`openapi.json`与docs/05-api-contract.md是同一169项GET/POST/PATCH/DELETE本地首版接口基线；`implementation-tickets.json`定义实施依赖及FR/AT映射。它们定义当前规格与实施责任，不代表全部软件、provider或安装场景已经验收。
 
 所有成功JSON响应使用命名严格schema，新增请求不接受自由对象；附件GET为受授权图片二进制。保留执行ETag、幂等、epoch、context与完成校验。Codex App Server适配是显式用户操作，发送/运行/验收独立；能力不可用时禁用，不假成功。
 

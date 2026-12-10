@@ -66,3 +66,7 @@
 旧 profile 继续兼容，用法见 [本地 AI 接入指南](external-agent-login.zh-CN.md)。新用户通过设置的一次 Codex CLI 连接，通常无需此路径。MCP-Login.cmd 属于旧内嵌会话的项目工具登录，与 Codex CLI 访问 Witchup 的授权不同。
 
 独立恢复副本不会接管当前主安装的全局 Codex CLI 连接；若它不是安装配置选中的数据目录，连接操作返回 CODEX_WORKSPACE_NOT_SELECTED，主连接和原数据保持可用。
+
+## Headless 管理权限
+
+设置页的管理权限支持创建项目、发布项目 Instructions 和受托审批经验与改进提案，可逐项保存或撤销。日常项目管理使用稳定 CLI 的 `manage <project UUID> --capabilities` 和 `--from-file` 操作目录。修改需传上次读到的对象版本，写入会自动回读，送达未知可用 `--retry` 原键恢复。详见[本地 AI 接入指南](external-agent-login.zh-CN.md)。
