@@ -11,6 +11,18 @@
     "./lease": {
       "types": "./lease.d.ts",
       "default": "./lease.mjs"
+    },
+    "./codex": {
+      "types": "./codex.d.ts",
+      "default": "./codex.mjs"
+    },
+    "./service": {
+      "types": "./service.d.ts",
+      "default": "./service.mjs"
+    },
+    "./startup": {
+      "types": "./startup.d.ts",
+      "default": "./startup.mjs"
     }
   }
 }

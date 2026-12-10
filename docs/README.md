@@ -1,3 +1,5 @@
+Current authorized work: [后台与 Codex CLI 第一阶段实施及验收缺口](implementation-records/2026-12-09-background-codex-cli.md) (AICOLLABORATION-037; draft delivery, not accepted). Current requirements remain in Witchup.
+
 Current ticket closeout is [32 done](implementation-records/2026-12-08-ticket-closeout.md). The following archived-round boundaries are historical.
 
 # Documentation map

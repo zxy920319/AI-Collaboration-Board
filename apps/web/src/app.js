@@ -1,3 +1,5 @@
+import {createSettingsUI} from './settings.js';
+import {prepareNativeClient} from './native-client.js';
 import {captureDocumentFields} from './document-model.js';
 import {t,formatDate,getLocale,onBeforeLocaleChange,onLocaleChange} from './locale.js';
 import {installValidationFeedback,installDialogFocus,captureInterfaceState,restoreInterfaceState,authorityExpired} from './accessibility.js';
@@ -14,6 +16,7 @@ import {createBackgroundUI,paintBackground,coverImage} from './backgrounds.js';
 
 const api=createApi();
 const main=document.querySelector('#main');
+const settings=createSettingsUI({api,root:main,message,onUnauthorized:lock});
 const dialog=document.querySelector('#project-dialog');
 const formContent=document.querySelector('#form-content');
 const prefix='acb:draft:v1:';
@@ -40,7 +43,7 @@ localeUI=createLocaleUI({controller:localeController,onChanged:repaintLocale,onE
 function paintChrome(){
  if(connectionKey)setConnection(connectionKey);
  const text=(selector,value)=>{const node=document.querySelector(selector);if(node)node.textContent=value;};
- text('.brand-name',t('app.brand'));document.querySelector('.brand')?.setAttribute('aria-label',t('app.returnHome'));document.querySelector('.sidebar')?.setAttribute('aria-label',t('app.workspace'));document.querySelector('.sidebar nav')?.setAttribute('aria-label',t('app.navigation'));text('.workspace-switch strong',t('app.personal'));text('.space-label',t('app.personalSpace'));text('.live-nav span',t('project.all'));text('.owner-profile strong',t('app.owner'));text('.owner-profile small',t('app.private'));text('.live-home',t('project.title'));text('#logout',t('app.logout'));text('.app-footer>span:first-child',t('app.footer'));text('a.skip',t('app.skip'));const badge=document.querySelector('.environment-badge');if(badge){const dot=badge.querySelector('.demo-dot');badge.replaceChildren();if(dot)badge.append(dot);badge.append(document.createTextNode(t('app.environment')));}
+ text('.brand-name',t('app.brand'));document.querySelector('.brand')?.setAttribute('aria-label',t('app.returnHome'));document.querySelector('.sidebar')?.setAttribute('aria-label',t('app.workspace'));document.querySelector('.sidebar nav')?.setAttribute('aria-label',t('app.navigation'));text('.workspace-switch strong',t('app.personal'));text('.space-label',t('app.personalSpace'));text('.live-nav span',t('project.all'));text('.owner-profile strong',t('app.owner'));text('.owner-profile small',t('app.private'));text('.live-home',t('project.title'));text('#logout',t('app.logout'));text('[data-global-settings]',t('settings.title'));text('.app-footer>span:first-child',t('app.footer'));text('a.skip',t('app.skip'));const badge=document.querySelector('.environment-badge');if(badge){const dot=badge.querySelector('.demo-dot');badge.replaceChildren();if(dot)badge.append(dot);badge.append(document.createTextNode(t('app.environment')));}
 }
 function repaintLocale(){paintChrome();if(dialog.open&&formState&&!formState.busy)renderForm();if(!loading){if(current){if(boards.repaintLocale()){mountProjectChrome(current);activity.activate(current.id);void activity.refresh().catch(()=>{});}else {const saved=localeView;void load(false,{preserveBackground:backgrounds.interacting()}).finally(()=>{if(localeView===saved)restoreInterfaceState(saved);});}}else home();}}
 paintChrome();
@@ -83,7 +86,7 @@ function paintColors(){
 }
 function home(){
   current=null;activity.activate(null);document.title=t('project.title')+' · '+t('app.brand');document.body.classList.remove('has-board','chat-only');
-  paintBackground(main,null,null);const visible=projects.filter(project=>project.archived===archived);
+  paintBackground(main,null,null);if(new URL(location.href).searchParams.get('settings')==='1'){main.innerHTML='<p role="status">'+t('conversation.loading')+'</p>';void settings.show().catch(failure);return;}const visible=projects.filter(project=>project.archived===archived);
   main.innerHTML=`<header class="page-head"><div><h1>${t(archived?'project.archivedTitle':'project.title')}</h1><p>${t('project.subtitle')}</p></div><div class="row"><button type="button" data-action="backup">${t('project.backup')}</button><button type="button" data-action="recovery">${t('project.recovery')}</button><button type="button" data-action="archive-list">${t(archived?'project.return':'project.archived')}</button><button type="button" class="primary" data-action="create">${t('project.createShortcut')}</button></div></header>${visible.length?`<div class="section-title"><h2>${t(archived?'project.recoverable':'project.all')}</h2><span class="meta">${t('project.count',{count:visible.length})}</span></div><div class="project-grid">${visible.map(project=>`<article class="live-project"><a class="project-card" href="/projects/${project.id}" data-project="${project.id}"><div class="project-cover live-cover" data-project-color="${esc(project.background.color)}"><span aria-hidden="true">▦</span><span class="cover-corner">${t(project.archived?'project.archived':'project.private')}</span></div><div class="project-meta"><span class="project-key">${esc(project.key)}</span><h2>${esc(project.name)}</h2><p>${project.description?esc(project.description):t('project.noDescription')}</p><small>${esc(t('project.latest',{time:project.work_summary?.last_report_at?formatDate(project.work_summary.last_report_at):t('project.noProgress')}))}</small><div class="project-card-foot"><span>${t('project.progress',{done:project.work_summary?.done_leaves??project.counts.done,total:project.work_summary?.effective_leaves??(project.counts.todo+project.counts.in_progress+project.counts.done),blocked:project.work_summary?.blocked_leaves??0})}</span><span aria-hidden="true">↗</span></div></div></a><button type="button" class="project-settings" data-action="edit" data-id="${project.id}" aria-label="${esc(t('project.settingsFor',{name:project.name}))}">···</button></article>`).join('')}</div>`:`<section class="live-empty"><div class="live-empty-art" aria-hidden="true">＋</div><h2>${t(archived?'project.emptyArchived':'project.first')}</h2><p>${t(archived?'project.archiveHelp':'project.firstHelp')}</p>${archived?'':`<button type="button" class="primary" data-action="create">${t('project.createShortcut')}</button>`}</section>`}`;
   paintColors();for(const project of visible){const cover=main.querySelector('[data-project="'+project.id+'"] .project-cover');if(cover)cover.insertAdjacentHTML('afterbegin',coverImage(project.background,project.id));}
 }
@@ -109,9 +112,9 @@ async function refreshHomeCovers(){
 }
 
 function mountProjectChrome(project,ticketId){
-  const navigation=main.querySelector('.project-navigation');if(navigation)navigation.insertAdjacentHTML('afterend',activityPanel(ticketId));else main.insertAdjacentHTML('afterbegin',activityPanel(ticketId));
+  const navigation=ticketId?main.querySelector('#ticket-advanced'):main.querySelector('.project-navigation');if(navigation)navigation.insertAdjacentHTML(ticketId?'beforeend':'afterend',activityPanel(ticketId));else main.insertAdjacentHTML('afterbegin',activityPanel(ticketId));
   paintBackground(main,project.background,project.id,{credit:true});
-  const head=main.querySelector('.page-head .row');if(head)head.insertAdjacentHTML('afterbegin',`<button type="button" data-action="recovery" data-project-id="${project.id}">${t('project.recovery')}</button>`);if(head&&!project.archived)head.insertAdjacentHTML('afterbegin',`<button type="button" data-action="background">${t('project.changeBackground')}</button>`);
+  const head=ticketId?null:main.querySelector('.page-head .row');if(head)head.insertAdjacentHTML('afterbegin',`<button type="button" data-action="recovery" data-project-id="${project.id}">${t('project.recovery')}</button>`);if(head&&!project.archived)head.insertAdjacentHTML('afterbegin',`<button type="button" data-action="background">${t('project.changeBackground')}</button>`);
 }
 function board(project,view,boundary){
   current=project;document.title=project.name+' · '+t('app.brand');document.body.classList.add('has-board');
@@ -243,4 +246,4 @@ document.addEventListener('click',event=>{if(event.target.closest('[data-sync-no
 document.addEventListener('change',event=>{if(event.target.matches('[data-sync-fast]'))polling.setFast(event.target.checked);});
 const disposeBeforeLocale=onBeforeLocaleChange(()=>{localeView=captureInterfaceState();}),disposeAfterLocale=onLocaleChange(()=>restoreInterfaceState(localeView));
 const disposeValidation=installValidationFeedback(),disposeDialogFocus=installDialogFocus();window.addEventListener('pagehide',()=>{disposeValidation();disposeDialogFocus();disposeBeforeLocale();disposeAfterLocale();},{once:true});
-void start();
+void prepareNativeClient().then(start).catch(()=>failure({code:'SERVICE_UNAVAILABLE'}));

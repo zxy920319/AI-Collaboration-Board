@@ -6,7 +6,7 @@ import type {FastifyInstance,FastifyRequest} from 'fastify';
 import type {Store} from './store.ts';
 import {command,CommandError,digest,match,reject} from './commands.ts';
 
-type AgentActor={id:string;tokenId:string;projects:string[];sessionId?:string;planningReason?:string;sourceEtag?:string;identity?:object};
+type AgentActor={id:string;tokenId:string;projects:string[];sessionId?:string;planningReason?:string;sourceEtag?:string;identity?:object;scopes?:string[]};
 const actors=new WeakMap<FastifyRequest,AgentActor>();
 export const agentActor=(request:FastifyRequest)=>actors.get(request);
 const params={type:'object',additionalProperties:false,required:['id'],properties:{id:{type:'string',format:'uuid'}}};
@@ -28,15 +28,16 @@ export function agentAuthority(store:Store,pepper:string,clock:()=>number){
     if(row.revoked||Number(row.expires_at)<=clock()||session&&(row.credential_revoked||Number(row.credential_expires)<=clock()||!row.session_active))throw new CommandError(401,'TOKEN_REVOKED');
     if(row.disabled)throw new CommandError(403,'AGENT_DISABLED');
     const write=!['GET','HEAD'].includes(request.method);
-    const binding=path==='/local/agent/bind'&&request.method==='POST';
+    const binding=path==='/local/agent/bind'&&request.method==='POST';const resolving=path==='/local/agent/resolve-target'&&request.method==='GET';
     if(binding&&session||write&&!session&&!binding)throw new CommandError(403,'FORBIDDEN');
     const window=Math.floor(clock()/60000),id=String(row.agent_id);let rate=rates.get(id);
     if(!rate||rate.window!==window){rate={window,reads:0,writes:0};rates.set(id,rate);}
     if(charge&&(write&&!binding?++rate.writes>30:++rate.reads>120))throw new CommandError(429,'RATE_LIMITED');
-    const grants=db.prepare('SELECT project_id,scopes FROM token_grants WHERE token_id=?').all(String(row.id)).filter(g=>!session||g.project_id===row.session_project).map(g=>({id:String(g.project_id),scopes:JSON.parse(String(g.scopes)) as string[]}));
+    let grants=db.prepare('SELECT project_id,scopes FROM token_grants WHERE token_id=?').all(String(row.id)).filter(g=>!session||g.project_id===row.session_project).map(g=>({id:String(g.project_id),scopes:JSON.parse(String(g.scopes)) as string[]}));
+    const global=db.prepare('SELECT scopes FROM local_agent_connections WHERE token_id=? AND enabled=1').get(String(row.id));if(global){grants=db.prepare('SELECT id FROM projects WHERE workspace_id=?').all(identity.workspace_id).filter(p=>!session||p.id===row.session_project).map(p=>({id:String(p.id),scopes:JSON.parse(String(global.scopes)) as string[]}));}
     const projects=grants.filter(g=>g.scopes.includes('read')).map(g=>g.id);
     const actor:AgentActor={id,tokenId:String(row.id),projects,...(session?{sessionId:String(row.session_id)}:{})};
-    if(binding){actors.set(request,actor);registerAuthorityCheck(request,()=>authorizeRead(request,path,false));return;}
+    if(resolving&&!session||binding){actors.set(request,actor);registerAuthorityCheck(request,()=>authorizeRead(request,path,false));return;}
     if(path==='/local/agent/whoami'&&!write){
       if(!session)throw new CommandError(409,'SESSION_CREDENTIAL_REQUIRED');
       const grant=grants.find(g=>g.id===row.session_project&&g.scopes.includes('read'));
@@ -55,7 +56,7 @@ export function agentAuthority(store:Store,pepper:string,clock:()=>number){
     const projectPath=/^\/projects\/([a-f0-9-]{36})(?:\/(?:background-options|knowledge-candidates|retrospectives|references|nodes|tickets|ticket-index|ticket-outline|ticket-order|activity|progress|specs|sessions|instruction|tools)(?:\/(?:publish|acks|readiness|revisions\/[0-9]+))?)?$/.exec(path);
     if(executionPath){const row=db.prepare('SELECT t.project_id FROM executions e JOIN tickets t ON t.id=e.ticket_id WHERE e.id=?').get(executionPath[1]!);projectId=row?String(row.project_id):undefined;}else if(projectPath)projectId=projectPath[1];
     else{
-      const object=/^\/(knowledge-candidates|retrospectives|references|tickets|specs|sessions)\/([a-f0-9-]{36})(?:\/(?:action-result|review|implementation|revisions|integration(?:\/(?:prepare|verify|revoke))?|pull-requests?|children|claim|start|split|executions|completions|closures|closure-preview|closure|confirmations|tool-reports|capabilities|context(?:\/changes)?|publish|transition|revisions\/[1-9][0-9]*))?$/.exec(path);
+      const object=/^\/(knowledge-candidates|retrospectives|references|tickets|specs|sessions)\/([a-f0-9-]{36})(?:\/(?:action-result|review|implementation|revisions|integration(?:\/(?:prepare|verify|revoke))?|pull-requests?|children|sessions|assessment|assessment-reports|acceptance-waivers|user-close|claim|start|split|executions|completions|closures|closure-preview|closure|confirmations|tool-reports|capabilities|context(?:\/changes)?|publish|transition|revisions\/[1-9][0-9]*))?$/.exec(path);
       if(!object)throw new CommandError(403,'FORBIDDEN');
       const table=object[1]==='knowledge-candidates'?'knowledge_candidates':object[1]==='retrospectives'?'retrospectives':object[1]==='references'?'project_references':object[1]==='tickets'?'tickets':object[1]==='specs'?'specs':'collaboration_sessions';
       const found=db.prepare(`SELECT project_id FROM ${table} WHERE id=?`).get(object[2]!);projectId=found?String(found.project_id):undefined;
@@ -71,17 +72,19 @@ export function agentAuthority(store:Store,pepper:string,clock:()=>number){
       const plan=request.method==='POST'&&(/^\/projects\/[a-f0-9-]{36}\/(?:knowledge-candidates|retrospectives|tickets|specs)$/.test(path)||/^\/(?:specs\/[a-f0-9-]{36}\/publish|tickets\/[a-f0-9-]{36}\/transition)$/.test(path))||request.method==='PATCH'&&/^\/(?:retrospectives|tickets|specs)\/[a-f0-9-]{36}$/.test(path);
       const ack=request.method==='POST'&&/^\/projects\/[a-f0-9-]{36}\/instruction\/acks$/.test(path);
       const report=request.method==='POST'&&!!ownReport;
+      const sessionLink=request.method==='POST'&&/^\/tickets\/[a-f0-9-]{36}\/sessions$/.test(path);
+      const assessmentReport=request.method==='POST'&&/^\/tickets\/[a-f0-9-]{36}\/assessment-reports$/.test(path);
       const integration=request.method==='POST'&&/^\/tickets\/[a-f0-9-]{36}\/(?:integration\/(?:prepare|verify|revoke)|pull-request)$/.test(path);
       const execution=request.method==='POST'&&/^\/tickets\/[a-f0-9-]{36}\/(?:claim|start|split)$/.test(path);
-      const parentClosure=request.method==='POST'&&/^\/tickets\/[a-f0-9-]{36}\/closure$/.test(path);if(!plan&&!ack&&!report&&!execution&&!executionPath&&!parentClosure&&!integration)throw new CommandError(403,'FORBIDDEN');scope=integration?'execution:report':parentClosure?'execution:complete':executionPath?(path.endsWith('/complete')?'execution:complete':'execution:report'):execution?(path.endsWith('/claim')?'claim':path.endsWith('/start')?'execution:start':'execution:report'):plan?'plan:write':'read';if(path.endsWith('/split')&&!grant.scopes.includes('plan:write'))throw new CommandError(403,'FORBIDDEN');
+      const parentClosure=request.method==='POST'&&/^\/tickets\/[a-f0-9-]{36}\/closure$/.test(path);if(!plan&&!ack&&!report&&!execution&&!executionPath&&!parentClosure&&!integration&&!assessmentReport&&!sessionLink)throw new CommandError(403,'FORBIDDEN');scope=sessionLink?'read':assessmentReport?'execution:report':integration?'execution:report':parentClosure?'execution:complete':executionPath?(path.endsWith('/complete')?'execution:complete':'execution:report'):execution?(path.endsWith('/claim')?'claim':path.endsWith('/start')?'execution:start':'execution:report'):plan?'plan:write':'read';if(path.endsWith('/split')&&!grant.scopes.includes('plan:write'))throw new CommandError(403,'FORBIDDEN');
     }
-    if(!grant.scopes.includes(scope))throw new CommandError(403,'FORBIDDEN');
+    if(!grant.scopes.includes(scope))throw new CommandError(403,'FORBIDDEN');actor.scopes=grant.scopes;
     actors.set(request,actor);registerAuthorityCheck(request,()=>{authorizeRead(request,path,false);checkFields(request);});
   }
   function checkFields(request:FastifyRequest){
     const actor=actors.get(request);if(!actor||['GET','HEAD'].includes(request.method))return;
     const path=request.url.split('?')[0]!.slice('/api/v1'.length),body=(request.body??{}) as Record<string,unknown>;
-    if(path==='/local/agent/bind')return;
+    if(path==='/local/agent/bind')return;if(path.endsWith('/assessment-reports')&&body.completion_candidate&&!actor.scopes?.includes('execution:complete'))throw new CommandError(403,'FORBIDDEN');
     if(!path.endsWith('/instruction/acks')&&!path.endsWith('/tool-reports')&&!/^\/(?:tickets\/[a-f0-9-]{36}\/(?:claim|start|split)|executions\/[a-f0-9-]{36}\/(?:progress|ack|block|resume|stop|handoff|complete|delivery-reports)|tickets\/[a-f0-9-]{36}\/closure)$/.test(path)){
       const encoded=request.headers['x-planning-reason'];let rationale:unknown;
       if(encoded!==undefined){try{if(typeof encoded!=='string'||encoded.length>6000)throw new Error();rationale=decodeURIComponent(encoded);}catch{throw new CommandError(422,'VALIDATION_FAILED',{field:'planning_reason'});}}

@@ -269,7 +269,27 @@ CREATE TABLE provider_effects(id TEXT PRIMARY KEY,session_id TEXT NOT NULL REFER
 UPDATE tickets SET record=json_set(record,'$.state','todo','$.board_column','todo','$.row_version',json_extract(record,'$.row_version')+1,'$.etag','"ticket-'||id||'-v'||(json_extract(record,'$.row_version')+1)||'"') WHERE json_extract(record,'$.state')='backlog';
 WITH ranked AS (SELECT id,1024*ROW_NUMBER() OVER (PARTITION BY project_id,parent_ticket_id,node_id,json_extract(record,'$.state'),json_extract(record,'$.board_column') ORDER BY position,id) AS new_position FROM tickets)
 UPDATE tickets SET position=(SELECT new_position FROM ranked WHERE ranked.id=tickets.id),record=json_set(record,'$.position',(SELECT new_position FROM ranked WHERE ranked.id=tickets.id),'$.row_version',json_extract(record,'$.row_version')+1,'$.etag','"ticket-'||id||'-v'||(json_extract(record,'$.row_version')+1)||'"') WHERE position<>(SELECT new_position FROM ranked WHERE ranked.id=tickets.id);
-`},{version:30,sql:`CREATE TABLE merge_leases (target_key TEXT PRIMARY KEY,id TEXT NOT NULL UNIQUE,ticket_id TEXT NOT NULL REFERENCES tickets(id),expires_at INTEGER NOT NULL,record TEXT NOT NULL) STRICT;`}];
+`},{version:30,sql:`CREATE TABLE merge_leases (target_key TEXT PRIMARY KEY,id TEXT NOT NULL UNIQUE,ticket_id TEXT NOT NULL REFERENCES tickets(id),expires_at INTEGER NOT NULL,record TEXT NOT NULL) STRICT;`},{version:31,sql:`
+CREATE TABLE ticket_sessions(ticket_id TEXT NOT NULL REFERENCES tickets(id),session_id TEXT NOT NULL REFERENCES collaboration_sessions(id),linked_at TEXT NOT NULL,PRIMARY KEY(ticket_id,session_id)) STRICT;
+INSERT OR IGNORE INTO ticket_sessions SELECT e.ticket_id,e.session_id,coalesce(json_extract(e.record,'$.started_at'),'1970-01-01T00:00:00.000Z') FROM executions e WHERE e.session_id IS NOT NULL;
+INSERT OR IGNORE INTO ticket_sessions SELECT id,json_extract(record,'$.session_id'),'1970-01-01T00:00:00.000Z' FROM tickets WHERE json_extract(record,'$.session_id') IS NOT NULL;
+DROP INDEX one_active_execution;
+CREATE UNIQUE INDEX one_active_participant_execution ON executions(ticket_id,session_id) WHERE state='active' AND session_id IS NOT NULL;
+CREATE UNIQUE INDEX one_active_owner_execution ON executions(ticket_id) WHERE state='active' AND session_id IS NULL;
+CREATE TRIGGER execution_participant_link AFTER INSERT ON executions WHEN NEW.session_id IS NOT NULL BEGIN
+ INSERT OR IGNORE INTO ticket_sessions VALUES(NEW.ticket_id,NEW.session_id,json_extract(NEW.record,'$.started_at'));
+END;
+CREATE TRIGGER claimed_participant_link AFTER INSERT ON hierarchy_events WHEN NEW.action='ticket.claimed' AND json_extract(NEW.payload,'$.target_session_id') IS NOT NULL BEGIN
+ INSERT OR IGNORE INTO ticket_sessions SELECT NEW.object_id,s.id,NEW.created_at FROM collaboration_sessions s JOIN tickets t ON t.project_id=s.project_id WHERE t.id=NEW.object_id AND s.id=json_extract(NEW.payload,'$.target_session_id');
+END;
+`},{version:32,sql:`
+CREATE TABLE local_agent_connections(provider TEXT PRIMARY KEY,agent_id TEXT NOT NULL REFERENCES agents(id),token_id TEXT NOT NULL REFERENCES agent_tokens(id),enabled INTEGER NOT NULL CHECK(enabled IN(0,1)),row_version INTEGER NOT NULL,scopes TEXT NOT NULL CHECK(json_valid(scopes))) STRICT;
+`},{version:33,sql:`
+CREATE TRIGGER linked_participant AFTER INSERT ON hierarchy_events WHEN NEW.action='ticket.session_linked' BEGIN
+ INSERT OR IGNORE INTO ticket_sessions SELECT NEW.object_id,s.id,NEW.created_at FROM collaboration_sessions s JOIN tickets t ON t.project_id=s.project_id WHERE t.id=NEW.object_id AND s.id=json_extract(NEW.payload,'$.target_session_id');
+END;
+INSERT OR IGNORE INTO ticket_sessions SELECT e.object_id,s.id,e.created_at FROM hierarchy_events e JOIN collaboration_sessions s ON s.id=coalesce(json_extract(e.payload,'$.target_session_id'),json_extract(e.payload,'$.session_id')) JOIN tickets t ON t.id=e.object_id AND t.project_id=s.project_id WHERE e.action='ticket.claimed';
+`}];
 
 const digest=(sql:string)=>createHash('sha256').update(sql).digest('hex');
 

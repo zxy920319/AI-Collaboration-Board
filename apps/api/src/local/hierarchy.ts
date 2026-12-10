@@ -1,3 +1,4 @@
+import {ticketSessions} from './ticket-sessions.ts';
 import {validBranch} from './branch-target.ts';
 import {tags as normalizeTags,cancelledAncestor,blockage,searchTicketIds} from './ticket-meta.ts';
 import {randomBytes,randomUUID} from 'node:crypto';
@@ -7,7 +8,7 @@ import {auditIdentity,command,CommandError,digest,match,reject,sameJSON} from '.
 import {scopeProgress} from './counts.ts';
 
 type Node={id:string;project_id:string;parent_id:string|null;title:string;position:number;archived:boolean;row_version:number;etag:string};
-export type Definition={description:string;scope:string[];out_of_scope:string[];acceptance:{id:string;text:string;required:boolean}[];spec_ids:string[];depends_on_ids:string[];resource_scopes:string[]};
+export type Definition={description:string;scope:string[];out_of_scope:string[];acceptance:{id:string;text:string;required:boolean;verification?:'agent'|'human'}[];spec_ids:string[];depends_on_ids:string[];resource_scopes:string[]};
 export type Card={work_branch?:string|null;id:string;project_id:string;parent_ticket_id:string|null;node_id:string|null;key:string;title:string;type:'code'|'general';state:'backlog'|'todo'|'in_progress'|'blocked'|'done'|'cancelled';board_column:'todo'|'in_progress'|'done';definition:Definition;task_version:number;row_version:number;assignment_epoch:number;assignee:{kind:'owner'|'agent';id:string}|null;session_id:string|null;completion_gate:'work_completed'|'merged';priority:'P0'|'P1'|'P2'|'P3';tags:string[];position:number;archived:boolean;attention:{kind:string;summary:string};closure_valid:boolean;etag:string};
 type NodeInput={title?:string;parent_id?:string|null;position?:number;archived?:boolean};
 type Transition={action:'prepare'|'block_before_start'|'unblock_before_start'|'cancel'|'reopen';reason?:string;unblock_condition?:string};
@@ -156,6 +157,7 @@ export function registerHierarchy(app:FastifyInstance,store:Store,clock:()=>numb
     all.set(card.id,card);validateGraph(all);
     if(structural)for(const id of affected){const descendant=all.get(id)!;if(id!==card.id){descendant.node_id=card.node_id;descendant.row_version++;}save(descendant);}
     else save(card);
+    if(('session_id' in input||'assignee' in input)&&card.session_id){ticketSessions(store).link(card.id,card.session_id,new Date(clock()).toISOString());audit(card.project_id,card.id,'ticket.session_linked',{target_session_id:card.session_id});}
     if(input.position!==undefined){const peers=ordered([...all.values()].filter(c=>c.parent_ticket_id===card.parent_ticket_id&&c.node_id===card.node_id&&c.state===card.state&&c.board_column===card.board_column&&!c.archived));peers.forEach((value,index)=>{const position=(index+1)*1024;if(value.position!==position){value.position=position;if(value.id!==card.id)value.row_version++;save(value);}});}
     if(structural||definitionChanged)invalidateMany([old.parent_ticket_id,card.parent_ticket_id],all);
     if(definitionChanged)audit(card.project_id,card.id,'context.invalidated',{task_version:card.task_version,previous_task_version:old.task_version,source:'owner'});

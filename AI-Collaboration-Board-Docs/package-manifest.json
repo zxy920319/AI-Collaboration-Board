@@ -6,13 +6,13 @@
     "requirements": 84,
     "acceptance_cases": 80,
     "implementation_tickets": 32,
-    "api_operations": 150
+    "api_operations": 168
   },
   "files": [
     {
       "file": "FULL-SPEC.md",
-      "bytes": 466277,
-      "sha256": "6b99293447bf90986dc8459640eeeb90d01217e8b808ee27a274b304b2d767b5"
+      "bytes": 469002,
+      "sha256": "5309c857fd67efe36dcccca364e5fabc20a7683302775aabb1616817b259ac34"
     },
     {
       "file": "GLOSSARY.md",
@@ -36,8 +36,8 @@
     },
     {
       "file": "contracts/README.md",
-      "bytes": 1148,
-      "sha256": "5d0d4adf0120d9a612e05f50d9938a4d996e262eb2af5d673929425c62addd12"
+      "bytes": 1155,
+      "sha256": "a79b27a1c0a0055431fddcee2a5afb0332d31c2223870a9da6cb616d26abb198"
     },
     {
       "file": "contracts/contract-audit-pre-reception.json",
@@ -61,8 +61,8 @@
     },
     {
       "file": "contracts/openapi.json",
-      "bytes": 1068800,
-      "sha256": "8c2c651aa9458d5515983fa3746523fed1b9cb7ef1daa117a7faeeebdfd26eff"
+      "bytes": 1130460,
+      "sha256": "348a62ce82d0ce2b1974e173663afb75db5d3f78471e7489c801600f50b703b9"
     },
     {
       "file": "docs/00-product-brief.md",
@@ -91,8 +91,8 @@
     },
     {
       "file": "docs/05-api-contract.md",
-      "bytes": 59551,
-      "sha256": "5bdf3314a159fcb0f1201ad9c220e90f19a6ad515b44d7625e335647f82f01ce"
+      "bytes": 62268,
+      "sha256": "2737af52db2c0c5e4075398c4d7247220a1869a691bb6da50a6812c89dca22a3"
     },
     {
       "file": "docs/06-architecture.md",
@@ -386,8 +386,8 @@
     },
     {
       "file": "tools/audit_contracts.py",
-      "bytes": 9659,
-      "sha256": "892b7388dc56856342ae1ee3926b5a22b588d2ae304047c2f0c4369ad156c415"
+      "bytes": 9997,
+      "sha256": "93011ed1cd636a79757bd740f2d7270f8114931266c4ca465375bb3cfc1eef68"
     },
     {
       "file": "tools/build_docs.py",
@@ -401,8 +401,8 @@
     },
     {
       "file": "tools/validate_docs.py",
-      "bytes": 9397,
-      "sha256": "9da487233a3fac5b2f87383f3ea5b3a4e4e85b0de78479845d3a89731817da2b"
+      "bytes": 9404,
+      "sha256": "240a43d83f6716de20a7455822811b7028a82a13062a3dfdb7a40f3071bfd459"
     }
   ]
 }

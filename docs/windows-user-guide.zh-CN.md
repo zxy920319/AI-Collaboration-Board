@@ -4,15 +4,25 @@
 
 ## 安装和第一张任务
 
-1. 在 Windows x64 上解压完整 ZIP，保留目录结构。电脑需要 Microsoft Edge 或 Google Chrome；无需另装 Node、PostgreSQL 或 Docker。
+1. 在 Windows x64 上解压完整 ZIP，保留目录结构。使用系统默认的现代浏览器；本候选实际验证了 Microsoft Edge 与 Google Chrome，其他浏览器尚未单独验收。无需另装 Node、PostgreSQL 或 Docker。
 2. 打开解压目录中的 `Install.cmd`。安装使用当前 Windows 用户，默认程序目录为 `%LOCALAPPDATA%\Programs\witchup`，数据目录为 `%LOCALAPPDATA%\witchup\data`。已有受管安装和数据继续使用原目录。安装后打开 witchup。候选未签名，下载安全提示及实际物理双击的验收状态见候选记录；不要把开发命令当作该验收已通过。
 3. 点击“创建项目”，输入名称和唯一项目标识。进入项目后创建任务，保存标题、说明和验收要求。创建项目和普通任务无需登录 AI 账号。
 4. 通过语言控件切换中文或 English。用 Tab / Shift+Tab 移动焦点，Enter 或 Space 操作控件；界面保留可见焦点。实际外部读屏验收另行记录。
 5. 手动任务的完成依照票内验收要求提交成果；在任务或看板关联的复盘入口记录观察和后续行动。AI 停止运行不自动代表任务完成。
 
-以后打开已安装目录中的 `Launch.cmd`。关闭工作台后重开应保留原项目和任务。同一份数据已有工作台运行时，请返回原窗口。默认安装数据独立于旧 Preview 数据，不自动搬迁或删除旧数据。
+以后打开已安装目录中的 `Launch.cmd`。关闭工作台后重开应保留原项目和任务。同一份数据已有服务运行时，新入口复用它并打开浏览器。默认安装数据独立于旧 Preview 数据，不自动搬迁或删除旧数据。
 
-## AI 登录和决定恢复
+## Codex CLI 一次连接
+
+安装后 Witchup 在当前 Windows 用户登录时自动启动托盘后台，在常用浏览器中打开。可在设置关闭“登录 Windows 后自动运行”；关闭浏览器不结束服务和外部 Codex，重开可继续查看进度。通过托盘菜单明确退出 Witchup；升级或卸载前请退出托盘。
+
+打开设置中的 Codex CLI，选择连接并一次授权所有当前和未来 Witchup 项目。优先复用本机 Codex 自己已有的登录，无需手工端口、复制 token 或每个项目/会话重连。没有检测到独立 Codex CLI 时提示安装；Witchup 不替你安装或升级外部 Codex。授权可在同一设置撤销。现阶段主要在已有 Codex CLI 聊天里通过 witchup-codex skill 领取指定任务并回报，Witchup 内点开始创建新 Agent 任务留待后续。
+
+任务页下方“关联会话”可折叠，记录仅限主动关联 Witchup 项目/任务的会话。点击打开会话使用精确 session ID 和原工作目录，不自动发送任务；占用或不可用会说明原因，可主动生成并复制交接摘要。不会导入全部 Codex 历史，也不提供远程停止 Codex。票与会话是多对多关系。
+
+验收进度按已通过/必需项显示，豁免单列。所有实际条件满足才完成；用户要求提前关闭会保留未满足情况，不冒充通过。短暂断线不等于任务停止，Agent 在已授权范围内继续并补交关键进度；冲突需重新核对。
+
+## 旧内嵌会话和决定恢复
 
 使用内嵌 Codex 时，按产品登录提示完成自己的账号授权，并确认项目工作目录；账号授权仅在需要使用 provider 时进行。不要把登录令牌填进任务正文、共享指令或导出文件。
 
@@ -51,13 +61,8 @@
 代码任务使用独立工作分支。子项目设置“集成工作分支”后，其子票据合入该分支，子项目再向上一级目标合并。验收通过和实际合并都满足后才完成；有远端还须核实已推送。任务内“分支集成与 PR 成果”可读取目标、保存 PR 摘要与检查、准备并核验 Git 合并。发现成果确已失效时，明确记录原因和证据，保留历史并重开原卡。
 
 
-## 外部本地 AI 一次配置
+## 旧版显式 profile 接入
 
-在项目「AI 接入」为本地 AI 签发工具凭据，然后在发行包解压目录打开 PowerShell：
+旧 profile 继续兼容，用法见 [本地 AI 接入指南](external-agent-login.zh-CN.md)。新用户通过设置的一次 Codex CLI 连接，通常无需此路径。MCP-Login.cmd 属于旧内嵌会话的项目工具登录，与 Codex CLI 访问 Witchup 的授权不同。
 
-```powershell
-.\runtime\node.exe .\apps\cli\dist\main.js --profile codex-local login
-.\runtime\node.exe .\apps\cli\dist\main.js --profile codex-local status
-```
-
-login 时在隐藏输入里粘贴工具凭据，CLI 用 Windows DPAPI 加密保存。后续会话复用 codex-local，无需登记 session、签发会话凭据或重复登录。授权默认持续有效，可在 Witchup 撤销。详见 [本地 AI 接入指南](external-agent-login.zh-CN.md)。MCP-Login.cmd 用于项目 MCP 工具登录，与本地 AI 调用 Witchup API 的配置不同。
+独立恢复副本不会接管当前主安装的全局 Codex CLI 连接；若它不是安装配置选中的数据目录，连接操作返回 CODEX_WORKSPACE_NOT_SELECTED，主连接和原数据保持可用。

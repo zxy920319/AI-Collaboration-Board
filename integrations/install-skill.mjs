@@ -1,3 +1,6 @@
+import {createCodexConnectionNative} from '@witchup/native-runtime/codex';
+import {agentDirectory} from '@witchup/native-runtime/paths';
+import {fileURLToPath} from 'node:url';
 import {readFileSync,mkdirSync,lstatSync,writeFileSync,linkSync,unlinkSync,existsSync} from 'node:fs';
 import {join,resolve,parse} from 'node:path';
 import {homedir} from 'node:os';
@@ -5,6 +8,7 @@ import {randomUUID} from 'node:crypto';
 import {pathToFileURL} from 'node:url';
 
 export function installSkill(target,root) {
+  if(target==='codex'){const userRoot=resolve(root??homedir()),skillDirectory=join(userRoot,'.agents','skills','witchup-codex');createCodexConnectionNative({profileDirectory:join(agentDirectory(process.env),'codex'),skillDirectory,sourcePath:fileURLToPath(new URL('./codex/witchup/SKILL.md',import.meta.url)),nodeBinary:process.execPath,cliEntry:fileURLToPath(new URL('../apps/cli/dist/main.js',import.meta.url))}).installSkill();return join(skillDirectory,'SKILL.md');}
   const clients={dsh:'DeepSeek Harness',antigravity:'Google Antigravity',claude:'Claude Code'};
   if(!Object.hasOwn(clients,target))throw Error('UNKNOWN_CLIENT');
   if(target!=='dsh'&&!root)throw Error('WORKSPACE_REQUIRED');

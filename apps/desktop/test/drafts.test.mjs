@@ -47,3 +47,8 @@ test('candidate proposal and owner-confirmation drafts retain separate exact com
  for(const key of ['candidateproposal-new:'+id+':'+id,'candidate-edit:'+id+':'+id]){store.set('acb:draft:v1:'+key,value);assert.equal(createDraftFile(file,'owner').read()['acb:draft:v1:'+key],value);}
  assert.throws(()=>store.set('acb:draft:v1:candidate-edit:'+id+':'+id+':path',value),/INVALID_DRAFT/);
 });
+
+test('owner exception drafts preserve the original decision and request after a native reopen',t=>{
+ const root=mkdtempSync(join(tmpdir(),'witchup-assessment-draft-'));t.after(()=>rmSync(root,{recursive:true,force:true}));const file=join(root,'drafts.json'),store=createDraftFile(file,'owner'),id='338e78c6-40ea-4fc6-9d0d-b867850cd074',key='acb:draft:v1:assessmentaction-state:'+id+':'+id;
+ const raw=JSON.stringify({mode:'waive',values:{reason:'User explicitly waived scope',criterion_ids:['AC-1']},pending:{method:'POST',path:'/tickets/'+id+'/acceptance-waivers',key:id,etag:'"original-v1"',body:'{"criterion_ids":["AC-1"],"task_version":1,"reason":"User explicitly waived scope"}'}});store.set(key,raw);assert.equal(createDraftFile(file,'owner').read()[key],raw);
+});

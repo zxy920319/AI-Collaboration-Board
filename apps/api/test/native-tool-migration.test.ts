@@ -8,7 +8,7 @@ import {localFixture} from './local-fixture.ts';
 import {exportTableInventory} from '../src/local/export-inventory.ts';
 
 test('native tool forward migration preserves old immutable reports and audit boundaries and rolls back a late failure',async t=>{
- assert.equal(migrations.at(-1)!.version,30);
+ assert.ok(migrations.at(-1)!.version>=30);
  const db=new DatabaseSync(':memory:');registerMutationFunctions(db);migrate(db,migrations.slice(0,27));
  const identity={owner_id:randomUUID(),workspace_id:randomUUID()};db.prepare('INSERT INTO local_identity(singleton,owner_id,workspace_id) VALUES (1,?,?)').run(identity.owner_id,identity.workspace_id);
  const store:Store={db,identity,close:()=>db.close()},f=await localFixture(t,Date.now,undefined,{store});

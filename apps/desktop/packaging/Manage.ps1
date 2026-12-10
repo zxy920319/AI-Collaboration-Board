@@ -1,6 +1,10 @@
 param(
- [ValidateSet('install','launch','uninstall','rollback','mcp-login')][string]$Action='install',
+ [ValidateSet('install','launch','uninstall','rollback','mcp-login','startup-status','startup-enable','startup-disable')][string]$Action='install',
  [switch]$NoLaunch,
+ [switch]$NoStartup,
+ [switch]$AutoStart,
+ [switch]$BackgroundOnly,
+ [string]$ExpectedStartupETag,
  [switch]$DeleteData,
  [switch]$ConfirmDeleteData,
  [string]$DataDirectory,
@@ -71,12 +75,24 @@ if (Test-Path -LiteralPath $Root) {
  New-Item -ItemType Directory -Path $Root | Out-Null
  [IO.File]::WriteAllText($marker,$identity)
 } else { throw 'Application is not installed' }
+function Update-OwnedCodexIntegration([string]$Mode) {
+ $selection=Join-Path $Root 'current.json'
+ if (-not (Test-Path -LiteralPath $selection)) { return }
+ $selected=(Get-Content -LiteralPath $selection -Raw | ConvertFrom-Json).version
+ if ($selected -notmatch '^[a-zA-Z0-9.-]+$') { throw 'Invalid installed version' }
+ $selectedPackage=Join-Path (Join-Path $Root 'versions') $selected
+ $helper=Join-Path $selectedPackage 'apps/desktop/manage-codex-integration.mjs'
+ if (Test-Path -LiteralPath $helper) {
+  & (Join-Path $selectedPackage 'runtime/node.exe') $helper $Mode $Root
+  if ($LASTEXITCODE) { throw 'Owned Codex integration update failed' }
+ }
+}
 $lock=$null
 $dataLock=$null
 $databaseLock=$null
 try {
  $lock=[IO.File]::Open((Join-Path $Root '.package-lock'),[IO.FileMode]::OpenOrCreate,[IO.FileAccess]::ReadWrite,[IO.FileShare]::None)
- if ($Action -in @('install','rollback') -and (Test-Path -LiteralPath $data)) {
+ if ($Action -in @('install','rollback','uninstall') -and (Test-Path -LiteralPath $data)) {
   $dataMarker=Join-Path $data '.acb-data'
   if (-not (Test-Path -LiteralPath $dataMarker) -or [IO.File]::ReadAllText($dataMarker) -ne "AI-Collaboration-Board local data`n") { throw 'Existing data directory is not owned by this application' }
   $dataLock=[IO.File]::Open((Join-Path $data '.acb-runtime-lock'),[IO.FileMode]::OpenOrCreate,[IO.FileAccess]::ReadWrite,[IO.FileShare]::None)
@@ -119,7 +135,7 @@ try {
     if ([IO.Directory]::Exists((PackageFilePath $stage))) { Remove-OwnedPackagePath $stage }
    }
   }
-  foreach ($name in @('Manage.ps1','Launch.cmd','Rollback.cmd','Uninstall.cmd','Uninstall-And-Delete-Data.cmd')) { Copy-Item -LiteralPath (Join-Path $destination $name) -Destination (Join-Path $Root $name) -Force }
+  foreach ($name in @('Manage.ps1','Launch.cmd','Rollback.cmd','Uninstall.cmd','Uninstall-And-Delete-Data.cmd','CLI.ps1','Startup.ps1')) { Copy-Item -LiteralPath (Join-Path $destination $name) -Destination (Join-Path $Root $name) -Force }
   if (Test-Path -LiteralPath (Join-Path $destination 'MCP-Login.cmd')) { Copy-Item -LiteralPath (Join-Path $destination 'MCP-Login.cmd') -Destination (Join-Path $Root 'MCP-Login.cmd') -Force }
   if (-not (Test-Path -LiteralPath $settings)) {
    $settingsTemporary=Join-Path $Root ('installation-'+[guid]::NewGuid()+'.tmp')
@@ -135,6 +151,12 @@ try {
     if ($selected.version -ne $version) { [IO.File]::Replace($temporary,$pointer,(Join-Path $Root 'previous.json')) }
    } else { [IO.File]::Move($temporary,$pointer) }
   } finally { if (Test-Path -LiteralPath $temporary) { Remove-Item -LiteralPath $temporary -Force } }
+  . (Join-Path $Root 'Startup.ps1')
+  Write-WitchupServiceEntry
+  $prefs=Get-Content -LiteralPath $settings -Raw -Encoding UTF8 | ConvertFrom-Json
+  $enabled=if ($NoStartup) {$false} elseif ($null -ne $prefs.startup_enabled) {[bool]$prefs.startup_enabled} else {$true}
+  if ((Get-WitchupStartupStatus).managed) {Set-WitchupStartup $enabled $null | Out-Null}
+  Update-OwnedCodexIntegration 'refresh'
   Write-Output ('Installed '+$version+'. Run '+(Join-Path $Root 'Launch.cmd'))
  } elseif ($Action -eq 'rollback') {
   $previous=Get-Content -LiteralPath (Join-Path $Root 'previous.json') -Raw | ConvertFrom-Json
@@ -150,13 +172,19 @@ try {
   $temporary=Join-Path $Root ('current-'+[guid]::NewGuid()+'.tmp')
   [IO.File]::WriteAllText($temporary,(@{version=$previous.version} | ConvertTo-Json))
   [IO.File]::Replace($temporary,(Join-Path $Root 'current.json'),(Join-Path $Root 'previous.json'))
+  Update-OwnedCodexIntegration 'refresh'
   Write-Output 'Previous application version selected. Application data is preserved; newer data may require its matching application or an isolated recovery copy.'
+ } elseif ($Action -in @('startup-status','startup-enable','startup-disable')) {
+  . (Join-Path $Root 'Startup.ps1')
+  $status=if ($Action -eq 'startup-status') {Get-WitchupStartupStatus} else {Set-WitchupStartup ($Action -eq 'startup-enable') $ExpectedStartupETag}
+  $status | ConvertTo-Json -Compress
  } elseif ($Action -in @('launch','mcp-login')) {
   $current=Get-Content -LiteralPath (Join-Path $Root 'current.json') -Raw | ConvertFrom-Json
   if ($current.version -notmatch '^[a-zA-Z0-9.-]+$') { throw 'Invalid installed version' }
   $package=Join-Path (Join-Path $Root 'versions') $current.version
   $env:ACB_INSTALLATION='installer'
   $env:WITCHUP_INSTALLATION='installer'
+  $env:WITCHUP_INSTALL_ROOT=$Root
   $env:ACB_DATA_DIR=$data
   $env:WITCHUP_DATA_DIR=$data
   $env:DATABASE_URL=$null
@@ -165,7 +193,10 @@ try {
   $env:ACB_CODEX_BINARY=$null
   $env:WITCHUP_CODEX_BINARY=$null
   $entry=if ($Action -eq 'mcp-login') { 'apps/desktop/mcp-login.mjs' } else { 'apps/desktop/launch.mjs' }
-  & (Join-Path $package 'runtime/node.exe') (Join-Path $package $entry)
+  # Runtime owns the data lease; leave the package lock available to user startup settings.
+  $lock.Dispose();$lock=$null
+  $launchArgs=@();if ($AutoStart) {$launchArgs+='--autostart'};if ($BackgroundOnly) {$launchArgs+='--background-only'}
+  & (Join-Path $package 'runtime/node.exe') (Join-Path $package $entry) @launchArgs
   if ($LASTEXITCODE) { throw 'Workbench failed to start. Keep its startup message for review.' }
  } else {
   if ($DeleteData -and (Test-Path -LiteralPath $data)) {
@@ -192,10 +223,13 @@ try {
     $DeleteData=$answer -eq [Windows.Forms.DialogResult]::Yes
    }
   }
-  if ($DeleteData -and (Test-Path -LiteralPath $data)) { $dataLock=[IO.File]::Open((Join-Path $data '.acb-runtime-lock'),[IO.FileMode]::OpenOrCreate,[IO.FileAccess]::ReadWrite,[IO.FileShare]::None) }
-  if ($DeleteData -and (Test-Path -LiteralPath (Join-Path $data 'board.sqlite'))) { $databaseLock=[IO.File]::Open((Join-Path $data 'board.sqlite'),[IO.FileMode]::Open,[IO.FileAccess]::ReadWrite,[IO.FileShare]::None) }
+  if ($DeleteData -and $null -eq $dataLock -and (Test-Path -LiteralPath $data)) { $dataLock=[IO.File]::Open((Join-Path $data '.acb-runtime-lock'),[IO.FileMode]::OpenOrCreate,[IO.FileAccess]::ReadWrite,[IO.FileShare]::None) }
+  if ($DeleteData -and $null -eq $databaseLock -and (Test-Path -LiteralPath (Join-Path $data 'board.sqlite'))) { $databaseLock=[IO.File]::Open((Join-Path $data 'board.sqlite'),[IO.FileMode]::Open,[IO.FileAccess]::ReadWrite,[IO.FileShare]::None) }
+  $preserveStartup=[bool](Get-Content -LiteralPath $settings -Raw -Encoding UTF8 | ConvertFrom-Json).startup_user_modified
+  if (Test-Path -LiteralPath (Join-Path $Root 'Startup.ps1')) {. (Join-Path $Root 'Startup.ps1');$preserveStartup=Remove-WitchupStartup;if ($preserveStartup) {$prefs=Get-Content -LiteralPath $settings -Raw -Encoding UTF8 | ConvertFrom-Json;$prefs | Add-Member -NotePropertyName startup_user_modified -NotePropertyValue $true -Force;[IO.File]::WriteAllText($settings,($prefs|ConvertTo-Json),[Text.UTF8Encoding]::new($false))}}
+  Update-OwnedCodexIntegration 'remove'
   # The verified installation root is separate from application data. Remove only package files.
-  Get-ChildItem -LiteralPath $Root -Force | Where-Object { $_.Name -notin @('.package-lock','.acb-package','installation.json') } | ForEach-Object { Remove-OwnedPackagePath $_.FullName }
+  Get-ChildItem -LiteralPath $Root -Force | Where-Object { $_.Name -notin @('.package-lock','.acb-package','installation.json') -and -not ($preserveStartup -and $_.Name -eq 'Background.vbs') } | ForEach-Object { Remove-OwnedPackagePath $_.FullName }
   if ($DeleteData -and (Test-Path -LiteralPath $data)) { if ($null -ne $databaseLock) { $databaseLock.Dispose(); $databaseLock=$null }; Get-ChildItem -LiteralPath $data -Force | Where-Object { $_.Name -ne '.acb-runtime-lock' } | ForEach-Object { Remove-Item -LiteralPath $_.FullName -Recurse -Force }; $dataLock.Dispose(); $dataLock=$null; Remove-Item -LiteralPath (Join-Path $data '.acb-runtime-lock') -Force; [IO.Directory]::Delete($data,$false); Write-Output 'Application files and explicitly selected data removed.' } else { Write-Output ('Application files removed. Data retained at '+$data) }
  }
 } finally { if ($null -ne $databaseLock) { $databaseLock.Dispose() }; if ($null -ne $dataLock) { $dataLock.Dispose() }; if ($null -ne $lock) { $lock.Dispose() } }
