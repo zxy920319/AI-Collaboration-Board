@@ -1,0 +1,15 @@
+{
+  "projectKey": "BOARD",
+  "expectedKeys": [
+    "BOARD-001",
+    "BOARD-002"
+  ],
+  "cycle": "DEPENDENCY_CYCLE",
+  "history": [
+    "node.created",
+    "ticket.created",
+    "ticket.created",
+    "node.updated",
+    "node.updated"
+  ]
+}

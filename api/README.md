@@ -11,3 +11,9 @@ Health responses are plain status objects. The error and conditional-write compo
 ## Authorization primitives
 
 Project handlers resolve the workspace, project, operation scope, and any target session on the server before calling the authority policy. The credential verifier supplies the current identity and grant state. Audit records capture the decision and actor without credential material. The policy tests use test identities. Browser login, secure credential storage, and production audit persistence are later integration work.
+
+## Board domain fixture
+
+The Go project aggregate keeps classification and ticket hierarchy changes together with their events. Guarded moves preserve inherited classifications and reject cycles. Archiving hides branches while preserving their records. Capturing an Idea stores the note; an explicit conversion creates its linked ticket.
+
+The Go and legacy SQLite tests replay the same [board hierarchy fixture](compat/board-hierarchy.json). The aggregate is process-local and intended for the M1 port. The production persistence and HTTP entry points are integrated with subsequent acceptance work.
