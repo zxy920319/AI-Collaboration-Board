@@ -192,3 +192,51 @@ func TestMoveSubtreeAndRejectClassificationCycle(t *testing.T) {
 		t.Fatalf("invalid subtree move: %+v", moved)
 	}
 }
+
+func TestMoveRejectsRestrictedSourceAncestry(t *testing.T) {
+	t.Run("archived classification", func(t *testing.T) {
+		p, err := NewProject("project", "EX", "Board", General)
+		must(t, err)
+		must(t, p.SaveClassification(Classification{ID: "parent", Title: "Parent"}, 0))
+		must(t, p.SaveClassification(Classification{ID: "child", Title: "Child", ParentID: "parent"}, 0))
+		parent, err := p.Classification("parent")
+		must(t, err)
+		parent.Archived = true
+		must(t, p.SaveClassification(parent, parent.Version))
+		child, err := p.Classification("child")
+		must(t, err)
+		attempted := child
+		attempted.ParentID = ""
+		before := p.History()
+		if err := p.SaveClassification(attempted, child.Version); !errors.Is(err, ErrArchived) {
+			t.Fatalf("expected archived source error, got %v", err)
+		}
+		retained, err := p.Classification("child")
+		must(t, err)
+		if retained != child || !reflect.DeepEqual(p.History(), before) {
+			t.Fatal("rejected move changed classification or history")
+		}
+	})
+
+	t.Run("cancelled ticket", func(t *testing.T) {
+		p, err := NewProject("project", "EX", "Board", General)
+		must(t, err)
+		_, err = p.AddTicket(Ticket{ID: "parent", Title: "Parent"})
+		must(t, err)
+		child, err := p.AddTicket(Ticket{ID: "child", Title: "Child", ParentID: "parent"})
+		must(t, err)
+		parent, err := p.Ticket("parent")
+		must(t, err)
+		must(t, p.Transition(parent.ID, parent.Version, Cancel, "cancelled scope", ""))
+		before := p.History()
+		err = p.UpdateTicket(child.ID, child.Version, child.Title, child.Description, "", "", nil, false)
+		if !errors.Is(err, ErrInvalidScope) {
+			t.Fatalf("expected cancelled source error, got %v", err)
+		}
+		retained, err := p.Ticket("child")
+		must(t, err)
+		if !reflect.DeepEqual(retained, child) || !reflect.DeepEqual(p.History(), before) {
+			t.Fatal("rejected move changed ticket or history")
+		}
+	})
+}

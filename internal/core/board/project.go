@@ -153,6 +153,11 @@ func (p *Project) SaveClassification(n Classification, expected uint64) error {
 	if old.Archived && (n.Archived || n.ParentID != old.ParentID || n.Title != old.Title || n.Position != old.Position) {
 		return ErrArchived
 	}
+	if exists {
+		if err := p.classificationVisible(old.ParentID); err != nil {
+			return err
+		}
+	}
 	if err := p.classificationVisible(n.ParentID); err != nil {
 		return err
 	}
@@ -255,10 +260,16 @@ func (p *Project) UpdateTicket(id string, expected uint64, title, description, p
 	if err := p.classificationVisible(old.ClassificationID); err != nil {
 		return err
 	}
+	cancelledSource := false
 	for ancestor := old.ParentID; ancestor != ""; ancestor = p.tickets[ancestor].ParentID {
-		if p.tickets[ancestor].Archived {
+		source := p.tickets[ancestor]
+		if source.Archived {
 			return ErrArchived
 		}
+		cancelledSource = cancelledSource || source.State == Cancelled
+	}
+	if cancelledSource {
+		return ErrInvalidScope
 	}
 	node, err := p.ticketPlacement(parentID, classificationID)
 	if err != nil {
