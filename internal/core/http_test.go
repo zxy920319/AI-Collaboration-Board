@@ -39,7 +39,7 @@ func TestHealthEndpoints(t *testing.T) {
 	check("ready", http.StatusOK, `{"status":"ready"}`)
 	storage.Close()
 	check("live", http.StatusOK, `{"status":"ok"}`)
-	check("ready", http.StatusServiceUnavailable, `{"status":"unavailable"}`)
+	check("ready", http.StatusServiceUnavailable, `{"status":"not_ready"}`)
 }
 
 func TestAddress(t *testing.T) {

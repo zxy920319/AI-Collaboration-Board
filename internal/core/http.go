@@ -23,7 +23,7 @@ func Handler(storage Storage) http.Handler {
 		ctx, cancel := context.WithTimeout(r.Context(), time.Second)
 		defer cancel()
 		if err := storage.Ping(ctx); err != nil {
-			status(w, http.StatusServiceUnavailable, "unavailable")
+			status(w, http.StatusServiceUnavailable, "not_ready")
 			return
 		}
 		status(w, http.StatusOK, "ready")
