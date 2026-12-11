@@ -22,4 +22,10 @@ The Go and legacy SQLite tests replay the same [board hierarchy fixture](compat/
 
 Instructions and Specs publish immutable revisions with an explicit current pointer. Draft edits leave the published revision intact. Imported Specs keep the original text and source Reference snapshot. Reference links are scoped to the project, and URL References require a hostname. Archiving a Spec checks for unfinished tickets linked to it within the same project transaction. Decisions retain their per-ticket history.
 
-Tool manifests store pinned source, version, checksum, and adapter metadata. Credential-bearing tool URLs are rejected and credentials stay outside the manifest. The [publication fixture](compat/versioned-requirements.json) runs against both Go and legacy SQLite. Context snapshots and execution acknowledgement follow in WU-011.
+Tool manifests store pinned source, version, checksum, and adapter metadata. Credential-bearing tool URLs are rejected and credentials stay outside the manifest. The [publication fixture](compat/versioned-requirements.json) runs against both Go and legacy SQLite.
+
+## Execution context and evidence
+
+The Go context ledger captures canonical snapshots of resolved requirements and repository configuration. Starting an execution or acknowledging a new snapshot binds it to the assigned session and the reported checkout base SHA. Submission checks compare both the snapshot and the latest acknowledgement with the current context. Existing snapshots and acknowledgement history remain readable.
+
+Go and the legacy canonical encoder verify the same [context digest fixture](compat/execution-context.json). Evidence ports distinguish agent reports, local tests, Owner confirmations, and legacy records from observations obtained through server-bound verification adapters. The ledger is process-local. HTTP execution routes, durable persistence, and provider verification are subsequent integration work.
