@@ -44,4 +44,39 @@ Each submission allows up to 4,096 entries per collection and 1 MiB of text in t
 Result submission checks the current acknowledged snapshot and exact workspace
 baseline before storing an immutable completion. Human acceptance and merge
 gates require evidence from separately bound server checks. Completing a leaf
-does not close its parent. Parent closure and delivery history follow in WU-013.
+leaves its parent open for explicit owner acceptance.
+
+## Acceptance and delivery history
+
+Starting a child moves its ancestors into the progress column. A claim alone
+leaves them unchanged. Once all effective children finish, the parent awaits
+owner acceptance. A cancelled or archived subtree contributes no work.
+The [shared parent fixture](compat/parent-acceptance.json) records the legacy
+To Do column and Core's In Progress column separately. Core follows revision 1
+of the published Witchup Spec 父卡自动进入进行中与用户验收
+(`64832bf6-af39-4e58-a1d5-138484f55ffa`, revision 1, story 23). Invalidation
+records the reason and returns accepted ancestors to In Progress. Starting a
+child preserves an existing parent block until it is explicitly resolved.
+
+Closure checks the current snapshot, acceptance criteria, descendant signature
+and applicable merge evidence. Owner rejection reopens the current leaf and
+invalidates ancestor closures. Previous decisions remain readable by ID.
+A dependency identifies either a leaf completion or a valid parent closure.
+
+The process-local board records reports separately from owner confirmations.
+The delivery view matches the execution and commit, and checks repository,
+configuration revision and branch for integration. Review, integration,
+deployment and runtime observations remain independent.
+
+Snapshot-based integration confirmations require the execution's acknowledged
+snapshot and pinned repository, branch and configuration revision. For a completed
+result, an owner can instead record a separate manual decision by explicitly
+supplying the exact commit and current repository tuple. This decision cannot
+transfer a Git receipt to another target. Revocation suppresses the previous
+verification and leaves only a matching report or an unknown state. A closed
+parent must be reopened before moving, reclassifying or archiving it.
+
+Missing delivery evidence reads as `unknown`. An owner records a revert as an integration
+revocation (`revoked`) with a reason. This flags the result
+as `review_required` and preserves its history. No live provider polling,
+deployment, production data changes or new HTTP routes are involved.

@@ -1,3 +1,4 @@
+import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {randomUUID} from 'node:crypto';
@@ -124,4 +125,36 @@ test('merged parent still rejects an accepted but unmerged local code leaf',asyn
  assert.equal(preview.eligible,false);assert.ok(preview.blockers.some((b:any)=>b.ticket_id===leaf.id&&b.reason==='MERGE_CONFIRMATION_REQUIRED'));
  const current=(await f.read('/tickets/'+parent.id)).json().data,snapshot=(await f.read('/tickets/'+parent.id+'/context')).json().data;
  const closed=await f.write('POST','/tickets/'+parent.id+'/closure',{snapshot_id:snapshot.snapshot_id,expected_descendant_signature:preview.descendant_signature,summary:'Unmerged aggregate must stay open',acceptance_results:body.acceptance_results,session_id:null},current.etag);assert.equal(closed.statusCode,409,closed.body);
+});
+
+test('Core v2 parent acceptance and rejection fixture against SQLite', async t => {
+  const x = JSON.parse(readFileSync(new URL('../../../api/compat/parent-acceptance.json', import.meta.url), 'utf8'));
+  const f = await setup(t);
+  const parent = await f.card(x.parent);
+  const child = await f.start(await f.card(x.child, {parent_ticket_id: parent.id}));
+  const completed = await f.write('POST', '/executions/'+child.execution.id+'/complete', f.input(child), child.ticket.etag);
+  assert.equal(completed.statusCode, 200, completed.body);
+  const path = '/tickets/'+parent.id;
+  const before = (await f.read(path)).json().data;
+  assert.equal(before.state, x.beforeAcceptance.legacy);
+  const preview = (await f.read(path+'/closure-preview')).json().data;
+  assert.equal(preview.eligible, true);
+  const closure = await f.write('POST', path+'/closure', {
+    snapshot_id: (await f.read(path+'/context')).json().data.snapshot_id,
+    expected_descendant_signature: preview.descendant_signature,
+    summary: x.approval, acceptance_results: f.input(child).acceptance_results, session_id: null
+  }, before.etag);
+  assert.equal(closure.statusCode, 201, closure.body);
+  assert.equal((await f.read(path)).json().data.state, x.afterAcceptance);
+  const done = completed.json().data;
+  const rejected = await f.write('POST', '/tickets/'+child.ticket.id+'/confirmations', {
+    dimension: 'review', state: 'rejected', completion_id: done.completion_id,
+    evidence: x.rejection, reopen_reason: x.rejection
+  }, done.ticket.etag);
+  assert.equal(rejected.statusCode, 201, rejected.body);
+  assert.equal((await f.read('/tickets/'+child.ticket.id)).json().data.state, x.childAfterRejection);
+  assert.equal((await f.read(path)).json().data.state, x.afterRejection.legacy);
+  const history = (await f.read(path+'/closures')).json().data;
+  assert.equal(history.length, 1);
+  assert.equal(history[0].valid, x.validAfterRejection);
 });

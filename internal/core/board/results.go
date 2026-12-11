@@ -46,6 +46,7 @@ type Result struct {
 
 type Submission struct {
 	ID, SnapshotID, Summary string
+	ReviewRequested         bool
 	Acceptance              []AcceptanceResult
 	Result                  Result
 	SubmittedAt             time.Time
@@ -56,6 +57,7 @@ type Completion struct {
 	TicketID, ExecutionID, SessionID, ActorID string
 	TaskVersion, AssignmentEpoch              uint64
 	IntegrationVerified                       bool
+	IntegrationTarget                         DeliveryTarget
 }
 
 // CompletionEvidence resolves actual Owner acceptance or verified integration
@@ -158,6 +160,9 @@ func (p *Project) Complete(match ExecutionMatch, actor Actor, submission Submiss
 			return Completion{}, err
 		}
 		completed.IntegrationVerified = ticket.CompletionGate == Merged
+		if completed.IntegrationVerified {
+			completed.IntegrationTarget = deliveryTarget(current.Repository)
+		}
 	}
 	p.work.completions[completed.ID] = completed
 	run.State, run.EndedAt = ExecutionCompleted, completed.SubmittedAt
@@ -170,7 +175,7 @@ func (p *Project) Complete(match ExecutionMatch, actor Actor, submission Submiss
 		}
 	}
 	p.saveExecutionTicket(ticket, "execution.completed", completed.Summary)
-	p.invalidate(ticket.ParentID)
+	p.invalidate("Child completed: "+completed.ID, ticket.ParentID)
 	return cloneCompletion(completed), nil
 }
 

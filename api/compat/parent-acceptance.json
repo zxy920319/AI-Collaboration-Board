@@ -1,0 +1,11 @@
+{
+  "parent": "Release phase",
+  "child": "Required change",
+  "approval": "Reviewed the completed change",
+  "rejection": "Missing regression coverage",
+  "beforeAcceptance": {"legacy": "todo", "core": "in_progress"},
+  "afterAcceptance": "done",
+  "afterRejection": {"legacy": "todo", "core": "in_progress"},
+  "childAfterRejection": "todo",
+  "validAfterRejection": false
+}
