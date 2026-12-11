@@ -116,12 +116,13 @@ func (p *Project) Transition(id string, expected uint64, action Action, reason, 
 		if (before != Done && before != Cancelled) || strings.TrimSpace(reason) == "" {
 			return ErrInvalid
 		}
-		t.State = Todo
-		t.CompletionID = ""
+		p.reopen(&t)
 	default:
 		return ErrInvalid
 	}
-	t.Column = TodoColumn
+	if t.State != InProgress {
+		t.Column = TodoColumn
+	}
 	p.saveTicketTransition(t, "ticket."+string(action), reason, unblock)
 	if action == Cancel || action == Reopen {
 		p.invalidate(t.ParentID)

@@ -44,6 +44,9 @@ type lifecycle struct {
 	executions   map[string]Execution
 	progress     map[string][]Progress
 	completions  map[string]Completion
+	closures     map[string]Closure
+	delivery     map[string][]DeliveryRecord
+	deliveryIDs  map[string]bool
 }
 
 func newLifecycle(ledger *executioncontext.Ledger) lifecycle {
@@ -53,6 +56,9 @@ func newLifecycle(ledger *executioncontext.Ledger) lifecycle {
 		executions:   make(map[string]Execution),
 		progress:     make(map[string][]Progress),
 		completions:  make(map[string]Completion),
+		closures:     make(map[string]Closure),
+		delivery:     make(map[string][]DeliveryRecord),
+		deliveryIDs:  make(map[string]bool),
 	}
 }
 
@@ -284,8 +290,7 @@ func (p *Project) checkContext(ticket Ticket, current executioncontext.Content) 
 	for _, dependency := range current.Dependencies {
 		dep := p.tickets[dependency.TicketID]
 		if !slices.Contains(ticket.DependsOn, dependency.TicketID) || seen[dependency.TicketID] ||
-			dep.State != Done || dep.Archived || dep.CompletionID == "" ||
-			dependency.CompletionID == nil || *dependency.CompletionID != dep.CompletionID {
+			dep.State != Done || p.ticketVisible(dep) != nil || !matchesDependency(dependency, dep.CompletionID, dep.ClosureID) || (dep.ClosureID != "" && !dep.ClosureValid) {
 			return ErrDependencyNotDone
 		}
 		seen[dependency.TicketID] = true

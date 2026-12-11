@@ -1,0 +1,304 @@
+package board
+
+import (
+	"encoding/json"
+	"errors"
+	"os"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/zxy920319/witchup/internal/core/executioncontext"
+)
+
+func TestDeliveryDimensionsAndHistoricalValidity(t *testing.T) {
+	p := workProject(t, Code)
+	ticket, err := p.AddTicket(Ticket{ID: "code", Title: "Code"})
+	requireOK(t, err)
+	run, current := startWork(t, p, ticket, currentWork(ticket, "rules"), "one")
+	input := submissionFor(run)
+	input.ReviewRequested = true
+	input.Result.RepositoryID = run.Workspace.RepositoryID
+	input.Result.BaseCommit = run.Workspace.BaseCommit
+	input.Result.ResultCommit = strings.Repeat("b", 40)
+	input.Result.ChangedPaths = []string{"file.go"}
+	input.Result.Tests = []TestResult{{Command: "go test", Evidence: "ok", Status: Passed, ObservedAt: testTime}}
+	agent, owner := Actor{SessionID: "one"}, Actor{OwnerID: "owner"}
+	done, err := p.Complete(runMatch(t, p, run), agent, input, current, &testResultEvidence{})
+	requireOK(t, err)
+	view := func() DeliveryView {
+		v, err := p.Delivery(ticket.ID, done.ID, current.Repository)
+		requireOK(t, err)
+		return v
+	}
+	if v := view(); v.Review.State != "pending" || v.Integration.State != "confirmed_merged" || v.Deployment.State != "unknown" || v.Runtime.State != "unknown" {
+		t.Fatal(v)
+	}
+	requireOK(t, p.EndSession(agent, "one", testTime.Add(2*time.Minute)))
+	report := DeliveryInput{ID: "report", ExecutionID: run.Binding.ID, Dimension: Deployment, State: "reported_deployed", Commit: strings.Repeat("c", 40), Evidence: "log", At: testTime.Add(3 * time.Minute)}
+	if err := p.ReportDelivery(Actor{SessionID: "two"}, report); !errors.Is(err, ErrForbidden) {
+		t.Fatal(err)
+	}
+	before, err := p.Ticket(ticket.ID)
+	requireOK(t, err)
+	requireOK(t, p.ReportDelivery(agent, report))
+	after, err := p.Ticket(ticket.ID)
+	requireOK(t, err)
+	if before.Version != after.Version {
+		t.Fatal("unrelated report invalidated the current result")
+	}
+	if view().Deployment.State != "unknown" {
+		t.Fatal("unrelated commit changed deployment")
+	}
+	confirm := DeliveryInput{ID: "confirm", CompletionID: done.ID, Dimension: Deployment, State: "confirmed_deployed", Evidence: "owner check", At: report.At}
+	match := func() TicketMatch { card, err := p.Ticket(ticket.ID); requireOK(t, err); return ticketMatch(card) }
+	if err := p.ConfirmDelivery(match(), agent, confirm, current); !errors.Is(err, ErrForbidden) {
+		t.Fatal(err)
+	}
+	requireOK(t, p.ConfirmDelivery(match(), owner, confirm, current))
+	report.ID, report.Commit, report.State = "later", done.Result.ResultCommit, "not_deployed"
+	requireOK(t, p.ReportDelivery(agent, report))
+	if v := view(); v.Deployment.Source != "owner_confirmed" || v.Deployment.State != "confirmed_deployed" || v.Review.State != "pending" {
+		t.Fatal(v)
+	}
+	confirm.ID, confirm.State = "withdraw", "revoked"
+	if err := p.ConfirmDelivery(match(), owner, confirm, current); !errors.Is(err, ErrInvalid) {
+		t.Fatal(err)
+	}
+	confirm.Reason = "incorrect environment"
+	requireOK(t, p.ConfirmDelivery(match(), owner, confirm, current))
+	if view().Deployment.State != "not_deployed" {
+		t.Fatal("report missing after revocation")
+	}
+	confirm.ID, confirm.Dimension, confirm.State, confirm.Reason = "review", Review, "accepted", ""
+	requireOK(t, p.ConfirmDelivery(match(), owner, confirm, current))
+	if view().Review.ActorID != "owner" {
+		t.Fatal(view())
+	}
+	next := *current.Repository
+	next.ConfigurationRevision++
+	v, err := p.Delivery(ticket.ID, done.ID, &next)
+	requireOK(t, err)
+	if v.Integration.State != "unknown" || v.Review.State != "accepted" {
+		t.Fatal(v)
+	}
+	report.ID, report.Dimension, report.State = "running", Runtime, "observed_running"
+	requireOK(t, p.ReportDelivery(agent, report))
+	if v := view(); v.Runtime.State != "observed_running" || v.Deployment.State != "not_deployed" {
+		t.Fatal(v)
+	}
+	report.ID, report.Dimension, report.State = "original", Integration, "reported_merged"
+	requireOK(t, p.ReportDelivery(agent, report))
+	if v := view(); v.Integration.Source != "git_verified" {
+		t.Fatal(v)
+	}
+	confirm.ID, confirm.Dimension, confirm.State, confirm.Reason = "revert", Integration, "reverted", "revert commit"
+	confirm.SnapshotID = done.SnapshotID
+	requireOK(t, p.ConfirmDelivery(match(), owner, confirm, current))
+	if v := view(); !v.Current || v.Validity != "review_required" || v.Integration.State != "reverted" || v.Review.State != "accepted" {
+		t.Fatal(v)
+	}
+	history, err := p.DeliveryHistory(ticket.ID)
+	requireOK(t, err)
+	if len(history) != 8 || history[6].Target != deliveryTarget(current.Repository) {
+		t.Fatal(history)
+	}
+	history[0].State = "changed"
+	again, _ := p.DeliveryHistory(ticket.ID)
+	if again[0].State == "changed" {
+		t.Fatal("mutable history")
+	}
+}
+
+func TestExplicitParentClosureAndRejection(t *testing.T) {
+	var x struct {
+		Parent, Child, Approval, Rejection   string
+		BeforeAcceptance, AfterRejection     struct{ Core State }
+		AfterAcceptance, ChildAfterRejection State
+		ValidAfterRejection                  bool
+	}
+	data, err := os.ReadFile("../../../api/compat/parent-acceptance.json")
+	requireOK(t, err)
+	requireOK(t, json.Unmarshal(data, &x))
+	p := workProject(t, General)
+	parent, err := p.AddTicket(Ticket{ID: "parent", Title: x.Parent})
+	requireOK(t, err)
+	child, err := p.AddTicket(Ticket{ID: "child", Title: x.Child, ParentID: parent.ID})
+	requireOK(t, err)
+	ctx := currentWork(child, "rules")
+	ctx.Ancestors = []executioncontext.Ancestor{{TicketID: parent.ID, TaskVersion: parent.TaskVersion}}
+	run, ctx := startWork(t, p, child, ctx, "one")
+	agent, owner := Actor{SessionID: "one"}, Actor{OwnerID: "owner"}
+	done, err := p.Complete(runMatch(t, p, run), agent, submissionFor(run), ctx, nil)
+	requireOK(t, err)
+	parent, err = p.Ticket(parent.ID)
+	requireOK(t, err)
+	if parent.State != x.BeforeAcceptance.Core || parent.Column != ProgressColumn {
+		t.Fatal("automatic parent acceptance")
+	}
+	pc := currentWork(parent, "rules")
+	contexts := map[string]executioncontext.Content{parent.ID: pc, child.ID: ctx}
+	preview, err := p.PreviewClosure(parent.ID, contexts)
+	requireOK(t, err)
+	if !preview.AwaitingOwner || !preview.Eligible {
+		t.Fatal(preview)
+	}
+	request := ClosureInput{ID: "closure", SnapshotID: capture(t, p, pc), Signature: preview.Signature, Summary: x.Approval, Acceptance: done.Acceptance, At: testTime.Add(2 * time.Minute)}
+	closeParent := func(a Actor) error {
+		_, err := p.CloseParent(ticketMatch(parent), a, request, contexts, nil)
+		return err
+	}
+	if err := closeParent(agent); !errors.Is(err, ErrForbidden) {
+		t.Fatal(err)
+	}
+	request.Signature = "obsolete"
+	if err := closeParent(owner); !errors.Is(err, ErrClosureStale) {
+		t.Fatal(err)
+	}
+	request.Signature = preview.Signature
+	ctx.Instruction.Revision++
+	contexts[child.ID] = ctx
+	if err := closeParent(owner); err == nil {
+		t.Fatal("stale child")
+	}
+	ctx.Instruction.Revision--
+	contexts[child.ID] = ctx
+	requireOK(t, closeParent(owner))
+	parent, _ = p.Ticket(parent.ID)
+	if !parent.ClosureValid || parent.State != x.AfterAcceptance || parent.ClosureID != request.ID {
+		t.Fatal(parent)
+	}
+	consumer, err := p.AddTicket(Ticket{ID: "consumer", Title: "Consumer", DependsOn: []string{parent.ID}})
+	requireOK(t, err)
+	dep := currentWork(consumer, "rules")
+	dep.Ticket.Definition.DependsOnIDs = consumer.DependsOn
+	dep.Dependencies = []executioncontext.Dependency{{TicketID: parent.ID, ClosureID: &request.ID, Summary: request.Summary}}
+	consumer, err = p.Claim(ticketMatch(consumer), "two", capture(t, p, dep), dep)
+	requireOK(t, err)
+	dep.Ticket.SessionID = &consumer.PrimarySessionID
+	dep.Ticket.AssignmentEpoch = consumer.AssignmentEpoch
+	report := checkedWorkspace(executioncontext.Workspace{Host: "host", Label: "consumer"})
+	report.Dependencies = []DependencyCheck{{TicketID: parent.ID, CompletionID: request.ID, Included: true, Evidence: "reviewed"}}
+	start := func() error {
+		_, err := p.Start(ticketMatch(consumer), Actor{SessionID: "two"}, "consume", capture(t, p, dep), dep, report, request.At)
+		return err
+	}
+	if err := start(); !errors.Is(err, ErrDependencyNotDone) {
+		t.Fatalf("closure interpreted as leaf: %v", err)
+	}
+	report.Dependencies[0].CompletionID = ""
+	report.Dependencies[0].ClosureID = request.ID
+	requireOK(t, start())
+	child, _ = p.Ticket(child.ID)
+	rejection := DeliveryInput{ID: "reject", Dimension: Review, State: "rejected", CompletionID: done.ID, Evidence: "missing test", At: request.At}
+	if err := p.ConfirmDelivery(ticketMatch(child), owner, rejection, ctx); !errors.Is(err, ErrInvalid) {
+		t.Fatal(err)
+	}
+	rejection.Reason = x.Rejection
+	requireOK(t, p.ConfirmDelivery(ticketMatch(child), owner, rejection, ctx))
+	parent, _ = p.Ticket(parent.ID)
+	child, _ = p.Ticket(child.ID)
+	if parent.State != x.AfterRejection.Core || parent.ClosureValid != x.ValidAfterRejection || child.State != x.ChildAfterRejection {
+		t.Fatal(parent, child)
+	}
+	if _, err := p.CaptureContext(dep, request.At); !errors.Is(err, ErrDependencyNotDone) {
+		t.Fatalf("invalidated closure accepted: %v", err)
+	}
+	prior, err := p.Closure(parent.ID, request.ID)
+	requireOK(t, err)
+	if prior.Valid != x.ValidAfterRejection || prior.Signature != preview.Signature || prior.OwnerID != "owner" {
+		t.Fatal(prior)
+	}
+	v, err := p.Delivery(child.ID, done.ID, nil)
+	requireOK(t, err)
+	if v.Current || v.Review.State != "rejected" {
+		t.Fatal(v)
+	}
+}
+
+func TestParentProgressRequiresStartAndEffectiveChildren(t *testing.T) {
+	p := workProject(t, General)
+	root, err := p.AddTicket(Ticket{ID: "root", Title: "Root"})
+	requireOK(t, err)
+	parent, err := p.AddTicket(Ticket{ID: "parent", Title: "Parent", ParentID: root.ID})
+	requireOK(t, err)
+	leaf, err := p.AddTicket(Ticket{ID: "leaf", Title: "Leaf", ParentID: parent.ID})
+	requireOK(t, err)
+	ctx := currentWork(leaf, "rules")
+	ctx.Ancestors = []executioncontext.Ancestor{{TicketID: root.ID, TaskVersion: 1}, {TicketID: parent.ID, TaskVersion: 1}}
+	leaf, err = p.Claim(ticketMatch(leaf), "one", capture(t, p, ctx), ctx)
+	requireOK(t, err)
+	check := func(state State) {
+		t.Helper()
+		for _, id := range []string{root.ID, parent.ID} {
+			card, err := p.Ticket(id)
+			requireOK(t, err)
+			if card.State != state {
+				t.Fatalf("%s is %s, expected %s", id, card.State, state)
+			}
+		}
+	}
+	check(Todo)
+	ctx.Ticket.SessionID = &leaf.PrimarySessionID
+	ctx.Ticket.AssignmentEpoch = leaf.AssignmentEpoch
+	actor := Actor{SessionID: "one"}
+	run, err := p.Start(ticketMatch(leaf), actor, "run", capture(t, p, ctx), ctx, checkedWorkspace(executioncontext.Workspace{Host: "h", Label: "w"}), testTime)
+	requireOK(t, err)
+	check(InProgress)
+	requireOK(t, p.Stop(runMatch(t, p, run), actor, "stopped", true, testTime))
+	check(InProgress)
+	leaf, err = p.Ticket(leaf.ID)
+	requireOK(t, err)
+	requireOK(t, p.Transition(leaf.ID, leaf.Version, Cancel, "cancelled", ""))
+	check(InProgress)
+	preview, err := p.PreviewClosure(parent.ID, nil)
+	requireOK(t, err)
+	if preview.AwaitingOwner || preview.Eligible {
+		t.Fatal("empty scope appears complete")
+	}
+}
+
+type parentCheck func() error
+
+func (check parentCheck) RequireParentIntegration(_, _, _ string, _ DeliveryTarget) error {
+	return check()
+}
+
+func TestMergedParentChecksEvidenceAndRevalidatesAfterCallback(t *testing.T) {
+	p := workProject(t, Code)
+	parent, err := p.AddTicket(Ticket{ID: "phase", Title: "Phase"})
+	requireOK(t, err)
+	child, err := p.AddTicket(Ticket{ID: "work", Title: "Work", Kind: General, ParentID: parent.ID})
+	requireOK(t, err)
+	ctx := currentWork(child, "rules")
+	ctx.Ancestors = []executioncontext.Ancestor{{TicketID: parent.ID, TaskVersion: 1}}
+	run, ctx := startWork(t, p, child, ctx, "one")
+	done, err := p.Complete(runMatch(t, p, run), Actor{SessionID: "one"}, submissionFor(run), ctx, nil)
+	requireOK(t, err)
+	parent, err = p.Ticket(parent.ID)
+	requireOK(t, err)
+	pc := currentWork(parent, "rules")
+	contexts := map[string]executioncontext.Content{parent.ID: pc, child.ID: ctx}
+	preview, err := p.PreviewClosure(parent.ID, contexts)
+	requireOK(t, err)
+	in := ClosureInput{ID: "close", SnapshotID: capture(t, p, pc), Signature: preview.Signature, Summary: "approved", Acceptance: done.Acceptance, At: done.SubmittedAt}
+	actor := Actor{OwnerID: "owner"}
+	closeWith := func(g ParentIntegration) error {
+		_, err := p.CloseParent(ticketMatch(parent), actor, in, contexts, g)
+		return err
+	}
+	if err := closeWith(nil); !errors.Is(err, ErrMergeConfirmationRequired) {
+		t.Fatal(err)
+	}
+	err = closeWith(parentCheck(func() error {
+		card, err := p.Ticket(child.ID)
+		requireOK(t, err)
+		return p.Transition(child.ID, card.Version, Reopen, "new work", "")
+	}))
+	if !errors.Is(err, ErrVersion) {
+		t.Fatalf("stale acceptance: %v", err)
+	}
+	if _, err := p.Closure(parent.ID, in.ID); !errors.Is(err, ErrNotFound) {
+		t.Fatal("partial closure stored")
+	}
+}

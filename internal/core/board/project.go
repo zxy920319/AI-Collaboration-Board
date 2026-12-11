@@ -77,7 +77,7 @@ type Ticket struct {
 	Version, TaskVersion         uint64
 	AssignmentEpoch              uint64
 	AssigneeID, PrimarySessionID string
-	CompletionID                 string
+	CompletionID, ClosureID      string
 	CompletionGate               CompletionGate
 	DependsOn                    []string
 }
@@ -258,13 +258,14 @@ func (p *Project) addTicket(input Ticket) (Ticket, error) {
 	if err != nil {
 		return Ticket{}, err
 	}
-	if p.tickets[input.ParentID].State == InProgress || p.ticketHasActive(input.ParentID) {
+	if p.ticketHasActive(input.ParentID) {
 		return Ticket{}, ErrActiveExecution
 	}
 	input.ClassificationID = node
 	input.Key = fmt.Sprintf("%s-%03d", p.details.Key, p.nextNumber)
 	input.State, input.Column, input.Version = Todo, TodoColumn, 1
 	input.Archived, input.ClosureValid = false, false
+	input.ClosureID = ""
 	input.TaskVersion, input.AssignmentEpoch = 1, 0
 	input.AssigneeID, input.PrimarySessionID, input.CompletionID = "", "", ""
 	if input.CompletionGate == "" {
@@ -330,7 +331,7 @@ func (p *Project) UpdateTicket(id string, expected uint64, title, description, p
 		return err
 	}
 	structural := old.ParentID != parentID || old.ClassificationID != node || old.Archived != archived
-	if structural && (p.tickets[parentID].State == InProgress || p.ticketHasActive(parentID) || p.hasActive(func(t Ticket) bool { return p.inTicketTree(t.ID, id) })) {
+	if structural && (p.ticketHasActive(parentID) || p.hasActive(func(t Ticket) bool { return p.inTicketTree(t.ID, id) })) {
 		return ErrActiveExecution
 	}
 	definitionChanged := title != old.Title || description != old.Description || !slices.Equal(dependsOn, old.DependsOn)
@@ -432,8 +433,13 @@ func (p *Project) inClassification(id, root string) bool {
 }
 
 func (p *Project) hasActive(test func(Ticket) bool) bool {
+	// A parent in the progress column has no execution of its own.
+	parents := make(map[string]bool)
 	for _, t := range p.tickets {
-		if (t.State == InProgress || p.ticketHasActive(t.ID)) && test(t) {
+		parents[t.ParentID] = true
+	}
+	for _, t := range p.tickets {
+		if (t.State == InProgress && !parents[t.ID] || p.ticketHasActive(t.ID)) && test(t) {
 			return true
 		}
 	}
@@ -445,9 +451,9 @@ func (p *Project) invalidate(parents ...string) {
 	for _, parent := range parents {
 		for parent != "" && !seen[parent] {
 			t := p.tickets[parent]
-			t.ClosureValid = false
 			if t.State == Done {
-				t.State, t.Column = Todo, TodoColumn
+				p.reopen(&t)
+				t.State, t.Column = InProgress, ProgressColumn
 			}
 			t.Version++
 			p.tickets[parent] = t

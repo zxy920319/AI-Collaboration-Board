@@ -45,8 +45,8 @@ type WorkspaceReport struct {
 }
 
 type DependencyCheck struct {
-	TicketID, CompletionID, Evidence string
-	Included                         bool
+	TicketID, CompletionID, ClosureID, Evidence string
+	Included                                    bool
 }
 
 type ExecutionMatch struct {
@@ -104,6 +104,7 @@ func (p *Project) Start(match TicketMatch, actor Actor, id, snapshotID string, c
 	p.work.executions[id] = run
 	ticket.State, ticket.Column = InProgress, ProgressColumn
 	p.saveExecutionTicket(ticket, "execution.started", "")
+	p.startAncestors(ticket.ParentID)
 	return run, nil
 }
 
@@ -131,8 +132,7 @@ func (p *Project) checkWorkspace(ticket Ticket, executionID string, report Works
 	}
 	for _, dependency := range dependencies {
 		if !slices.ContainsFunc(report.Dependencies, func(check DependencyCheck) bool {
-			return dependency.CompletionID != nil && check.TicketID == dependency.TicketID &&
-				check.CompletionID == *dependency.CompletionID && check.Included && hasText(check.Evidence)
+			return check.TicketID == dependency.TicketID && matchesDependency(dependency, check.CompletionID, check.ClosureID) && check.Included && hasText(check.Evidence)
 		}) {
 			return ErrDependencyNotDone
 		}
