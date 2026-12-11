@@ -56,7 +56,7 @@ func (p *Project) SaveReference(ref Reference, expected uint64) (Reference, erro
 	switch ref.Kind {
 	case URL:
 		parsed, err := url.Parse(ref.Locator)
-		if err != nil || parsed == nil || parsed.Host == "" || (parsed.Scheme != "https" && parsed.Scheme != "http") || parsed.User != nil {
+		if err != nil || parsed.Hostname() == "" || (parsed.Scheme != "https" && parsed.Scheme != "http") || parsed.User != nil {
 			return Reference{}, ErrInvalid
 		}
 		query, err := url.ParseQuery(parsed.RawQuery)

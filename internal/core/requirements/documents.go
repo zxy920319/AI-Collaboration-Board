@@ -13,10 +13,11 @@ import (
 )
 
 var (
-	ErrNotFound = errors.New("NOT_FOUND")
-	ErrVersion  = errors.New("VERSION_MISMATCH")
-	ErrInvalid  = errors.New("VALIDATION_FAILED")
-	ErrArchived = errors.New("ARCHIVED")
+	ErrNotFound        = errors.New("NOT_FOUND")
+	ErrVersion         = errors.New("VERSION_MISMATCH")
+	ErrInvalid         = errors.New("VALIDATION_FAILED")
+	ErrArchived        = errors.New("ARCHIVED")
+	ErrActiveExecution = errors.New("ACTIVE_EXECUTION")
 )
 
 type Kind string
@@ -152,13 +153,27 @@ func (p *Project) SaveDraft(id string, expected uint64, draft Draft) (Document, 
 	return doc, nil
 }
 
-func (p *Project) ArchiveSpec(id string, expected uint64, archived bool) (Document, error) {
+// ArchiveSpec checks same-project ticket links before archiving. The lookup must
+// run in the same transaction and return true for links from any ticket other
+// than done or cancelled. Restoring a Spec does not require the lookup.
+func (p *Project) ArchiveSpec(id string, expected uint64, archived bool, hasUnfinishedTicket func(specID string) bool) (Document, error) {
 	doc, err := p.match(id, expected)
 	if err != nil {
 		return Document{}, err
 	}
 	if doc.Kind != Spec {
 		return Document{}, ErrInvalid
+	}
+	if archived {
+		if doc.Archived {
+			return Document{}, ErrArchived
+		}
+		if hasUnfinishedTicket == nil {
+			return Document{}, ErrInvalid
+		}
+		if hasUnfinishedTicket(id) {
+			return Document{}, ErrActiveExecution
+		}
 	}
 	doc.Archived = archived
 	doc.Version++

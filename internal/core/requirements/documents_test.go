@@ -239,3 +239,50 @@ func TestArchivedReferenceAllowsOnlyUnchangedRestore(t *testing.T) {
 		t.Fatalf("unexpected restored reference: %+v", restored)
 	}
 }
+
+func TestArchiveSpecWithUnfinishedTicket(t *testing.T) {
+	p := requirements.NewProject("project", "", nil)
+	spec, err := p.CreateSpec("spec", requirements.Draft{Title: "Requirements"}, "", "", "")
+	must(t, err)
+	unfinished := map[string]bool{spec.ID: true, "unrelated": true}
+	hasUnfinishedTicket := func(id string) bool { return unfinished[id] }
+
+	if _, err := p.ArchiveSpec(spec.ID, spec.Version, true, hasUnfinishedTicket); !errors.Is(err, requirements.ErrActiveExecution) {
+		t.Fatalf("archive with unfinished ticket: got %v, want ACTIVE_EXECUTION", err)
+	}
+	current, err := p.Document(spec.ID)
+	must(t, err)
+	if current != spec {
+		t.Fatalf("rejected archive changed the Spec: %+v", current)
+	}
+	if _, err := p.ArchiveSpec(spec.ID, spec.Version, true, nil); !errors.Is(err, requirements.ErrInvalid) {
+		t.Fatalf("archive without a ticket lookup: got %v, want validation error", err)
+	}
+
+	delete(unfinished, spec.ID)
+	archived, err := p.ArchiveSpec(spec.ID, spec.Version, true, hasUnfinishedTicket)
+	must(t, err)
+	if !archived.Archived || archived.Version != spec.Version+1 {
+		t.Fatalf("archive after ticket closure: %+v", archived)
+	}
+	restored, err := p.ArchiveSpec(spec.ID, archived.Version, false, nil)
+	must(t, err)
+	if restored.Archived || restored.Version != archived.Version+1 {
+		t.Fatalf("restore: %+v", restored)
+	}
+}
+
+func TestURLReferenceRequiresHostname(t *testing.T) {
+	p := requirements.NewProject("project", "", nil)
+	ref := requirements.Reference{
+		ID: "ref", Kind: requirements.URL, Title: "Requirements",
+		Locator: "https://:443/requirements", Provenance: "Owner",
+		AccessCondition: "Public", Language: "en",
+	}
+	if _, err := p.SaveReference(ref, 0); !errors.Is(err, requirements.ErrInvalid) {
+		t.Fatalf("hostless URL reference: got %v, want validation error", err)
+	}
+	ref.Locator = "https://example.test:443/requirements"
+	_, err := p.SaveReference(ref, 0)
+	must(t, err)
+}
