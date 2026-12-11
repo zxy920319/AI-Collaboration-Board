@@ -175,7 +175,7 @@ func (p *Project) Complete(match ExecutionMatch, actor Actor, submission Submiss
 		}
 	}
 	p.saveExecutionTicket(ticket, "execution.completed", completed.Summary)
-	p.invalidate(ticket.ParentID)
+	p.invalidate("Child completed: "+completed.ID, ticket.ParentID)
 	return cloneCompletion(completed), nil
 }
 

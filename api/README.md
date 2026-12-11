@@ -53,7 +53,10 @@ leaves them unchanged. Once all effective children finish, the parent awaits
 owner acceptance. A cancelled or archived subtree contributes no work.
 The [shared parent fixture](compat/parent-acceptance.json) records the legacy
 To Do column and Core's In Progress column separately. Core follows revision 1
-of the published parent acceptance rule.
+of the published Witchup Spec 父卡自动进入进行中与用户验收
+(`64832bf6-af39-4e58-a1d5-138484f55ffa`, revision 1, story 23). Invalidation
+records the reason and returns accepted ancestors to In Progress. Starting a
+child preserves an existing parent block until it is explicitly resolved.
 
 Closure checks the current snapshot, acceptance criteria, descendant signature
 and applicable merge evidence. Owner rejection reopens the current leaf and
@@ -73,6 +76,7 @@ transfer a Git receipt to another target. Revocation suppresses the previous
 verification and leaves only a matching report or an unknown state. A closed
 parent must be reopened before moving, reclassifying or archiving it.
 
-Missing delivery evidence reads as `unknown`. An explicit owner-recorded revert flags the result
+Missing delivery evidence reads as `unknown`. An owner records a revert as an integration
+revocation (`revoked`) with a reason. This flags the result
 as `review_required` and preserves its history. No live provider polling,
 deployment, production data changes or new HTTP routes are involved.

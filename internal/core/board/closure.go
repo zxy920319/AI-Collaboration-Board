@@ -23,10 +23,14 @@ func matchesDependency(d executioncontext.Dependency, completion, closure string
 func (p *Project) startAncestors(id string) {
 	for ; id != ""; id = p.tickets[id].ParentID {
 		t := p.tickets[id]
-		if t.State == InProgress {
+		if t.Column == ProgressColumn {
 			continue
 		}
-		t.State, t.Column = InProgress, ProgressColumn
+		// Moving the card does not resolve its administrative block.
+		if t.State != Blocked {
+			t.State = InProgress
+		}
+		t.Column = ProgressColumn
 		p.saveExecutionTicket(t, "parent.started", "")
 	}
 }
@@ -162,7 +166,7 @@ func (p *Project) previewClosure(id string, contexts map[string]executioncontext
 	if leaves == 0 || parent.CompletionGate == Merged && parent.Kind != Code && codeLeaves == 0 {
 		out.Blockers = append(out.Blockers, id)
 	}
-	out.Eligible = out.AwaitingOwner && len(out.Blockers) == 0
+	out.Eligible = out.AwaitingOwner && (parent.State == Todo || parent.State == InProgress) && len(out.Blockers) == 0
 	return out, nil
 }
 
@@ -234,7 +238,7 @@ func (p *Project) CloseParent(match TicketMatch, actor Actor, in ClosureInput, c
 	p.work.closures[in.ID] = record
 	t.State, t.Column, t.ClosureValid, t.ClosureID = Done, DoneColumn, true, in.ID
 	p.saveExecutionTicket(t, "parent.closed", in.Summary)
-	p.invalidate(t.ParentID)
+	p.invalidate("Child closure accepted: "+in.ID, t.ParentID)
 	record.Valid = true
 	record.Acceptance = slices.Clone(record.Acceptance)
 	return record, nil

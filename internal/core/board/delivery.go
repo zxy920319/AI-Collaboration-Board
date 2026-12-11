@@ -190,7 +190,7 @@ func (p *Project) ConfirmDelivery(match TicketMatch, actor Actor, in DeliveryInp
 	if err := p.checkDelivery(t, run, in); err != nil {
 		return err
 	}
-	if (in.State == "rejected" || in.State == "revoked" || in.State == "reverted") && !hasText(in.Reason) {
+	if (in.State == "rejected" || in.State == "revoked") && !hasText(in.Reason) {
 		return ErrInvalid
 	}
 	r := DeliveryRecord{DeliveryInput: in, ActorID: actor.OwnerID, Source: "owner_confirmed"}
@@ -207,10 +207,10 @@ func (p *Project) ConfirmDelivery(match TicketMatch, actor Actor, in DeliveryInp
 				return ErrAssignmentChanged
 			}
 			p.reopen(&t)
-			p.invalidate(t.ParentID)
+			p.invalidate("Review rejected for "+in.CompletionID+": "+in.Reason, t.ParentID)
 		}
 	case Integration:
-		if in.Commit == "" || in.State != "confirmed_merged" && in.State != "revoked" && in.State != "reverted" {
+		if in.Commit == "" || in.State != "confirmed_merged" && in.State != "revoked" {
 			return ErrInvalid
 		}
 		if err := p.checkContext(t, current); err != nil {
@@ -231,7 +231,7 @@ func (p *Project) ConfirmDelivery(match TicketMatch, actor Actor, in DeliveryInp
 		if in.CompletionID != "" && in.CompletionID == t.CompletionID && in.State != "confirmed_merged" {
 			for id := t.ParentID; id != ""; id = p.tickets[id].ParentID {
 				if p.tickets[id].CompletionGate == Merged {
-					p.invalidate(id)
+					p.invalidate("Integration revoked for "+in.CompletionID+": "+in.Reason, id)
 					break
 				}
 			}
@@ -278,7 +278,7 @@ func (p *Project) deliveryView(done Completion, target DeliveryTarget) DeliveryV
 		if r.Source == "owner_confirmed" {
 			confirmations[r.Dimension] = r
 			// A later manual confirmation cannot revive an invalidated Git receipt.
-			if r.Dimension == Integration && (r.State == "revoked" || r.State == "reverted") {
+			if r.Dimension == Integration && r.State == "revoked" {
 				verified = false
 			}
 		} else {
@@ -302,7 +302,7 @@ func (p *Project) deliveryView(done Completion, target DeliveryTarget) DeliveryV
 			},
 		}
 	}
-	if v.Review.State == "rejected" || v.Integration.State == "reverted" {
+	if v.Review.State == "rejected" || confirmations[Integration].State == "revoked" {
 		v.Validity = "review_required"
 	}
 	return v

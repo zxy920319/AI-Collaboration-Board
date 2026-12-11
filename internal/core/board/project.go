@@ -140,7 +140,7 @@ func (p *Project) UpdateProject(expected uint64, name, description string, archi
 	if !validName(name) {
 		return ErrInvalid
 	}
-	if archived && p.hasActive(func(Ticket) bool { return true }) {
+	if archived && p.hasActiveOrProgress(func(Ticket) bool { return true }) {
 		return ErrActiveExecution
 	}
 	p.details.Name, p.details.Description, p.details.Archived = name, description, archived
@@ -188,7 +188,7 @@ func (p *Project) SaveClassification(n Classification, expected uint64) error {
 		return err
 	}
 	if exists && (old.ParentID != n.ParentID || old.Archived != n.Archived || old.Position != n.Position) &&
-		p.hasActive(func(t Ticket) bool { return p.inClassification(t.ClassificationID, n.ID) }) {
+		p.hasActiveOrProgress(func(t Ticket) bool { return p.inClassification(t.ClassificationID, n.ID) }) {
 		return ErrActiveExecution
 	}
 	if !exists && n.Position == 0 {
@@ -286,7 +286,7 @@ func (p *Project) addTicket(input Ticket) (Ticket, error) {
 	}
 	p.tickets = proposed
 	p.nextNumber++
-	p.invalidate(input.ParentID)
+	p.invalidate("Child added: "+input.ID, input.ParentID)
 	p.record(Event{ObjectID: input.ID, Action: "ticket.created", ParentID: input.ParentID, State: Todo})
 	return p.ticket(input.ID)
 }
@@ -366,7 +366,7 @@ func (p *Project) UpdateTicket(id string, expected uint64, title, description, p
 	}
 	p.tickets = proposed
 	if structural || definitionChanged {
-		p.invalidate(old.ParentID, parentID)
+		p.invalidate("Child updated: "+id, old.ParentID, parentID)
 	}
 	p.record(Event{ObjectID: id, Action: "ticket.updated", BeforeParent: old.ParentID, ParentID: parentID, Archived: archived})
 	return nil
@@ -437,6 +437,16 @@ func (p *Project) inClassification(id, root string) bool {
 	return false
 }
 
+// An archive must not hide a pending owner decision even when all runs ended.
+func (p *Project) hasActiveOrProgress(test func(Ticket) bool) bool {
+	for _, t := range p.tickets {
+		if (t.Column == ProgressColumn || p.ticketHasActive(t.ID)) && test(t) {
+			return true
+		}
+	}
+	return false
+}
+
 func (p *Project) hasActive(test func(Ticket) bool) bool {
 	// A parent in the progress column has no execution of its own.
 	parents := make(map[string]bool)
@@ -451,7 +461,7 @@ func (p *Project) hasActive(test func(Ticket) bool) bool {
 	return false
 }
 
-func (p *Project) invalidate(parents ...string) {
+func (p *Project) invalidate(reason string, parents ...string) {
 	seen := map[string]bool{}
 	for _, parent := range parents {
 		for parent != "" && !seen[parent] {
@@ -459,9 +469,11 @@ func (p *Project) invalidate(parents ...string) {
 			if t.State == Done {
 				p.reopen(&t)
 				t.State, t.Column = InProgress, ProgressColumn
+				p.saveExecutionTicket(t, "parent.invalidated", reason)
+			} else {
+				t.Version++
+				p.tickets[parent] = t
 			}
-			t.Version++
-			p.tickets[parent] = t
 			seen[parent] = true
 			parent = t.ParentID
 		}

@@ -88,8 +88,12 @@ func TestDeliveryDimensionsAndHistoricalValidity(t *testing.T) {
 	}
 	confirm.ID, confirm.Dimension, confirm.State, confirm.Reason = "revert", Integration, "reverted", "revert commit"
 	confirm.SnapshotID = done.SnapshotID
+	if err := p.ConfirmDelivery(match(), owner, confirm, current); !errors.Is(err, ErrInvalid) {
+		t.Fatalf("unsupported confirmation state: %v", err)
+	}
+	confirm.State = "revoked"
 	requireOK(t, p.ConfirmDelivery(match(), owner, confirm, current))
-	if v := view(); !v.Current || v.Validity != "review_required" || v.Integration.State != "reverted" || v.Review.State != "accepted" {
+	if v := view(); !v.Current || v.Validity != "review_required" || v.Integration.State != "reported_merged" || v.Review.State != "accepted" {
 		t.Fatal(v)
 	}
 	history, err := p.DeliveryHistory(ticket.ID)
@@ -134,6 +138,10 @@ func TestExplicitParentClosureAndRejection(t *testing.T) {
 	contexts := map[string]executioncontext.Content{parent.ID: pc, child.ID: ctx}
 	preview, err := p.PreviewClosure(parent.ID, contexts)
 	requireOK(t, err)
+	details := p.Details()
+	if err := p.UpdateProject(details.Version, details.Name, details.Description, true); !errors.Is(err, ErrActiveExecution) {
+		t.Fatalf("archived pending project: %v", err)
+	}
 	if !preview.AwaitingOwner || !preview.Eligible {
 		t.Fatal(preview)
 	}
@@ -209,6 +217,15 @@ func TestExplicitParentClosureAndRejection(t *testing.T) {
 	}
 	if _, err := p.CaptureContext(dep, request.At); !errors.Is(err, ErrDependencyNotDone) {
 		t.Fatalf("invalidated closure accepted: %v", err)
+	}
+	found := false
+	for _, event := range p.History() {
+		if event.Action == "parent.invalidated" && event.ObjectID == parent.ID && event.BeforeState == Done && event.State == InProgress && strings.Contains(event.Reason, rejection.Reason) {
+			found = true
+		}
+	}
+	if !found {
+		t.Error("missing invalidation cause")
 	}
 	prior, err := p.Closure(parent.ID, request.ID)
 	requireOK(t, err)
@@ -423,4 +440,54 @@ func codeSubmission(run Execution) Submission {
 	input.Result.ChangedPaths = []string{"file.go"}
 	input.Result.Tests = []TestResult{{Command: "go test", Evidence: "ok", Status: Passed, ObservedAt: testTime}}
 	return input
+}
+
+func TestChildStartPreservesParentBlock(t *testing.T) {
+	p := workProject(t, General)
+	parent, err := p.AddTicket(Ticket{ID: "parent", Title: "Parent"})
+	requireOK(t, err)
+	child, err := p.AddTicket(Ticket{ID: "child", Title: "Work", ParentID: parent.ID})
+	requireOK(t, err)
+	parent, err = p.Ticket(parent.ID)
+	requireOK(t, err)
+	requireOK(t, p.Transition(parent.ID, parent.Version, BlockBeforeStart, "waiting", "approval"))
+	ctx := currentWork(child, "rules")
+	ctx.Ancestors = []executioncontext.Ancestor{{TicketID: parent.ID, TaskVersion: parent.TaskVersion}}
+	run, ctx := startWork(t, p, child, ctx, "one")
+	parent, err = p.Ticket(parent.ID)
+	requireOK(t, err)
+	if parent.State != Blocked || parent.Column != ProgressColumn {
+		t.Fatal("parent block lost", parent)
+	}
+	_, err = p.Complete(runMatch(t, p, run), Actor{SessionID: "one"}, submissionFor(run), ctx, nil)
+	requireOK(t, err)
+	parent, err = p.Ticket(parent.ID)
+	requireOK(t, err)
+	requireOK(t, p.Transition(parent.ID, parent.Version, UnblockBeforeStart, "approved", ""))
+	parent, err = p.Ticket(parent.ID)
+	requireOK(t, err)
+	if parent.State != InProgress || parent.Column != ProgressColumn {
+		t.Fatal(parent)
+	}
+}
+
+func TestArchivedClassificationPreservesAcceptedDependency(t *testing.T) {
+	p := workProject(t, General)
+	requireOK(t, p.SaveClassification(Classification{ID: "group", Title: "Group"}, 0))
+	dep, err := p.AddTicket(Ticket{ID: "dep", Title: "Dependency", ClassificationID: "group"})
+	requireOK(t, err)
+	run, ctx := startWork(t, p, dep, currentWork(dep, "rules"), "one")
+	done, err := p.Complete(runMatch(t, p, run), Actor{SessionID: "one"}, submissionFor(run), ctx, nil)
+	requireOK(t, err)
+	group, err := p.Classification("group")
+	requireOK(t, err)
+	group.Archived = true
+	requireOK(t, p.SaveClassification(group, group.Version))
+	task, err := p.AddTicket(Ticket{ID: "work", Title: "Consumer", DependsOn: []string{dep.ID}})
+	requireOK(t, err)
+	current := currentWork(task, "rules")
+	current.Ticket.Definition.DependsOnIDs = task.DependsOn
+	current.Dependencies = []executioncontext.Dependency{{TicketID: dep.ID, CompletionID: &done.ID, Summary: done.Summary}}
+	_, err = p.CaptureContext(current, testTime)
+	requireOK(t, err)
 }

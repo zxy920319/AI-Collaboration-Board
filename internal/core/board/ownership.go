@@ -290,7 +290,7 @@ func (p *Project) checkContext(ticket Ticket, current executioncontext.Content) 
 	for _, dependency := range current.Dependencies {
 		dep := p.tickets[dependency.TicketID]
 		if !slices.Contains(ticket.DependsOn, dependency.TicketID) || seen[dependency.TicketID] ||
-			dep.State != Done || p.ticketVisible(dep) != nil || !matchesDependency(dependency, dep.CompletionID, dep.ClosureID) || (dep.ClosureID != "" && !dep.ClosureValid) {
+			dep.State != Done || dep.Archived || !matchesDependency(dependency, dep.CompletionID, dep.ClosureID) || (dep.ClosureID != "" && !dep.ClosureValid) {
 			return ErrDependencyNotDone
 		}
 		seen[dependency.TicketID] = true

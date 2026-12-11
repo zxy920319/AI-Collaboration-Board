@@ -107,6 +107,9 @@ func (p *Project) Transition(id string, expected uint64, action Action, reason, 
 			return ErrInvalid
 		}
 		t.State = Todo
+		if t.Column == ProgressColumn {
+			t.State = InProgress
+		}
 	case Cancel:
 		if before == Done || before == Cancelled || strings.TrimSpace(reason) == "" {
 			return ErrInvalid
@@ -125,14 +128,14 @@ func (p *Project) Transition(id string, expected uint64, action Action, reason, 
 	}
 	p.saveTicketTransition(t, "ticket."+string(action), reason, unblock)
 	if action == Cancel || action == Reopen {
-		p.invalidate(t.ParentID)
+		p.invalidate(string(action)+" "+id+": "+reason, t.ParentID)
 	}
 	return nil
 }
 
 func (p *Project) lastTransition(id string) Action {
 	for _, ev := range slices.Backward(p.events) {
-		if ev.ObjectID == id && ev.BeforeState != "" {
+		if ev.ObjectID == id && ev.BeforeState != "" && ev.BeforeState != ev.State {
 			return Action(strings.TrimPrefix(ev.Action, "ticket."))
 		}
 	}
