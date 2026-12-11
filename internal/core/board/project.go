@@ -1,5 +1,5 @@
 // Package board defines project classification, ticket hierarchy and quick-capture rules.
-// A Project is a single mutable aggregate. Its caller owns the transaction.
+// Project methods synchronize access to the aggregate. Do not copy a Project.
 package board
 
 import (
@@ -9,10 +9,12 @@ import (
 	"slices"
 	"strings"
 	"unicode/utf16"
+
+	"github.com/zxy920319/witchup/internal/core/executioncontext"
 )
 
 var (
-	ErrNotFound        = errors.New("NOT_FOUND")
+	ErrNotFound        = executioncontext.ErrNotFound
 	ErrArchived        = errors.New("ARCHIVED")
 	ErrInvalid         = errors.New("VALIDATION_FAILED")
 	ErrInvalidScope    = errors.New("INVALID_SCOPE")
@@ -65,15 +67,19 @@ type Classification struct {
 }
 
 type Ticket struct {
-	ID, Key, Title, Description string
-	ParentID, ClassificationID  string
-	Kind                        Kind
-	State                       State
-	Column                      Column
-	Position                    int64
-	Archived, ClosureValid      bool
-	Version                     uint64
-	DependsOn                   []string
+	ID, Key, Title, Description  string
+	ParentID, ClassificationID   string
+	Kind                         Kind
+	State                        State
+	Column                       Column
+	Position                     int64
+	Archived, ClosureValid       bool
+	Version, TaskVersion         uint64
+	AssignmentEpoch              uint64
+	AssigneeID, PrimarySessionID string
+	CompletionID                 string
+	CompletionGate               CompletionGate
+	DependsOn                    []string
 }
 
 type Idea struct {
@@ -93,6 +99,7 @@ type Project struct {
 	ideas           map[string]Idea
 	events          []Event
 	nextNumber      uint64
+	work            lifecycle
 }
 
 func NewProject(id, key, name string, defaultKind Kind) (*Project, error) {
@@ -104,13 +111,26 @@ func NewProject(id, key, name string, defaultKind Kind) (*Project, error) {
 		classifications: map[string]Classification{}, tickets: map[string]Ticket{},
 		ideas: map[string]Idea{}, nextNumber: 1,
 		events: []Event{{ObjectID: id, Action: "project.created"}},
+		work:   newLifecycle(executioncontext.NewLedger()),
 	}, nil
 }
 
-func (p *Project) Details() Details { return p.details }
-func (p *Project) History() []Event { return slices.Clone(p.events) }
+func (p *Project) Details() Details {
+	p.work.mu.Lock()
+	defer p.work.mu.Unlock()
+	return p.details
+}
+
+func (p *Project) History() []Event {
+	p.work.mu.Lock()
+	defer p.work.mu.Unlock()
+	return slices.Clone(p.events)
+}
 
 func (p *Project) UpdateProject(expected uint64, name, description string, archived bool) error {
+	p.work.mu.Lock()
+	defer p.work.mu.Unlock()
+
 	if p.details.Version != expected {
 		return ErrVersion
 	}
@@ -129,6 +149,9 @@ func (p *Project) UpdateProject(expected uint64, name, description string, archi
 }
 
 func (p *Project) Classification(id string) (Classification, error) {
+	p.work.mu.Lock()
+	defer p.work.mu.Unlock()
+
 	n, ok := p.classifications[id]
 	if !ok {
 		return Classification{}, ErrNotFound
@@ -137,6 +160,9 @@ func (p *Project) Classification(id string) (Classification, error) {
 }
 
 func (p *Project) SaveClassification(n Classification, expected uint64) error {
+	p.work.mu.Lock()
+	defer p.work.mu.Unlock()
+
 	if p.details.Archived {
 		return ErrArchived
 	}
@@ -189,6 +215,13 @@ func (p *Project) SaveClassification(n Classification, expected uint64) error {
 }
 
 func (p *Project) Ticket(id string) (Ticket, error) {
+	p.work.mu.Lock()
+	defer p.work.mu.Unlock()
+
+	return p.ticket(id)
+}
+
+func (p *Project) ticket(id string) (Ticket, error) {
 	t, ok := p.tickets[id]
 	if !ok {
 		return Ticket{}, ErrNotFound
@@ -199,6 +232,13 @@ func (p *Project) Ticket(id string) (Ticket, error) {
 
 // AddTicket creates a todo and consumes a project ticket number only after successful validation.
 func (p *Project) AddTicket(input Ticket) (Ticket, error) {
+	p.work.mu.Lock()
+	defer p.work.mu.Unlock()
+
+	return p.addTicket(input)
+}
+
+func (p *Project) addTicket(input Ticket) (Ticket, error) {
 	if p.details.Archived {
 		return Ticket{}, ErrArchived
 	}
@@ -218,13 +258,24 @@ func (p *Project) AddTicket(input Ticket) (Ticket, error) {
 	if err != nil {
 		return Ticket{}, err
 	}
-	if p.tickets[input.ParentID].State == InProgress {
+	if p.tickets[input.ParentID].State == InProgress || p.ticketHasActive(input.ParentID) {
 		return Ticket{}, ErrActiveExecution
 	}
 	input.ClassificationID = node
 	input.Key = fmt.Sprintf("%s-%03d", p.details.Key, p.nextNumber)
 	input.State, input.Column, input.Version = Todo, TodoColumn, 1
 	input.Archived, input.ClosureValid = false, false
+	input.TaskVersion, input.AssignmentEpoch = 1, 0
+	input.AssigneeID, input.PrimarySessionID, input.CompletionID = "", "", ""
+	if input.CompletionGate == "" {
+		input.CompletionGate = WorkCompleted
+		if input.Kind == Code {
+			input.CompletionGate = Merged
+		}
+	}
+	if input.CompletionGate != WorkCompleted && input.CompletionGate != Merged {
+		return Ticket{}, ErrInvalid
+	}
 	input.Position = p.nextTicketPosition(input, "")
 	input.DependsOn = slices.Clone(input.DependsOn)
 	proposed := maps.Clone(p.tickets)
@@ -236,14 +287,17 @@ func (p *Project) AddTicket(input Ticket) (Ticket, error) {
 	p.nextNumber++
 	p.invalidate(input.ParentID)
 	p.record(Event{ObjectID: input.ID, Action: "ticket.created", ParentID: input.ParentID, State: Todo})
-	return p.Ticket(input.ID)
+	return p.ticket(input.ID)
 }
 
 func (p *Project) UpdateTicket(id string, expected uint64, title, description, parentID, classificationID string, dependsOn []string, archived bool) error {
+	p.work.mu.Lock()
+	defer p.work.mu.Unlock()
+
 	if p.details.Archived {
 		return ErrArchived
 	}
-	old, err := p.Ticket(id)
+	old, err := p.ticket(id)
 	if err != nil {
 		return err
 	}
@@ -276,7 +330,7 @@ func (p *Project) UpdateTicket(id string, expected uint64, title, description, p
 		return err
 	}
 	structural := old.ParentID != parentID || old.ClassificationID != node || old.Archived != archived
-	if structural && (p.tickets[parentID].State == InProgress || p.hasActive(func(t Ticket) bool { return p.inTicketTree(t.ID, id) })) {
+	if structural && (p.tickets[parentID].State == InProgress || p.ticketHasActive(parentID) || p.hasActive(func(t Ticket) bool { return p.inTicketTree(t.ID, id) })) {
 		return ErrActiveExecution
 	}
 	definitionChanged := title != old.Title || description != old.Description || !slices.Equal(dependsOn, old.DependsOn)
@@ -287,6 +341,9 @@ func (p *Project) UpdateTicket(id string, expected uint64, title, description, p
 	next.Title, next.Description, next.ParentID, next.ClassificationID, next.Archived = title, description, parentID, node, archived
 	next.DependsOn = slices.Clone(dependsOn)
 	next.Version++
+	if definitionChanged || structural {
+		next.TaskVersion++
+	}
 	proposed := maps.Clone(p.tickets)
 	proposed[id] = next
 	if err := validateTickets(proposed); err != nil {
@@ -376,7 +433,7 @@ func (p *Project) inClassification(id, root string) bool {
 
 func (p *Project) hasActive(test func(Ticket) bool) bool {
 	for _, t := range p.tickets {
-		if t.State == InProgress && test(t) {
+		if (t.State == InProgress || p.ticketHasActive(t.ID)) && test(t) {
 			return true
 		}
 	}

@@ -168,6 +168,12 @@ func (l *Ledger) Snapshot(ticketID, id string) (Snapshot, error) {
 	return snapshot, nil
 }
 
+// RequireCurrent verifies a snapshot against the authoritative current inputs.
+func (l *Ledger) RequireCurrent(current Content, id string) error {
+	_, err := l.assertCurrent(current, id)
+	return err
+}
+
 func (l *Ledger) assertCurrent(current Content, id string) (Snapshot, error) {
 	snapshot, err := l.Snapshot(current.Ticket.ID, id)
 	if err != nil {

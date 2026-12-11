@@ -7,6 +7,9 @@ import (
 	"time"
 )
 
+// ValidObjectID recognizes full lowercase SHA-1 and SHA-256 Git object IDs.
+func ValidObjectID(value string) bool { return objectID.MatchString(value) }
+
 var objectID = regexp.MustCompile("^([0-9a-f]{40}|[0-9a-f]{64})$")
 
 // Execution identifies an execution whose session and ticket participation the caller has already authorized.
@@ -20,7 +23,7 @@ type Workspace struct {
 	RepositoryID, Branch, BaseCommit string
 	RepositoryIdentityMatch          bool
 	Dirty                            bool
-	DirtyHandling                    string
+	DirtyHandling, ChecksSummary     string
 }
 
 type Acknowledgement struct {
@@ -136,7 +139,7 @@ func (l *Ledger) prepareAck(execution Execution, current Content, snapshotID str
 	}
 	if current.Ticket.Type == "code" && (workspace.Mode != "filesystem" ||
 		current.Repository == nil || workspace.RepositoryID == "" || workspace.RepositoryID != current.Repository.ID ||
-		!workspace.RepositoryIdentityMatch || strings.TrimSpace(workspace.Branch) == "" || !objectID.MatchString(workspace.BaseCommit)) {
+		!workspace.RepositoryIdentityMatch || strings.TrimSpace(workspace.Branch) == "" || !ValidObjectID(workspace.BaseCommit)) {
 		return Acknowledgement{}, ErrInvalid
 	}
 	if current.Ticket.Type == "code" && workspace.Branch == target.branch {
