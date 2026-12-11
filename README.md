@@ -27,6 +27,17 @@ npm run dev:reference -w @witchup/web
 
 The prototype remains an independent in-memory design reference. `npm run dev:api` is a private-stdin bootstrap service entry, intended for the launcher rather than a standalone authenticated browser session. Historical PostgreSQL Compose files are retained as infrastructure history; they are not prerequisites for this app.
 
+## Go Core development preview
+
+Run the headless health skeleton with Go 1.26.8.
+
+```sh
+go run ./cmd/core
+go test ./...
+```
+
+The service defaults to `127.0.0.1:8080`. Set `WITCHUP_CORE_ADDR` to a loopback IP and port to override it. Port `0` selects a free port, which is printed on startup. The endpoints are `/api/v1/health/live` and `/api/v1/health/ready`. Readiness probes a process-local memory fixture. The preview has no database connection or launcher dependency.
+
 ## Documentation and design
 
 - [witchup brand assets and compatibility](docs/branding.md)
