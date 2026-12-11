@@ -1,0 +1,10 @@
+{
+  "title": "Repeated failure",
+  "instruction": "Review this ticket and propose a correction",
+  "body": "The same issue occurred twice",
+  "proposalKey": "specific-improvement",
+  "actionKey": "confirmed-fix",
+  "actionTitle": "Confirmed ordinary improvement",
+  "classification": "improvement",
+  "steps": ["proposed", "approved", "ticket_created", "applied_to_completion"]
+}

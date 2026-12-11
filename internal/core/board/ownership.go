@@ -275,6 +275,16 @@ func (p *Project) checkContext(ticket Ticket, current executioncontext.Content) 
 		parentID != ticket.ParentID || !slices.Equal(contextTicket.Definition.DependsOnIDs, ticket.DependsOn) {
 		return executioncontext.ErrStale
 	}
+	// An improvement carries its original acceptance and scope into execution.
+	// Description and dependencies use the editable ticket fields.
+	if action, ok := p.reviews.actions[ticket.ID]; ok {
+		expected, actual := action.Definition, contextTicket.Definition
+		if actual.Description != ticket.Description || !slices.Equal(expected.Acceptance, actual.Acceptance) ||
+			!slices.Equal(expected.Scope, actual.Scope) || !slices.Equal(expected.OutOfScope, actual.OutOfScope) ||
+			!slices.Equal(expected.SpecIDs, actual.SpecIDs) || !slices.Equal(expected.ResourceScopes, actual.ResourceScopes) {
+			return executioncontext.ErrStale
+		}
+	}
 	ancestorID := ticket.ParentID
 	for _, ancestor := range slices.Backward(current.Ancestors) {
 		parent, exists := p.tickets[ancestorID]

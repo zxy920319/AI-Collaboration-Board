@@ -119,6 +119,7 @@ func validateIDs(ids []string, exists func(string) bool) error {
 }
 
 type Decision struct {
+	OwnerAuthored                           bool
 	ID, TicketID, ActorID, Body, BodySHA256 string
 	Version                                 uint64
 	CreatedAt                               time.Time
@@ -127,6 +128,16 @@ type Decision struct {
 // RecordDecision records a decision. Context binding and provider delivery
 // are implemented separately so recording never triggers an external action.
 func (p *Project) RecordDecision(id, ticketID, actorID, body string, at time.Time) (Decision, error) {
+	return p.recordDecision(id, ticketID, actorID, body, at, false)
+}
+
+// RecordOwnerDecision is called only for an authenticated owner. Ordinary
+// decisions keep their attribution but cannot authorize a retrospective.
+func (p *Project) RecordOwnerDecision(id, ticketID, ownerID, body string, at time.Time) (Decision, error) {
+	return p.recordDecision(id, ticketID, ownerID, body, at, true)
+}
+
+func (p *Project) recordDecision(id, ticketID, actorID, body string, at time.Time, owner bool) (Decision, error) {
 	if id == "" || actorID == "" || at.IsZero() || strings.TrimSpace(body) == "" {
 		return Decision{}, ErrInvalid
 	}
@@ -141,7 +152,7 @@ func (p *Project) RecordDecision(id, ticketID, actorID, body string, at time.Tim
 		}
 	}
 	history := p.decisions[ticketID]
-	value := Decision{ID: id, TicketID: ticketID, ActorID: actorID, Body: body, BodySHA256: digest(body), Version: uint64(len(history)) + 1, CreatedAt: at.UTC()}
+	value := Decision{OwnerAuthored: owner, ID: id, TicketID: ticketID, ActorID: actorID, Body: body, BodySHA256: digest(body), Version: uint64(len(history)) + 1, CreatedAt: at.UTC()}
 	p.decisions[ticketID] = append(history, value)
 	return value, nil
 }

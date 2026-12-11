@@ -100,6 +100,7 @@ type Project struct {
 	events          []Event
 	nextNumber      uint64
 	work            lifecycle
+	reviews         reviewLog
 }
 
 func NewProject(id, key, name string, defaultKind Kind) (*Project, error) {
@@ -110,8 +111,9 @@ func NewProject(id, key, name string, defaultKind Kind) (*Project, error) {
 		details:         Details{ID: id, Key: key, Name: name, DefaultKind: defaultKind, Version: 1},
 		classifications: map[string]Classification{}, tickets: map[string]Ticket{},
 		ideas: map[string]Idea{}, nextNumber: 1,
-		events: []Event{{ObjectID: id, Action: "project.created"}},
-		work:   newLifecycle(executioncontext.NewLedger()),
+		events:  []Event{{ObjectID: id, Action: "project.created"}},
+		work:    newLifecycle(executioncontext.NewLedger()),
+		reviews: newReviewLog(),
 	}, nil
 }
 
