@@ -64,9 +64,16 @@ func (p *Project) SaveReference(ref Reference, expected uint64) (Reference, erro
 			return Reference{}, ErrInvalid
 		}
 		for key := range query {
-			normalized := strings.ToLower(strings.ReplaceAll(key, "-", "_"))
-			switch normalized {
-			case "token", "access_token", "auth", "api_key", "apikey", "password", "secret", "signature", "sig", "x_amz_signature":
+			if credentialParameter(key) {
+				return Reference{}, ErrInvalid
+			}
+		}
+		for _, field := range strings.FieldsFunc(parsed.EscapedFragment(), func(r rune) bool { return r == '&' || r == ';' }) {
+			key, _, assigned := strings.Cut(field, "=")
+			if !assigned {
+				continue
+			}
+			if decoded, err := url.QueryUnescape(key); err == nil && credentialParameter(decoded) {
 				return Reference{}, ErrInvalid
 			}
 		}
@@ -83,6 +90,15 @@ func (p *Project) SaveReference(ref Reference, expected uint64) (Reference, erro
 	ref.Version = old.Version + 1
 	p.references[ref.ID] = cloneReference(ref)
 	return cloneReference(ref), nil
+}
+
+func credentialParameter(key string) bool {
+	switch strings.ToLower(strings.ReplaceAll(key, "-", "_")) {
+	case "token", "access_token", "auth", "api_key", "apikey", "password", "secret", "signature", "sig", "x_amz_signature":
+		return true
+	default:
+		return false
+	}
 }
 
 func validateIDs(ids []string, exists func(string) bool) error {

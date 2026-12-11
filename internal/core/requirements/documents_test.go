@@ -286,3 +286,29 @@ func TestURLReferenceRequiresHostname(t *testing.T) {
 	_, err := p.SaveReference(ref, 0)
 	must(t, err)
 }
+
+func TestURLReferenceRejectsCredentialFragments(t *testing.T) {
+	p := requirements.NewProject("project", "", nil)
+	ref := requirements.Reference{
+		ID: "ref", Kind: requirements.URL, Title: "Requirements",
+		Provenance: "Owner", AccessCondition: "Public", Language: "en",
+	}
+	for _, fragment := range []string{
+		"access_token=fixture&token_type=bearer",
+		"view=preview&%41ccess-Token=fixture",
+		"view=preview;token=fixture",
+	} {
+		ref.Locator = "https://example.test/requirements#" + fragment
+		if _, err := p.SaveReference(ref, 0); !errors.Is(err, requirements.ErrInvalid) {
+			t.Fatalf("credential fragment: got %v, want validation error", err)
+		}
+	}
+	for version, fragment := range []string{"installation", "Access%20token%20setup", "view=summary&section=installation"} {
+		ref.Locator = "https://example.test/requirements#" + fragment
+		saved, err := p.SaveReference(ref, uint64(version))
+		must(t, err)
+		if saved.Locator != ref.Locator {
+			t.Fatalf("document anchor changed: %q", saved.Locator)
+		}
+	}
+}
