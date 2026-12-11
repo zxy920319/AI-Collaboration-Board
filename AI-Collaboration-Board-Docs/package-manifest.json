@@ -61,8 +61,8 @@
     },
     {
       "file": "contracts/openapi.json",
-      "bytes": 1180440,
-      "sha256": "0804ec73e32bdbb7e7700b11c89ac0b64442b387b7247effb2477086fdcbdb67"
+      "bytes": 1137483,
+      "sha256": "a56ae69d0aa4141a9057d26cc94d393cc9155bc411818e98716d84e108728948"
     },
     {
       "file": "docs/00-product-brief.md",
@@ -91,8 +91,8 @@
     },
     {
       "file": "docs/05-api-contract.md",
-      "bytes": 64631,
-      "sha256": "c09f2e1517ac05a1fff09b37b75cb1565b6b805cbb2f8e58c813a3ad2a3c368b"
+      "bytes": 64129,
+      "sha256": "47f88ac487bbc665c511625fa1bfc6a3d9a0dee4054ca2c12f42d9ebbbaad2fa"
     },
     {
       "file": "docs/06-architecture.md",
