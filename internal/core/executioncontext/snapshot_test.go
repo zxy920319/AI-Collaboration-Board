@@ -79,7 +79,7 @@ func TestStaleAcknowledgementAndWorkspaceBase(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	current.Repository.ConfigurationRevision++
+	current.Ticket.TaskVersion++
 	second, err := ledger.Capture(current, at.Add(time.Second))
 	if err != nil {
 		t.Fatal(err)
@@ -144,5 +144,89 @@ func TestSnapshotRejectsUnverifiableInputs(t *testing.T) {
 	}
 	if len(ledger.snapshots) != 0 {
 		t.Fatalf("invalid input saved %d snapshots", len(ledger.snapshots))
+	}
+}
+
+func TestExecutionTargetAndParticipant(t *testing.T) {
+	current, _ := loadFixture(t)
+	at := time.Unix(100, 0)
+	ledger := NewLedger()
+	first, err := ledger.Capture(current, at)
+	if err != nil {
+		t.Fatal(err)
+	}
+	execution := Execution{ID: "linked-execution", TicketID: current.Ticket.ID, SessionID: "authorized-linked-session", AssignmentEpoch: current.Ticket.AssignmentEpoch}
+	workspace := Workspace{Host: "windows", Label: "checkout", Branch: current.Repository.IntegrationBranch, RepositoryID: current.Repository.ID, RepositoryIdentityMatch: true, BaseCommit: strings.Repeat("a", 40)}
+	// A caller has already authorized the linked session for this ticket.
+	if _, err := ledger.Begin(execution, current, first.ID, workspace, at); !errors.Is(err, ErrWorkBranchRequired) {
+		t.Errorf("begin on the integration branch returned %v", err)
+	}
+	workspace.Branch = "ticket/wu-011"
+	if _, err := ledger.Begin(execution, current, first.ID, workspace, at); err != nil {
+		t.Fatalf("authorized linked session could not begin: %v", err)
+	}
+	if err := ledger.RequireAcknowledged(execution, current, first.ID); err != nil {
+		t.Fatal(err)
+	}
+	workspace.Branch = current.Repository.IntegrationBranch
+	if _, err := ledger.Acknowledge(execution, current, first.ID, workspace, at); !errors.Is(err, ErrWorkBranchRequired) {
+		t.Errorf("acknowledging on the integration branch returned %v", err)
+	}
+	workspace.Branch = "ticket/wu-011"
+	for name, edit := range map[string]func(*Repository){
+		"repository ID":          func(repo *Repository) { repo.ID = "other" },
+		"configuration revision": func(repo *Repository) { repo.ConfigurationRevision++ },
+		"integration branch":     func(repo *Repository) { repo.IntegrationBranch = "release" },
+	} {
+		t.Run(name, func(t *testing.T) {
+			next := current
+			repo := *current.Repository
+			edit(&repo)
+			next.Repository = &repo
+			work := workspace
+			work.RepositoryID = repo.ID
+			second, err := ledger.Capture(next, at)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if _, err := ledger.Acknowledge(execution, next, second.ID, work, at); !errors.Is(err, ErrTargetChanged) {
+				t.Errorf("target change accepted during acknowledgement: %v", err)
+			}
+			if err := ledger.RequireAcknowledged(execution, next, second.ID); !errors.Is(err, ErrTargetChanged) {
+				t.Errorf("target change accepted during submission: %v", err)
+			}
+			newExecution := execution
+			newExecution.ID += name
+			if _, err := ledger.Begin(newExecution, next, second.ID, work, at); err != nil {
+				t.Fatalf("new execution could not use the updated target: %v", err)
+			}
+		})
+	}
+}
+
+func TestSnapshotRejectsInvalidUTF8(t *testing.T) {
+	at := time.Unix(100, 0)
+	ledger := NewLedger()
+	for name, corrupt := range map[string]func(*Content){
+		"publication": func(c *Content) {
+			c.Instruction.Body = string([]byte{0xff})
+			c.Instruction.SHA256 = digest(c.Instruction.Body)
+		},
+		"definition": func(c *Content) { c.Ticket.Definition.Scope = []string{string([]byte{0xff})} },
+		"alias":      func(c *Content) { c.Repository.Aliases = []string{string([]byte{0xff})} },
+	} {
+		t.Run(name, func(t *testing.T) {
+			current, _ := loadFixture(t)
+			corrupt(&current)
+			if _, err := ledger.Capture(current, at); !errors.Is(err, ErrInvalid) {
+				t.Fatalf("invalid UTF-8 returned %v", err)
+			}
+		})
+	}
+	current, _ := loadFixture(t)
+	current.Instruction.Body = "Literal replacement character: \ufffd"
+	current.Instruction.SHA256 = digest(current.Instruction.Body)
+	if _, err := ledger.Capture(current, at); err != nil {
+		t.Fatalf("valid UTF-8 was rejected: %v", err)
 	}
 }

@@ -9,8 +9,8 @@ import (
 	"encoding/hex"
 	"errors"
 	"slices"
-	"strings"
 	"time"
+	"unicode/utf16"
 
 	"github.com/google/uuid"
 )
@@ -18,14 +18,16 @@ import (
 const maxSnapshotBytes = 512 * 1024
 
 var (
-	ErrInvalid           = errors.New("VALIDATION_FAILED")
-	ErrNotFound          = errors.New("NOT_FOUND")
-	ErrStale             = errors.New("CONTEXT_STALE")
-	ErrTooLarge          = errors.New("CONTEXT_TOO_LARGE")
-	ErrChecksum          = errors.New("CHECKSUM_MISMATCH")
-	ErrAssignmentChanged = errors.New("ASSIGNMENT_CHANGED")
-	ErrWorkspaceBusy     = errors.New("WORKSPACE_BUSY")
-	ErrActiveExecution   = errors.New("ACTIVE_EXECUTION")
+	ErrInvalid            = errors.New("VALIDATION_FAILED")
+	ErrNotFound           = errors.New("NOT_FOUND")
+	ErrStale              = errors.New("CONTEXT_STALE")
+	ErrTooLarge           = errors.New("CONTEXT_TOO_LARGE")
+	ErrChecksum           = errors.New("CHECKSUM_MISMATCH")
+	ErrAssignmentChanged  = errors.New("ASSIGNMENT_CHANGED")
+	ErrWorkspaceBusy      = errors.New("WORKSPACE_BUSY")
+	ErrActiveExecution    = errors.New("ACTIVE_EXECUTION")
+	ErrTargetChanged      = errors.New("TARGET_CHANGED")
+	ErrWorkBranchRequired = errors.New("WORK_BRANCH_REQUIRED")
 )
 
 // Content contains the resolved inputs for the legacy v2 context format.
@@ -199,9 +201,9 @@ func encodeContent(current Content) ([]byte, string, error) {
 		}
 	}
 	current.Specs = append([]Spec{}, current.Specs...)
-	slices.SortFunc(current.Specs, func(a, b Spec) int { return strings.Compare(a.ID, b.ID) })
+	slices.SortFunc(current.Specs, func(a, b Spec) int { return compareUTF16(a.ID, b.ID) })
 	current.Dependencies = append([]Dependency{}, current.Dependencies...)
-	slices.SortFunc(current.Dependencies, func(a, b Dependency) int { return strings.Compare(a.TicketID, b.TicketID) })
+	slices.SortFunc(current.Dependencies, func(a, b Dependency) int { return compareUTF16(a.TicketID, b.TicketID) })
 	current.ReferenceIDs = sortedIDs(current.ReferenceIDs)
 	current.Ticket.Definition = normalizeDefinition(current.Ticket.Definition)
 	current.Ancestors = append([]Ancestor{}, current.Ancestors...)
@@ -238,8 +240,14 @@ func normalizeDefinition(d Definition) Definition {
 
 func sortedIDs(ids []string) []string {
 	copyIDs := append([]string{}, ids...)
-	slices.Sort(copyIDs)
+	slices.SortFunc(copyIDs, compareUTF16)
 	return slices.Compact(copyIDs)
+}
+
+// Legacy context lists use JavaScript's UTF-16 sort. Canonical JSON object
+// keys are sorted separately by Unicode code point.
+func compareUTF16(a, b string) int {
+	return slices.Compare(utf16.Encode([]rune(a)), utf16.Encode([]rune(b)))
 }
 
 func digest(value string) string {

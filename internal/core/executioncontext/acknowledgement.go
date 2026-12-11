@@ -9,7 +9,7 @@ import (
 
 var objectID = regexp.MustCompile("^([0-9a-f]{40}|[0-9a-f]{64})$")
 
-// Execution identifies the already-authorized execution and its assignment.
+// Execution identifies an execution whose session and ticket participation the caller has already authorized.
 type Execution struct {
 	ID, TicketID, SessionID string
 	AssignmentEpoch         uint64
@@ -28,13 +28,27 @@ type Acknowledgement struct {
 	SnapshotID, SnapshotSHA256 string
 	Workspace                  Workspace
 	RecordedAt                 time.Time
+	target                     repositoryTarget
+}
+
+type repositoryTarget struct {
+	id, branch string
+	revision   uint64
+}
+
+func targetFor(current Content) repositoryTarget {
+	repo := current.Repository
+	if current.Ticket.Type == "code" && repo != nil {
+		return repositoryTarget{id: repo.ID, branch: repo.IntegrationBranch, revision: repo.ConfigurationRevision}
+	}
+	return repositoryTarget{}
 }
 
 func (l *Ledger) Begin(execution Execution, current Content, snapshotID string, workspace Workspace, at time.Time) (Acknowledgement, error) {
 	if len(l.executions[execution.ID]) != 0 {
 		return Acknowledgement{}, ErrActiveExecution
 	}
-	ack, err := l.prepareAck(execution, current, snapshotID, workspace, at)
+	ack, err := l.prepareAck(execution, current, snapshotID, workspace, at, nil)
 	if err != nil {
 		return Acknowledgement{}, err
 	}
@@ -47,7 +61,7 @@ func (l *Ledger) Acknowledge(execution Execution, current Content, snapshotID st
 	if err != nil {
 		return Acknowledgement{}, err
 	}
-	ack, err := l.prepareAck(execution, current, snapshotID, workspace, at)
+	ack, err := l.prepareAck(execution, current, snapshotID, workspace, at, &history[0].target)
 	if err != nil {
 		return Acknowledgement{}, err
 	}
@@ -78,6 +92,9 @@ func (l *Ledger) RequireAcknowledged(execution Execution, current Content, snaps
 	if _, err := l.assertCurrent(current, snapshotID); err != nil {
 		return err
 	}
+	if targetFor(current) != history[0].target {
+		return ErrTargetChanged
+	}
 	if history[len(history)-1].SnapshotID != snapshotID {
 		return ErrStale
 	}
@@ -95,7 +112,7 @@ func (l *Ledger) executionHistory(execution Execution) ([]Acknowledgement, error
 	return history, nil
 }
 
-func (l *Ledger) prepareAck(execution Execution, current Content, snapshotID string, workspace Workspace, at time.Time) (Acknowledgement, error) {
+func (l *Ledger) prepareAck(execution Execution, current Content, snapshotID string, workspace Workspace, at time.Time, pinned *repositoryTarget) (Acknowledgement, error) {
 	if at.IsZero() {
 		return Acknowledgement{}, ErrInvalid
 	}
@@ -105,6 +122,10 @@ func (l *Ledger) prepareAck(execution Execution, current Content, snapshotID str
 	snapshot, err := l.assertCurrent(current, snapshotID)
 	if err != nil {
 		return Acknowledgement{}, err
+	}
+	target := targetFor(current)
+	if pinned != nil && *pinned != target {
+		return Acknowledgement{}, ErrTargetChanged
 	}
 	if workspace.Mode == "" {
 		workspace.Mode = "filesystem"
@@ -118,18 +139,17 @@ func (l *Ledger) prepareAck(execution Execution, current Content, snapshotID str
 		!workspace.RepositoryIdentityMatch || strings.TrimSpace(workspace.Branch) == "" || !objectID.MatchString(workspace.BaseCommit)) {
 		return Acknowledgement{}, ErrInvalid
 	}
+	if current.Ticket.Type == "code" && workspace.Branch == target.branch {
+		return Acknowledgement{}, ErrWorkBranchRequired
+	}
 	return Acknowledgement{
 		Execution: execution, SnapshotID: snapshot.ID, SnapshotSHA256: snapshot.SHA256,
-		Workspace: workspace, RecordedAt: at.UTC(),
+		Workspace: workspace, RecordedAt: at.UTC(), target: target,
 	}, nil
 }
 
 func checkAssignment(execution Execution, ticket Ticket) error {
-	sessionID := ""
-	if ticket.SessionID != nil {
-		sessionID = *ticket.SessionID
-	}
-	if execution.ID == "" || execution.TicketID != ticket.ID || execution.SessionID != sessionID || execution.AssignmentEpoch != ticket.AssignmentEpoch {
+	if execution.ID == "" || execution.TicketID != ticket.ID || execution.AssignmentEpoch != ticket.AssignmentEpoch {
 		return ErrAssignmentChanged
 	}
 	return nil

@@ -63,7 +63,11 @@
       "id": "repo",
       "canonical_url": "https://example.test/work.git",
       "integration_branch": "main",
-      "configuration_revision": 2
+      "configuration_revision": 2,
+      "aliases": [
+        "https://example.test/\ud83e\uddea",
+        "https://example.test/\ue000"
+      ]
     },
     "ancestors": [
       {
@@ -100,5 +104,5 @@
       "ref-b"
     ]
   },
-  "sha256": "ecfccd782b6e2f7b0ee74c26e224590007385f32c9d018310f8208ddfc494369"
+  "sha256": "68c532d564eb96d23d39ad3ddb56377ab57a96aa61f1783dbd71bff173ea2fcc"
 }
