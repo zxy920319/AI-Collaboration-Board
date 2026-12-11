@@ -90,11 +90,18 @@ A receipt alone can close a retrospective. Unlike the legacy API, Go requires
 a nonblank body on the cited revision before it can support a proposal.
 The caller supplies authenticated actors, verifies planning grants and resolves
 authoritative document and repository versions. Owner review applies to a
-specific proposal revision.
+specific proposal revision. For improvements, the owner confirms the full
+action including placement and acceptance criteria. A planning session can
+then create only that approved action. The server must use
+`RecordOwnerDecision` only for authenticated owner decisions. Ordinary
+decisions cannot authorize a retrospective, even with the same author ID.
 
 An approved follow-up creates an ordinary Todo ticket. Its action key makes
 identical retries safe. The ticket retains the approval link and its initial
-acceptance criteria through execution. Recording implementation requires
+acceptance criteria through execution. Server adapters must persist the approved
+definition and use `Project.Improvement(ticketID)` to populate
+`Content.Ticket.Definition`, taking editable description and dependencies from
+the current ticket. Recording implementation requires
 matching completion or closure evidence, or a current published original.
 A repository report alone leaves verification pending. No new HTTP routes,
 persistent storage or production writes are included.

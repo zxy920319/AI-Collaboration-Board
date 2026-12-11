@@ -182,7 +182,7 @@ func (p *Project) CreateRetrospective(actor Actor, start RetroStart, originals O
 		if !ok {
 			return Retrospective{}, ErrNotFound
 		}
-		if decision.ActorID != originals.OwnerID {
+		if !decision.OwnerAuthored || (actor.OwnerID != "" && decision.ActorID != actor.OwnerID) {
 			return Retrospective{}, ErrForbidden
 		}
 		r.AuthorizationDecisionID = decision.ID

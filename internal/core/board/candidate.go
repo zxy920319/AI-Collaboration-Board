@@ -26,6 +26,7 @@ type Proposal struct {
 }
 type Target struct{ Kind, ID string }
 type CandidateReview struct {
+	Action                            *Improvement
 	Decision, Classification, Receipt string
 	Target                            Target
 }
@@ -44,6 +45,10 @@ type Candidate struct {
 }
 
 func cloneCandidate(c Candidate) Candidate {
+	if c.Approval.Action != nil {
+		action := cloneImprovement(*c.Approval.Action)
+		c.Approval.Action = &action
+	}
 	c.Evidence = slices.Clone(c.Evidence)
 	c.Assumptions = slices.Clone(c.Assumptions)
 	c.Replaces = slices.Clone(c.Replaces)
@@ -191,7 +196,6 @@ func (p *Project) Propose(actor Actor, id string, in Proposal, at time.Time) (Ca
 // Originals is supplied by the server, separately from review and proof data.
 // Callers serialize requirements publication with these board operations.
 type Originals struct {
-	OwnerID            string
 	Documents          *requirements.Project
 	RepositoryID       string
 	RepositoryRevision uint64
@@ -238,6 +242,9 @@ func (p *Project) ReviewCandidate(actor Actor, id string, expected uint64, in Ca
 	if c.State != "proposed" || !hasText(in.Receipt) || len(in.Receipt) > 4000 {
 		return Candidate{}, ErrInvalid
 	}
+	if in.Action != nil && (in.Decision != "approve" || in.Classification != "improvement") {
+		return Candidate{}, ErrInvalid
+	}
 	switch in.Decision {
 	case "reject":
 		if in.Classification != "" || in.Target != (Target{}) {
@@ -253,9 +260,15 @@ func (p *Project) ReviewCandidate(actor Actor, id string, expected uint64, in Ca
 			return Candidate{}, err
 		}
 		if in.Classification == "improvement" {
-			if in.Target != (Target{}) || c.Change != "add" {
+			if in.Action == nil || !in.Action.valid() || in.Action.RetroID != c.RetroID || in.Action.CandidateID != c.ID || in.Target != (Target{}) || c.Change != "add" {
 				return Candidate{}, ErrInvalid
 			}
+			action := *in.Action
+			action.ClassificationID, err = p.improvementPlacement(action)
+			if err != nil {
+				return Candidate{}, err
+			}
+			in.Action = &action
 		} else {
 			if in.Classification == "execution_rule" && in.Target.Kind != "instruction" || in.Target.Kind == "repository" && len(prior) > 0 {
 				return Candidate{}, ErrInvalid

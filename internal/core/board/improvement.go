@@ -1,6 +1,7 @@
 package board
 
 import (
+	"reflect"
 	"slices"
 	"strings"
 	"time"
@@ -27,6 +28,11 @@ type ImprovementLink struct {
 }
 
 func cloneLink(link ImprovementLink) ImprovementLink {
+	link.Improvement = cloneImprovement(link.Improvement)
+	return link
+}
+
+func cloneImprovement(link Improvement) Improvement {
 	link.Tags = slices.Clone(link.Tags)
 	d := &link.Definition
 	d.Scope = slices.Clone(d.Scope)
@@ -36,6 +42,14 @@ func cloneLink(link ImprovementLink) ImprovementLink {
 	d.DependsOnIDs = slices.Clone(d.DependsOnIDs)
 	d.ResourceScopes = slices.Clone(d.ResourceScopes)
 	return link
+}
+
+// Improvement returns an independent snapshot of the action for a ticket.
+func (p *Project) Improvement(ticketID string) (ImprovementLink, bool) {
+	p.work.mu.Lock()
+	defer p.work.mu.Unlock()
+	link, ok := p.reviews.actions[ticketID]
+	return cloneLink(link), ok
 }
 
 func (p *Project) Improvements(retroID string) ([]ImprovementLink, error) {
@@ -85,6 +99,21 @@ func (in Improvement) valid() bool {
 	return true
 }
 
+func (p *Project) improvementPlacement(in Improvement) (string, error) {
+	scope := p.reviews.reports[in.RetroID][0].Scope
+	if err := p.checkRetroScope(scope); err != nil {
+		return "", err
+	}
+	node, err := p.ticketPlacement(in.ParentID, in.ClassificationID)
+	if err != nil {
+		return "", err
+	}
+	if scope.TicketID != "" && !p.within(scope, in.ParentID) || scope.ClassificationID != "" && !p.inClassification(node, scope.ClassificationID) {
+		return "", ErrInvalidScope
+	}
+	return node, nil
+}
+
 // CreateImprovement uses the ordinary ticket validator. No writes occur until
 // the proposal, idempotency key and placement all pass under the project lock.
 func (p *Project) CreateImprovement(actor Actor, ticketID string, expected uint64, in Improvement, at time.Time) (Ticket, error) {
@@ -128,16 +157,13 @@ func (p *Project) CreateImprovement(actor Actor, ticketID string, expected uint6
 	if c.State != "approved" || c.Approval.Classification != "improvement" || c.Status != "pending" {
 		return Ticket{}, ErrNotApproved
 	}
-	scope := reports[0].Scope
-	if err := p.checkRetroScope(scope); err != nil {
-		return Ticket{}, err
-	}
-	node, err := p.ticketPlacement(in.ParentID, in.ClassificationID)
+	node, err := p.improvementPlacement(in)
 	if err != nil {
 		return Ticket{}, err
 	}
-	if scope.TicketID != "" && !p.within(scope, in.ParentID) || scope.ClassificationID != "" && !p.inClassification(node, scope.ClassificationID) {
-		return Ticket{}, ErrInvalidScope
+	in.ClassificationID = node
+	if c.Approval.Action == nil || !reflect.DeepEqual(in, *c.Approval.Action) {
+		return Ticket{}, ErrInvalid
 	}
 	ticket, err := p.addTicket(Ticket{
 		ID: ticketID, ParentID: in.ParentID, ClassificationID: node, Title: in.Title, Kind: in.Kind,

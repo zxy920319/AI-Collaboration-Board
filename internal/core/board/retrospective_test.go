@@ -47,14 +47,24 @@ func TestRetrospectiveApprovalFixture(t *testing.T) {
 	if _, err = p.ReviewCandidate(agent, c.ID, c.Revision, review, Originals{}, testTime); !errors.Is(err, ErrForbidden) {
 		t.Fatal(err)
 	}
-	action := Improvement{RetroID: r.ID, CandidateID: c.ID, Key: x.ActionKey, ParentID: task.ID, Title: x.ActionTitle, Kind: General, Definition: executioncontext.Definition{Description: "Check recurrence", Acceptance: []executioncontext.Criterion{{ID: "AC-1", Text: "Verified", Required: true}}}}
+	action := Improvement{RetroID: r.ID, CandidateID: c.ID, Key: x.ActionKey, ParentID: task.ID, Title: x.ActionTitle, Kind: General, Definition: executioncontext.Definition{Description: "Check recurrence", Scope: []string{"recurrence"}, Acceptance: []executioncontext.Criterion{{ID: "AC-1", Text: "Reproduce twice without duplicates", Required: true}}}}
 	if _, err = p.CreateImprovement(agent, "next", c.Revision, action, testTime); !errors.Is(err, ErrNotApproved) {
 		t.Fatal(err)
 	}
+	if _, err := p.ReviewCandidate(owner, c.ID, c.Revision, review, Originals{}, testTime); !errors.Is(err, ErrInvalid) {
+		t.Fatalf("approval without action: %v", err)
+	}
+	approved := cloneImprovement(action)
+	review.Action = &approved
 	c, err = p.ReviewCandidate(owner, c.ID, c.Revision, review, Originals{}, testTime)
 	requireOK(t, err)
 	if c.State != x.Steps[1] || c.Approval.Classification != x.Classification || c.Status != "pending" {
 		t.Fatal(c)
+	}
+	approved.Definition.Acceptance[0].Text = "weaker"
+	c.Approval.Action.Definition.Acceptance[0].Text = "weaker"
+	if _, err := p.CreateImprovement(agent, "next", c.Revision, approved, testTime); !errors.Is(err, ErrInvalid) {
+		t.Fatalf("weakened approval: %v", err)
 	}
 	wrong := action
 	wrong.ParentID = ""
@@ -86,7 +96,7 @@ func TestRetrospectiveApprovalFixture(t *testing.T) {
 	links[0].Definition.Acceptance[0].Text = "mutated"
 	links, err = p.Improvements(r.ID)
 	requireOK(t, err)
-	if links[0].Definition.Acceptance[0].Text != "Verified" {
+	if links[0].Definition.Acceptance[0].Text != "Reproduce twice without duplicates" {
 		t.Fatal("mutable action")
 	}
 	c, err = p.Candidate(c.ID, 0)
@@ -98,7 +108,17 @@ func TestRetrospectiveApprovalFixture(t *testing.T) {
 	if _, err = p.ApplyCandidate(owner, c.ID, c.Revision, proof, Originals{}, testTime); !errors.Is(err, ErrNotImplemented) {
 		t.Fatal(err)
 	}
+	link, ok := p.Improvement(ticket.ID)
+	if !ok || link.TicketID != ticket.ID {
+		t.Fatal(link)
+	}
+	link.Definition.Scope[0] = "mutated"
+	link, ok = p.Improvement(ticket.ID)
+	if !ok || link.Definition.Scope[0] != "recurrence" {
+		t.Fatal(link)
+	}
 	ctx := currentWork(ticket, "rules")
+	ctx.Ticket.Definition = link.Definition
 	ctx.Ancestors = []executioncontext.Ancestor{{TicketID: task.ID, TaskVersion: task.TaskVersion}}
 	weaker := ctx
 	weaker.Ticket.Definition.Acceptance = nil
@@ -180,7 +200,9 @@ func TestSourceVersionsAndProposalIdentity(t *testing.T) {
 	done, err := p.Complete(runMatch(t, p, run), Actor{SessionID: "one"}, submissionFor(run), current, nil)
 	requireOK(t, err)
 	docs := requirements.NewProject("project", "", func(id string) bool { return id == task.ID })
-	_, err = docs.RecordDecision("decision", task.ID, "owner", "Review", testTime)
+	_, err = docs.RecordDecision("ordinary", task.ID, "owner", "Review", testTime)
+	requireOK(t, err)
+	_, err = docs.RecordOwnerDecision("decision", task.ID, "owner", "Review", testTime)
 	requireOK(t, err)
 	_, err = docs.SaveReference(requirements.Reference{ID: "ref", Kind: requirements.URL, Title: "Log", Locator: "https://example.test/log", Provenance: "owner", AccessCondition: "review", Language: "en", TicketIDs: []string{task.ID}}, 0)
 	requireOK(t, err)
@@ -191,10 +213,17 @@ func TestSourceVersionsAndProposalIdentity(t *testing.T) {
 	if _, err = p.CreateRetrospective(owner, start, Originals{Documents: requirements.NewProject("other", "", nil)}, testTime); !errors.Is(err, ErrNotFound) {
 		t.Fatal(err)
 	}
-	if _, err = p.CreateRetrospective(owner, start, Originals{Documents: docs, OwnerID: "someone-else"}, testTime); !errors.Is(err, ErrForbidden) {
+	if _, err = p.CreateRetrospective(Actor{OwnerID: "someone-else"}, start, Originals{Documents: docs}, testTime); !errors.Is(err, ErrForbidden) {
 		t.Fatal(err)
 	}
-	r, err := p.CreateRetrospective(owner, start, Originals{Documents: docs, OwnerID: "owner"}, testTime)
+	forged := start
+	forged.AuthorizationDecisionID = "ordinary"
+	for _, actor := range []Actor{owner, {SessionID: "one"}} {
+		if _, err := p.CreateRetrospective(actor, forged, Originals{Documents: docs}, testTime); !errors.Is(err, ErrForbidden) {
+			t.Fatalf("ordinary decision authorized: %v", err)
+		}
+	}
+	r, err := p.CreateRetrospective(owner, start, Originals{Documents: docs}, testTime)
 	requireOK(t, err)
 	for i, kind := range []string{"ticket", "execution", "completion", "decision", "reference"} {
 		if r.Sources[i].Kind != kind || r.Sources[i].Version == 0 {
