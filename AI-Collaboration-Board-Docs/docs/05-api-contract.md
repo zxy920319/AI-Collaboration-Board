@@ -443,7 +443,7 @@ work_branch 表示子项目自身工作分支；其子票据的目标取最近�
 | GET /tickets/{ticket_id}/pull-requests | owner/授权agent | 读取不可变 PR 成果记录 |
 | POST /tickets/{ticket_id}/pull-request | owner/授权agent | 条件追加链接、实现摘要、测试、遗留问题和实际 PR 状态 |
 
-For a merge already at the pinned target tip, preparation accepts an explicit
+For a merge already on the pinned target's first-parent history, preparation accepts an explicit
 `existing_merge_commit`. Recovery requires an active ticket execution, the
 exact result as the second parent, and the first parent as an ancestor of the
 result. Verification still checks the target branch and issues the usual receipt.

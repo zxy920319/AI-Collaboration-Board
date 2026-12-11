@@ -9,7 +9,7 @@ import {execFileSync} from 'node:child_process';
 import {localFixture} from './local-fixture.ts';
 import {grantDirectory} from '../src/local/files.ts';
 const definition={description:'Work',scope:[],out_of_scope:[],acceptance:[{id:'AC',text:'Proof',required:true}],spec_ids:[],depends_on_ids:[],resource_scopes:[]};
-for(const mode of ['prepared','local','recovered'])test(mode==='recovered'?'recovers an existing target-tip merge with the exact ticket result':mode==='local'?'explicit local gate does not re-observe unavailable Git even when an earlier merge receipt exists':'only verified Git integration completes code work; stale target and fabricated reports cannot pass',async t=>{
+for(const mode of ['prepared','local','recovered'])test(mode==='recovered'?'recovers an existing first-parent merge with the exact ticket result':mode==='local'?'explicit local gate does not re-observe unavailable Git even when an earlier merge receipt exists':'only verified Git integration completes code work; stale target and fabricated reports cannot pass',async t=>{
  const cwd=mkdtempSync(join(tmpdir(),'witchup-merge-')),git=(...args:string[])=>execFileSync('git',['-C',cwd,...args],{encoding:'utf8',windowsHide:true}).trim();
  git('init','-b','main');git('config','user.name','Witchup Test');git('config','user.email','test@example.invalid');writeFileSync(join(cwd,'work.txt'),'base');git('add','.');git('commit','-m','base');const base=git('rev-parse','HEAD');git('checkout','-b','ticket/one');writeFileSync(join(cwd,'work.txt'),'result');git('commit','-am','result');const result=git('rev-parse','HEAD');
  const f=await localFixture(t);let p=(await f.write('POST','/projects',{name:'Merge',key:'MERGE',default_ticket_type:'code'})).json().data;
@@ -30,6 +30,7 @@ for(const mode of ['prepared','local','recovered'])test(mode==='recovered'?'reco
  git('checkout','main');git('merge','--no-ff','ticket/one','-m','merge ticket');const merged=git('rev-parse','HEAD');
  if(mode==='recovered'){
   const normal=await f.write('POST',integration+'/prepare',preparation,c.etag);assert.equal(normal.statusCode,409,normal.body);
+  git('commit','--allow-empty','-m','later main commit');
   const wrongTip=await f.write('POST',integration+'/prepare',{...preparation,existing_merge_commit:result},c.etag);assert.equal(wrongTip.statusCode,409,wrongTip.body);
   const wrongMethod=await f.write('POST',integration+'/prepare',{...preparation,existing_merge_commit:merged,merge_method:'squash'},c.etag);assert.equal(wrongMethod.statusCode,409,wrongMethod.body);
   const recovered=await f.write('POST',integration+'/prepare',{...preparation,existing_merge_commit:merged},c.etag);assert.equal(recovered.statusCode,201,recovered.body);

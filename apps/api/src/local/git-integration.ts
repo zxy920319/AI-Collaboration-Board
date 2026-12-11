@@ -38,6 +38,11 @@ function observe(store:Store,c:Card,repo:any){
  const target=gitAt(cwd,'rev-parse','--verify',ref+'^{commit}');if(!oid.test(target))throw new CommandError(409,'GIT_CHECK_FAILED');
  return {cwd,remote,target,ref};
 }
+function verifyFirstParent(cwd:string,target:string,merge:string,firstParent:string){
+ if(target===merge)return;
+ const history=gitAt(cwd,'rev-list','--first-parent',target,'^'+firstParent);
+ if(!history.split('\n').includes(merge))throw new CommandError(409,'TARGET_MOVED');
+}
 export function lastIntegration(store:Store,c:Card){
  const rows=store.db.prepare("SELECT action,payload FROM hierarchy_events WHERE object_id=? AND action IN ('integration.verified','integration.revoked') ORDER BY sequence DESC LIMIT 1").all(c.id);
  if(!rows.length||rows[0]!.action!=='integration.verified')return null;
@@ -66,9 +71,10 @@ export function registerGitIntegration(app:FastifyInstance,store:Store,clock:()=
   if(existingMerge){
    if(!active)throw new CommandError(409,'EXECUTION_REQUIRED');
    if(mergeMethod!=='merge')throw new CommandError(409,'MERGE_METHOD_MISMATCH');
-   if(existingMerge!==observed.target)throw new CommandError(409,'TARGET_MOVED');
+   if(!oid.test(existingMerge))throw new CommandError(409,'TARGET_MOVED');
    const [first,second,...other]=gitAt(observed.cwd,'rev-list','--parents','-n','1',existingMerge).split(' ').slice(1);
    if(!first||second!==result||other.length)throw new CommandError(409,'MERGE_METHOD_MISMATCH');
+   verifyFirstParent(observed.cwd,observed.target,existingMerge,first);
    targetBefore=first;
   }
   try{gitAt(observed.cwd,'merge-base','--is-ancestor',targetBefore,result);}catch{throw new CommandError(409,'TARGET_MOVED');}
@@ -80,7 +86,8 @@ export function registerGitIntegration(app:FastifyInstance,store:Store,clock:()=
  app.post<{Params:{id:string};Body:{lease_id:string;merge_commit:string}}>('/tickets/:id/integration/verify',{schema:{params,body:{$ref:'IntegrationVerifyRequest#'}}},async(request,reply)=>command(store,request,reply,201,()=>{
   const c=h.cardById(request.params.id);match(request,c.etag);authorize(request,c);const row=db.prepare('SELECT record FROM merge_leases WHERE id=? AND ticket_id=? AND expires_at>?').get(request.body.lease_id,c.id,clock());if(!row)throw new CommandError(409,'MERGE_LEASE_EXPIRED');const lease=JSON.parse(String(row.record)) as Lease;const actorSession=agentActor(request)?.sessionId;if(actorSession&&lease.execution_id&&db.prepare('SELECT session_id FROM executions WHERE id=?').get(lease.execution_id)?.session_id!==actorSession)throw new CommandError(403,'FORBIDDEN');
   const repo=context.assertCurrent(c,lease.snapshot_id).repository;if(!repo||repo.id!==lease.repository_id||repo.integration_branch!==lease.target_branch||repo.configuration_revision!==lease.configuration_revision)throw new CommandError(409,'CONTEXT_STALE');
-  const observed=observe(store,actorSession?{...c,session_id:actorSession}:c,repo),merge=request.body.merge_commit;if(!oid.test(merge)||observed.target!==merge||(lease.existing_merge_commit&&lease.existing_merge_commit!==merge))throw new CommandError(409,'TARGET_MOVED');
+  const observed=observe(store,actorSession?{...c,session_id:actorSession}:c,repo),merge=request.body.merge_commit;if(!oid.test(merge)||merge!==(lease.existing_merge_commit??observed.target))throw new CommandError(409,'TARGET_MOVED');
+  if(lease.existing_merge_commit)verifyFirstParent(observed.cwd,observed.target,merge,lease.target_before);
   const parents=gitAt(observed.cwd,'rev-list','--parents','-n','1',merge).split(' ').slice(1);if(lease.merge_method!=='rebase'&&parents[0]!==lease.target_before)throw new CommandError(409,'TARGET_MOVED');if(lease.merge_method==='rebase'){try{gitAt(observed.cwd,'merge-base','--is-ancestor',lease.target_before,merge);}catch{throw new CommandError(409,'TARGET_MOVED');}if(gitAt(observed.cwd,'rev-list','--merges',lease.target_before+'..'+merge))throw new CommandError(409,'MERGE_METHOD_MISMATCH');}
   if(lease.merge_method==='merge'){if(parents.length!==2||parents[1]!==lease.result_commit)throw new CommandError(409,'MERGE_METHOD_MISMATCH');try{gitAt(observed.cwd,'merge-base','--is-ancestor',lease.result_commit,merge);}catch{throw new CommandError(409,'MERGE_NOT_VERIFIED');}}
   else if(gitAt(observed.cwd,'rev-parse',merge+'^{tree}')!==gitAt(observed.cwd,'rev-parse',lease.result_commit+'^{tree}'))throw new CommandError(409,'MERGE_NOT_VERIFIED');

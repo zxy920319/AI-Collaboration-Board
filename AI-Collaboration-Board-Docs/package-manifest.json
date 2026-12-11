@@ -11,8 +11,8 @@
   "files": [
     {
       "file": "FULL-SPEC.md",
-      "bytes": 470845,
-      "sha256": "a5a86aaf1a5952fc5ec716e144e41988ef01a07b7cf391a6d03267272323642e"
+      "bytes": 470864,
+      "sha256": "e690effe6233d3e3f21cbbd4e14e572390c0b598d6b1f6fda708c151c21069e7"
     },
     {
       "file": "GLOSSARY.md",
@@ -91,8 +91,8 @@
     },
     {
       "file": "docs/05-api-contract.md",
-      "bytes": 64612,
-      "sha256": "1239d07b5dfd3c33cda536d1e6f29836508bf9979eacf20cebada987fcd2900d"
+      "bytes": 64631,
+      "sha256": "c09f2e1517ac05a1fff09b37b75cb1565b6b805cbb2f8e58c813a3ad2a3c368b"
     },
     {
       "file": "docs/06-architecture.md",
