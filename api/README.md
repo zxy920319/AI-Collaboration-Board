@@ -17,3 +17,9 @@ Project handlers resolve the workspace, project, operation scope, and any target
 The Go project aggregate keeps classification and ticket hierarchy changes together with their events. Guarded moves preserve inherited classifications and reject cycles. Archiving hides branches while preserving their records. Capturing an Idea stores the note; an explicit conversion creates its linked ticket.
 
 The Go and legacy SQLite tests replay the same [board hierarchy fixture](compat/board-hierarchy.json). The aggregate is process-local and intended for the M1 port. The production persistence and HTTP entry points are integrated with subsequent acceptance work.
+
+## Versioned project context
+
+Instructions and Specs publish immutable revisions with an explicit current pointer. Draft edits leave the published revision intact. Imported Specs keep the original text and source Reference snapshot. Reference links are scoped to the project, and URL References require a hostname. Archiving a Spec checks for unfinished tickets linked to it within the same project transaction. Decisions retain their per-ticket history.
+
+Tool manifests store pinned source, version, checksum, and adapter metadata. Credential-bearing tool URLs are rejected and credentials stay outside the manifest. The [publication fixture](compat/versioned-requirements.json) runs against both Go and legacy SQLite. Context snapshots and execution acknowledgement follow in WU-011.
