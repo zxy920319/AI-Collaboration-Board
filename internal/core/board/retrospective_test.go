@@ -112,6 +112,11 @@ func TestRetrospectiveApprovalFixture(t *testing.T) {
 		t.Fatal(err)
 	}
 	proof.CompletionID = done.ID
+	mixed := proof
+	mixed.Excerpt = "unrelated publication"
+	if _, err := p.ApplyCandidate(owner, c.ID, c.Revision, mixed, Originals{}, done.SubmittedAt); !errors.Is(err, ErrInvalid) {
+		t.Fatalf("mixed proof: %v", err)
+	}
 	c, err = p.ApplyCandidate(owner, c.ID, c.Revision, proof, Originals{}, done.SubmittedAt)
 	requireOK(t, err)
 	if c.State != "implemented" || c.Status != x.Steps[3] || c.Proof.CompletionID != done.ID {
@@ -149,8 +154,11 @@ func TestZeroOutputAndScope(t *testing.T) {
 		t.Fatal(err)
 	}
 	draft.Receipt = "No action needed"
-	_, err = p.SaveRetrospective(actor, r.ID, 1, draft, true, nil, testTime)
+	recorded, err := p.SaveRetrospective(actor, r.ID, 1, draft, true, nil, testTime)
 	requireOK(t, err)
+	if _, err := p.Propose(actor, "receipt-only", proposalFor(recorded), testTime); !errors.Is(err, ErrInvalid) {
+		t.Fatalf("receipt-only proposal: %v", err)
+	}
 	if _, err := p.SaveRetrospective(actor, r.ID, 1, draft, true, nil, testTime); !errors.Is(err, ErrVersion) {
 		t.Fatal(err)
 	}

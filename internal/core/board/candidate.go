@@ -144,7 +144,7 @@ func (p *Project) Propose(actor Actor, id string, in Proposal, at time.Time) (Ca
 		return Candidate{}, ErrNotFound
 	}
 	source := history[in.RetroRevision-1]
-	if strings.TrimSpace(source.Body) == "" && strings.TrimSpace(source.Receipt) == "" {
+	if strings.TrimSpace(source.Body) == "" {
 		return Candidate{}, ErrInvalid
 	}
 	meaning := in

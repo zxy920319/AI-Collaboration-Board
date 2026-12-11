@@ -163,7 +163,8 @@ type Implementation struct {
 	Commit, Path, Evidence            string
 }
 
-// Do not retain unrelated fields from a different proof kind as evidence.
+// Clear the selected kind’s fields on this value copy. Any remaining payload
+// belongs to a different proof kind. ApplyCandidate checks the original evidence.
 func (in Implementation) valid() bool {
 	if !hasText(in.Receipt) || len(in.Receipt) > 4000 {
 		return false

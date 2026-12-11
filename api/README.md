@@ -86,6 +86,8 @@ deployment, production data changes or new HTTP routes are involved.
 The [shared retrospective fixture](compat/retrospective.json) exercises the legacy
 SQLite service and the process-local Go board. A retrospective keeps its source
 scope, versioned evidence and author history, even when it yields no proposals.
+A receipt alone can close a retrospective. Unlike the legacy API, Go requires
+a nonblank body on the cited revision before it can support a proposal.
 The caller supplies authenticated actors, verifies planning grants and resolves
 authoritative document and repository versions. Owner review applies to a
 specific proposal revision.
