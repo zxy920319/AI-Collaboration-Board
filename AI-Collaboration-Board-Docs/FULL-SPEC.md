@@ -1100,6 +1100,11 @@ work_branch 表示子项目自身工作分支；其子票据的目标取最近�
 | GET /tickets/{ticket_id}/pull-requests | owner/授权agent | 读取不可变 PR 成果记录 |
 | POST /tickets/{ticket_id}/pull-request | owner/授权agent | 条件追加链接、实现摘要、测试、遗留问题和实际 PR 状态 |
 
+For a merge already on the pinned target's first-parent history, preparation accepts an explicit
+`existing_merge_commit`. Recovery requires an active ticket execution, the
+exact result as the second parent, and the first parent as an ancestor of the
+result. Verification still checks the target branch and issues the usual receipt.
+
 以上写入需要 If-Match 与 Idempotency-Key；会话还需对应项目 execution:report 授权，PR 成果 expected_latest_id 防止覆盖并发记录。Git 检查只读取已获原生授权的目录。prepare 有效期十分钟，同目标互斥，过期或目标移动必须重新整合、测试和准备。默认 merge commit，仓库显式策略才采用 squash/rebase，记录实际策略。有远端必须 fetch 后核验远端目标；本地 merge 但未 push 不算完成。纯本地使用实际本地目标。合并操作本身由 AI 执行，此 API 不启动后台 watcher，也不强推分支。
 
 代码 complete 必须有匹配执行、成果与固定目标的 Git 证据，人工声明不能替代。父项目需要全部有效子任务完成、整体验收通过和自身向上合并才能 closure。PR 成果写入不改变要求或自动完成票据。撤销不会删除完成/合并历史，也不会自动回滚其他代码。备份包含不可变审计证据，恢复不带回临时合并锁和旧授权。

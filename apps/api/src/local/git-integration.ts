@@ -14,7 +14,7 @@ import {contentHash} from './canonical.ts';
 import {ticketRepository,validBranch} from './branch-target.ts';
 
 type TestEvidence={command:string;result:string;observed_at:string;evidence:string};
-type Lease={id:string;etag:string;ticket_id:string;execution_id:string|null;snapshot_id:string;repository_id:string;configuration_revision:number;target_branch:string;target_before:string;result_commit:string;work_branch:string;merge_method:string;remote:string|null;repository_url:string;expires_at:number;tests:TestEvidence[]};
+type Lease={id:string;etag:string;ticket_id:string;execution_id:string|null;snapshot_id:string;repository_id:string;configuration_revision:number;target_branch:string;target_before:string;result_commit:string;work_branch:string;merge_method:string;remote:string|null;repository_url:string;expires_at:number;tests:TestEvidence[];existing_merge_commit?:string};
 const oid=/^[a-f0-9]{40}(?:[a-f0-9]{24})?$/;
 const params={type:'object',additionalProperties:false,required:['id'],properties:{id:{type:'string',format:'uuid'}}};
 export function gitAt(cwd:string,...args:string[]){try{return execFileSync('git',['-c','core.hooksPath='+(process.platform==='win32'?'NUL':'/dev/null'),'-c','protocol.ext.allow=never','-c','submodule.recurse=false','-C',cwd,...args],{encoding:'utf8',windowsHide:true,timeout:20000,maxBuffer:1024*1024,env:{...process.env,GIT_TERMINAL_PROMPT:'0'}}).trim();}catch{throw new CommandError(409,'GIT_CHECK_FAILED');}}
@@ -38,6 +38,11 @@ function observe(store:Store,c:Card,repo:any){
  const target=gitAt(cwd,'rev-parse','--verify',ref+'^{commit}');if(!oid.test(target))throw new CommandError(409,'GIT_CHECK_FAILED');
  return {cwd,remote,target,ref};
 }
+function verifyFirstParent(cwd:string,target:string,merge:string,firstParent:string){
+ if(target===merge)return;
+ const history=gitAt(cwd,'rev-list','--first-parent',target,'^'+firstParent);
+ if(!history.split('\n').includes(merge))throw new CommandError(409,'TARGET_MOVED');
+}
 export function lastIntegration(store:Store,c:Card){
  const rows=store.db.prepare("SELECT action,payload FROM hierarchy_events WHERE object_id=? AND action IN ('integration.verified','integration.revoked') ORDER BY sequence DESC LIMIT 1").all(c.id);
  if(!rows.length||rows[0]!.action!=='integration.verified')return null;
@@ -50,8 +55,8 @@ export function verifiedIntegration(store:Store,c:Card,executionId:string|null,r
 export function registerGitIntegration(app:FastifyInstance,store:Store,clock:()=>number,h:ReturnType<typeof registerHierarchy>,context:ReturnType<typeof registerContext>,onChanged?:(request:FastifyRequest,ticketId:string)=>void){
  const db=store.db;
  function authorize(request:any,c:Card){const actor=agentActor(request);if(actor){if(!actor.sessionId)throw new CommandError(403,'FORBIDDEN');ticketSessions(store).assertParticipant(c.id,actor.sessionId);const session=db.prepare('SELECT agent_id,active FROM collaboration_sessions WHERE id=? AND project_id=?').get(actor.sessionId,c.project_id);if(!session?.active||session.agent_id!==actor.id)throw new CommandError(403,'FORBIDDEN');}if(c.archived||db.prepare('SELECT archived FROM projects WHERE id=?').get(c.project_id)?.archived)throw new CommandError(409,'ARCHIVED');}
- app.post<{Params:{id:string};Body:{snapshot_id:string;result_commit:string;tests:TestEvidence[];merge_method?:'merge'|'squash'|'rebase'}}>('/tickets/:id/integration/prepare',{schema:{params,body:{$ref:'IntegrationPrepareRequest#'}}},async(request,reply)=>command(store,request,reply,201,()=>{
-  const c=h.cardById(request.params.id);match(request,c.etag);authorize(request,c);if(!['in_progress','todo'].includes(c.state))throw new CommandError(409,'EXECUTION_ENDED');
+ app.post<{Params:{id:string};Body:{snapshot_id:string;result_commit:string;tests:TestEvidence[];merge_method?:'merge'|'squash'|'rebase';existing_merge_commit?:string}}>('/tickets/:id/integration/prepare',{schema:{params,body:{$ref:'IntegrationPrepareRequest#'}}},async(request,reply)=>command(store,request,reply,201,()=>{
+  const c=h.cardById(request.params.id);match(request,c.etag);authorize(request,c);const existingMerge=request.body.existing_merge_commit;if(!['in_progress','todo'].includes(c.state)&&!(existingMerge&&c.state==='blocked'))throw new CommandError(409,'EXECUTION_ENDED');
   const actorSession=agentActor(request)?.sessionId;const activeRows=actorSession?db.prepare("SELECT id,record FROM executions WHERE ticket_id=? AND session_id=? AND state='active'").all(c.id,actorSession):db.prepare("SELECT id,record FROM executions WHERE ticket_id=? AND state='active'").all(c.id);if(activeRows.length>1)throw new CommandError(409,'EXECUTION_REQUIRED');const active=activeRows[0];if(!active&&!c.work_branch)throw new CommandError(409,'EXECUTION_ENDED');
   const input=request.body,content=context.assertCurrent(c,input.snapshot_id),repo=ticketRepository(store,c);if(!repo||c.type!=='code')throw new CommandError(422,'VALIDATION_FAILED');
   if(!input.tests.length||input.tests.some(t=>t.result!=='pass'||!t.command.trim()||!t.evidence.trim()||!Number.isFinite(Date.parse(t.observed_at))))throw new CommandError(422,'VALIDATION_FAILED',{field:'tests'});
@@ -60,17 +65,29 @@ export function registerGitIntegration(app:FastifyInstance,store:Store,clock:()=
   const observed=observe(store,actorSession?{...c,session_id:actorSession}:c,repo),result=input.result_commit;if(!oid.test(result)||gitAt(observed.cwd,'rev-parse','--verify',result+'^{commit}')!==result)throw new CommandError(422,'VALIDATION_FAILED',{field:'result_commit'});
   const work=active?JSON.parse(String(active.record)).workspace_report.branch:c.work_branch;if(!work||!validBranch(work)||work===repo.integration_branch)throw new CommandError(409,'WORK_BRANCH_REQUIRED');
   if(gitAt(observed.cwd,'rev-parse','--verify','refs/heads/'+work+'^{commit}')!==result||gitAt(observed.cwd,'status','--porcelain').length)throw new CommandError(409,'WORKSPACE_CHANGED');
-  try{gitAt(observed.cwd,'merge-base','--is-ancestor',observed.target,result);}catch{throw new CommandError(409,'TARGET_MOVED');}
+  const mergeMethod=input.merge_method??repo.merge_method??'merge';
+  if(repo.merge_method&&input.merge_method&&repo.merge_method!==input.merge_method)throw new CommandError(409,'MERGE_METHOD_MISMATCH');
+  let targetBefore=observed.target;
+  if(existingMerge){
+   if(!active)throw new CommandError(409,'EXECUTION_REQUIRED');
+   if(mergeMethod!=='merge')throw new CommandError(409,'MERGE_METHOD_MISMATCH');
+   if(!oid.test(existingMerge))throw new CommandError(409,'TARGET_MOVED');
+   const [first,second,...other]=gitAt(observed.cwd,'rev-list','--parents','-n','1',existingMerge).split(' ').slice(1);
+   if(!first||second!==result||other.length)throw new CommandError(409,'MERGE_METHOD_MISMATCH');
+   verifyFirstParent(observed.cwd,observed.target,existingMerge,first);
+   targetBefore=first;
+  }
+  try{gitAt(observed.cwd,'merge-base','--is-ancestor',targetBefore,result);}catch{throw new CommandError(409,'TARGET_MOVED');}
   const key=contentHash([normalizedUrl(repo.canonical_url),repo.integration_branch]);db.prepare('DELETE FROM merge_leases WHERE expires_at<=?').run(clock());
   const existing=db.prepare('SELECT ticket_id FROM merge_leases WHERE target_key=?').get(key);if(existing&&existing.ticket_id!==c.id)throw new CommandError(409,'MERGE_BUSY');
-  const id=randomUUID(),lease:Lease={id,etag:'"integration-'+id+'"',ticket_id:c.id,execution_id:active?String(active.id):null,snapshot_id:input.snapshot_id,repository_id:repo.id,configuration_revision:repo.configuration_revision,target_branch:repo.integration_branch,target_before:observed.target,result_commit:result,work_branch:work,merge_method:input.merge_method??repo.merge_method??'merge',remote:observed.remote,repository_url:repo.canonical_url,expires_at:clock()+10*60*1000,tests:input.tests};
-  if(repo.merge_method&&input.merge_method&&repo.merge_method!==input.merge_method)throw new CommandError(409,'MERGE_METHOD_MISMATCH');
+  const id=randomUUID(),lease:Lease={id,etag:'"integration-'+id+'"',ticket_id:c.id,execution_id:active?String(active.id):null,snapshot_id:input.snapshot_id,repository_id:repo.id,configuration_revision:repo.configuration_revision,target_branch:repo.integration_branch,target_before:targetBefore,result_commit:result,work_branch:work,merge_method:mergeMethod,remote:observed.remote,repository_url:repo.canonical_url,expires_at:clock()+10*60*1000,tests:input.tests,...(existingMerge?{existing_merge_commit:existingMerge}:{})};
   db.prepare('INSERT INTO merge_leases(target_key,id,ticket_id,expires_at,record) VALUES(?,?,?,?,?) ON CONFLICT(target_key) DO UPDATE SET id=excluded.id,ticket_id=excluded.ticket_id,expires_at=excluded.expires_at,record=excluded.record').run(key,id,c.id,lease.expires_at,JSON.stringify(lease));h.audit(c.project_id,c.id,'integration.prepared',{lease_id:id,target_branch:lease.target_branch,target_before:lease.target_before,result_commit:result});return lease;
  }));
  app.post<{Params:{id:string};Body:{lease_id:string;merge_commit:string}}>('/tickets/:id/integration/verify',{schema:{params,body:{$ref:'IntegrationVerifyRequest#'}}},async(request,reply)=>command(store,request,reply,201,()=>{
   const c=h.cardById(request.params.id);match(request,c.etag);authorize(request,c);const row=db.prepare('SELECT record FROM merge_leases WHERE id=? AND ticket_id=? AND expires_at>?').get(request.body.lease_id,c.id,clock());if(!row)throw new CommandError(409,'MERGE_LEASE_EXPIRED');const lease=JSON.parse(String(row.record)) as Lease;const actorSession=agentActor(request)?.sessionId;if(actorSession&&lease.execution_id&&db.prepare('SELECT session_id FROM executions WHERE id=?').get(lease.execution_id)?.session_id!==actorSession)throw new CommandError(403,'FORBIDDEN');
   const repo=context.assertCurrent(c,lease.snapshot_id).repository;if(!repo||repo.id!==lease.repository_id||repo.integration_branch!==lease.target_branch||repo.configuration_revision!==lease.configuration_revision)throw new CommandError(409,'CONTEXT_STALE');
-  const observed=observe(store,actorSession?{...c,session_id:actorSession}:c,repo),merge=request.body.merge_commit;if(!oid.test(merge)||observed.target!==merge)throw new CommandError(409,'TARGET_MOVED');
+  const observed=observe(store,actorSession?{...c,session_id:actorSession}:c,repo),merge=request.body.merge_commit;if(!oid.test(merge)||merge!==(lease.existing_merge_commit??observed.target))throw new CommandError(409,'TARGET_MOVED');
+  if(lease.existing_merge_commit)verifyFirstParent(observed.cwd,observed.target,merge,lease.target_before);
   const parents=gitAt(observed.cwd,'rev-list','--parents','-n','1',merge).split(' ').slice(1);if(lease.merge_method!=='rebase'&&parents[0]!==lease.target_before)throw new CommandError(409,'TARGET_MOVED');if(lease.merge_method==='rebase'){try{gitAt(observed.cwd,'merge-base','--is-ancestor',lease.target_before,merge);}catch{throw new CommandError(409,'TARGET_MOVED');}if(gitAt(observed.cwd,'rev-list','--merges',lease.target_before+'..'+merge))throw new CommandError(409,'MERGE_METHOD_MISMATCH');}
   if(lease.merge_method==='merge'){if(parents.length!==2||parents[1]!==lease.result_commit)throw new CommandError(409,'MERGE_METHOD_MISMATCH');try{gitAt(observed.cwd,'merge-base','--is-ancestor',lease.result_commit,merge);}catch{throw new CommandError(409,'MERGE_NOT_VERIFIED');}}
   else if(gitAt(observed.cwd,'rev-parse',merge+'^{tree}')!==gitAt(observed.cwd,'rev-parse',lease.result_commit+'^{tree}'))throw new CommandError(409,'MERGE_NOT_VERIFIED');
