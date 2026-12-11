@@ -38,6 +38,9 @@ sessions can run in separate workspaces, but each execution stays bound to its
 own session. Progress, blocking, resuming, stopping, and handoff leave a recorded
 execution history. Ending a session releases its runs and cannot accept a result.
 
+Completion stops any remaining runs on that ticket and releases their workspaces.
+The other sessions remain available. A handoff records `handed_off`.
+Each submission allows up to 4,096 entries per collection and 1 MiB of text in total.
 Result submission checks the current acknowledged snapshot and exact workspace
 baseline before storing an immutable completion. Human acceptance and merge
 gates require evidence from separately bound server checks. Completing a leaf

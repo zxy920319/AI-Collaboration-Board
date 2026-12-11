@@ -1,6 +1,5 @@
 // Package board defines project classification, ticket hierarchy and quick-capture rules.
-// A Project is a single mutable aggregate. Lifecycle calls serialize with each
-// other. Callers must serialize other board operations with lifecycle calls.
+// Project methods synchronize access to the aggregate. Do not copy a Project.
 package board
 
 import (
@@ -15,7 +14,7 @@ import (
 )
 
 var (
-	ErrNotFound        = errors.New("NOT_FOUND")
+	ErrNotFound        = executioncontext.ErrNotFound
 	ErrArchived        = errors.New("ARCHIVED")
 	ErrInvalid         = errors.New("VALIDATION_FAILED")
 	ErrInvalidScope    = errors.New("INVALID_SCOPE")
@@ -116,10 +115,22 @@ func NewProject(id, key, name string, defaultKind Kind) (*Project, error) {
 	}, nil
 }
 
-func (p *Project) Details() Details { return p.details }
-func (p *Project) History() []Event { return slices.Clone(p.events) }
+func (p *Project) Details() Details {
+	p.work.mu.Lock()
+	defer p.work.mu.Unlock()
+	return p.details
+}
+
+func (p *Project) History() []Event {
+	p.work.mu.Lock()
+	defer p.work.mu.Unlock()
+	return slices.Clone(p.events)
+}
 
 func (p *Project) UpdateProject(expected uint64, name, description string, archived bool) error {
+	p.work.mu.Lock()
+	defer p.work.mu.Unlock()
+
 	if p.details.Version != expected {
 		return ErrVersion
 	}
@@ -138,6 +149,9 @@ func (p *Project) UpdateProject(expected uint64, name, description string, archi
 }
 
 func (p *Project) Classification(id string) (Classification, error) {
+	p.work.mu.Lock()
+	defer p.work.mu.Unlock()
+
 	n, ok := p.classifications[id]
 	if !ok {
 		return Classification{}, ErrNotFound
@@ -146,6 +160,9 @@ func (p *Project) Classification(id string) (Classification, error) {
 }
 
 func (p *Project) SaveClassification(n Classification, expected uint64) error {
+	p.work.mu.Lock()
+	defer p.work.mu.Unlock()
+
 	if p.details.Archived {
 		return ErrArchived
 	}
@@ -198,6 +215,13 @@ func (p *Project) SaveClassification(n Classification, expected uint64) error {
 }
 
 func (p *Project) Ticket(id string) (Ticket, error) {
+	p.work.mu.Lock()
+	defer p.work.mu.Unlock()
+
+	return p.ticket(id)
+}
+
+func (p *Project) ticket(id string) (Ticket, error) {
 	t, ok := p.tickets[id]
 	if !ok {
 		return Ticket{}, ErrNotFound
@@ -208,6 +232,13 @@ func (p *Project) Ticket(id string) (Ticket, error) {
 
 // AddTicket creates a todo and consumes a project ticket number only after successful validation.
 func (p *Project) AddTicket(input Ticket) (Ticket, error) {
+	p.work.mu.Lock()
+	defer p.work.mu.Unlock()
+
+	return p.addTicket(input)
+}
+
+func (p *Project) addTicket(input Ticket) (Ticket, error) {
 	if p.details.Archived {
 		return Ticket{}, ErrArchived
 	}
@@ -256,14 +287,17 @@ func (p *Project) AddTicket(input Ticket) (Ticket, error) {
 	p.nextNumber++
 	p.invalidate(input.ParentID)
 	p.record(Event{ObjectID: input.ID, Action: "ticket.created", ParentID: input.ParentID, State: Todo})
-	return p.Ticket(input.ID)
+	return p.ticket(input.ID)
 }
 
 func (p *Project) UpdateTicket(id string, expected uint64, title, description, parentID, classificationID string, dependsOn []string, archived bool) error {
+	p.work.mu.Lock()
+	defer p.work.mu.Unlock()
+
 	if p.details.Archived {
 		return ErrArchived
 	}
-	old, err := p.Ticket(id)
+	old, err := p.ticket(id)
 	if err != nil {
 		return err
 	}

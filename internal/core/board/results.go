@@ -1,7 +1,6 @@
 package board
 
 import (
-	"regexp"
 	"slices"
 	"strings"
 	"time"
@@ -66,7 +65,45 @@ type CompletionEvidence interface {
 	RequireIntegration(completion Completion, repository executioncontext.Repository) error
 }
 
-var gitObject = regexp.MustCompile("^([0-9a-f]{40}|[0-9a-f]{64})$")
+// Bound both slice storage and text before allocating validation maps or copies.
+func (s Submission) withinLimits() bool {
+	const maxItems = 4096
+	r := s.Result
+	if len(s.Acceptance) > maxItems || len(r.Artifacts) > maxItems || len(r.ChangedPaths) > maxItems || len(r.Tests) > maxItems || len(r.Unverified) > maxItems {
+		return false
+	}
+	remaining := 1 << 20
+	consume := func(fields ...string) bool {
+		for _, field := range fields {
+			if len(field) > remaining {
+				return false
+			}
+			remaining -= len(field)
+		}
+		return true
+	}
+	if !consume(s.ID, s.SnapshotID, s.Summary, r.Body, r.Handoff, r.RepositoryID, r.BaseCommit, r.ResultCommit) {
+		return false
+	}
+	for _, items := range [][]string{r.Artifacts, r.ChangedPaths, r.Unverified} {
+		for _, item := range items {
+			if !consume(item) {
+				return false
+			}
+		}
+	}
+	for _, a := range s.Acceptance {
+		if !consume(a.ID, a.Evidence, string(a.Status)) {
+			return false
+		}
+	}
+	for _, test := range r.Tests {
+		if !consume(test.Command, test.Evidence, string(test.Status)) {
+			return false
+		}
+	}
+	return true
+}
 
 func (p *Project) Complete(match ExecutionMatch, actor Actor, submission Submission, current executioncontext.Content, evidence CompletionEvidence) (Completion, error) {
 	p.work.mu.Lock()
@@ -75,9 +112,14 @@ func (p *Project) Complete(match ExecutionMatch, actor Actor, submission Submiss
 	if err != nil {
 		return Completion{}, err
 	}
-	if ticket.State != InProgress || run.Blockage.unresolved() || !hasText(submission.ID) ||
+	if ticket.State != InProgress || run.Blockage.unresolved() || !submission.withinLimits() || !hasText(submission.ID) ||
 		!hasText(submission.Summary) || submission.SubmittedAt.IsZero() || submission.SubmittedAt.Before(run.StartedAt) {
 		return Completion{}, ErrInvalid
+	}
+	for _, peer := range p.work.executions {
+		if peer.Binding.TicketID == ticket.ID && peer.State == ExecutionActive && submission.SubmittedAt.Before(peer.StartedAt) {
+			return Completion{}, ErrInvalid
+		}
 	}
 	if _, exists := p.work.completions[submission.ID]; exists {
 		return Completion{}, ErrVersion
@@ -99,30 +141,34 @@ func (p *Project) Complete(match ExecutionMatch, actor Actor, submission Submiss
 		TaskVersion: ticket.TaskVersion, AssignmentEpoch: ticket.AssignmentEpoch,
 	}
 	completed = cloneCompletion(completed)
-	if len(human) != 0 {
-		if evidence == nil {
-			return Completion{}, ErrHumanReviewRequired
-		}
-		if err := evidence.RequireOwnerAcceptance(cloneCompletion(completed), human); err != nil {
+	if len(human) != 0 || ticket.CompletionGate == Merged {
+		// Evidence adapters may read the board or wait for external services.
+		// Revalidate the subject after reacquiring the lock.
+		if err := p.verifyEvidence(completed, human, ticket, current, evidence); err != nil {
 			return Completion{}, err
 		}
-	}
-	if ticket.CompletionGate == Merged {
-		if evidence == nil || current.Repository == nil {
-			return Completion{}, ErrMergeConfirmationRequired
-		}
-		repository := *current.Repository
-		repository.Aliases = slices.Clone(repository.Aliases)
-		if err := evidence.RequireIntegration(cloneCompletion(completed), repository); err != nil {
+		latest, _, err := p.activeExecution(match, actor, false)
+		if err != nil {
 			return Completion{}, err
 		}
-		completed.IntegrationVerified = true
+		if _, exists := p.work.completions[completed.ID]; exists || latest.Version != run.Version {
+			return Completion{}, ErrVersion
+		}
+		if err := p.requireAcknowledged(latest, ticket, completed.SnapshotID, current); err != nil {
+			return Completion{}, err
+		}
+		completed.IntegrationVerified = ticket.CompletionGate == Merged
 	}
 	p.work.completions[completed.ID] = completed
 	run.State, run.EndedAt = ExecutionCompleted, completed.SubmittedAt
 	run.Version++
 	p.work.executions[run.Binding.ID] = run
 	ticket.State, ticket.Column, ticket.CompletionID = Done, DoneColumn, completed.ID
+	for _, peer := range p.work.executions {
+		if peer.Binding.TicketID == ticket.ID && peer.State == ExecutionActive {
+			p.stop(peer, ticket, "Ticket completed by another participant", false, completed.SubmittedAt)
+		}
+	}
 	p.saveExecutionTicket(ticket, "execution.completed", completed.Summary)
 	p.invalidate(ticket.ParentID)
 	return cloneCompletion(completed), nil
@@ -190,7 +236,7 @@ func validResult(kind Kind, workspace executioncontext.Workspace, result Result)
 		return strings.TrimSpace(result.Body) != "" || len(result.Artifacts) != 0
 	}
 	if result.RepositoryID != workspace.RepositoryID || result.BaseCommit != workspace.BaseCommit ||
-		!gitObject.MatchString(result.ResultCommit) || len(result.ChangedPaths) == 0 || len(result.Tests) == 0 {
+		!executioncontext.ValidObjectID(result.ResultCommit) || len(result.ChangedPaths) == 0 || len(result.Tests) == 0 {
 		return false
 	}
 	for _, path := range result.ChangedPaths {
@@ -204,4 +250,29 @@ func validResult(kind Kind, workspace executioncontext.Workspace, result Result)
 
 func validStatus(status ResultStatus) bool {
 	return status == Passed || status == Failed || status == NotRun
+}
+
+// Called with the project locked. Restore the lock even if an adapter panics.
+func (p *Project) verifyEvidence(completed Completion, human []string, ticket Ticket, current executioncontext.Content, evidence CompletionEvidence) error {
+	p.work.mu.Unlock()
+	defer p.work.mu.Lock()
+	if len(human) != 0 {
+		if evidence == nil {
+			return ErrHumanReviewRequired
+		}
+		if err := evidence.RequireOwnerAcceptance(cloneCompletion(completed), human); err != nil {
+			return err
+		}
+	}
+	if ticket.CompletionGate == Merged {
+		if evidence == nil || current.Repository == nil {
+			return ErrMergeConfirmationRequired
+		}
+		repository := *current.Repository
+		repository.Aliases = slices.Clone(repository.Aliases)
+		if err := evidence.RequireIntegration(cloneCompletion(completed), repository); err != nil {
+			return err
+		}
+	}
+	return nil
 }

@@ -12,6 +12,7 @@ type ExecutionState string
 
 const (
 	ExecutionActive    ExecutionState = "active"
+	ExecutionHandedOff ExecutionState = "handed_off"
 	ExecutionStopped   ExecutionState = "stopped"
 	ExecutionCompleted ExecutionState = "completed"
 )
@@ -144,7 +145,7 @@ func (p *Project) checkWorkspace(ticket Ticket, executionID string, report Works
 			workspace.Host == other.Workspace.Host && workspace.Label == other.Workspace.Label {
 			return executioncontext.ErrWorkspaceBusy
 		}
-		if ticket.Kind == Code && workspace.RepositoryID != "" && workspace.Branch != "" && other.Binding.TicketID != ticket.ID &&
+		if workspace.RepositoryID != "" && workspace.Branch != "" && other.Binding.TicketID != ticket.ID &&
 			workspace.RepositoryID == other.Workspace.RepositoryID && workspace.Branch == other.Workspace.Branch {
 			return executioncontext.ErrWorkspaceBusy
 		}
@@ -349,7 +350,7 @@ func (p *Project) Handoff(match ExecutionMatch, actor Actor, handoff Handoff, at
 			return err
 		}
 	}
-	run.State, run.EndedAt, run.EndReason = ExecutionStopped, at.UTC(), handoff.Reason
+	run.State, run.EndedAt, run.EndReason = ExecutionHandedOff, at.UTC(), handoff.Reason
 	run.Handoff = handoff
 	run.Version++
 	p.work.executions[run.Binding.ID] = run

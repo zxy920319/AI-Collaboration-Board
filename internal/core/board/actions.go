@@ -11,8 +11,11 @@ type Columns struct{ Todo, InProgress, Done []Ticket }
 // Board returns immediate, visible cards for the requested board level.
 // An empty classification on the project board includes all root classifications.
 func (p *Project) Board(parentID, classificationID string) (Columns, error) {
+	p.work.mu.Lock()
+	defer p.work.mu.Unlock()
+
 	if parentID != "" {
-		parent, err := p.Ticket(parentID)
+		parent, err := p.ticket(parentID)
 		if err != nil {
 			return Columns{}, err
 		}
@@ -63,10 +66,13 @@ const (
 
 // Transition applies administrative actions. Start and completion belong to the execution lifecycle.
 func (p *Project) Transition(id string, expected uint64, action Action, reason, unblock string) error {
+	p.work.mu.Lock()
+	defer p.work.mu.Unlock()
+
 	if p.details.Archived {
 		return ErrArchived
 	}
-	t, err := p.Ticket(id)
+	t, err := p.ticket(id)
 	if err != nil {
 		return err
 	}
@@ -116,15 +122,10 @@ func (p *Project) Transition(id string, expected uint64, action Action, reason, 
 		return ErrInvalid
 	}
 	t.Column = TodoColumn
-	if t.State != before {
-		t.Position = p.nextTicketPosition(t, id)
-	}
-	t.Version++
-	p.tickets[id] = t
+	p.saveTicketTransition(t, "ticket."+string(action), reason, unblock)
 	if action == Cancel || action == Reopen {
 		p.invalidate(t.ParentID)
 	}
-	p.record(Event{ObjectID: id, Action: "ticket." + string(action), BeforeState: before, State: t.State, Reason: strings.TrimSpace(reason), UnblockCondition: strings.TrimSpace(unblock)})
 	return nil
 }
 
@@ -138,6 +139,9 @@ func (p *Project) lastTransition(id string) Action {
 }
 
 func (p *Project) CaptureIdea(id, title, text string) (Idea, error) {
+	p.work.mu.Lock()
+	defer p.work.mu.Unlock()
+
 	if p.details.Archived {
 		return Idea{}, ErrArchived
 	}
@@ -154,6 +158,9 @@ func (p *Project) CaptureIdea(id, title, text string) (Idea, error) {
 }
 
 func (p *Project) Ideas() []Idea {
+	p.work.mu.Lock()
+	defer p.work.mu.Unlock()
+
 	var out []Idea
 	for _, idea := range p.ideas {
 		out = append(out, idea)
@@ -163,6 +170,9 @@ func (p *Project) Ideas() []Idea {
 }
 
 func (p *Project) ConvertIdea(ideaID, ticketID, parentID, nodeID string) (Ticket, error) {
+	p.work.mu.Lock()
+	defer p.work.mu.Unlock()
+
 	idea, ok := p.ideas[ideaID]
 	if !ok {
 		return Ticket{}, ErrNotFound
@@ -171,9 +181,9 @@ func (p *Project) ConvertIdea(ideaID, ticketID, parentID, nodeID string) (Ticket
 		if idea.TicketID != ticketID {
 			return Ticket{}, ErrInvalidScope
 		}
-		return p.Ticket(ticketID)
+		return p.ticket(ticketID)
 	}
-	ticket, err := p.AddTicket(Ticket{ID: ticketID, Title: idea.Title, Description: idea.Text, ParentID: parentID, ClassificationID: nodeID})
+	ticket, err := p.addTicket(Ticket{ID: ticketID, Title: idea.Title, Description: idea.Text, ParentID: parentID, ClassificationID: nodeID})
 	if err != nil {
 		return Ticket{}, err
 	}

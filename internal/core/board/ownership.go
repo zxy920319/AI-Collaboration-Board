@@ -11,7 +11,7 @@ import (
 )
 
 var (
-	ErrAssignmentChanged         = errors.New("ASSIGNMENT_CHANGED")
+	ErrAssignmentChanged         = executioncontext.ErrAssignmentChanged
 	ErrForbidden                 = errors.New("FORBIDDEN")
 	ErrParentNotExecutable       = errors.New("PARENT_NOT_EXECUTABLE")
 	ErrDependencyNotDone         = errors.New("DEPENDENCY_NOT_DONE")
@@ -142,7 +142,7 @@ func (p *Project) EndSession(actor Actor, id string, at time.Time) error {
 func (p *Project) CaptureContext(current executioncontext.Content, at time.Time) (executioncontext.Snapshot, error) {
 	p.work.mu.Lock()
 	defer p.work.mu.Unlock()
-	ticket, err := p.Ticket(current.Ticket.ID)
+	ticket, err := p.ticket(current.Ticket.ID)
 	if err != nil {
 		return executioncontext.Snapshot{}, err
 	}
@@ -221,7 +221,7 @@ func (p *Project) linkSession(ticketID, sessionID string) {
 }
 
 func (p *Project) matchTicket(match TicketMatch) (Ticket, error) {
-	ticket, err := p.Ticket(match.ID)
+	ticket, err := p.ticket(match.ID)
 	if err != nil {
 		return Ticket{}, err
 	}
@@ -294,13 +294,17 @@ func (p *Project) checkContext(ticket Ticket, current executioncontext.Content) 
 }
 
 func (p *Project) saveExecutionTicket(ticket Ticket, action, reason string) Ticket {
+	return p.saveTicketTransition(ticket, action, reason, "")
+}
+
+func (p *Project) saveTicketTransition(ticket Ticket, action, reason, unblock string) Ticket {
 	before := p.tickets[ticket.ID]
 	if before.Column != ticket.Column || before.State != ticket.State {
 		ticket.Position = p.nextTicketPosition(ticket, ticket.ID)
 	}
 	ticket.Version++
 	p.tickets[ticket.ID] = ticket
-	p.record(Event{ObjectID: ticket.ID, Action: action, BeforeState: before.State, State: ticket.State, Reason: reason})
+	p.record(Event{ObjectID: ticket.ID, Action: action, BeforeState: before.State, State: ticket.State, Reason: strings.TrimSpace(reason), UnblockCondition: strings.TrimSpace(unblock)})
 	ticket.DependsOn = slices.Clone(ticket.DependsOn)
 	return ticket
 }

@@ -14,6 +14,9 @@ type OrderScope struct {
 // Reorder changes only the positions within one exact state and board column.
 // The aggregate revision prevents applying a reordering to stale membership.
 func (p *Project) Reorder(scope OrderScope, expected uint64, ids []string) error {
+	p.work.mu.Lock()
+	defer p.work.mu.Unlock()
+
 	if p.details.Archived {
 		return ErrArchived
 	}
@@ -24,7 +27,7 @@ func (p *Project) Reorder(scope OrderScope, expected uint64, ids []string) error
 		return ErrInvalidScope
 	}
 	if scope.ParentID != "" {
-		parent, err := p.Ticket(scope.ParentID)
+		parent, err := p.ticket(scope.ParentID)
 		if err != nil {
 			return err
 		}

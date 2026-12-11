@@ -269,7 +269,7 @@ func TestBlockResumeAndHandoffPreserveExecutionBinding(t *testing.T) {
 	requireOK(t, err)
 	stopped, err := p.Execution(run.Binding.ID)
 	requireOK(t, err)
-	if after.State != Todo || after.PrimarySessionID != "two" || after.AssignmentEpoch != run.Binding.AssignmentEpoch+1 || stopped.Handoff != handoff {
+	if after.State != Todo || after.PrimarySessionID != "two" || after.AssignmentEpoch != run.Binding.AssignmentEpoch+1 || stopped.State != "handed_off" || stopped.Handoff != handoff {
 		t.Fatalf("handoff left inconsistent state: %+v, %+v", after, stopped)
 	}
 }
@@ -299,6 +299,16 @@ func TestResultGatesFailWithoutTrustedEvidence(t *testing.T) {
 		t.Fatalf("failed verification stored completion: %v", err)
 	}
 	verifier.integrationErr = nil
+	verifier.onVerify = func() {
+		_, err := p.Execution(run.Binding.ID)
+		requireOK(t, err)
+		requireOK(t, p.Block(runMatch(t, p, run), actor, Blockage{Reason: "Wait", UnblockCondition: "Ready", NextStep: "Check", BlockedAt: testTime}))
+	}
+	if _, err := p.Complete(runMatch(t, p, run), actor, pending, current, verifier); !errors.Is(err, ErrVersion) {
+		t.Fatalf("concurrent change ignored: %v", err)
+	}
+	verifier.onVerify = nil
+	requireOK(t, p.Resume(runMatch(t, p, run), actor, run.AcknowledgedSnapshotID, current, testTime.Add(time.Second)))
 	completed, err := p.Complete(runMatch(t, p, run), actor, pending, current, verifier)
 	requireOK(t, err)
 	if !completed.IntegrationVerified || verifier.subject.Result.ResultCommit != pending.Result.ResultCommit || verifier.subject.SnapshotID != pending.SnapshotID {
@@ -307,6 +317,7 @@ func TestResultGatesFailWithoutTrustedEvidence(t *testing.T) {
 }
 
 type testResultEvidence struct {
+	onVerify       func()
 	integrationErr error
 	subject        Completion
 }
@@ -322,11 +333,15 @@ func (v *testResultEvidence) RequireIntegration(completion Completion, repositor
 	if repository.ID != completion.Result.RepositoryID || repository.IntegrationBranch != "main" {
 		return ErrMergeConfirmationRequired
 	}
+	if v.onVerify != nil {
+		v.onVerify()
+	}
 	v.subject = completion
 	return v.integrationErr
 }
 
-func TestLinkedSessionEndPreservesOtherExecution(t *testing.T) {
+func linkedRuns(t *testing.T) (*Project, Execution, Execution, executioncontext.Content) {
+	t.Helper()
 	p := workProject(t, General)
 	ticket, err := p.AddTicket(Ticket{ID: "work", Title: "Work"})
 	requireOK(t, err)
@@ -336,6 +351,27 @@ func TestLinkedSessionEndPreservesOtherExecution(t *testing.T) {
 	ticket, err = p.Claim(ticketMatch(ticket), "two", capture(t, p, current), current)
 	requireOK(t, err)
 	second, err := p.Start(ticketMatch(ticket), Actor{SessionID: "two"}, "second", capture(t, p, current), current, checkedWorkspace(executioncontext.Workspace{Host: "host", Label: "other checkout"}), testTime)
+	requireOK(t, err)
+	return p, first, second, current
+}
+
+func TestCompletionReleasesLinkedWorkspace(t *testing.T) {
+	p, first, second, current := linkedRuns(t)
+	_, err := p.Complete(runMatch(t, p, first), Actor{SessionID: "one"}, submissionFor(first), current, nil)
+	requireOK(t, err)
+	peer, err := p.Execution(second.Binding.ID)
+	requireOK(t, err)
+	if peer.State != ExecutionStopped || peer.EndedAt.IsZero() || peer.EndReason == "" {
+		t.Errorf("peer remains occupied: %+v", peer)
+	}
+	ticket, err := p.Ticket(first.Binding.TicketID)
+	requireOK(t, err)
+	requireOK(t, p.Transition(ticket.ID, ticket.Version, Reopen, "New work", ""))
+}
+
+func TestLinkedSessionEndPreservesOtherExecution(t *testing.T) {
+	p, first, second, current := linkedRuns(t)
+	ticket, err := p.Ticket(first.Binding.TicketID)
 	requireOK(t, err)
 	if err := p.Stop(runMatch(t, p, first), Actor{SessionID: "two"}, "Wrong participant", false, testTime); !errors.Is(err, ErrForbidden) {
 		t.Fatalf("wrong session could stop another execution: %v", err)
@@ -384,4 +420,49 @@ func TestWorkspaceConfirmsAcceptedDependency(t *testing.T) {
 	report.Dependencies = []DependencyCheck{{TicketID: first.ID, CompletionID: completed.ID, Included: true, Evidence: "Accepted output is present"}}
 	_, err = p.Start(ticketMatch(next), actor, "next-run", snapshot, current, report, testTime.Add(time.Minute))
 	requireOK(t, err)
+}
+
+func TestGeneralBranchOccupancy(t *testing.T) {
+	p := workProject(t, General)
+	for i, id := range []string{"a", "b"} {
+		ticket, err := p.AddTicket(Ticket{ID: id, Title: id})
+		requireOK(t, err)
+		current := currentWork(ticket, "rules")
+		ticket, err = p.Claim(ticketMatch(ticket), "one", capture(t, p, current), current)
+		requireOK(t, err)
+		current = currentWork(ticket, "rules")
+		report := checkedWorkspace(executioncontext.Workspace{Host: "host", Label: id, RepositoryID: "repo", Branch: "shared"})
+		_, err = p.Start(ticketMatch(ticket), Actor{SessionID: "one"}, id, capture(t, p, current), current, report, testTime)
+		if i == 0 {
+			requireOK(t, err)
+		} else if !errors.Is(err, executioncontext.ErrWorkspaceBusy) {
+			t.Fatalf("branch reused: %v", err)
+		}
+	}
+}
+
+func TestSubmissionLimits(t *testing.T) {
+	p := workProject(t, General)
+	ticket, err := p.AddTicket(Ticket{ID: "work", Title: "Work"})
+	requireOK(t, err)
+	run, current := startWork(t, p, ticket, currentWork(ticket, "Rules"), "one")
+	oversized := make([]string, 64)
+	for i := range oversized {
+		oversized[i] = strings.Repeat("x", 16384)
+	}
+	for _, values := range [][]string{make([]string, 4097), oversized} {
+		pending := submissionFor(run)
+		pending.Result.Unverified = values
+		if _, err := p.Complete(runMatch(t, p, run), Actor{SessionID: "one"}, pending, current, nil); !errors.Is(err, ErrInvalid) {
+			t.Fatalf("oversized result: %v", err)
+		}
+	}
+	_, err = p.Complete(runMatch(t, p, run), Actor{SessionID: "one"}, submissionFor(run), current, nil)
+	requireOK(t, err)
+}
+
+func TestLedgerErrorIdentity(t *testing.T) {
+	if !errors.Is(executioncontext.ErrAssignmentChanged, ErrAssignmentChanged) || !errors.Is(executioncontext.ErrNotFound, ErrNotFound) {
+		t.Fatal("ledger errors bypass board error handling")
+	}
 }
