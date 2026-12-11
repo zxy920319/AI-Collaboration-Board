@@ -1,0 +1,9 @@
+{
+  "originalTitle": "Initial spec",
+  "originalBody": "First line\r\nSecond line\r",
+  "secondTitle": "Revised spec",
+  "secondBody": "Updated content",
+  "normalizedBody": "First line\nSecond line\n",
+  "originalSource": "https://example.test/requirements",
+  "updatedSource": "https://example.test/replacement"
+}
