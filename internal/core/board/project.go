@@ -331,6 +331,11 @@ func (p *Project) UpdateTicket(id string, expected uint64, title, description, p
 		return err
 	}
 	structural := old.ParentID != parentID || old.ClassificationID != node || old.Archived != archived
+	// Structural edits change the scope accepted by the owner. Require an
+	// explicit reopen so the previous closure remains attributable.
+	if structural && old.ClosureValid {
+		return ErrCapability
+	}
 	if structural && (p.ticketHasActive(parentID) || p.hasActive(func(t Ticket) bool { return p.inTicketTree(t.ID, id) })) {
 		return ErrActiveExecution
 	}

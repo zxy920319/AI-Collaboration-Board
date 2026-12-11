@@ -16,13 +16,7 @@ func TestDeliveryDimensionsAndHistoricalValidity(t *testing.T) {
 	ticket, err := p.AddTicket(Ticket{ID: "code", Title: "Code"})
 	requireOK(t, err)
 	run, current := startWork(t, p, ticket, currentWork(ticket, "rules"), "one")
-	input := submissionFor(run)
-	input.ReviewRequested = true
-	input.Result.RepositoryID = run.Workspace.RepositoryID
-	input.Result.BaseCommit = run.Workspace.BaseCommit
-	input.Result.ResultCommit = strings.Repeat("b", 40)
-	input.Result.ChangedPaths = []string{"file.go"}
-	input.Result.Tests = []TestResult{{Command: "go test", Evidence: "ok", Status: Passed, ObservedAt: testTime}}
+	input := codeSubmission(run)
 	agent, owner := Actor{SessionID: "one"}, Actor{OwnerID: "owner"}
 	done, err := p.Complete(runMatch(t, p, run), agent, input, current, &testResultEvidence{})
 	requireOK(t, err)
@@ -168,6 +162,18 @@ func TestExplicitParentClosureAndRejection(t *testing.T) {
 	if !parent.ClosureValid || parent.State != x.AfterAcceptance || parent.ClosureID != request.ID {
 		t.Fatal(parent)
 	}
+	other, err := p.AddTicket(Ticket{ID: "other", Title: "Other"})
+	requireOK(t, err)
+	requireOK(t, p.SaveClassification(Classification{ID: "new", Title: "New"}, 0))
+	for _, change := range []struct {
+		parent, node string
+		archive      bool
+	}{{parent: other.ID}, {node: "new"}, {archive: true}} {
+		err := p.UpdateTicket(parent.ID, parent.Version, parent.Title, parent.Description, change.parent, change.node, parent.DependsOn, change.archive)
+		if !errors.Is(err, ErrCapability) {
+			t.Fatalf("structural edit of accepted scope: %v", err)
+		}
+	}
 	consumer, err := p.AddTicket(Ticket{ID: "consumer", Title: "Consumer", DependsOn: []string{parent.ID}})
 	requireOK(t, err)
 	dep := currentWork(consumer, "rules")
@@ -301,4 +307,120 @@ func TestMergedParentChecksEvidenceAndRevalidatesAfterCallback(t *testing.T) {
 	if _, err := p.Closure(parent.ID, in.ID); !errors.Is(err, ErrNotFound) {
 		t.Fatal("partial closure stored")
 	}
+}
+
+func TestIntegrationConfirmationRequiresPinnedTarget(t *testing.T) {
+	for _, completed := range []bool{false, true} {
+		p := workProject(t, Code)
+		ticket, err := p.AddTicket(Ticket{ID: "code", Title: "Code"})
+		requireOK(t, err)
+		run, current := startWork(t, p, ticket, currentWork(ticket, "rules"), "one")
+		input := codeSubmission(run)
+		decision := DeliveryInput{ID: "decision", ExecutionID: run.Binding.ID, Commit: input.Result.ResultCommit, Dimension: Integration, State: "confirmed_merged", Evidence: "inspection", At: input.SubmittedAt}
+		if completed {
+			done, err := p.Complete(runMatch(t, p, run), Actor{SessionID: "one"}, input, current, &testResultEvidence{})
+			requireOK(t, err)
+			decision.CompletionID, decision.ExecutionID = done.ID, ""
+		}
+		card, err := p.Ticket(ticket.ID)
+		requireOK(t, err)
+		for _, change := range []string{"branch", "revision", "rules"} {
+			changed := current
+			repo := *current.Repository
+			changed.Repository = &repo
+			switch change {
+			case "branch":
+				repo.IntegrationBranch = "release"
+			case "revision":
+				repo.ConfigurationRevision++
+			case "rules":
+				changed.Instruction.Revision++
+			}
+			decision.SnapshotID = capture(t, p, changed)
+			err = p.ConfirmDelivery(ticketMatch(card), Actor{OwnerID: "owner"}, decision, changed)
+			if !errors.Is(err, executioncontext.ErrTargetChanged) && !errors.Is(err, executioncontext.ErrStale) {
+				t.Fatalf("completed=%t with new %s: %v", completed, change, err)
+			}
+		}
+		decision.SnapshotID = run.AcknowledgedSnapshotID
+		requireOK(t, p.ConfirmDelivery(ticketMatch(card), Actor{OwnerID: "owner"}, decision, current))
+		if !completed {
+			continue
+		}
+		card, err = p.Ticket(ticket.ID)
+		requireOK(t, err)
+		next := *current.Repository
+		next.IntegrationBranch = "release"
+		next.ConfigurationRevision++
+		current.Repository = &next
+		decision.ID, decision.SnapshotID = "manual", ""
+		decision.OwnerTarget = deliveryTarget(&next)
+		decision.OwnerTarget.Revision--
+		if err := p.ConfirmDelivery(ticketMatch(card), Actor{OwnerID: "owner"}, decision, current); !errors.Is(err, executioncontext.ErrStale) {
+			t.Fatalf("stale explicit target: %v", err)
+		}
+		decision.OwnerTarget = deliveryTarget(&next)
+		requireOK(t, p.ConfirmDelivery(ticketMatch(card), Actor{OwnerID: "owner"}, decision, current))
+		v, err := p.Delivery(ticket.ID, input.ID, &next)
+		requireOK(t, err)
+		if v.Integration.Source != "owner_confirmed" || v.Integration.ID != "manual" {
+			t.Fatalf("unexpected source: %+v", v.Integration)
+		}
+	}
+}
+
+func TestRevocationBlocksMergedParent(t *testing.T) {
+	p := workProject(t, Code)
+	parent, err := p.AddTicket(Ticket{ID: "phase", Title: "Phase", Kind: General, CompletionGate: Merged})
+	requireOK(t, err)
+	child, err := p.AddTicket(Ticket{ID: "child", Title: "Child", ParentID: parent.ID})
+	requireOK(t, err)
+	ctx := currentWork(child, "rules")
+	ctx.Ancestors = []executioncontext.Ancestor{{TicketID: parent.ID, TaskVersion: parent.TaskVersion}}
+	run, ctx := startWork(t, p, child, ctx, "one")
+	agent := Actor{SessionID: "one"}
+	done, err := p.Complete(runMatch(t, p, run), agent, codeSubmission(run), ctx, &testResultEvidence{})
+	requireOK(t, err)
+	preview := func() ClosurePreview {
+		v, err := p.PreviewClosure(parent.ID, map[string]executioncontext.Content{child.ID: ctx})
+		requireOK(t, err)
+		return v
+	}
+	if !preview().Eligible {
+		t.Fatal("verified merge did not qualify")
+	}
+	child, err = p.Ticket(child.ID)
+	requireOK(t, err)
+	revocation := DeliveryInput{ID: "revoke", CompletionID: done.ID, SnapshotID: done.SnapshotID, Dimension: Integration, State: "revoked", Reason: "invalid receipt", Evidence: "check", At: done.SubmittedAt}
+	requireOK(t, p.ConfirmDelivery(ticketMatch(child), Actor{OwnerID: "owner"}, revocation, ctx))
+	for _, want := range []string{"unknown", "reported_merged"} {
+		if want == "reported_merged" {
+			requireOK(t, p.ReportDelivery(agent, DeliveryInput{ID: "report", ExecutionID: run.Binding.ID, Commit: done.Result.ResultCommit, Dimension: Integration, State: want, Evidence: "reported", At: done.SubmittedAt}))
+		}
+		v, err := p.Delivery(child.ID, done.ID, ctx.Repository)
+		requireOK(t, err)
+		if v.Integration.State != want || preview().Eligible {
+			t.Fatalf("revoked verification survived: %+v", v.Integration)
+		}
+	}
+	child, err = p.Ticket(child.ID)
+	requireOK(t, err)
+	revocation.ID, revocation.State, revocation.Reason = "manual", "confirmed_merged", ""
+	requireOK(t, p.ConfirmDelivery(ticketMatch(child), Actor{OwnerID: "owner"}, revocation, ctx))
+	v, err := p.Delivery(child.ID, done.ID, ctx.Repository)
+	requireOK(t, err)
+	if v.Integration.Source != "owner_confirmed" || preview().Eligible {
+		t.Fatal("manual confirmation revived revoked Git verification")
+	}
+}
+
+func codeSubmission(run Execution) Submission {
+	input := submissionFor(run)
+	input.ReviewRequested = true
+	input.Result.RepositoryID = run.Workspace.RepositoryID
+	input.Result.BaseCommit = run.Workspace.BaseCommit
+	input.Result.ResultCommit = strings.Repeat("b", 40)
+	input.Result.ChangedPaths = []string{"file.go"}
+	input.Result.Tests = []TestResult{{Command: "go test", Evidence: "ok", Status: Passed, ObservedAt: testTime}}
+	return input
 }

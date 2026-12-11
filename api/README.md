@@ -63,7 +63,16 @@ A dependency identifies either a leaf completion or a valid parent closure.
 The process-local board records reports separately from owner confirmations.
 The delivery view matches the execution and commit, and checks repository,
 configuration revision and branch for integration. Review, integration,
-deployment and runtime observations remain independent. Missing delivery
-evidence reads as `unknown`. An explicit owner-recorded revert flags the result
+deployment and runtime observations remain independent.
+
+Snapshot-based integration confirmations require the execution's acknowledged
+snapshot and pinned repository, branch and configuration revision. For a completed
+result, an owner can instead record a separate manual decision by explicitly
+supplying the exact commit and current repository tuple. This decision cannot
+transfer a Git receipt to another target. Revocation suppresses the previous
+verification and leaves only a matching report or an unknown state. A closed
+parent must be reopened before moving, reclassifying or archiving it.
+
+Missing delivery evidence reads as `unknown`. An explicit owner-recorded revert flags the result
 as `review_required` and preserves its history. No live provider polling,
 deployment, production data changes or new HTTP routes are involved.

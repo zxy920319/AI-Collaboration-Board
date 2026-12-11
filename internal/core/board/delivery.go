@@ -32,6 +32,9 @@ func deliveryTarget(repo *executioncontext.Repository) DeliveryTarget {
 }
 
 type DeliveryInput struct {
+	// OwnerTarget is the explicit repository tuple for a separate, manual
+	// decision on a completed result. Execution reports cannot set it.
+	OwnerTarget                               DeliveryTarget
 	ID, ExecutionID, CompletionID, SnapshotID string
 	Dimension                                 DeliveryDimension
 	State, Commit, Evidence, Reason           string
@@ -95,7 +98,7 @@ func (p *Project) ReportDelivery(actor Actor, in DeliveryInput) error {
 	if err := p.checkDelivery(t, run, in); err != nil {
 		return err
 	}
-	if in.CompletionID != "" || in.Reason != "" || in.SnapshotID != "" && in.SnapshotID != run.AcknowledgedSnapshotID {
+	if in.OwnerTarget != (DeliveryTarget{}) || in.CompletionID != "" || in.Reason != "" || in.SnapshotID != "" && in.SnapshotID != run.AcknowledgedSnapshotID {
 		return ErrInvalid
 	}
 	switch in.Dimension {
@@ -158,6 +161,9 @@ func (p *Project) ConfirmDelivery(match TicketMatch, actor Actor, in DeliveryInp
 	if err != nil {
 		return err
 	}
+	if in.OwnerTarget != (DeliveryTarget{}) && (in.Dimension != Integration || in.CompletionID == "" || in.SnapshotID != "" || in.Commit == "") {
+		return ErrInvalid
+	}
 	if (in.ExecutionID == "") == (in.CompletionID == "") {
 		return ErrInvalid
 	}
@@ -165,6 +171,9 @@ func (p *Project) ConfirmDelivery(match TicketMatch, actor Actor, in DeliveryInp
 		done, ok := p.work.completions[in.CompletionID]
 		if !ok || done.TicketID != t.ID {
 			return ErrNotFound
+		}
+		if in.Dimension == Integration && in.OwnerTarget == (DeliveryTarget{}) && in.SnapshotID != done.SnapshotID {
+			return executioncontext.ErrStale
 		}
 		if in.At.Before(done.SubmittedAt) || in.Commit != "" && in.Commit != done.Result.ResultCommit {
 			return ErrInvalid
@@ -207,10 +216,15 @@ func (p *Project) ConfirmDelivery(match TicketMatch, actor Actor, in DeliveryInp
 		if err := p.checkContext(t, current); err != nil {
 			return err
 		}
-		if err := p.work.contexts.RequireCurrent(current, in.SnapshotID); err != nil {
+		r.Target = deliveryTarget(current.Repository)
+		if in.OwnerTarget != (DeliveryTarget{}) {
+			// An explicit new decision never transfers the original Git receipt.
+			if in.OwnerTarget != r.Target || r.Target.Revision == 0 || !hasText(r.Target.Branch) {
+				return executioncontext.ErrStale
+			}
+		} else if err := p.work.contexts.RequireAcknowledged(run.Binding, current, in.SnapshotID); err != nil {
 			return err
 		}
-		r.Target = deliveryTarget(current.Repository)
 		if r.Target.RepositoryID == "" || r.Target.RepositoryID != run.Workspace.RepositoryID {
 			return executioncontext.ErrStale
 		}
@@ -251,6 +265,7 @@ func (p *Project) deliveryView(done Completion, target DeliveryTarget) DeliveryV
 		v.Review.State = "pending"
 	}
 	v.Integration.State, v.Deployment.State, v.Runtime.State = "unknown", "unknown", "unknown"
+	verified := done.IntegrationVerified && done.IntegrationTarget == target
 	reports := map[DeliveryDimension]DeliveryRecord{}
 	confirmations := map[DeliveryDimension]DeliveryRecord{}
 	for _, r := range p.work.delivery[t.ID] {
@@ -262,6 +277,10 @@ func (p *Project) deliveryView(done Completion, target DeliveryTarget) DeliveryV
 		}
 		if r.Source == "owner_confirmed" {
 			confirmations[r.Dimension] = r
+			// A later manual confirmation cannot revive an invalidated Git receipt.
+			if r.Dimension == Integration && (r.State == "revoked" || r.State == "reverted") {
+				verified = false
+			}
 		} else {
 			reports[r.Dimension] = r
 		}
@@ -274,7 +293,7 @@ func (p *Project) deliveryView(done Completion, target DeliveryTarget) DeliveryV
 			*field = decision
 		}
 	}
-	if done.IntegrationVerified && done.IntegrationTarget == target && v.Integration.State != "reverted" {
+	if verified {
 		v.Integration = DeliveryRecord{
 			Source: "git_verified", Target: target,
 			DeliveryInput: DeliveryInput{
