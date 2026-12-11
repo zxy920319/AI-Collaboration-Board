@@ -80,3 +80,19 @@ Missing delivery evidence reads as `unknown`. An owner records a revert as an in
 revocation (`revoked`) with a reason. This flags the result
 as `review_required` and preserves its history. No live provider polling,
 deployment, production data changes or new HTTP routes are involved.
+
+## Retrospectives and improvements (WU-014)
+
+The [shared retrospective fixture](compat/retrospective.json) exercises the legacy
+SQLite service and the process-local Go board. A retrospective keeps its source
+scope, versioned evidence and author history, even when it yields no proposals.
+The caller supplies authenticated actors, verifies planning grants and resolves
+authoritative document and repository versions. Owner review applies to a
+specific proposal revision.
+
+An approved follow-up creates an ordinary Todo ticket. Its action key makes
+identical retries safe. The ticket retains the approval link and its initial
+acceptance criteria through execution. Recording implementation requires
+matching completion or closure evidence, or a current published original.
+A repository report alone leaves verification pending. No new HTTP routes,
+persistent storage or production writes are included.

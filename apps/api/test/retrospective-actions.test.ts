@@ -1,17 +1,26 @@
+import {readFileSync} from 'node:fs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 import {localFixture} from './local-fixture.ts';
+const scenario = JSON.parse(readFileSync(new URL('../../../api/compat/retrospective.json', import.meta.url), 'utf8'));
 const definition={description:'Useful verified improvement',scope:[],out_of_scope:[],acceptance:[{id:'AC',text:'Proof',required:true}],spec_ids:[],depends_on_ids:[],resource_scopes:[]};
 async function fixture(t:any){
  const f=await localFixture(t),p=(await f.write('POST','/projects',{name:'Ordinary improvements',key:'ACTION',default_ticket_type:'general'})).json().data,base='/projects/'+p.id;
  let i=(await f.read(base+'/instruction')).json().data;i=(await f.write('PATCH',base+'/instruction',{body:'Current requirements'},i.etag)).json().data;await f.write('POST',base+'/instruction/publish',{change_note:'v1'},i.etag);
  const task=(await f.write('POST',base+'/tickets',{title:'Original work',type:'general',definition,completion_gate:'work_completed',priority:'P2'})).json().data;
- let retro=(await f.write('POST',base+'/retrospectives',{scope:'ticket',ticket_id:task.id,title:'Specific review',body:'Observed repeatable issue; action proposed.',source_ids:[task.id],user_instruction:'Explicit user requested review'})).json().data;
+ let retro=(await f.write('POST',base+'/retrospectives',{scope:'ticket',ticket_id:task.id,title:scenario.title,body:scenario.body,source_ids:[task.id],user_instruction:scenario.instruction})).json().data;
  retro=(await f.write('PATCH','/retrospectives/'+retro.id,{state:'recorded',receipt:'Useful improvement identified'},retro.etag)).json().data;
- const proposed=await f.write('POST',base+'/knowledge-candidates',{retro_id:retro.id,retro_revision:retro.revision,proposal_key:'specific-improvement',title:'Improve exact case',body:'Implement a narrow correction',future_use:'Avoid the same concrete repeated failure',applicability:{module:'Local API',change_type:'Bug fix',version:'Current'},evidence:['Actual original work and review'],assumptions:[],suggested_classification:'improvement',change_type:'add',replaces:[]});assert.equal(proposed.statusCode,201,proposed.body);
- let candidate=proposed.json().data;const review=await f.write('POST','/knowledge-candidates/'+candidate.id+'/review',{decision:'approve',classification:'improvement',target:null,receipt:'Owner confirms this is a useful action proposal'},candidate.etag);assert.equal(review.statusCode,200,review.body);candidate=review.json().data;
- const path='/retrospectives/'+retro.id+'/actions',input={candidate_id:candidate.id,action_key:'confirmed-fix',parent_ticket_id:task.id,node_id:null,title:'Confirmed ordinary improvement',type:'general',definition,completion_gate:'work_completed',priority:'P2'};
+ const proposed=await f.write('POST',base+'/knowledge-candidates',{retro_id:retro.id,retro_revision:retro.revision,proposal_key:scenario.proposalKey,title:'Improve exact case',body:'Implement a narrow correction',future_use:'Avoid the same concrete repeated failure',applicability:{module:'Local API',change_type:'Bug fix',version:'Current'},evidence:['Actual original work and review'],assumptions:[],suggested_classification:'improvement',change_type:'add',replaces:[]});assert.equal(proposed.statusCode,201,proposed.body);
+ let candidate=proposed.json().data;
+ assert.equal(retro.sources[0].id,task.id);
+ assert.equal(candidate.source.retro_id,retro.id);
+ assert.equal(candidate.source.revision,retro.revision);
+ assert.equal(candidate.state,scenario.steps[0]);
+ const review=await f.write('POST','/knowledge-candidates/'+candidate.id+'/review',{decision:'approve',classification:'improvement',target:null,receipt:'Owner confirms this is a useful action proposal'},candidate.etag);assert.equal(review.statusCode,200,review.body);candidate=review.json().data;
+ assert.equal(candidate.state,scenario.steps[1]);
+ assert.equal(candidate.approval.classification,scenario.classification);
+ const path='/retrospectives/'+retro.id+'/actions',input={candidate_id:candidate.id,action_key:scenario.actionKey,parent_ticket_id:task.id,node_id:null,title:scenario.actionTitle,type:'general',definition,completion_gate:'work_completed',priority:'P2'};
  async function start(id:string){let c=(await f.read('/tickets/'+id)).json().data;if(c.state==='backlog')c=(await f.write('POST','/tickets/'+id+'/transition',{action:'prepare'},c.etag)).json().data;c=(await f.write('PATCH','/tickets/'+id,{assignee:{kind:'owner',id:f.store.identity.owner_id},session_id:null},c.etag)).json().data;
   const context=(await f.read('/tickets/'+id+'/context')).json().data;const r=await f.write('POST','/tickets/'+id+'/start',{snapshot_id:context.snapshot_id,expected_assignment_epoch:c.assignment_epoch,workspace_report:{host_label:'host',workspace_label:id,workspace_mode:'logical',checks_summary:'Explicit owner test'}},c.etag);assert.equal(r.statusCode,201,r.body);return r.json().data;}
  return {...f,p,base,task,retro,candidate,path,input,start};
@@ -80,11 +89,12 @@ test('action creation rolls back a late link failure including ticket number, ca
 test('an improvement is implemented only after explicit exact current accepted work proof, never at approval or ticket creation',async t=>{
  const f=await fixture(t),created=await f.write('POST',f.path,f.input,f.candidate.etag);assert.equal(created.statusCode,201,created.body);const task=created.json().data;
  let candidate=(await f.read('/knowledge-candidates/'+f.candidate.id)).json().data;
+ assert.equal(candidate.implementation.status,scenario.steps[2]);
  const endpoint='/knowledge-candidates/'+candidate.id+'/implementation';
  const early=await f.write('POST',endpoint,{kind:'completion',ticket_id:task.id,completion_id:randomUUID(),closure_id:null,receipt:'Claim without result'},candidate.etag);assert.equal(early.statusCode,409,early.body);
  const started=await f.start(task.id),complete=await f.write('POST','/executions/'+started.execution.id+'/complete',{expected_assignment_epoch:started.ticket.assignment_epoch,snapshot_id:started.execution.acked_snapshot_id,summary:'Actual improvement completed',acceptance_results:[{id:'AC',status:'pass',evidence:'Verified exact improvement criterion'}],result:{body:'Independently reviewable result',artifact_refs:[],tests:[],unverified:[],handoff_summary:'Use exact accepted result'}},started.ticket.etag);assert.equal(complete.statusCode,200,complete.body);
  const id=complete.json().data.completion_id;
  const observed=await f.read('/knowledge-candidates/'+candidate.id+'/action-result');assert.equal(observed.statusCode,200,observed.body);assert.equal(observed.json().data.id,id);
  const wrong=await f.write('POST',endpoint,{kind:'completion',ticket_id:task.id,completion_id:randomUUID(),closure_id:null,receipt:'Wrong accepted result'},candidate.etag);assert.equal(wrong.statusCode,409,wrong.body);
- const applied=await f.write('POST',endpoint,{kind:'completion',ticket_id:task.id,completion_id:id,closure_id:null,receipt:'Owner checked current accepted improvement result'},candidate.etag);assert.equal(applied.statusCode,200,applied.body);assert.equal(applied.json().data.state,'implemented');assert.equal(applied.json().data.implementation.status,'applied_to_completion');
+ const applied=await f.write('POST',endpoint,{kind:'completion',ticket_id:task.id,completion_id:id,closure_id:null,receipt:'Owner checked current accepted improvement result'},candidate.etag);assert.equal(applied.statusCode,200,applied.body);assert.equal(applied.json().data.state,'implemented');assert.equal(applied.json().data.implementation.status,scenario.steps[3]);
 });
