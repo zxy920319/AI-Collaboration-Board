@@ -61,8 +61,8 @@
     },
     {
       "file": "contracts/openapi.json",
-      "bytes": 1137483,
-      "sha256": "a56ae69d0aa4141a9057d26cc94d393cc9155bc411818e98716d84e108728948"
+      "bytes": 1137620,
+      "sha256": "e430d5972fda7e1ab3e774f675f3513bfabc30a75222b557f84820822e98ceef"
     },
     {
       "file": "docs/00-product-brief.md",

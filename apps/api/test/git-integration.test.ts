@@ -1,12 +1,13 @@
 import {contentHash} from '../src/local/canonical.ts';
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {mkdtempSync,writeFileSync} from 'node:fs';
+import {mkdtempSync,readFileSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {execFileSync} from 'node:child_process';
 import {localFixture} from './local-fixture.ts';
+import {contractSchemas} from '../src/local/schemas.ts';
 import {grantDirectory} from '../src/local/files.ts';
 const definition={description:'Work',scope:[],out_of_scope:[],acceptance:[{id:'AC',text:'Proof',required:true}],spec_ids:[],depends_on_ids:[],resource_scopes:[]};
 for(const mode of ['prepared','local','recovered'])test(mode==='recovered'?'recovers an existing first-parent merge with the exact ticket result':mode==='local'?'explicit local gate does not re-observe unavailable Git even when an earlier merge receipt exists':'only verified Git integration completes code work; stale target and fabricated reports cannot pass',async t=>{
@@ -34,7 +35,17 @@ for(const mode of ['prepared','local','recovered'])test(mode==='recovered'?'reco
   const wrongTip=await f.write('POST',integration+'/prepare',{...preparation,existing_merge_commit:result},c.etag);assert.equal(wrongTip.statusCode,409,wrongTip.body);
   const wrongMethod=await f.write('POST',integration+'/prepare',{...preparation,existing_merge_commit:merged,merge_method:'squash'},c.etag);assert.equal(wrongMethod.statusCode,409,wrongMethod.body);
   const recovered=await f.write('POST',integration+'/prepare',{...preparation,existing_merge_commit:merged},c.etag);assert.equal(recovered.statusCode,201,recovered.body);
-  assert.equal(recovered.json().data.target_before,base);leaseId=recovered.json().data.id;
+  const lease=recovered.json().data;
+  assert.equal(lease.target_before,base);leaseId=lease.id;
+  const readback=(await f.read(integration)).json().data.prepared;
+  assert.deepEqual(readback,lease);
+  const openapi=JSON.parse(readFileSync(new URL('../../../AI-Collaboration-Board-Docs/contracts/openapi.json',import.meta.url),'utf8'));
+  const {$id,...runtimeLease}=contractSchemas.IntegrationLease as {$id:string;properties:Record<string,{pattern?:string}>};
+  assert.deepEqual(runtimeLease,openapi.components.schemas.IntegrationLease);
+  const extra=Object.keys(lease).filter(key=>!Object.hasOwn(runtimeLease.properties,key));
+  assert.deepEqual(extra,[]);
+  assert.match(lease.existing_merge_commit,new RegExp(runtimeLease.properties.existing_merge_commit!.pattern!));
+  assert.equal(lease.existing_merge_commit,merged);
  }
  const verified=await f.write('POST','/tickets/'+c.id+'/integration/verify',{lease_id:leaseId!,merge_commit:merged},c.etag);assert.equal(verified.statusCode,201,verified.body);assert.equal(verified.json().data.verification.target_commit,merged);
  if(mode==='local'){
