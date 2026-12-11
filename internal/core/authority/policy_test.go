@@ -42,7 +42,10 @@ func TestProjectScopeMatrix(t *testing.T) {
 			identity := authority.Identity{
 				ActorID: "agent", Role: authority.Agent, WorkspaceID: "workspace", SessionID: "session",
 				BoundProjectID: "project", ExpiresAt: now.Add(time.Hour),
-				ProjectScopes: map[string]map[authority.Scope]bool{"project": {authority.Read: true, scope: true}},
+				ProjectScopes: map[string]map[authority.Scope]bool{
+					"project":       {authority.Read: true, scope: true},
+					"other-project": {authority.Read: true, scope: true},
+				},
 			}
 			store := identities{"credential": identity}
 			log := &auditLog{}
