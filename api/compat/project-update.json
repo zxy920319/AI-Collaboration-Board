@@ -1,0 +1,64 @@
+{
+  "operation": "PATCH /api/v1/projects/{id}",
+  "initialName": "Original",
+  "scenarios": [
+    {
+      "name": "missing If-Match",
+      "etag": "none",
+      "key": "missing-etag",
+      "nameValue": "Ignored",
+      "status": 428,
+      "code": "PRECONDITION_REQUIRED",
+      "persistedName": "Original",
+      "replayed": false
+    },
+    {
+      "name": "missing idempotency key",
+      "etag": "initial",
+      "key": "none",
+      "nameValue": "Ignored",
+      "status": 428,
+      "code": "PRECONDITION_REQUIRED",
+      "persistedName": "Original",
+      "replayed": false
+    },
+    {
+      "name": "successful update",
+      "etag": "initial",
+      "key": "update",
+      "nameValue": "Revised",
+      "status": 200,
+      "persistedName": "Revised",
+      "replayed": false
+    },
+    {
+      "name": "repeat with original ETag",
+      "etag": "initial",
+      "key": "update",
+      "nameValue": "Revised",
+      "status": 200,
+      "persistedName": "Revised",
+      "replayed": true
+    },
+    {
+      "name": "same key with new payload",
+      "etag": "current",
+      "key": "update",
+      "nameValue": "Ignored",
+      "status": 409,
+      "code": "IDEMPOTENCY_KEY_REUSED",
+      "persistedName": "Revised",
+      "replayed": false
+    },
+    {
+      "name": "stale ETag with fresh key",
+      "etag": "initial",
+      "key": "stale",
+      "nameValue": "Ignored",
+      "status": 412,
+      "code": "VERSION_MISMATCH",
+      "persistedName": "Revised",
+      "replayed": false
+    }
+  ]
+}

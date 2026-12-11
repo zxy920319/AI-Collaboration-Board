@@ -1,0 +1,256 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Witchup Core HTTP API",
+    "version": "1.0.0",
+    "description": "Implemented health surface and shared API v1 components. Legacy business routes are migrated in subsequent tickets."
+  },
+  "paths": {
+    "/api/v1/health/live": {
+      "get": {
+        "operationId": "getLiveness",
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Live"
+          }
+        }
+      }
+    },
+    "/api/v1/health/ready": {
+      "get": {
+        "operationId": "getReadiness",
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Ready"
+          },
+          "503": {
+            "$ref": "#/components/responses/NotReady"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "parameters": {
+      "IfMatch": {
+        "name": "If-Match",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "description": "Send the exact current strong resource ETag, including quotes. Missing preconditions return 428; stale tags return 412. A successful same-key replay returns the original response before rechecking a now-stale ETag."
+      },
+      "IdempotencyKey": {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "description": "Required for mutations. Scoped to workspace, principal/session, method and path. Repeating the same key with the same canonical payload returns the recorded status, body and ETag, with meta.replayed=true. A different payload returns 409 and makes no write."
+      }
+    },
+    "headers": {
+      "ETag": {
+        "schema": {
+          "type": "string"
+        },
+        "description": "Opaque strong entity tag. Echo it exactly in If-Match."
+      }
+    },
+    "schemas": {
+      "Liveness": {
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok"
+            ]
+          }
+        }
+      },
+      "Readiness": {
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "not_ready"
+            ]
+          }
+        }
+      },
+      "ErrorEnvelope": {
+        "type": "object",
+        "required": [
+          "error",
+          "meta"
+        ],
+        "properties": {
+          "error": {
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable"
+            ],
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "retryable": {
+                "type": "boolean"
+              },
+              "details": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          },
+          "meta": {
+            "type": "object",
+            "required": [
+              "request_id"
+            ],
+            "properties": {
+              "request_id": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "responses": {
+      "Live": {
+        "description": "Process is alive",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Liveness"
+            }
+          }
+        }
+      },
+      "Ready": {
+        "description": "Storage is ready",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Readiness"
+            },
+            "example": {
+              "status": "ready"
+            }
+          }
+        }
+      },
+      "NotReady": {
+        "description": "Storage is unavailable",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Readiness"
+            },
+            "example": {
+              "status": "not_ready"
+            }
+          }
+        }
+      },
+      "MissingPrecondition": {
+        "description": "Missing If-Match or Idempotency-Key (428)",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorEnvelope"
+            },
+            "example": {
+              "error": {
+                "code": "PRECONDITION_REQUIRED",
+                "message": "PRECONDITION_REQUIRED",
+                "retryable": false
+              },
+              "meta": {
+                "request_id": "request-1"
+              }
+            }
+          }
+        }
+      },
+      "StaleETag": {
+        "description": "If-Match differs from current ETag (412)",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorEnvelope"
+            },
+            "example": {
+              "error": {
+                "code": "VERSION_MISMATCH",
+                "message": "VERSION_MISMATCH",
+                "retryable": false
+              },
+              "meta": {
+                "request_id": "request-2"
+              }
+            }
+          }
+        }
+      },
+      "KeyReused": {
+        "description": "Idempotency key reused with a different payload (409)",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorEnvelope"
+            },
+            "example": {
+              "error": {
+                "code": "IDEMPOTENCY_KEY_REUSED",
+                "message": "IDEMPOTENCY_KEY_REUSED",
+                "retryable": false
+              },
+              "meta": {
+                "request_id": "request-3"
+              }
+            }
+          }
+        }
+      },
+      "UnsupportedVersion": {
+        "description": "An /api/vN version other than v1 was requested (404)",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorEnvelope"
+            },
+            "example": {
+              "error": {
+                "code": "UNSUPPORTED_API_VERSION",
+                "message": "UNSUPPORTED_API_VERSION",
+                "retryable": false
+              },
+              "meta": {
+                "request_id": "request-4"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
