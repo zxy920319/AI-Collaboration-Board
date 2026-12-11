@@ -86,9 +86,14 @@ func startWork(t *testing.T, p *Project, ticket Ticket, current executioncontext
 		work = executioncontext.Workspace{Host: "host", Label: ticket.ID + "-" + sessionID, RepositoryID: "repo",
 			Branch: "work/" + ticket.ID, BaseCommit: strings.Repeat("a", 40), RepositoryIdentityMatch: true}
 	}
-	run, err := p.Start(ticketMatch(claimed), Actor{SessionID: sessionID}, ticket.ID+"-execution-"+sessionID, capture(t, p, current), current, work, testTime)
+	run, err := p.Start(ticketMatch(claimed), Actor{SessionID: sessionID}, ticket.ID+"-execution-"+sessionID, capture(t, p, current), current, checkedWorkspace(work), testTime)
 	requireOK(t, err)
 	return run, current
+}
+
+func checkedWorkspace(workspace executioncontext.Workspace) WorkspaceReport {
+	workspace.ChecksSummary = "Verified checkout"
+	return WorkspaceReport{Workspace: workspace}
 }
 
 func submissionFor(run Execution) Submission {
@@ -143,7 +148,7 @@ func TestSimultaneousClaimAndStartHaveOneWinner(t *testing.T) {
 	for _, id := range []string{"first", "second"} {
 		wg.Go(func() {
 			<-ready
-			_, err := p.Start(match, Actor{SessionID: claimed.PrimarySessionID}, id, snapshotID, current, executioncontext.Workspace{Host: "host", Label: "checkout", Mode: "logical"}, testTime)
+			_, err := p.Start(match, Actor{SessionID: claimed.PrimarySessionID}, id, snapshotID, current, checkedWorkspace(executioncontext.Workspace{Host: "host", Label: "checkout", Mode: "logical"}), testTime)
 			outcomes <- err
 		})
 	}
@@ -185,7 +190,7 @@ func TestSessionEndDoesNotCompleteAndReleasesWorkspace(t *testing.T) {
 	after, err = p.Claim(ticketMatch(after), "two", capture(t, p, current), current)
 	requireOK(t, err)
 	current = currentWork(after, "Rules")
-	restarted, err := p.Start(ticketMatch(after), Actor{SessionID: "two"}, "restart", capture(t, p, current), current, run.Workspace, testTime.Add(time.Second))
+	restarted, err := p.Start(ticketMatch(after), Actor{SessionID: "two"}, "restart", capture(t, p, current), current, checkedWorkspace(run.Workspace), testTime.Add(time.Second))
 	requireOK(t, err)
 	if restarted.Workspace != run.Workspace {
 		t.Fatal("released workspace unavailable")
@@ -226,7 +231,7 @@ func TestStaleResultRequiresFreshAcknowledgementAndParentRemainsOpen(t *testing.
 	if len(oldProgress) != 1 || oldProgress[0] != report {
 		t.Fatalf("stale submission changed prior progress: %+v", oldProgress)
 	}
-	_, err = p.Acknowledge(runMatch(t, p, run), actor, newSnapshot, current, run.Workspace, testTime.Add(time.Second))
+	_, err = p.Acknowledge(runMatch(t, p, run), actor, newSnapshot, current, checkedWorkspace(run.Workspace), testTime.Add(time.Second))
 	requireOK(t, err)
 	pending.Result.Artifacts = []string{"example"}
 	completed, err := p.Complete(runMatch(t, p, run), actor, pending, current, nil)
@@ -330,7 +335,7 @@ func TestLinkedSessionEndPreservesOtherExecution(t *testing.T) {
 	requireOK(t, err)
 	ticket, err = p.Claim(ticketMatch(ticket), "two", capture(t, p, current), current)
 	requireOK(t, err)
-	second, err := p.Start(ticketMatch(ticket), Actor{SessionID: "two"}, "second", capture(t, p, current), current, executioncontext.Workspace{Host: "host", Label: "other checkout"}, testTime)
+	second, err := p.Start(ticketMatch(ticket), Actor{SessionID: "two"}, "second", capture(t, p, current), current, checkedWorkspace(executioncontext.Workspace{Host: "host", Label: "other checkout"}), testTime)
 	requireOK(t, err)
 	if err := p.Stop(runMatch(t, p, first), Actor{SessionID: "two"}, "Wrong participant", false, testTime); !errors.Is(err, ErrForbidden) {
 		t.Fatalf("wrong session could stop another execution: %v", err)
@@ -351,4 +356,32 @@ func TestLinkedSessionEndPreservesOtherExecution(t *testing.T) {
 	if ticket.State != Done || ticket.CompletionID != completion.ID {
 		t.Fatalf("ending session changed accepted result: %+v", ticket)
 	}
+}
+
+func TestWorkspaceConfirmsAcceptedDependency(t *testing.T) {
+	p := workProject(t, General)
+	first, err := p.AddTicket(Ticket{ID: "prerequisite", Title: "Prerequisite"})
+	requireOK(t, err)
+	run, current := startWork(t, p, first, currentWork(first, "Rules"), "one")
+	completed, err := p.Complete(runMatch(t, p, run), Actor{SessionID: "one"}, submissionFor(run), current, nil)
+	requireOK(t, err)
+
+	next, err := p.AddTicket(Ticket{ID: "next", Title: "Next", DependsOn: []string{first.ID}})
+	requireOK(t, err)
+	current = currentWork(next, "Rules")
+	current.Ticket.Definition.DependsOnIDs = next.DependsOn
+	current.Dependencies = []executioncontext.Dependency{{TicketID: first.ID, CompletionID: &completed.ID, Summary: completed.Summary}}
+	next, err = p.Claim(ticketMatch(next), "two", capture(t, p, current), current)
+	requireOK(t, err)
+	current.Ticket.AssignmentEpoch = next.AssignmentEpoch
+	current.Ticket.SessionID = &next.PrimarySessionID
+	snapshot := capture(t, p, current)
+	report := checkedWorkspace(executioncontext.Workspace{Host: "host", Label: "next"})
+	actor := Actor{SessionID: "two"}
+	if _, err := p.Start(ticketMatch(next), actor, "next-run", snapshot, current, report, testTime.Add(time.Minute)); !errors.Is(err, ErrDependencyNotDone) {
+		t.Fatalf("dependency inclusion was not checked: %v", err)
+	}
+	report.Dependencies = []DependencyCheck{{TicketID: first.ID, CompletionID: completed.ID, Included: true, Evidence: "Accepted output is present"}}
+	_, err = p.Start(ticketMatch(next), actor, "next-run", snapshot, current, report, testTime.Add(time.Minute))
+	requireOK(t, err)
 }

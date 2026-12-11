@@ -38,6 +38,16 @@ func (b Blockage) unresolved() bool {
 	return !b.BlockedAt.IsZero() && b.ResolvedAt.IsZero()
 }
 
+type WorkspaceReport struct {
+	executioncontext.Workspace
+	Dependencies []DependencyCheck
+}
+
+type DependencyCheck struct {
+	TicketID, CompletionID, Evidence string
+	Included                         bool
+}
+
 type ExecutionMatch struct {
 	ID                             string
 	TicketVersion, AssignmentEpoch uint64
@@ -49,7 +59,7 @@ type Progress struct {
 	ContextStale                      bool
 }
 
-func (p *Project) Start(match TicketMatch, actor Actor, id, snapshotID string, current executioncontext.Content, workspace executioncontext.Workspace, at time.Time) (Execution, error) {
+func (p *Project) Start(match TicketMatch, actor Actor, id, snapshotID string, current executioncontext.Content, report WorkspaceReport, at time.Time) (Execution, error) {
 	p.work.mu.Lock()
 	defer p.work.mu.Unlock()
 	ticket, err := p.matchTicket(match)
@@ -77,11 +87,11 @@ func (p *Project) Start(match TicketMatch, actor Actor, id, snapshotID string, c
 	if err := p.checkContext(ticket, current); err != nil {
 		return Execution{}, err
 	}
-	if err := p.checkWorkspace(ticket, id, workspace); err != nil {
+	if err := p.checkWorkspace(ticket, id, report, current.Dependencies); err != nil {
 		return Execution{}, err
 	}
 	binding := executioncontext.Execution{ID: id, TicketID: ticket.ID, SessionID: actor.SessionID, AssignmentEpoch: ticket.AssignmentEpoch}
-	ack, err := p.work.contexts.Begin(binding, current, snapshotID, workspace, at)
+	ack, err := p.work.contexts.Begin(binding, current, snapshotID, report.Workspace, at)
 	if err != nil {
 		return Execution{}, err
 	}
@@ -113,7 +123,19 @@ func (p *Project) participant(ticket Ticket, actor Actor) (string, error) {
 	return session.ActorID, nil
 }
 
-func (p *Project) checkWorkspace(ticket Ticket, executionID string, workspace executioncontext.Workspace) error {
+func (p *Project) checkWorkspace(ticket Ticket, executionID string, report WorkspaceReport, dependencies []executioncontext.Dependency) error {
+	workspace := report.Workspace
+	if !hasText(workspace.ChecksSummary) {
+		return ErrInvalid
+	}
+	for _, dependency := range dependencies {
+		if !slices.ContainsFunc(report.Dependencies, func(check DependencyCheck) bool {
+			return dependency.CompletionID != nil && check.TicketID == dependency.TicketID &&
+				check.CompletionID == *dependency.CompletionID && check.Included && hasText(check.Evidence)
+		}) {
+			return ErrDependencyNotDone
+		}
+	}
 	for id, other := range p.work.executions {
 		if id == executionID || other.State != ExecutionActive {
 			continue
@@ -171,7 +193,7 @@ func (p *Project) activeExecution(match ExecutionMatch, actor Actor, ending bool
 	return run, ticket, nil
 }
 
-func (p *Project) Acknowledge(match ExecutionMatch, actor Actor, snapshotID string, current executioncontext.Content, workspace executioncontext.Workspace, at time.Time) (Execution, error) {
+func (p *Project) Acknowledge(match ExecutionMatch, actor Actor, snapshotID string, current executioncontext.Content, report WorkspaceReport, at time.Time) (Execution, error) {
 	p.work.mu.Lock()
 	defer p.work.mu.Unlock()
 	run, ticket, err := p.activeExecution(match, actor, false)
@@ -184,10 +206,10 @@ func (p *Project) Acknowledge(match ExecutionMatch, actor Actor, snapshotID stri
 	if err := p.checkContext(ticket, current); err != nil {
 		return Execution{}, err
 	}
-	if err := p.checkWorkspace(ticket, run.Binding.ID, workspace); err != nil {
+	if err := p.checkWorkspace(ticket, run.Binding.ID, report, current.Dependencies); err != nil {
 		return Execution{}, err
 	}
-	ack, err := p.work.contexts.Acknowledge(run.Binding, current, snapshotID, workspace, at)
+	ack, err := p.work.contexts.Acknowledge(run.Binding, current, snapshotID, report.Workspace, at)
 	if err != nil {
 		return Execution{}, err
 	}

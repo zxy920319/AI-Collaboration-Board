@@ -20,7 +20,7 @@ type Workspace struct {
 	RepositoryID, Branch, BaseCommit string
 	RepositoryIdentityMatch          bool
 	Dirty                            bool
-	DirtyHandling                    string
+	DirtyHandling, ChecksSummary     string
 }
 
 type Acknowledgement struct {
