@@ -149,3 +149,93 @@ func must(t *testing.T, err error) {
 		t.Fatal(err)
 	}
 }
+
+func TestToolSourceRequiresNetworkHost(t *testing.T) {
+	for _, source := range []string{
+		"https:////user:fixture@example.test/skill",
+		"https:user:fixture@example.test/tool",
+		"https://",
+		"https://:443/tool",
+		"ssh:/repository",
+		"git:/repository",
+	} {
+		t.Run(source, func(t *testing.T) {
+			p := requirements.NewProject("project", "", nil)
+			entry := requirements.ToolRequirement{
+				ID: "skill", Kind: "skill", Name: "Example", Version: "1.2.3",
+				Source: source, Purpose: "Test", SHA256: strings.Repeat("a", 64),
+			}
+			_, err := p.PublishManifest(0, []requirements.ToolRequirement{entry}, "owner", time.Unix(100, 0))
+			if !errors.Is(err, requirements.ErrInvalid) || p.CurrentManifest().Revision != 0 {
+				t.Fatalf("malformed source was not rejected atomically: %v", err)
+			}
+		})
+	}
+	p := requirements.NewProject("project", "", nil)
+	for index, source := range []string{"https://example.test/skill", "ssh://git@example.test/repo", "npm:example"} {
+		entry := requirements.ToolRequirement{
+			ID: "skill", Kind: "skill", Name: "Example", Version: "1.2.3",
+			Source: source, Purpose: "Test", SHA256: strings.Repeat("a", 64),
+		}
+		_, err := p.PublishManifest(uint64(index), []requirements.ToolRequirement{entry}, "owner", time.Unix(100, 0))
+		must(t, err)
+	}
+}
+
+func TestToolVersionRejectsUnicodeWhitespace(t *testing.T) {
+	for _, version := range []string{"latest\u00a0", "1.\u20032", "1.\f2", "\ufeffmain"} {
+		t.Run(version, func(t *testing.T) {
+			p := requirements.NewProject("project", "", nil)
+			entry := requirements.ToolRequirement{
+				ID: "skill", Kind: "skill", Name: "Example", Version: version,
+				Source: "https://example.test/skill", Purpose: "Test", SHA256: strings.Repeat("a", 64),
+			}
+			_, err := p.PublishManifest(0, []requirements.ToolRequirement{entry}, "owner", time.Unix(100, 0))
+			if !errors.Is(err, requirements.ErrInvalid) || p.CurrentManifest().Revision != 0 {
+				t.Fatalf("whitespace version was not rejected atomically: %v", err)
+			}
+		})
+	}
+}
+
+func TestArchivedReferenceAllowsOnlyUnchangedRestore(t *testing.T) {
+	p := requirements.NewProject("project", "", func(id string) bool { return id == "old" || id == "new" })
+	ref, err := p.SaveReference(requirements.Reference{
+		ID: "ref", Kind: requirements.URL, Title: "Source", Locator: "https://example.test/doc",
+		Provenance: "Owner", AccessCondition: "Public", Language: "en", TicketIDs: []string{"old"},
+	}, 0)
+	must(t, err)
+	ref.Archived = true
+	archived, err := p.SaveReference(ref, ref.Version)
+	must(t, err)
+	for _, change := range []struct {
+		name string
+		edit func(*requirements.Reference)
+	}{
+		{"archived metadata edit", func(r *requirements.Reference) { r.Title = "Changed" }},
+		{"restore with link change", func(r *requirements.Reference) { r.Archived = false; r.TicketIDs = []string{"new"} }},
+		{"archived no-op", func(_ *requirements.Reference) {}},
+	} {
+		t.Run(change.name, func(t *testing.T) {
+			attempt := archived
+			change.edit(&attempt)
+			_, err := p.SaveReference(attempt, archived.Version)
+			if !errors.Is(err, requirements.ErrArchived) {
+				t.Fatalf("expected ARCHIVED, got %v", err)
+			}
+			current, err := p.Reference(archived.ID)
+			must(t, err)
+			if current.Version != archived.Version || !current.Archived || current.Title != archived.Title || current.TicketIDs[0] != "old" {
+				t.Fatalf("failed edit changed reference: %+v", current)
+			}
+		})
+	}
+	restore := archived
+	restore.Archived = false
+	restore.SpecIDs = []string{}
+	restored, err := p.SaveReference(restore, archived.Version)
+	must(t, err)
+	if restored.Archived || restored.Version != archived.Version+1 || restored.TicketIDs[0] != "old" {
+		t.Fatalf("unexpected restored reference: %+v", restored)
+	}
+}

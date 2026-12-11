@@ -2,6 +2,7 @@ package requirements
 
 import (
 	"net/url"
+	"slices"
 	"strings"
 	"time"
 )
@@ -38,6 +39,12 @@ func (p *Project) SaveReference(ref Reference, expected uint64) (Reference, erro
 	old, exists := p.references[ref.ID]
 	if old.Version != expected {
 		return Reference{}, ErrVersion
+	}
+	if old.Archived && (ref.Archived || ref.Kind != old.Kind || ref.Title != old.Title ||
+		ref.Locator != old.Locator || ref.Provenance != old.Provenance ||
+		ref.AccessCondition != old.AccessCondition || ref.Language != old.Language ||
+		!slices.Equal(ref.TicketIDs, old.TicketIDs) || !slices.Equal(ref.SpecIDs, old.SpecIDs)) {
+		return Reference{}, ErrArchived
 	}
 	if ref.ID == "" || !validText(ref.Title, 200) || !validText(ref.Locator, 4000) ||
 		!validText(ref.Provenance, 4000) || !validText(ref.AccessCondition, 4000) || !validText(ref.Language, 64) {

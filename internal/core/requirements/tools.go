@@ -8,6 +8,7 @@ import (
 	"slices"
 	"strings"
 	"time"
+	"unicode"
 )
 
 // ToolRequirement is shared metadata. Credentials belong to the client vault.
@@ -87,7 +88,8 @@ func (p *Project) PublishManifest(expected uint64, entries []ToolRequirement, ac
 
 func validTool(entry ToolRequirement) bool {
 	if (entry.Kind != "mcp" && entry.Kind != "skill") || !validText(entry.Name, 200) || !validText(entry.Purpose, 1000) || !validText(entry.Version, 128) ||
-		strings.ContainsAny(entry.Version, " \t\r\n|*~^<>") {
+		strings.ContainsAny(entry.Version, "|*~^<>") ||
+		strings.ContainsFunc(entry.Version, func(r rune) bool { return unicode.IsSpace(r) || r == '\uFEFF' }) {
 		return false
 	}
 	switch strings.ToLower(entry.Version) {
@@ -114,7 +116,9 @@ func validTool(entry ToolRequirement) bool {
 		}
 	}
 	switch parsed.Scheme {
-	case "https", "http", "ssh", "git", "file", "npm", "pypi", "registry", "skill", "reference":
+	case "https", "http", "ssh", "git":
+		return parsed.Opaque == "" && parsed.Hostname() != ""
+	case "file", "npm", "pypi", "registry", "skill", "reference":
 		return true
 	default:
 		return false
