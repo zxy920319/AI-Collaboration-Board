@@ -11,8 +11,8 @@
   "files": [
     {
       "file": "FULL-SPEC.md",
-      "bytes": 470531,
-      "sha256": "020c31acddabd5e278f6b17da96e8c2ded6b9fe6570f6dce4ee49354ef3d47ab"
+      "bytes": 470845,
+      "sha256": "a5a86aaf1a5952fc5ec716e144e41988ef01a07b7cf391a6d03267272323642e"
     },
     {
       "file": "GLOSSARY.md",
@@ -61,8 +61,8 @@
     },
     {
       "file": "contracts/openapi.json",
-      "bytes": 1137348,
-      "sha256": "d330b7170ffbf62fc4a3e83fe4a50a91f2902ef4e1970dda50552a6f92a2b454"
+      "bytes": 1180440,
+      "sha256": "0804ec73e32bdbb7e7700b11c89ac0b64442b387b7247effb2477086fdcbdb67"
     },
     {
       "file": "docs/00-product-brief.md",
@@ -91,8 +91,8 @@
     },
     {
       "file": "docs/05-api-contract.md",
-      "bytes": 63796,
-      "sha256": "6eae76c6ce192f89c129992c29da1834889d9a8a9e1410d661e472c212a92cea"
+      "bytes": 64612,
+      "sha256": "1239d07b5dfd3c33cda536d1e6f29836508bf9979eacf20cebada987fcd2900d"
     },
     {
       "file": "docs/06-architecture.md",

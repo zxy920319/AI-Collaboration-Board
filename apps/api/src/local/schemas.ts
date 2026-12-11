@@ -9313,6 +9313,10 @@ export const contractSchemas: Record<string, object> ={
           }
         }
       },
+      "existing_merge_commit": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{40}([a-f0-9]{24})?$"
+      },
       "merge_method": {
         "enum": [
           "merge",
