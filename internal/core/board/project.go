@@ -1,5 +1,6 @@
 // Package board defines project classification, ticket hierarchy and quick-capture rules.
-// A Project is a single mutable aggregate. Its caller owns the transaction.
+// A Project is a single mutable aggregate. Lifecycle calls serialize with each
+// other. Callers must serialize other board operations with lifecycle calls.
 package board
 
 import (
@@ -9,6 +10,8 @@ import (
 	"slices"
 	"strings"
 	"unicode/utf16"
+
+	"github.com/zxy920319/witchup/internal/core/executioncontext"
 )
 
 var (
@@ -65,15 +68,19 @@ type Classification struct {
 }
 
 type Ticket struct {
-	ID, Key, Title, Description string
-	ParentID, ClassificationID  string
-	Kind                        Kind
-	State                       State
-	Column                      Column
-	Position                    int64
-	Archived, ClosureValid      bool
-	Version                     uint64
-	DependsOn                   []string
+	ID, Key, Title, Description  string
+	ParentID, ClassificationID   string
+	Kind                         Kind
+	State                        State
+	Column                       Column
+	Position                     int64
+	Archived, ClosureValid       bool
+	Version, TaskVersion         uint64
+	AssignmentEpoch              uint64
+	AssigneeID, PrimarySessionID string
+	CompletionID                 string
+	CompletionGate               CompletionGate
+	DependsOn                    []string
 }
 
 type Idea struct {
@@ -93,6 +100,7 @@ type Project struct {
 	ideas           map[string]Idea
 	events          []Event
 	nextNumber      uint64
+	work            lifecycle
 }
 
 func NewProject(id, key, name string, defaultKind Kind) (*Project, error) {
@@ -104,6 +112,7 @@ func NewProject(id, key, name string, defaultKind Kind) (*Project, error) {
 		classifications: map[string]Classification{}, tickets: map[string]Ticket{},
 		ideas: map[string]Idea{}, nextNumber: 1,
 		events: []Event{{ObjectID: id, Action: "project.created"}},
+		work:   newLifecycle(executioncontext.NewLedger()),
 	}, nil
 }
 
@@ -218,13 +227,24 @@ func (p *Project) AddTicket(input Ticket) (Ticket, error) {
 	if err != nil {
 		return Ticket{}, err
 	}
-	if p.tickets[input.ParentID].State == InProgress {
+	if p.tickets[input.ParentID].State == InProgress || p.ticketHasActive(input.ParentID) {
 		return Ticket{}, ErrActiveExecution
 	}
 	input.ClassificationID = node
 	input.Key = fmt.Sprintf("%s-%03d", p.details.Key, p.nextNumber)
 	input.State, input.Column, input.Version = Todo, TodoColumn, 1
 	input.Archived, input.ClosureValid = false, false
+	input.TaskVersion, input.AssignmentEpoch = 1, 0
+	input.AssigneeID, input.PrimarySessionID, input.CompletionID = "", "", ""
+	if input.CompletionGate == "" {
+		input.CompletionGate = WorkCompleted
+		if input.Kind == Code {
+			input.CompletionGate = Merged
+		}
+	}
+	if input.CompletionGate != WorkCompleted && input.CompletionGate != Merged {
+		return Ticket{}, ErrInvalid
+	}
 	input.Position = p.nextTicketPosition(input, "")
 	input.DependsOn = slices.Clone(input.DependsOn)
 	proposed := maps.Clone(p.tickets)
@@ -276,7 +296,7 @@ func (p *Project) UpdateTicket(id string, expected uint64, title, description, p
 		return err
 	}
 	structural := old.ParentID != parentID || old.ClassificationID != node || old.Archived != archived
-	if structural && (p.tickets[parentID].State == InProgress || p.hasActive(func(t Ticket) bool { return p.inTicketTree(t.ID, id) })) {
+	if structural && (p.tickets[parentID].State == InProgress || p.ticketHasActive(parentID) || p.hasActive(func(t Ticket) bool { return p.inTicketTree(t.ID, id) })) {
 		return ErrActiveExecution
 	}
 	definitionChanged := title != old.Title || description != old.Description || !slices.Equal(dependsOn, old.DependsOn)
@@ -287,6 +307,9 @@ func (p *Project) UpdateTicket(id string, expected uint64, title, description, p
 	next.Title, next.Description, next.ParentID, next.ClassificationID, next.Archived = title, description, parentID, node, archived
 	next.DependsOn = slices.Clone(dependsOn)
 	next.Version++
+	if definitionChanged || structural {
+		next.TaskVersion++
+	}
 	proposed := maps.Clone(p.tickets)
 	proposed[id] = next
 	if err := validateTickets(proposed); err != nil {
@@ -376,7 +399,7 @@ func (p *Project) inClassification(id, root string) bool {
 
 func (p *Project) hasActive(test func(Ticket) bool) bool {
 	for _, t := range p.tickets {
-		if t.State == InProgress && test(t) {
+		if (t.State == InProgress || p.ticketHasActive(t.ID)) && test(t) {
 			return true
 		}
 	}

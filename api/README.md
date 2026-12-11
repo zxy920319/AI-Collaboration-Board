@@ -29,3 +29,16 @@ Tool manifests store pinned source, version, checksum, and adapter metadata. Cre
 The Go context ledger captures canonical snapshots of resolved requirements and repository configuration. Starting an execution or acknowledging a new snapshot binds it to the assigned session and the reported checkout base SHA. Submission checks compare both the snapshot and the latest acknowledgement with the current context. Existing snapshots and acknowledgement history remain readable.
 
 Go and the legacy canonical encoder verify the same [context digest fixture](compat/execution-context.json). Evidence ports distinguish agent reports, local tests, Owner confirmations, and legacy records from observations obtained through server-bound verification adapters. The ledger is process-local. HTTP execution routes, durable persistence, and provider verification are subsequent integration work.
+
+## Ownership and execution lifecycle
+
+The Go board records the primary assignment and linked sessions separately.
+Claims compare the ticket version and assignment epoch before writing. Linked
+sessions can run in separate workspaces, but each execution stays bound to its
+own session. Progress, blocking, resuming, stopping, and handoff leave a recorded
+execution history. Ending a session releases its runs and cannot accept a result.
+
+Result submission checks the current acknowledged snapshot and exact workspace
+baseline before storing an immutable completion. Human acceptance and merge
+gates require evidence from separately bound server checks. Completing a leaf
+does not close its parent. Parent closure and delivery history follow in WU-013.

@@ -111,6 +111,7 @@ func (p *Project) Transition(id string, expected uint64, action Action, reason, 
 			return ErrInvalid
 		}
 		t.State = Todo
+		t.CompletionID = ""
 	default:
 		return ErrInvalid
 	}
