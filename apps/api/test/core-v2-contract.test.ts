@@ -23,6 +23,13 @@ test('legacy project update fixture preserves conditional write and replay effec
     const response = await local.app.inject({method:'PATCH',url:'/api/v1'+path,headers,payload:{name:step.nameValue}});
     assert.equal(response.statusCode, step.status, step.name+': '+response.body);
     const payload = response.json();
+    assert.ok(payload.meta.request_id);
+    const expected = JSON.stringify(step.envelope)
+      .replaceAll('<request>', payload.meta.request_id)
+      .replaceAll('<project>', initial.id)
+      .replaceAll('<workspace>', initial.workspace_id)
+      .replaceAll('<created>', initial.created_at);
+    assert.deepEqual(payload, JSON.parse(expected), step.name);
     if (step.code) {
       assert.equal(payload.error.code, step.code, step.name);
       assert.equal(payload.error.retryable, false, step.name);
