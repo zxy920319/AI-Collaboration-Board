@@ -8,7 +8,7 @@ CREATE TABLE actors (
     id uuid PRIMARY KEY,
     workspace_id uuid NOT NULL REFERENCES workspaces,
     role text NOT NULL CHECK (role IN ('owner','agent')),
-    disabled boolean NOT NULL DEFAULT false,
+    disabled boolean NOT NULL DEFAULT false CHECK (role <> 'owner' OR NOT disabled),
     row_version bigint NOT NULL DEFAULT 1 CHECK (row_version > 0),
     created_at timestamptz NOT NULL DEFAULT now(),
     UNIQUE (workspace_id, id)

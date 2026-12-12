@@ -72,6 +72,13 @@ func TestPostgres(t *testing.T) {
 	expectState(t, err, "23505")
 	_, err = q.CreateActor(ctx, CreateActorParams{WorkspaceID: other, ID: agent, Role: "agent"})
 	check(t, err)
+	_, err = q.SetDisabled(ctx, SetDisabledParams{WorkspaceID: w, ID: owner, RowVersion: 1, Disabled: true})
+	expectState(t, err, "23514")
+	unchanged, err := q.GetActor(ctx, GetActorParams{WorkspaceID: w, ID: owner})
+	check(t, err)
+	if unchanged.Disabled || unchanged.RowVersion != 1 {
+		t.Fatal("owner changed despite rejected disable", unchanged)
+	}
 	project := CreateProjectParams{WorkspaceID: w, ID: pid, ProjectKey: "TEST", Name: "Original", DefaultTicketType: "general"}
 	_, err = q.CreateProject(ctx, project)
 	check(t, err)
