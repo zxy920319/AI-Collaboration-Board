@@ -3,7 +3,7 @@
   "info": {
     "title": "Witchup Core HTTP API",
     "version": "1.0.0",
-    "description": "Implemented health surface and shared API v1 components. Legacy business routes are migrated in subsequent tickets."
+    "description": "Health and isolated project name update preview for Core v1."
   },
   "paths": {
     "/api/v1/health/live": {
@@ -25,6 +25,144 @@
           },
           "503": {
             "$ref": "#/components/responses/NotReady"
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{id}": {
+      "patch": {
+        "operationId": "updateProject",
+        "description": "Isolated memory fixture only. Name changes only. Disabled without a fixture identity.",
+        "security": [
+          {
+            "FixtureBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/IfMatch"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "name"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated project or stored replay",
+            "headers": {
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "id",
+                        "key",
+                        "name",
+                        "etag",
+                        "row_version",
+                        "workspace_id"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "key": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "etag": {
+                          "type": "string"
+                        },
+                        "row_version": {
+                          "type": "integer"
+                        },
+                        "workspace_id": {
+                          "type": "string"
+                        }
+                      },
+                      "additionalProperties": true
+                    },
+                    "meta": {
+                      "type": "object",
+                      "required": [
+                        "request_id"
+                      ],
+                      "properties": {
+                        "request_id": {
+                          "type": "string"
+                        },
+                        "replayed": {
+                          "type": "boolean"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/KeyReused"
+          },
+          "412": {
+            "$ref": "#/components/responses/StaleETag"
+          },
+          "428": {
+            "$ref": "#/components/responses/MissingPrecondition"
+          },
+          "default": {
+            "description": "Invalid input, access denied, project missing or authorization unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
           }
         }
       }
@@ -250,6 +388,12 @@
             }
           }
         }
+      }
+    },
+    "securitySchemes": {
+      "FixtureBearer": {
+        "type": "http",
+        "scheme": "bearer"
       }
     }
   }

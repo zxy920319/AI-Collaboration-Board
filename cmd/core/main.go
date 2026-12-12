@@ -38,8 +38,12 @@ func run(ctx context.Context, addr string) error {
 
 	storage := &memory.Storage{}
 	defer storage.Close()
+	handler, err := previewHandler(storage, os.Getenv("WITCHUP_CORE_FIXTURE_TOKEN"))
+	if err != nil {
+		return err
+	}
 	server := &http.Server{
-		Handler:           core.Handler(storage),
+		Handler:           handler,
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       10 * time.Second,
 		WriteTimeout:      10 * time.Second,
