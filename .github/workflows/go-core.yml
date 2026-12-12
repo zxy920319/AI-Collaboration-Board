@@ -25,3 +25,26 @@ jobs:
         run: go test ./...
       - name: Build
         run: go build ./...
+
+  postgres:
+    name: PostgreSQL repository tests
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17.12-alpine
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 127.0.0.1:5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 2s --health-timeout 5s --health-retries 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Exercise migrations and repository constraints
+        env:
+          WITCHUP_TEST_POSTGRES: postgres://postgres@127.0.0.1:5432/postgres?sslmode=disable
+        run: go test -count=1 -v ./internal/adapters/postgres
