@@ -19,6 +19,9 @@ const (
 )
 
 type Reference struct {
+	CheckedAt                                                  *time.Time `json:"checked_at"`
+	SourceByteLength                                           *int64     `json:"source_byte_length"`
+	SourceModifiedAt                                           *time.Time `json:"source_modified_at"`
 	AttachmentID, DirectoryGrantID, RelativePath, Availability string
 	ID                                                         string
 	Kind                                                       ReferenceKind
@@ -56,8 +59,33 @@ func (p *Project) saveReference(ref Reference, expected uint64, checked bool) (R
 	if !exists && len(p.references) >= 10000 {
 		return Reference{}, ErrInvalid
 	}
-	if !checked && (ref.Availability != "" || ref.AttachmentID != "" || ref.DirectoryGrantID != "" || ref.RelativePath != "" || old.AttachmentID != "" || old.DirectoryGrantID != "") {
+	if !checked && (ref.CheckedAt != nil || ref.SourceByteLength != nil || ref.SourceModifiedAt != nil || ref.Availability != "" || ref.AttachmentID != "" || ref.DirectoryGrantID != "" || ref.RelativePath != "" || old.AttachmentID != "" || old.DirectoryGrantID != "") {
 		return Reference{}, ErrInvalid
+	}
+	if checked {
+		switch ref.Availability {
+		case "available":
+			if ref.DirectoryGrantID != "" {
+				if ref.CheckedAt == nil || ref.SourceByteLength == nil || *ref.SourceByteLength < 0 || ref.SourceModifiedAt == nil {
+					return Reference{}, ErrInvalid
+				}
+			} else if ref.AttachmentID == "" {
+				return Reference{}, ErrInvalid
+			}
+		case "missing":
+			if ref.DirectoryGrantID == "" || ref.CheckedAt == nil || ref.SourceByteLength != nil || ref.SourceModifiedAt != nil {
+				return Reference{}, ErrInvalid
+			}
+		case "reference_only":
+			if ref.DirectoryGrantID != "" || ref.AttachmentID != "" {
+				return Reference{}, ErrInvalid
+			}
+		default:
+			return Reference{}, ErrInvalid
+		}
+		if ref.DirectoryGrantID == "" && (ref.CheckedAt != nil || ref.SourceByteLength != nil || ref.SourceModifiedAt != nil) {
+			return Reference{}, ErrInvalid
+		}
 	}
 	if old.Version != expected {
 		return Reference{}, ErrVersion

@@ -182,11 +182,17 @@ func (s *Assets) Read(a Access, id, ifNoneMatch string) (Attachment, []byte, err
 	return m, bytes.Clone(f.data), nil
 }
 
+type Observation struct {
+	Found    bool
+	Size     int64
+	Modified time.Time
+}
+
 // Directory is returned by a trusted resolver for a live grant. Inspect must
-// enforce root containment including links, and return false for missing files.
+// enforce root containment including links, and return an empty observation for missing files.
 type Directory struct {
 	ProjectID, SessionID string
-	Inspect              func(relative string) (bool, error)
+	Inspect              func(relative string) (Observation, error)
 }
 type Grants func(id string) (Directory, bool)
 
@@ -202,6 +208,7 @@ func (s *Assets) SaveReference(a Access, p *requirements.Project, r requirements
 	if p == nil || p.InstructionsID() != s.project {
 		return requirements.Reference{}, ErrDenied
 	}
+	r.CheckedAt, r.SourceByteLength, r.SourceModifiedAt = nil, nil, nil
 	validate := func() error {
 		switch {
 		case r.DirectoryGrantID != "":
@@ -216,11 +223,19 @@ func (s *Assets) SaveReference(a Access, p *requirements.Project, r requirements
 			if !ok || !g.permits(actor, s.project) {
 				return ErrDenied
 			}
-			found, err := g.Inspect(path)
+			observed, err := g.Inspect(path)
 			if err != nil {
 				return ErrDenied
 			}
-			if found {
+			checked := a.Now().UTC()
+			r.CheckedAt = &checked
+			if observed.Found {
+				if observed.Modified.IsZero() || observed.Size < 0 {
+					return ErrInvalid
+				}
+				modified := observed.Modified.UTC()
+				r.SourceByteLength = &observed.Size
+				r.SourceModifiedAt = &modified
 				r.Availability = "available"
 			} else {
 				r.Availability = "missing"

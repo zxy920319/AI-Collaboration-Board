@@ -10,6 +10,7 @@ import (
 	"image/png"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 	"time"
@@ -120,7 +121,7 @@ func TestOwnerAttachmentsAndScopedReferences(t *testing.T) {
 	check(t, err, requirements.ErrNotFound)
 	_, err = other.Reference(agent, p, ref.ID)
 	check(t, err, recovery.ErrDenied)
-	grant := recovery.Directory{ProjectID: project, SessionID: "another", Inspect: func(path string) (bool, error) { return false, nil }}
+	grant := recovery.Directory{ProjectID: project, SessionID: "another", Inspect: func(path string) (recovery.Observation, error) { return recovery.Observation{}, nil }}
 	lookup := func(id string) (recovery.Directory, bool) { return grant, id == "grant" }
 	ref.DirectoryGrantID = "grant"
 	ref.RelativePath = "photo.png"
@@ -142,7 +143,7 @@ func TestOwnerAttachmentsAndScopedReferences(t *testing.T) {
 	ref.RelativePath = "photo.png"
 	saved, err = s.SaveReference(agent, p, ref, 1, lookup)
 	check(t, err, nil)
-	if saved.Availability != "missing" {
+	if saved.Availability != "missing" || saved.CheckedAt == nil || saved.SourceByteLength != nil || saved.SourceModifiedAt != nil {
 		t.Fatal(saved)
 	}
 	dir := t.TempDir()
@@ -159,6 +160,15 @@ func TestOwnerAttachmentsAndScopedReferences(t *testing.T) {
 	check(t, err, nil)
 	if saved.Availability != "available" {
 		t.Fatal(saved)
+	}
+	if saved.CheckedAt == nil || saved.SourceByteLength == nil || *saved.SourceByteLength != 95 || saved.SourceModifiedAt == nil {
+		t.Fatal(saved)
+	}
+	*saved.SourceByteLength = 0
+	got, err := s.Reference(agent, p, ref.ID)
+	check(t, err, nil)
+	if *got.SourceByteLength != 95 {
+		t.Fatal("mutable observation")
 	}
 	_, err = p.SaveReference(ref, 3)
 	check(t, err, requirements.ErrInvalid)
@@ -259,7 +269,7 @@ func TestBundle(t *testing.T) {
 	}
 	normalized, err := tr.Preview(owner, target, key, alternate)
 	check(t, err, nil)
-	if normalized != p {
+	if !reflect.DeepEqual(normalized, p) {
 		t.Fatal(normalized)
 	}
 	if !p.CanApply || p.Hash != hash || p.Objects != 15 {
@@ -276,6 +286,30 @@ func TestBundle(t *testing.T) {
 	if r.Restored != 15 || r.ID == "" {
 		t.Fatal(r)
 	}
+	if len(p.Warnings) != 2 || p.SchemaVersion != 2 || r.SchemaVersion != 2 {
+		t.Fatal(p, r)
+	}
+	draftKey := "acb:draft:v1:recovery-state:" + key + ":" + key
+	drafts, err := recovery.RestoreDrafts(owner, fixture(t, "private-drafts"))
+	check(t, err, nil)
+	var draft map[string]any
+	check(t, json.Unmarshal([]byte(drafts[draftKey]), &draft), nil)
+	draft["phase"], draft["preview"], draft["report"] = "applied", p, r
+	op := draft["operation"].(map[string]any)
+	op["preview_hash"] = p.Hash
+	op["descriptor"].(map[string]any)["bundle_hash"] = p.Hash
+	wire, err := json.Marshal(draft)
+	check(t, err, nil)
+	drafts[draftKey] = string(wire)
+	encoded, err := recovery.EncodeDrafts(owner, drafts)
+	check(t, err, nil)
+	reopened, err := recovery.RestoreDrafts(owner, encoded)
+	check(t, err, nil)
+	if reopened[draftKey] != string(wire) {
+		t.Fatal("recovery response lost")
+	}
+	_, err = target.Restored(agent)
+	check(t, err, recovery.ErrDenied)
 	_, err = target.History(agent)
 	check(t, err, recovery.ErrDenied)
 	history, err := target.History(owner)
@@ -303,7 +337,10 @@ func TestLegacyBridge(t *testing.T) {
 	}
 	path, err := filepath.Abs("../../..")
 	check(t, err, nil)
+	t.Setenv("NODE_OPTIONS", "--invalid-flag-must-not-be-inherited")
 	bridge := legacy.Bridge{Checkout: path}
+	check(t, bridge.Validate([]byte("{}")), recovery.ErrInvalid)
+	check(t, legacy.Bridge{Checkout: t.TempDir()}.Validate([]byte("{}")), legacy.ErrUnavailable)
 	tr := recovery.Transfer{Graph: bridge, Decode: bridge.Decode}
 	owner := access(authority.Owner)
 	var doc struct{ Payload json.RawMessage }

@@ -114,7 +114,8 @@ through `Access.Current`, and serializes project writes with archive and grant
 changes. Only the owner can upload or read original images. A project reader
 can read Reference metadata. A planner can link an attachment in that project
 or a relative path covered by a live project or session grant. The native
-adapter inspects metadata under an opened directory root. It never grants a
+adapter records the check time and, for an available file, its size and
+modification time under an opened directory root. It never grants a
 directory based on a client path.
 
 The [native draft fixture](compat/private-drafts.json) comes from the desktop
@@ -140,7 +141,14 @@ Run `go test ./...` for the Go contracts and restart tests. After `npm ci --igno
 graph, Markdown renderer and Sharp decoder through the isolated Node adapter.
 Run `node --test apps/api/test/core-recovery.test.ts` for the SQLite round trip.
 
-The M1 memory target keeps original history for owner inspection. It has no
-active execution or session store. Production persistence, HTTP wiring,
+The M1 memory target exposes the unchanged source through `History` and a
+separate inactive workspace view through `Restored`. Import retains the target
+owner, restores the source locale, unbinds sessions, stops executions, blocks
+interrupted tickets, expires unanswered provider requests and requires
+reconciliation for uncertain deliveries. Neither view starts a runtime.
+The preview and report use schema 2 and can round-trip in recovery drafts.
+An unavailable Node runtime or missing dependency produces an adapter error
+separate from invalid input. The bridge limits output and environment access.
+Production persistence, HTTP wiring,
 real device recovery and cutover remain outside this check. No WU-015
 acceptance criteria were waived. Revert this change to remove the contracts.

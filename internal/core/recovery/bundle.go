@@ -24,13 +24,18 @@ type Graph interface {
 }
 
 type Preview struct {
-	Hash     string
-	Objects  int
-	CanApply bool
+	SchemaVersion int      `json:"schema_version"`
+	Hash          string   `json:"preview_hash"`
+	Objects       int      `json:"object_count"`
+	CanApply      bool     `json:"can_apply"`
+	Warnings      []string `json:"warnings"`
 }
 type Report struct {
-	ID                                           string
-	Restored, SessionsUnbound, ExecutionsStopped int
+	SchemaVersion     int    `json:"schema_version"`
+	ID                string `json:"report_id"`
+	Restored          int    `json:"restored_objects"`
+	SessionsUnbound   int    `json:"sessions_unbound"`
+	ExecutionsStopped int    `json:"executions_stopped"`
 }
 
 // Target must check emptiness and save the receipt atomically with restoration.
@@ -170,7 +175,7 @@ func (t *Transfer) validate(doc map[string]any, project string) ([]byte, Preview
 	if err := t.Graph.Validate(slices.Clone(raw)); err != nil {
 		return nil, Preview{}, err
 	}
-	return raw, Preview{Hash: digest(raw), Objects: n}, nil
+	return raw, Preview{SchemaVersion: 2, Hash: digest(raw), Objects: n, Warnings: []string{"恢复会停用会话与活跃执行，保留历史作者；不会自动发送或重放任何 AI 请求。", "仅恢复到空工作空间；完整图片已在本机解码核对。"}}, nil
 }
 
 func (t *Transfer) prepare(a Access, key string, raw []byte) (string, []byte, Preview, error) {

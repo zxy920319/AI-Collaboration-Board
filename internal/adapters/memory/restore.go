@@ -3,11 +3,10 @@ package memory
 import (
 	"bytes"
 	"crypto/sha256"
-	"encoding/json"
 	"fmt"
 	"sync"
+	"time"
 
-	"github.com/google/uuid"
 	"github.com/zxy920319/witchup/internal/core/recovery"
 )
 
@@ -19,7 +18,7 @@ type RestoreTarget struct {
 	workspace, owner string
 	key, hash        string
 	report           recovery.Report
-	history          []byte
+	history, state   []byte
 }
 
 func NewRestoreTarget(workspace, owner string) *RestoreTarget {
@@ -53,23 +52,11 @@ func (t *RestoreTarget) Restore(workspace, owner, key, hash string, data []byte)
 		}
 		return t.report, nil
 	}
-	var bundle struct{ Payload map[string][]json.RawMessage }
-	if err := json.Unmarshal(data, &bundle); err != nil || bundle.Payload == nil {
-		return recovery.Report{}, recovery.ErrInvalid
+	state, r, err := transform(data, workspace, owner, time.Now())
+	if err != nil {
+		return recovery.Report{}, err
 	}
-	r := recovery.Report{ID: uuid.NewString(), SessionsUnbound: len(bundle.Payload["sessions"])}
-	for _, rows := range bundle.Payload {
-		r.Restored += len(rows)
-	}
-	for _, row := range bundle.Payload["executions"] {
-		var e struct{ State string }
-		if err := json.Unmarshal(row, &e); err != nil {
-			return recovery.Report{}, recovery.ErrInvalid
-		}
-		if e.State == "active" {
-			r.ExecutionsStopped++
-		}
-	}
+	t.state = state
 	t.history = bytes.Clone(data)
 	t.key, t.hash, t.report = key, hash, r
 	return r, nil
@@ -85,4 +72,15 @@ func (t *RestoreTarget) History(a recovery.Access) ([]byte, error) {
 	t.mu.Lock()
 	defer t.mu.Unlock()
 	return bytes.Clone(t.history), nil
+}
+
+// Restored returns the post-import workspace view, separate from the source bundle.
+func (t *RestoreTarget) Restored(a recovery.Access) ([]byte, error) {
+	owner, err := a.Owner()
+	if err != nil || owner != t.owner || a.Workspace != t.workspace {
+		return nil, recovery.ErrDenied
+	}
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	return bytes.Clone(t.state), nil
 }
