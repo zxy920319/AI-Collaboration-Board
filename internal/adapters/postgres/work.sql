@@ -1,0 +1,107 @@
+-- name: RegisterSession :one
+INSERT INTO collaboration_sessions(workspace_id,project_id,id,actor_id,device_id,profile_id,native_id)
+VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING *;
+
+-- name: GetSession :one
+SELECT * FROM collaboration_sessions WHERE workspace_id=$1 AND project_id=$2 AND id=$3;
+
+-- name: endSession :one
+UPDATE collaboration_sessions SET ended_at=clock_timestamp()
+WHERE workspace_id=$1 AND project_id=$2 AND id=$3 AND ended_at IS NULL RETURNING *;
+
+-- name: stopSessionWork :exec
+WITH stopped AS (
+    UPDATE executions AS e SET state='stopped',ended_at=clock_timestamp()
+    WHERE e.workspace_id=$1 AND e.project_id=$2 AND e.session_id=$3 AND e.state='active'
+)
+UPDATE ticket_work AS t SET session_id=NULL,row_version=t.row_version+1,assignment_epoch=t.assignment_epoch+1
+WHERE t.workspace_id=$1 AND t.project_id=$2 AND t.session_id=$3 AND t.state NOT IN ('done','cancelled');
+
+-- name: RegisterTicket :exec
+INSERT INTO ticket_work(workspace_id,project_id,id) VALUES ($1,$2,$3);
+
+-- name: GetWork :one
+SELECT * FROM ticket_work WHERE workspace_id=$1 AND project_id=$2 AND id=$3;
+
+-- name: ClaimTicket :one
+UPDATE ticket_work AS t SET session_id=s.id, row_version=t.row_version+1, assignment_epoch=t.assignment_epoch+1
+FROM (
+    SELECT cs.workspace_id,cs.project_id,cs.id FROM collaboration_sessions cs
+    JOIN actors a ON a.workspace_id=cs.workspace_id AND a.id=cs.actor_id
+    WHERE cs.workspace_id=$1 AND cs.project_id=$2 AND cs.id=sqlc.arg(session_id)
+      AND cs.ended_at IS NULL AND NOT a.disabled
+    FOR SHARE OF cs,a
+) s
+WHERE t.workspace_id=s.workspace_id AND t.project_id=s.project_id AND t.id=sqlc.arg(ticket_id)
+  AND t.row_version=sqlc.arg(expected_version) AND t.session_id IS NULL AND t.state IN ('todo','in_progress')
+RETURNING t.*;
+
+-- name: StartExecution :one
+WITH started AS (
+    UPDATE ticket_work AS t SET state='in_progress',row_version=t.row_version+1
+    WHERE t.workspace_id=$1 AND t.project_id=$2 AND t.id=sqlc.arg(ticket_id)
+      AND t.row_version=sqlc.arg(expected_version) AND t.state IN ('todo','in_progress')
+      AND t.session_id=sqlc.arg(session_id)::uuid
+      AND EXISTS (
+          SELECT 1 FROM collaboration_sessions s JOIN actors a ON a.workspace_id=s.workspace_id AND a.id=s.actor_id
+          WHERE NOT a.disabled AND s.workspace_id=t.workspace_id AND s.project_id=t.project_id
+            AND s.id=t.session_id AND s.ended_at IS NULL FOR SHARE
+      )
+    RETURNING t.*
+)
+INSERT INTO executions(workspace_id,project_id,id,ticket_id,session_id,assignment_epoch,snapshot_id,workspace_report)
+SELECT workspace_id,project_id,sqlc.arg(execution_id),id,session_id,assignment_epoch,sqlc.arg(snapshot_id),sqlc.arg(workspace_report)
+FROM started RETURNING *;
+
+-- name: GetExecution :one
+SELECT * FROM executions WHERE workspace_id=$1 AND project_id=$2 AND id=$3;
+
+-- name: SubmitResult :one
+WITH finished AS (
+    UPDATE executions AS e SET state='completed',ended_at=clock_timestamp()
+    WHERE e.workspace_id=$1 AND e.project_id=$2 AND e.id=sqlc.arg(execution_id)
+      AND e.session_id=sqlc.arg(session_id) AND e.state='active'
+      AND EXISTS (
+          SELECT 1 FROM collaboration_sessions s JOIN actors a ON a.workspace_id=s.workspace_id AND a.id=s.actor_id
+          WHERE NOT a.disabled AND s.workspace_id=e.workspace_id AND s.project_id=e.project_id
+            AND s.id=e.session_id AND s.ended_at IS NULL FOR SHARE
+      )
+      AND EXISTS (
+          SELECT 1 FROM ticket_work t WHERE t.workspace_id=e.workspace_id AND t.project_id=e.project_id
+            AND t.id=e.ticket_id AND t.session_id=e.session_id AND t.assignment_epoch=e.assignment_epoch
+            AND t.state='in_progress' FOR UPDATE
+      )
+    RETURNING e.*
+), completed AS (
+    UPDATE ticket_work AS t SET state='done',row_version=t.row_version+1
+    FROM finished AS f WHERE t.workspace_id=f.workspace_id AND t.project_id=f.project_id AND t.id=f.ticket_id
+)
+INSERT INTO execution_results(workspace_id,project_id,id,execution_id,payload)
+SELECT workspace_id,project_id,sqlc.arg(result_id),id,sqlc.arg(payload) FROM finished RETURNING *;
+
+-- name: GetResult :one
+SELECT * FROM execution_results WHERE workspace_id=$1 AND project_id=$2 AND id=$3;
+
+-- name: RecordReceipt :one
+INSERT INTO receipts(workspace_id,project_id,id,execution_id,kind,evidence)
+VALUES ($1,$2,$3,$4,$5,$6) RETURNING *;
+
+-- name: ListReceipts :many
+SELECT * FROM receipts WHERE workspace_id=$1 AND project_id=$2 AND execution_id=$3 ORDER BY recorded_at,id;
+
+-- name: RecordRetrospective :exec
+INSERT INTO retrospectives(workspace_id,project_id,id,revision,actor_id,report)
+VALUES ($1,$2,$3,$4,$5,$6);
+
+-- name: GetRetrospective :one
+SELECT * FROM retrospectives WHERE workspace_id=$1 AND project_id=$2 AND id=$3 AND revision=$4;
+
+-- name: RecordAttachment :exec
+INSERT INTO attachments(workspace_id,project_id,id,actor_id,filename,media_type,byte_count,sha256)
+VALUES ($1,$2,$3,$4,$5,$6,$7,$8);
+
+-- name: GetAttachment :one
+SELECT * FROM attachments WHERE workspace_id=$1 AND project_id=$2 AND id=$3;
+
+-- name: AuditAfter :many
+SELECT * FROM audit_events WHERE workspace_id=$1 AND project_id=$2 AND position>$3 ORDER BY position LIMIT $4;

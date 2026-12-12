@@ -18,6 +18,48 @@ type Actor struct {
 	CreatedAt   pgtype.Timestamptz
 }
 
+type Attachment struct {
+	WorkspaceID uuid.UUID
+	ProjectID   uuid.UUID
+	ID          uuid.UUID
+	ActorID     uuid.UUID
+	Filename    string
+	MediaType   string
+	ByteCount   int64
+	Sha256      string
+	RecordedAt  pgtype.Timestamptz
+}
+
+type AuditEvent struct {
+	WorkspaceID uuid.UUID
+	ProjectID   uuid.UUID
+	Position    int64
+	ID          uuid.UUID
+	SubjectID   uuid.UUID
+	ActorID     pgtype.UUID
+	SessionID   pgtype.UUID
+	Action      string
+	RecordedAt  pgtype.Timestamptz
+}
+
+type AuditHead struct {
+	WorkspaceID uuid.UUID
+	ProjectID   uuid.UUID
+	Position    int64
+}
+
+type CollaborationSession struct {
+	WorkspaceID uuid.UUID
+	ProjectID   uuid.UUID
+	ID          uuid.UUID
+	ActorID     uuid.UUID
+	DeviceID    uuid.UUID
+	ProfileID   uuid.UUID
+	NativeID    string
+	StartedAt   pgtype.Timestamptz
+	EndedAt     pgtype.Timestamptz
+}
+
 type ContextSnapshot struct {
 	WorkspaceID   uuid.UUID
 	ProjectID     uuid.UUID
@@ -53,6 +95,29 @@ type DocumentRevision struct {
 	PublishedAt pgtype.Timestamptz
 }
 
+type Execution struct {
+	WorkspaceID     uuid.UUID
+	ProjectID       uuid.UUID
+	ID              uuid.UUID
+	TicketID        uuid.UUID
+	SessionID       uuid.UUID
+	AssignmentEpoch int64
+	SnapshotID      uuid.UUID
+	WorkspaceReport []byte
+	StartedAt       pgtype.Timestamptz
+	EndedAt         pgtype.Timestamptz
+	State           string
+}
+
+type ExecutionResult struct {
+	WorkspaceID uuid.UUID
+	ProjectID   uuid.UUID
+	ID          uuid.UUID
+	ExecutionID uuid.UUID
+	Payload     []byte
+	RecordedAt  pgtype.Timestamptz
+}
+
 type Project struct {
 	ID                uuid.UUID
 	WorkspaceID       uuid.UUID
@@ -70,6 +135,36 @@ type ProjectGrant struct {
 	ProjectID   uuid.UUID
 	ActorID     uuid.UUID
 	Scope       string
+}
+
+type Receipt struct {
+	WorkspaceID uuid.UUID
+	ProjectID   uuid.UUID
+	ID          uuid.UUID
+	ExecutionID uuid.UUID
+	Kind        string
+	Evidence    []byte
+	RecordedAt  pgtype.Timestamptz
+}
+
+type Retrospective struct {
+	WorkspaceID uuid.UUID
+	ProjectID   uuid.UUID
+	ID          uuid.UUID
+	Revision    int64
+	ActorID     uuid.UUID
+	Report      []byte
+	RecordedAt  pgtype.Timestamptz
+}
+
+type TicketWork struct {
+	WorkspaceID     uuid.UUID
+	ProjectID       uuid.UUID
+	ID              uuid.UUID
+	SessionID       pgtype.UUID
+	RowVersion      int64
+	AssignmentEpoch int64
+	State           string
 }
 
 type Workspace struct {

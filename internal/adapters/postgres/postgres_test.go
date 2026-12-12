@@ -32,6 +32,7 @@ func TestPostgres(t *testing.T) {
 	if err != nil {
 		t.Fatal("invalid PostgreSQL test configuration")
 	}
+	cfg.MaxConns = 8
 	schema := "wu_test_" + strings.ReplaceAll(uuid.NewString(), "-", "")
 	cfg.ConnConfig.RuntimeParams["search_path"] = schema
 	db, err := pgxpool.NewWithConfig(ctx, cfg)
@@ -52,7 +53,7 @@ func TestPostgres(t *testing.T) {
 	_, err = provider.Up(ctx)
 	check(t, err)
 	defer func() {
-		_, err := provider.Down(ctx)
+		_, err := provider.DownTo(ctx, 0)
 		check(t, err)
 		var count int
 		check(t, sqlDB.QueryRowContext(ctx, "SELECT count(*) FROM information_schema.tables WHERE table_schema=$1 AND table_name='actors'", schema).Scan(&count))
@@ -189,6 +190,7 @@ func TestPostgres(t *testing.T) {
 	if snapshot.ID != originalID || snapshot.CanonicalJson != raw {
 		t.Fatal(snapshot)
 	}
+	testWork(t, ctx, db, w, pid, owner, ticket, originalID)
 	snap.TicketID = uuid.New()
 	expectState(t, q.StoreSnapshot(ctx, snap), "23514")
 	snap.TicketID = ticket
