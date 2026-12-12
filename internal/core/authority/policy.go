@@ -102,7 +102,7 @@ func Check(ctx context.Context, verifier Verifier, auditor Auditor, credential s
 		if err == nil {
 			event.ActorID = identity.ActorID
 			event.SessionID = identity.SessionID
-			event.Decision = decide(identity, operation, now)
+			event.Decision = Decide(identity, operation, now)
 		}
 	}
 	if err := auditor.Record(ctx, event); err != nil {
@@ -111,7 +111,9 @@ func Check(ctx context.Context, verifier Verifier, auditor Auditor, credential s
 	return event.Decision, nil
 }
 
-func decide(identity Identity, operation Operation, now time.Time) Decision {
+// Decide evaluates a trusted identity snapshot. Request handlers use Check
+// for fresh credential resolution and audit before entering domain operations.
+func Decide(identity Identity, operation Operation, now time.Time) Decision {
 	if identity.ActorID == "" || identity.WorkspaceID == "" {
 		return Unauthenticated
 	}

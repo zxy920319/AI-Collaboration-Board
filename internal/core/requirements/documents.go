@@ -248,6 +248,18 @@ func validText(s string, n int) bool {
 }
 
 func cloneReference(r Reference) Reference {
+	if r.CheckedAt != nil {
+		v := *r.CheckedAt
+		r.CheckedAt = &v
+	}
+	if r.SourceByteLength != nil {
+		v := *r.SourceByteLength
+		r.SourceByteLength = &v
+	}
+	if r.SourceModifiedAt != nil {
+		v := *r.SourceModifiedAt
+		r.SourceModifiedAt = &v
+	}
 	r.TicketIDs = slices.Clone(r.TicketIDs)
 	r.SpecIDs = slices.Clone(r.SpecIDs)
 	return r

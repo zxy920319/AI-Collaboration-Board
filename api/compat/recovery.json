@@ -1,0 +1,539 @@
+{
+  "schema_version": 2,
+  "exported_at": "2025-10-09T08:53:20.000Z",
+  "manifest": [
+    {
+      "collection": "projects",
+      "count": 1,
+      "sha256": "2658a14a499b77af77ce88dd7d2dfd9e1d51dc82648321b364ddaa1b4a7e1761"
+    },
+    {
+      "collection": "nodes",
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "collection": "tickets",
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "collection": "specs",
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "collection": "spec_revisions",
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "collection": "instructions",
+      "count": 1,
+      "sha256": "3b53474001da20cde426bd1ec3efd3f3db35a21d508961e0d5a8f610c5861718"
+    },
+    {
+      "collection": "instruction_revisions",
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "collection": "sessions",
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "collection": "decisions",
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "collection": "deliveries",
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "collection": "session_events",
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "collection": "provider_requests",
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "collection": "tool_manifests",
+      "count": 1,
+      "sha256": "67bd826a9094a2f37e4231b2043b478f4ac1436328cc47e61a0371db0aa09945"
+    },
+    {
+      "collection": "tool_readiness",
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "collection": "references",
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "collection": "attachments",
+      "count": 1,
+      "sha256": "4e9d3c3de3504595a508b710ef61f3eeede857892b333b79e7373c7762bcfd7e"
+    },
+    {
+      "collection": "retrospectives",
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "collection": "closures",
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "collection": "instruction_acks",
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "collection": "agents",
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "collection": "executions",
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "collection": "contexts",
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "collection": "progress",
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "collection": "delivery_reports",
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "collection": "confirmations",
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "collection": "events",
+      "count": 4,
+      "sha256": "8ad6c95d469ba7b814594688daf28cfabdf96c382b8bf89b6af30f35efdd3873"
+    },
+    {
+      "collection": "workspaces",
+      "count": 1,
+      "sha256": "24f2f112978d705128b6a921f7a6501b63a21602eb52157bc61248f533f3ef3e"
+    },
+    {
+      "collection": "principals",
+      "count": 1,
+      "sha256": "aa4c3aa68f790ed65f6ac3c120e6dd7ffa3256f0e0aacbb925b215f26627e2bb"
+    },
+    {
+      "collection": "repositories",
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "collection": "dependencies",
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "collection": "assignment_history",
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "collection": "completions",
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "collection": "artifacts",
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "collection": "execution_acks",
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "collection": "messages",
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "collection": "tool_syncs",
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "collection": "retro_actions",
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "collection": "idempotency_history",
+      "count": 2,
+      "sha256": "cf7582053a14944a2bcee0aa362392d98f6545aeb8c683c0780309332000004b"
+    },
+    {
+      "collection": "attachment_blobs",
+      "count": 1,
+      "sha256": "8b8b758f91bf9b91a2327c4aae7143680f0e3fa1e62c68ae0ca25826f1224fa3"
+    },
+    {
+      "collection": "knowledge_candidates",
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "collection": "candidate_revisions",
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "collection": "retrospective_revisions",
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "collection": "spec_import_sources",
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "collection": "tool_manifest_revisions",
+      "count": 1,
+      "sha256": "c8683b1fc8bc6ccf33f7194c98cba9c09215cf6df41997abd1de6a97a3f19225"
+    },
+    {
+      "collection": "tool_environment_reports",
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "collection": "execution_ack_reports",
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "collection": "turn_bindings",
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "collection": "history_observations",
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "collection": "binding_history",
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "collection": "hierarchy_events",
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "collection": "identity_events",
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "collection": "provider_effects",
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "collection": "activity_boundaries",
+      "count": 1,
+      "sha256": "a966a66215b293fa9acd0c5de2ce7b649499b5431cac7c4d96f28db4f319329f"
+    },
+    {
+      "collection": "tool_sync_authorizations",
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+  ],
+  "payload": {
+    "projects": [
+      {
+        "id": "c1d71897-8b4f-4b08-bec8-62b323bd3f35",
+        "etag": "\"project-c1d71897-8b4f-4b08-bec8-62b323bd3f35-v1\"",
+        "key": "FIXTURE",
+        "name": "Fixture",
+        "description": "",
+        "workspace_id": "82285a99-ed5c-42ae-b420-c961fc1868f2",
+        "default_ticket_type": "general",
+        "directory_grant_id": null,
+        "archived": false,
+        "background": {
+          "kind": "solid",
+          "asset_id": null,
+          "color": "#f5f2eb",
+          "shade_percent": 0,
+          "photographer": null,
+          "source_url": null
+        },
+        "row_version": 1,
+        "created_at": "2025-10-09T08:53:20.000Z",
+        "repository": null,
+        "repository_configuration_revision": 0,
+        "next_ticket_number": 1,
+        "counts": {
+          "todo": 0,
+          "in_progress": 0,
+          "done": 0
+        },
+        "work_summary": {
+          "effective_leaves": 0,
+          "done_leaves": 0,
+          "blocked_leaves": 0,
+          "last_report_at": null
+        }
+      }
+    ],
+    "nodes": [],
+    "tickets": [],
+    "specs": [],
+    "spec_revisions": [],
+    "instructions": [
+      {
+        "project_id": "c1d71897-8b4f-4b08-bec8-62b323bd3f35",
+        "etag": "\"instruction-c1d71897-8b4f-4b08-bec8-62b323bd3f35-v1\"",
+        "draft_body": "# Witchup 默认协作指令 / Default workflow\n\n## 要求与授权\nWitchup 是当前要求、归属、进度及成果的事实来源（SSOT）。开工读取当前项目 Instructions、关联 Spec、本票完整验收、祖先约束和已接收依赖。遵守用户当前明确指令及系统、工具限制；各项目独立维护要求，不将历史经验或设计草案当作新授权或已实现能力。\n讨论可在聊天中进行；用户明确要求更新 Board 时，将确认的要求、关键决定和来源写回正确任务或 Spec，保存后回读，不持续同步全部聊天。新增待办可先填标题，执行前补齐目标、范围、交付与验收。默认使用用户指定的待办容器，未指定时保留当前项目范围，不沿用其他项目的卡名或设置，不用本地待办文档替代 Witchup。\n原要求整改留在原任务；新增需求另建待办，是否影响当前验收由用户决定。扩展范围、改变验收及重启已关闭范围先取得明确授权，保留验收编号和有效要求。仅讨论或补规格不算开工；不自主领取整个待办表或启动后台调度。\n\n## 开工：读取 → 认领 → 启动 → 回读\n确定准确 ticket，核对项目、会话身份、权限与归属，读取 context；claim 或核对已有指派后重新读取。认领、分配及 ready 不代表开工。\n核对仓库身份、基线、工作和目标分支、dirty 改动归属、工作目录、依赖与必需工具，通过正式 start 提交工作区报告。start 成功并回读确认 ticket 为“进行中”、execution 与当前会话匹配后，才开始修改代码或执行任务；改栏目不能替代启动协议。\n已开工任务核对当前 execution 和上下文后继续，不重复认领或启动，不抢占其他会话。初次认领、启动或回读失败时报告阻塞，解决后再开工。优先已有 API/CLI，必要时使用界面，按实际版本操作，不猜测身份或借用其他聊天凭据。\n\n## 进展、阻塞与恢复\n阶段变化、有意义进展、阻塞和完成时主动上报已做事项、证据及下一步，无需频繁心跳或完整终端输出。阻塞用正式接口记录原因、解除条件和下一步。运行观察、消息送达、任务进度和验收分别表达，聊天结束不等于任务完成，平台 stop 不等于外部进程终止。\n要求或归属变化、交接后、重大操作前和收尾重读 context，按协议确认实际阅读版本及执行快照再 ack/resume；读取、复制和 HTTP 304 不等于确认。旧 execution 结束或交接后停止其写入。\n已正式启动的独立本地工作，仅因上报暂时不可用可在最后确认的授权范围内继续，保留关键进展、实际发生时间、成果和证据，说明“本地完成，平台待同步”。断线不领取新任务、不扩大范围，不做依赖最新状态的合并或部署。\n写入使用 ETag 和幂等键。送达未知先对账并用原请求键重试，冲突先刷新核对；恢复后比较当前要求、归属和执行状态再补交，不覆盖新状态。撤销或权限拒绝需解决授权，不当作暂时网络故障重试。\n\n## 分支与交付\n同时改代码的不同会话使用独立分支和工作目录，只读分析可共享；保护其他任务及未提交成果。按实际服务支持的参与者模型协作，不绕过归属和目录占用检查。\n代码叶子按最近父级整合目标交付，子项目向上整合；开工固定仓库与目标，变更先取得用户明确决定并重新核对，不改写历史。核实 base/result commit、changed paths 和真实合并关系；存在远端时核实远端目标包含成果，本地项目核实本地目标。\n在授权范围和仓库门禁内处理冲突及合并，遵守必需人工审查，默认 merge commit，仓库另有明确策略时从其规定。同目标合并串行，整合最新目标并重跑受影响检查，目标前移后重新核对。不强推、不自动部署、不扩大凭据权限。操作 PR 的 AI 主动回写链接、摘要、验证、遗留问题及真实合并状态，不依赖后台监听。\n\n## 验收与收口\n普通叶子由 AI 按当前要求自检，通过正式 complete 提交验收、成果、实际测试命令及结果、证据位置和未验证项；明确要求人工验收的子卡保留人工确认。代码票满足验收及适用 Git 合并门禁后才完成，PR 或测试通过本身不等于完成。complete 成功后回读最终状态再报告。\n父卡全部有效子卡完成即足以进入“待用户验收”，仍留在进行中栏，不追加 AI 整体检查或成果包齐备门槛。用户明确验收通过后才完成父卡及要求人工验收的阶段；泛泛肯定不算通过，多对象先确定对象，AI 不冒充用户决定。技术和向上整合门禁继续适用。\n子卡真实开工后适用祖先进入进行中，认领/分配不算开工，子卡暂停等不自动退回父卡。自动传播、待验收和版本失效按服务端实际能力处理；尚未实现时报告差距，保留未完成状态，不伪造自动行为。\n验收绑定当前要求与成果版本，影响验收的变更后重新提交。重开已完成子卡或新增必需子任务使祖先验收失效时，明确告知影响并取得用户确认，保留旧验收和合并历史，不自动撤销其他代码。\n区分未跑、失败和用户豁免，不把原型、模拟或文档检查冒充真实环境验收。任务完成、用户接受、合并和部署分别核实。用户要求复盘时关联来源与证据，允许零产出；建议经 owner 审批落实原件，后续 action 按普通待办处理，批准不等于已完成或效果已验证。\n\n## 验证与凭据\n按项目实际技术栈和仓库规则运行必要验证，同步受影响契约、迁移及文档；通用模板不规定特定仓库的命令、目录或历史验收。凭据保留在受保护配置，不进入聊天、任务正文、命令参数、日志、截图或仓库，不自行扩权或取得 owner 凭据。\n",
+        "published": null,
+        "row_version": 1
+      }
+    ],
+    "instruction_revisions": [],
+    "sessions": [],
+    "decisions": [],
+    "deliveries": [],
+    "session_events": [],
+    "provider_requests": [],
+    "tool_manifests": [
+      {
+        "project_id": "c1d71897-8b4f-4b08-bec8-62b323bd3f35",
+        "revision": 0,
+        "etag": "\"tools-c1d71897-8b4f-4b08-bec8-62b323bd3f35-v0\"",
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "entries": []
+      }
+    ],
+    "tool_readiness": [],
+    "references": [],
+    "attachments": [
+      {
+        "width": 3,
+        "height": 2,
+        "frames": 1,
+        "media_type": "image/png",
+        "byte_length": 95,
+        "sha256": "fd5520929f0108faf618ba5bda33b703935b59ea596f571ce59146faf86b9c0f",
+        "id": "dfe8cb44-3147-4641-bd95-0a27bfc1a372",
+        "etag": "\"attachment-dfe8cb44-3147-4641-bd95-0a27bfc1a372-v1\"",
+        "project_id": "c1d71897-8b4f-4b08-bec8-62b323bd3f35",
+        "created_at": "2025-10-09T08:53:20.000Z"
+      }
+    ],
+    "retrospectives": [],
+    "closures": [],
+    "instruction_acks": [],
+    "agents": [],
+    "executions": [],
+    "contexts": [],
+    "progress": [],
+    "delivery_reports": [],
+    "confirmations": [],
+    "events": [
+      {
+        "project_id": "c1d71897-8b4f-4b08-bec8-62b323bd3f35",
+        "sequence": 1,
+        "id": "95fcb117-3a7c-44e0-9e23-07f378e13d39",
+        "object_type": "project",
+        "object_id": "c1d71897-8b4f-4b08-bec8-62b323bd3f35",
+        "kind": "project.created",
+        "before_version": null,
+        "after_version": 1,
+        "created_at": "2025-10-09T08:53:20.000Z",
+        "actor_id": "69759494-7a81-4380-9340-42c73773dd53",
+        "request_id": "a2cdc7be-1294-486f-b4e9-3fcec9654b16",
+        "source": "owner",
+        "operation": "POST /api/v1/projects",
+        "payload": {
+          "reason": null,
+          "session_id": null
+        }
+      },
+      {
+        "project_id": "c1d71897-8b4f-4b08-bec8-62b323bd3f35",
+        "sequence": 2,
+        "id": "317a68bb-bf5a-4694-9207-3692d1814739",
+        "object_type": "instruction",
+        "object_id": "c1d71897-8b4f-4b08-bec8-62b323bd3f35",
+        "kind": "instruction.created",
+        "before_version": null,
+        "after_version": 1,
+        "created_at": "2025-10-09T08:53:20.000Z",
+        "actor_id": "69759494-7a81-4380-9340-42c73773dd53",
+        "request_id": "a2cdc7be-1294-486f-b4e9-3fcec9654b16",
+        "source": "owner",
+        "operation": "POST /api/v1/projects",
+        "payload": {
+          "reason": null,
+          "session_id": null
+        }
+      },
+      {
+        "project_id": "c1d71897-8b4f-4b08-bec8-62b323bd3f35",
+        "sequence": 3,
+        "id": "259b2919-6148-49fb-87c6-49abade7f71a",
+        "object_type": "project_tools",
+        "object_id": "c1d71897-8b4f-4b08-bec8-62b323bd3f35",
+        "kind": "tools.manifest_published",
+        "before_version": null,
+        "after_version": 0,
+        "created_at": "2025-10-09T08:53:20.000Z",
+        "actor_id": "69759494-7a81-4380-9340-42c73773dd53",
+        "request_id": "a2cdc7be-1294-486f-b4e9-3fcec9654b16",
+        "source": "owner",
+        "operation": "POST /api/v1/projects",
+        "payload": {
+          "reason": null,
+          "session_id": null,
+          "manifest_revision": 0
+        }
+      },
+      {
+        "project_id": "c1d71897-8b4f-4b08-bec8-62b323bd3f35",
+        "sequence": 4,
+        "id": "586c9db9-c93d-4000-bfb5-ae48938b7f01",
+        "object_type": "attachment",
+        "object_id": "dfe8cb44-3147-4641-bd95-0a27bfc1a372",
+        "kind": "attachment.created",
+        "before_version": null,
+        "after_version": 1,
+        "created_at": "2025-10-09T08:53:20.000Z",
+        "actor_id": "69759494-7a81-4380-9340-42c73773dd53",
+        "request_id": "e65452a9-0293-475c-82cd-f2fb8d217df1",
+        "source": "owner",
+        "operation": "POST /api/v1/projects/:id/attachments",
+        "payload": {
+          "reason": null,
+          "session_id": null
+        }
+      }
+    ],
+    "workspaces": [
+      {
+        "id": "82285a99-ed5c-42ae-b420-c961fc1868f2",
+        "name": "Personal workspace",
+        "timezone": "UTC",
+        "owner_principal_id": "69759494-7a81-4380-9340-42c73773dd53",
+        "next_event_sequence": 5,
+        "locale": "en"
+      }
+    ],
+    "principals": [
+      {
+        "id": "69759494-7a81-4380-9340-42c73773dd53",
+        "kind": "owner",
+        "display_name": "Owner",
+        "historical_only": true
+      }
+    ],
+    "repositories": [],
+    "dependencies": [],
+    "assignment_history": [],
+    "completions": [],
+    "artifacts": [],
+    "execution_acks": [],
+    "messages": [],
+    "tool_syncs": [],
+    "retro_actions": [],
+    "idempotency_history": [
+      {
+        "principal_id": "69759494-7a81-4380-9340-42c73773dd53",
+        "session_id": null,
+        "source_workspace_id": "82285a99-ed5c-42ae-b420-c961fc1868f2",
+        "method": "POST",
+        "route": "/api/v1/projects",
+        "key": "e3924167-d856-41f8-91d8-33a1b476c809",
+        "body_sha256": "c35028d98f362bbc18e52c78b3864a3ee1e3afd7680a0b979dbb394123cf801d",
+        "response_status": null,
+        "resource_kind": "api",
+        "resource_id": "c1d71897-8b4f-4b08-bec8-62b323bd3f35",
+        "created_at": "2025-10-09T08:53:20.000Z"
+      },
+      {
+        "principal_id": "69759494-7a81-4380-9340-42c73773dd53",
+        "session_id": null,
+        "source_workspace_id": "82285a99-ed5c-42ae-b420-c961fc1868f2",
+        "method": "POST",
+        "route": "/api/v1/projects/c1d71897-8b4f-4b08-bec8-62b323bd3f35/attachments",
+        "key": "bb51e351-cf36-4712-a2e2-679746a77b87",
+        "body_sha256": "3538ba83739b19590f33f98613c5d86aa1f147dd0baf238945259b44f4ae6f50",
+        "response_status": null,
+        "resource_kind": "api",
+        "resource_id": "dfe8cb44-3147-4641-bd95-0a27bfc1a372",
+        "created_at": "2025-10-09T08:53:20.000Z"
+      }
+    ],
+    "attachment_blobs": [
+      {
+        "attachment_id": "dfe8cb44-3147-4641-bd95-0a27bfc1a372",
+        "sha256": "fd5520929f0108faf618ba5bda33b703935b59ea596f571ce59146faf86b9c0f",
+        "content_base64": "iVBORw0KGgoAAAANSUhEUgAAAAMAAAACCAYAAACddGYaAAAACXBIWXMAAAPoAAAD6AG1e1JrAAAAEUlEQVQImWP4z8DwH4YZkDkAm34L9WxdqlkAAAAASUVORK5CYII="
+      }
+    ],
+    "knowledge_candidates": [],
+    "candidate_revisions": [],
+    "retrospective_revisions": [],
+    "spec_import_sources": [],
+    "tool_manifest_revisions": [
+      {
+        "project_id": "c1d71897-8b4f-4b08-bec8-62b323bd3f35",
+        "revision": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "entries": [],
+        "created_at": "2025-10-09T08:53:20.000Z",
+        "actor_id": "69759494-7a81-4380-9340-42c73773dd53"
+      }
+    ],
+    "tool_environment_reports": [],
+    "execution_ack_reports": [],
+    "turn_bindings": [],
+    "history_observations": [],
+    "binding_history": [],
+    "hierarchy_events": [],
+    "identity_events": [],
+    "provider_effects": [],
+    "activity_boundaries": [
+      {
+        "project_id": "c1d71897-8b4f-4b08-bec8-62b323bd3f35",
+        "sequence": 4,
+        "started_at": "2025-10-09T08:53:20.000Z"
+      }
+    ],
+    "tool_sync_authorizations": []
+  }
+}
