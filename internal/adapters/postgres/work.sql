@@ -56,16 +56,17 @@ FROM started RETURNING *;
 -- name: GetExecution :one
 SELECT * FROM executions WHERE workspace_id=$1 AND project_id=$2 AND id=$3;
 
--- name: SubmitResult :one
+-- name: lockLiveSession :one
+SELECT s.id FROM collaboration_sessions s
+JOIN actors a ON a.workspace_id=s.workspace_id AND a.id=s.actor_id
+WHERE s.workspace_id=$1 AND s.project_id=$2 AND s.id=$3 AND s.ended_at IS NULL AND NOT a.disabled
+FOR SHARE OF s,a;
+
+-- name: submitResult :one
 WITH finished AS (
     UPDATE executions AS e SET state='completed',ended_at=clock_timestamp()
     WHERE e.workspace_id=$1 AND e.project_id=$2 AND e.id=sqlc.arg(execution_id)
       AND e.session_id=sqlc.arg(session_id) AND e.state='active'
-      AND EXISTS (
-          SELECT 1 FROM collaboration_sessions s JOIN actors a ON a.workspace_id=s.workspace_id AND a.id=s.actor_id
-          WHERE NOT a.disabled AND s.workspace_id=e.workspace_id AND s.project_id=e.project_id
-            AND s.id=e.session_id AND s.ended_at IS NULL FOR SHARE
-      )
       AND EXISTS (
           SELECT 1 FROM ticket_work t WHERE t.workspace_id=e.workspace_id AND t.project_id=e.project_id
             AND t.id=e.ticket_id AND t.session_id=e.session_id AND t.assignment_epoch=e.assignment_epoch

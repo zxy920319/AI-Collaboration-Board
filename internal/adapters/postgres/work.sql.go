@@ -506,60 +506,6 @@ func (q *Queries) StartExecution(ctx context.Context, arg StartExecutionParams) 
 	return i, err
 }
 
-const submitResult = `-- name: SubmitResult :one
-WITH finished AS (
-    UPDATE executions AS e SET state='completed',ended_at=clock_timestamp()
-    WHERE e.workspace_id=$1 AND e.project_id=$2 AND e.id=$5
-      AND e.session_id=$6 AND e.state='active'
-      AND EXISTS (
-          SELECT 1 FROM collaboration_sessions s JOIN actors a ON a.workspace_id=s.workspace_id AND a.id=s.actor_id
-          WHERE NOT a.disabled AND s.workspace_id=e.workspace_id AND s.project_id=e.project_id
-            AND s.id=e.session_id AND s.ended_at IS NULL FOR SHARE
-      )
-      AND EXISTS (
-          SELECT 1 FROM ticket_work t WHERE t.workspace_id=e.workspace_id AND t.project_id=e.project_id
-            AND t.id=e.ticket_id AND t.session_id=e.session_id AND t.assignment_epoch=e.assignment_epoch
-            AND t.state='in_progress' FOR UPDATE
-      )
-    RETURNING e.workspace_id, e.project_id, e.id, e.ticket_id, e.session_id, e.assignment_epoch, e.snapshot_id, e.workspace_report, e.started_at, e.ended_at, e.state
-), completed AS (
-    UPDATE ticket_work AS t SET state='done',row_version=t.row_version+1
-    FROM finished AS f WHERE t.workspace_id=f.workspace_id AND t.project_id=f.project_id AND t.id=f.ticket_id
-)
-INSERT INTO execution_results(workspace_id,project_id,id,execution_id,payload)
-SELECT workspace_id,project_id,$3,id,$4 FROM finished RETURNING workspace_id, project_id, id, execution_id, payload, recorded_at
-`
-
-type SubmitResultParams struct {
-	WorkspaceID uuid.UUID
-	ProjectID   uuid.UUID
-	ResultID    uuid.UUID
-	Payload     []byte
-	ExecutionID uuid.UUID
-	SessionID   uuid.UUID
-}
-
-func (q *Queries) SubmitResult(ctx context.Context, arg SubmitResultParams) (ExecutionResult, error) {
-	row := q.db.QueryRow(ctx, submitResult,
-		arg.WorkspaceID,
-		arg.ProjectID,
-		arg.ResultID,
-		arg.Payload,
-		arg.ExecutionID,
-		arg.SessionID,
-	)
-	var i ExecutionResult
-	err := row.Scan(
-		&i.WorkspaceID,
-		&i.ProjectID,
-		&i.ID,
-		&i.ExecutionID,
-		&i.Payload,
-		&i.RecordedAt,
-	)
-	return i, err
-}
-
 const endSession = `-- name: endSession :one
 UPDATE collaboration_sessions SET ended_at=clock_timestamp()
 WHERE workspace_id=$1 AND project_id=$2 AND id=$3 AND ended_at IS NULL RETURNING workspace_id, project_id, id, actor_id, device_id, profile_id, native_id, started_at, ended_at
@@ -588,6 +534,26 @@ func (q *Queries) endSession(ctx context.Context, arg endSessionParams) (Collabo
 	return i, err
 }
 
+const lockLiveSession = `-- name: lockLiveSession :one
+SELECT s.id FROM collaboration_sessions s
+JOIN actors a ON a.workspace_id=s.workspace_id AND a.id=s.actor_id
+WHERE s.workspace_id=$1 AND s.project_id=$2 AND s.id=$3 AND s.ended_at IS NULL AND NOT a.disabled
+FOR SHARE OF s,a
+`
+
+type lockLiveSessionParams struct {
+	WorkspaceID uuid.UUID
+	ProjectID   uuid.UUID
+	ID          uuid.UUID
+}
+
+func (q *Queries) lockLiveSession(ctx context.Context, arg lockLiveSessionParams) (uuid.UUID, error) {
+	row := q.db.QueryRow(ctx, lockLiveSession, arg.WorkspaceID, arg.ProjectID, arg.ID)
+	var id uuid.UUID
+	err := row.Scan(&id)
+	return id, err
+}
+
 const stopSessionWork = `-- name: stopSessionWork :exec
 WITH stopped AS (
     UPDATE executions AS e SET state='stopped',ended_at=clock_timestamp()
@@ -606,4 +572,53 @@ type stopSessionWorkParams struct {
 func (q *Queries) stopSessionWork(ctx context.Context, arg stopSessionWorkParams) error {
 	_, err := q.db.Exec(ctx, stopSessionWork, arg.WorkspaceID, arg.ProjectID, arg.SessionID)
 	return err
+}
+
+const submitResult = `-- name: submitResult :one
+WITH finished AS (
+    UPDATE executions AS e SET state='completed',ended_at=clock_timestamp()
+    WHERE e.workspace_id=$1 AND e.project_id=$2 AND e.id=$5
+      AND e.session_id=$6 AND e.state='active'
+      AND EXISTS (
+          SELECT 1 FROM ticket_work t WHERE t.workspace_id=e.workspace_id AND t.project_id=e.project_id
+            AND t.id=e.ticket_id AND t.session_id=e.session_id AND t.assignment_epoch=e.assignment_epoch
+            AND t.state='in_progress' FOR UPDATE
+      )
+    RETURNING e.workspace_id, e.project_id, e.id, e.ticket_id, e.session_id, e.assignment_epoch, e.snapshot_id, e.workspace_report, e.started_at, e.ended_at, e.state
+), completed AS (
+    UPDATE ticket_work AS t SET state='done',row_version=t.row_version+1
+    FROM finished AS f WHERE t.workspace_id=f.workspace_id AND t.project_id=f.project_id AND t.id=f.ticket_id
+)
+INSERT INTO execution_results(workspace_id,project_id,id,execution_id,payload)
+SELECT workspace_id,project_id,$3,id,$4 FROM finished RETURNING workspace_id, project_id, id, execution_id, payload, recorded_at
+`
+
+type submitResultParams struct {
+	WorkspaceID uuid.UUID
+	ProjectID   uuid.UUID
+	ResultID    uuid.UUID
+	Payload     []byte
+	ExecutionID uuid.UUID
+	SessionID   uuid.UUID
+}
+
+func (q *Queries) submitResult(ctx context.Context, arg submitResultParams) (ExecutionResult, error) {
+	row := q.db.QueryRow(ctx, submitResult,
+		arg.WorkspaceID,
+		arg.ProjectID,
+		arg.ResultID,
+		arg.Payload,
+		arg.ExecutionID,
+		arg.SessionID,
+	)
+	var i ExecutionResult
+	err := row.Scan(
+		&i.WorkspaceID,
+		&i.ProjectID,
+		&i.ID,
+		&i.ExecutionID,
+		&i.Payload,
+		&i.RecordedAt,
+	)
+	return i, err
 }

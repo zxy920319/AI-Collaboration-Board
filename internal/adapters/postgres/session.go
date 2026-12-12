@@ -20,3 +20,25 @@ func EndSession(ctx context.Context, pool *pgxpool.Pool, workspace, project, ses
 		return q.stopSessionWork(ctx, stopSessionWorkParams{WorkspaceID: workspace, ProjectID: project, SessionID: pgtype.UUID{Bytes: session, Valid: true}})
 	})
 }
+
+// SubmitResultParams identifies the validated submission and its owner.
+type SubmitResultParams = submitResultParams
+
+// SubmitResult locks the live session and actor before touching ticket rows.
+// A separate statement prevents the planner from reordering the two locks.
+func SubmitResult(ctx context.Context, pool *pgxpool.Pool, arg SubmitResultParams) (ExecutionResult, error) {
+	var result ExecutionResult
+	err := pgx.BeginTxFunc(ctx, pool, pgx.TxOptions{IsoLevel: pgx.ReadCommitted}, func(tx pgx.Tx) error {
+		q := New(tx)
+		_, err := q.lockLiveSession(ctx, lockLiveSessionParams{WorkspaceID: arg.WorkspaceID, ProjectID: arg.ProjectID, ID: arg.SessionID})
+		if err != nil {
+			return err
+		}
+		result, err = q.submitResult(ctx, arg)
+		return err
+	})
+	if err != nil {
+		return ExecutionResult{}, err
+	}
+	return result, nil
+}

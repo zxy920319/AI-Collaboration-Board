@@ -2,9 +2,12 @@ package postgres
 
 import (
 	"context"
+	"crypto/sha256"
 	"errors"
 	"fmt"
+	"github.com/jackc/pgx/v5/pgtype"
 	"testing"
+	"time"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
@@ -15,6 +18,8 @@ func testWork(t *testing.T, ctx context.Context, pool *pgxpool.Pool, w, p, owner
 	t.Helper()
 	q := New(pool)
 	check(t, q.RegisterTicket(ctx, RegisterTicketParams{WorkspaceID: w, ProjectID: p, ID: ticket}))
+	_, err := pool.Exec(ctx, "DELETE FROM ticket_work WHERE id=$1", ticket)
+	expectState(t, err, "23514")
 	var sessions [2]uuid.UUID
 	for i := range sessions {
 		actor := uuid.New()
@@ -110,20 +115,20 @@ func testWork(t *testing.T, ctx context.Context, pool *pgxpool.Pool, w, p, owner
 	before := len(events())
 	bad := submit
 	bad.Payload = []byte("[]")
-	_, err = q.SubmitResult(ctx, bad)
+	_, err = SubmitResult(ctx, pool, bad)
 	expectState(t, err, "23514")
 	if work().State != "in_progress" || len(events()) != before {
 		t.Fatal("partial completion")
 	}
 	wrong := submit
 	wrong.SessionID = winner
-	_, err = q.SubmitResult(ctx, wrong)
+	_, err = SubmitResult(ctx, pool, wrong)
 	if !errors.Is(err, pgx.ErrNoRows) {
 		t.Fatal("unrelated session submitted", err)
 	}
-	_, err = q.SubmitResult(ctx, submit)
+	_, err = SubmitResult(ctx, pool, submit)
 	check(t, err)
-	_, err = q.SubmitResult(ctx, submit)
+	_, err = SubmitResult(ctx, pool, submit)
 	if !errors.Is(err, pgx.ErrNoRows) {
 		t.Fatal("duplicate completion", err)
 	}
@@ -201,10 +206,46 @@ func testWork(t *testing.T, ctx context.Context, pool *pgxpool.Pool, w, p, owner
 	if stored.Sha256 != file.Sha256 {
 		t.Fatal(stored)
 	}
+	testShutdownRace(t, ctx, pool, w, p, owner)
 	for _, table := range []string{"collaboration_sessions", "executions", "audit_events", "execution_results", "receipts", "retrospectives", "attachments"} {
 		for _, stmt := range []string{"UPDATE " + table + " SET id=id", "DELETE FROM " + table} {
 			_, err = pool.Exec(ctx, stmt)
 			expectState(t, err, "23514")
 		}
+	}
+}
+func testShutdownRace(t *testing.T, ctx context.Context, pool *pgxpool.Pool, w, p, actor uuid.UUID) {
+	t.Helper()
+	q := New(pool)
+	ticket, session, snapshot, run := uuid.New(), uuid.New(), uuid.New(), uuid.New()
+	check(t, q.RegisterTicket(ctx, RegisterTicketParams{WorkspaceID: w, ProjectID: p, ID: ticket}))
+	_, err := q.RegisterSession(ctx, RegisterSessionParams{WorkspaceID: w, ProjectID: p, ID: session, ActorID: actor, DeviceID: uuid.New(), ProfileID: uuid.New(), NativeID: "shutdown"})
+	check(t, err)
+	raw := fmt.Sprintf(`{"ticket":{"id":"%s"}}`, ticket)
+	check(t, q.StoreSnapshot(ctx, StoreSnapshotParams{WorkspaceID: w, ProjectID: p, TicketID: ticket, ID: snapshot, CanonicalJson: raw, Digest: fmt.Sprintf("%x", sha256.Sum256([]byte(raw))), CreatedAt: pgtype.Timestamptz{Time: time.Now(), Valid: true}}))
+	_, err = q.ClaimTicket(ctx, ClaimTicketParams{WorkspaceID: w, ProjectID: p, TicketID: ticket, ExpectedVersion: 1, SessionID: session})
+	check(t, err)
+	_, err = q.StartExecution(ctx, StartExecutionParams{WorkspaceID: w, ProjectID: p, TicketID: ticket, ExecutionID: run, SnapshotID: snapshot, ExpectedVersion: 2, SessionID: session, WorkspaceReport: []byte("{}")})
+	check(t, err)
+	submit := SubmitResultParams{WorkspaceID: w, ProjectID: p, SessionID: session, ExecutionID: run, ResultID: uuid.New(), Payload: []byte("{}")}
+	start := make(chan struct{})
+	ended, submitted := make(chan error, 1), make(chan error, 1)
+	go func() { <-start; ended <- EndSession(ctx, pool, w, p, session) }()
+	go func() { <-start; _, err := SubmitResult(ctx, pool, submit); submitted <- err }()
+	close(start)
+	endErr, submitErr := <-ended, <-submitted
+	check(t, endErr)
+	work, err := q.GetWork(ctx, GetWorkParams{WorkspaceID: w, ProjectID: p, ID: ticket})
+	check(t, err)
+	execution, err := q.GetExecution(ctx, GetExecutionParams{WorkspaceID: w, ProjectID: p, ID: run})
+	check(t, err)
+	_, resultErr := q.GetResult(ctx, GetResultParams{WorkspaceID: w, ProjectID: p, ID: submit.ResultID})
+	if submitErr == nil {
+		check(t, resultErr)
+		if work.State != "done" || execution.State != "completed" {
+			t.Fatal(work, execution)
+		}
+	} else if !errors.Is(submitErr, pgx.ErrNoRows) || !errors.Is(resultErr, pgx.ErrNoRows) || execution.State != "stopped" || work.State != "in_progress" || work.SessionID.Valid {
+		t.Fatalf("inconsistent shutdown: %v %v %+v %+v", submitErr, resultErr, execution, work)
 	}
 }

@@ -209,6 +209,9 @@ $$;
 -- +goose StatementEnd
 CREATE TRIGGER session_event AFTER INSERT OR UPDATE ON collaboration_sessions
     FOR EACH ROW EXECUTE FUNCTION record_work_event('session.started','session.ended');
+-- Preserve ownership history until an explicit audited deletion exists.
+CREATE TRIGGER protect_ticket_work BEFORE DELETE ON ticket_work
+    FOR EACH ROW EXECUTE FUNCTION protect_revision();
 CREATE TRIGGER ticket_event AFTER INSERT OR UPDATE ON ticket_work
     FOR EACH ROW EXECUTE FUNCTION record_work_event('ticket.registered','ticket.changed');
 CREATE TRIGGER execution_event AFTER INSERT OR UPDATE ON executions
