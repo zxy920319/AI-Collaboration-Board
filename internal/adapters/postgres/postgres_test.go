@@ -171,7 +171,7 @@ func TestPostgres(t *testing.T) {
 	_, err = q.CreateDocument(ctx, spec)
 	check(t, err)
 	ticket := uuid.New()
-	raw := fmt.Sprintf(`{"ticket":{"id":"%s"}}`, ticket)
+	raw := fmt.Sprintf(`{"ticket":{"id":"%s","title":"a\u0000b"}}`, ticket)
 	snap := StoreSnapshotParams{WorkspaceID: w, ProjectID: pid, TicketID: ticket, ID: uuid.New(), CanonicalJson: raw, Digest: fmt.Sprintf("%x", sha256.Sum256([]byte(raw))), CreatedAt: pgtype.Timestamptz{Time: time.Now(), Valid: true}}
 	check(t, q.StoreSnapshot(ctx, snap))
 	originalID := snap.ID

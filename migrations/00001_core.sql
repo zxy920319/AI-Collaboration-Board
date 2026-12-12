@@ -94,7 +94,9 @@ CREATE TABLE context_snapshots (
     canonical_json text NOT NULL CHECK (octet_length(canonical_json) <= 524288),
     digest text NOT NULL CHECK (digest = encode(sha256(convert_to(canonical_json,'UTF8')), 'hex')),
     created_at timestamptz NOT NULL DEFAULT now(),
-    CHECK ((canonical_json::jsonb #>> '{ticket,id}') IS NOT DISTINCT FROM ticket_id::text),
+    -- jsonb rejects escaped NUL even in unrelated fields. Substitute only
+    -- in the ID check. Neither the stored text nor the digest is rewritten.
+    CHECK ((replace(canonical_json, E'\\u0000', E'\\u0001')::jsonb #>> '{ticket,id}') IS NOT DISTINCT FROM ticket_id::text),
     UNIQUE (workspace_id,project_id,ticket_id,digest),
     FOREIGN KEY (workspace_id,project_id) REFERENCES projects(workspace_id,id)
 );
