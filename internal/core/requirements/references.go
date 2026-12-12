@@ -19,12 +19,13 @@ const (
 )
 
 type Reference struct {
-	ID                                                    string
-	Kind                                                  ReferenceKind
-	Title, Locator, Provenance, AccessCondition, Language string
-	TicketIDs, SpecIDs                                    []string
-	Version                                               uint64
-	Archived                                              bool
+	AttachmentID, DirectoryGrantID, RelativePath, Availability string
+	ID                                                         string
+	Kind                                                       ReferenceKind
+	Title, Locator, Provenance, AccessCondition, Language      string
+	TicketIDs, SpecIDs                                         []string
+	Version                                                    uint64
+	Archived                                                   bool
 }
 
 func (p *Project) Reference(id string) (Reference, error) {
@@ -36,11 +37,32 @@ func (p *Project) Reference(id string) (Reference, error) {
 }
 
 func (p *Project) SaveReference(ref Reference, expected uint64) (Reference, error) {
+	return p.saveReference(ref, expected, false)
+}
+
+// SaveLinkedReference verifies the source binding inside the same project transaction.
+func (p *Project) SaveLinkedReference(ref Reference, expected uint64, verify func(projectID string, ref Reference) error) (Reference, error) {
+	if verify == nil {
+		return Reference{}, ErrInvalid
+	}
+	if err := verify(p.instructionsID, cloneReference(ref)); err != nil {
+		return Reference{}, err
+	}
+	return p.saveReference(ref, expected, true)
+}
+
+func (p *Project) saveReference(ref Reference, expected uint64, checked bool) (Reference, error) {
 	old, exists := p.references[ref.ID]
+	if !exists && len(p.references) >= 10000 {
+		return Reference{}, ErrInvalid
+	}
+	if !checked && (ref.Availability != "" || ref.AttachmentID != "" || ref.DirectoryGrantID != "" || ref.RelativePath != "" || old.AttachmentID != "" || old.DirectoryGrantID != "") {
+		return Reference{}, ErrInvalid
+	}
 	if old.Version != expected {
 		return Reference{}, ErrVersion
 	}
-	if old.Archived && (ref.Archived || ref.Kind != old.Kind || ref.Title != old.Title ||
+	if old.Archived && (ref.Archived || ref.AttachmentID != old.AttachmentID || ref.DirectoryGrantID != old.DirectoryGrantID || ref.RelativePath != old.RelativePath || ref.Kind != old.Kind || ref.Title != old.Title ||
 		ref.Locator != old.Locator || ref.Provenance != old.Provenance ||
 		ref.AccessCondition != old.AccessCondition || ref.Language != old.Language ||
 		!slices.Equal(ref.TicketIDs, old.TicketIDs) || !slices.Equal(ref.SpecIDs, old.SpecIDs)) {

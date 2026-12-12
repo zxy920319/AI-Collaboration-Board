@@ -105,3 +105,42 @@ the current ticket. Recording implementation requires
 matching completion or closure evidence, or a current published original.
 A repository report alone leaves verification pending. No new HTTP routes,
 persistent storage or production writes are included.
+
+## Attachments, drafts and recovery (WU-015, CORE-05)
+
+Use the authenticated workspace and the server's project binding for each
+operation. The server checks and audits the request, supplies fresh identities
+through `Access.Current`, and serializes project writes with archive and grant
+changes. Only the owner can upload or read original images. A project reader
+can read Reference metadata. A planner can link an attachment in that project
+or a relative path covered by a live project or session grant. The native
+adapter inspects metadata under an opened directory root. It never grants a
+directory based on a client path.
+
+The [native draft fixture](compat/private-drafts.json) comes from the desktop
+writer. The private file adapter uses a trusted, owner-specific profile
+directory with one writer. It refuses to overwrite an unreadable or differently
+owned store. Unknown Apply outcomes retain only the operation descriptor and
+preview. Pending commands remain inert after reopening. Drafts are excluded
+from logical exports.
+
+The [schema-2 fixture](compat/recovery.json) was exported from an isolated
+legacy SQLite workspace with one project and one PNG. The 54 collections,
+15 records and original bytes are checked by Go and the SQLite restore test.
+A snapshot adapter must supply the credential-free, project-filtered projection,
+including only relevant history. Go verifies the manifest, original bytes and
+metadata, binds Apply to the preview digest and rechecks authorization.
+The target must atomically recheck emptiness and record its replay receipt.
+Markdown is a project-only reading copy.
+
+### Verification and boundaries
+
+Run `go test ./...` for the Go contracts and restart tests. After `npm ci --ignore-scripts`, set `WITCHUP_LEGACY_PARITY=1` and run
+`go test -count=1 ./internal/core/recovery` to exercise the strict legacy
+graph, Markdown renderer and Sharp decoder through the isolated Node adapter.
+Run `node --test apps/api/test/core-recovery.test.ts` for the SQLite round trip.
+
+The M1 memory target keeps original history for owner inspection. It has no
+active execution or session store. Production persistence, HTTP wiring,
+real device recovery and cutover remain outside this check. No WU-015
+acceptance criteria were waived. Revert this change to remove the contracts.
