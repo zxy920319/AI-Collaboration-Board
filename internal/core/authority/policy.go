@@ -87,6 +87,12 @@ var ErrUnknownCredential = errors.New("unknown credential")
 // Check resolves the credential again for each decision, including command retries.
 // An auditor error prevents an otherwise permitted action from proceeding.
 func Check(ctx context.Context, verifier Verifier, auditor Auditor, credential string, operation Operation, now time.Time) (Decision, error) {
+	event, err := CheckEvent(ctx, verifier, auditor, credential, operation, now)
+	return event.Decision, err
+}
+
+// CheckEvent returns the audited principal for replay scoping without resolving credentials twice.
+func CheckEvent(ctx context.Context, verifier Verifier, auditor Auditor, credential string, operation Operation, now time.Time) (AuditEvent, error) {
 	event := AuditEvent{
 		WorkspaceID: operation.WorkspaceID,
 		ProjectID:   operation.ProjectID,
@@ -97,7 +103,7 @@ func Check(ctx context.Context, verifier Verifier, auditor Auditor, credential s
 	if credential != "" {
 		identity, err := verifier.Resolve(ctx, credential)
 		if err != nil && !errors.Is(err, ErrUnknownCredential) {
-			return "", err
+			return AuditEvent{}, err
 		}
 		if err == nil {
 			event.ActorID = identity.ActorID
@@ -106,9 +112,9 @@ func Check(ctx context.Context, verifier Verifier, auditor Auditor, credential s
 		}
 	}
 	if err := auditor.Record(ctx, event); err != nil {
-		return "", err
+		return AuditEvent{}, err
 	}
-	return event.Decision, nil
+	return event, nil
 }
 
 // Decide evaluates a trusted identity snapshot. Request handlers use Check

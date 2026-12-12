@@ -17,9 +17,14 @@ type Storage interface {
 }
 
 func Handler(storage Storage) http.Handler {
+	return HandlerWithProjects(storage, nil)
+}
+
+func HandlerWithProjects(storage Storage, projects *ProjectPreview) http.Handler {
 	router := chi.NewRouter()
 	router.Route("/api/v{version}", func(api chi.Router) {
 		api.Use(requireVersionOne)
+		api.Patch("/projects/{id}", projects.patch)
 		api.Get("/health/live", func(w http.ResponseWriter, _ *http.Request) {
 			status(w, http.StatusOK, "ok")
 		})
