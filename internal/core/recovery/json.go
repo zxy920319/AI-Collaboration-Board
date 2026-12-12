@@ -114,10 +114,10 @@ func integer(v any) int {
 	if !ok {
 		return -1
 	}
-	i, err := strconv.Atoi(string(n))
-	if err != nil {
+	i, err := canonical.SafeInteger(n)
+	if err != nil || int64(int(i)) != i {
 		return -1
 	}
-	return i
+	return int(i)
 }
 func str(v any) string { s, _ := v.(string); return s }

@@ -191,7 +191,7 @@ type Directory struct {
 type Grants func(id string) (Directory, bool)
 
 func (g Directory) permits(actor authority.Identity, project string) bool {
-	return g.Inspect != nil && (actor.Role == authority.Owner || g.ProjectID == project && (g.SessionID == "" || g.SessionID == actor.SessionID))
+	return g.Inspect != nil && g.ProjectID == project && (actor.Role == authority.Owner || g.SessionID == "" || g.SessionID == actor.SessionID)
 }
 
 func (s *Assets) SaveReference(a Access, p *requirements.Project, r requirements.Reference, expected uint64, grants Grants) (requirements.Reference, error) {
@@ -202,18 +202,18 @@ func (s *Assets) SaveReference(a Access, p *requirements.Project, r requirements
 	if p == nil || p.InstructionsID() != s.project {
 		return requirements.Reference{}, ErrDenied
 	}
-	validate := func(project string, ref requirements.Reference) error {
+	validate := func() error {
 		switch {
-		case ref.DirectoryGrantID != "":
-			path := strings.ReplaceAll(ref.RelativePath, "\\", "/")
-			if ref.AttachmentID != "" || !fs.ValidPath(path) || path == "." || strings.ContainsAny(path, ":\x00") {
+		case r.DirectoryGrantID != "":
+			path := strings.ReplaceAll(r.RelativePath, "\\", "/")
+			if r.AttachmentID != "" || !fs.ValidPath(path) || path == "." || strings.ContainsAny(path, ":\x00") {
 				return ErrInvalid
 			}
 			if grants == nil {
 				return ErrDenied
 			}
-			g, ok := grants(ref.DirectoryGrantID)
-			if !ok || !g.permits(actor, project) {
+			g, ok := grants(r.DirectoryGrantID)
+			if !ok || !g.permits(actor, s.project) {
 				return ErrDenied
 			}
 			found, err := g.Inspect(path)
@@ -225,11 +225,11 @@ func (s *Assets) SaveReference(a Access, p *requirements.Project, r requirements
 			} else {
 				r.Availability = "missing"
 			}
-		case ref.RelativePath != "":
+		case r.RelativePath != "":
 			return ErrInvalid
-		case ref.AttachmentID != "":
+		case r.AttachmentID != "":
 			s.mu.Lock()
-			_, exists := s.files[ref.AttachmentID]
+			_, exists := s.files[r.AttachmentID]
 			s.mu.Unlock()
 			if !exists {
 				return requirements.ErrNotFound
@@ -240,7 +240,7 @@ func (s *Assets) SaveReference(a Access, p *requirements.Project, r requirements
 		}
 		return nil
 	}
-	if err := validate(s.project, r); err != nil {
+	if err := validate(); err != nil {
 		return requirements.Reference{}, err
 	}
 	return p.SaveLinkedReference(r, expected, func(project string, ref requirements.Reference) error {

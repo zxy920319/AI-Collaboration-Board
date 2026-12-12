@@ -54,3 +54,25 @@ func TestMalformedEnvelope(t *testing.T) {
 		}
 	}
 }
+
+func TestCanonicalIntegerSpelling(t *testing.T) {
+	for _, raw := range []string{"1e3", "1000.0", "1000"} {
+		v, err := parse([]byte(raw))
+		if err != nil {
+			t.Fatal(err)
+		}
+		hash, err := hashValue(v)
+		if err != nil || hash != digest([]byte("1000")) || integer(v) != 1000 {
+			t.Fatal(raw)
+		}
+	}
+	for _, raw := range []string{"1.5", "9007199254740992", "1e999"} {
+		v, err := parse([]byte(raw))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := hashValue(v); err == nil || integer(v) != -1 {
+			t.Fatal(raw)
+		}
+	}
+}

@@ -4,12 +4,23 @@ package canonical
 import (
 	"encoding/json"
 	"errors"
+	"math"
 	"slices"
 	"strconv"
 	"unicode/utf8"
 )
 
 var ErrInvalid = errors.New("invalid canonical value")
+
+// SafeInteger follows JSON.parse and Number.isSafeInteger, including exponent
+// notation and normalization of negative zero.
+func SafeInteger(n json.Number) (int64, error) {
+	v, err := n.Float64()
+	if err != nil || math.Trunc(v) != v || v < -(1<<53-1) || v > 1<<53-1 {
+		return 0, ErrInvalid
+	}
+	return int64(v), nil
+}
 
 // Encode accepts values decoded using json.Decoder.UseNumber.
 func Encode(value any) ([]byte, error) { return appendCanonical(nil, value) }
@@ -26,8 +37,8 @@ func appendCanonical(dst []byte, value any) ([]byte, error) {
 		}
 		return appendJSONString(dst, item), nil
 	case json.Number:
-		number, err := item.Int64()
-		if err != nil || number < -(1<<53-1) || number > 1<<53-1 {
+		number, err := SafeInteger(item)
+		if err != nil {
 			return nil, ErrInvalid
 		}
 		return strconv.AppendInt(dst, number, 10), nil

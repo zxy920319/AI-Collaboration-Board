@@ -2,12 +2,14 @@
 package private
 
 import (
+	"bytes"
 	"errors"
 	"io"
 	"os"
 	"path/filepath"
 	"sync"
 
+	"github.com/zxy920319/witchup/internal/core/authority"
 	"github.com/zxy920319/witchup/internal/core/recovery"
 )
 
@@ -17,14 +19,13 @@ type DraftFile struct {
 	mu        sync.Mutex
 }
 
-func (d *DraftFile) load(a recovery.Access) (map[string]string, error) {
-	if _, err := a.Owner(); err != nil {
-		return nil, err
-	}
+var ErrDraftChanged = errors.New("draft store changed during save")
+
+func (d *DraftFile) readCurrent() ([]byte, error) {
 	name := filepath.Join(d.Directory, "drafts.json")
 	info, err := os.Lstat(name)
 	if errors.Is(err, os.ErrNotExist) {
-		return map[string]string{}, nil
+		return nil, nil
 	}
 	if err != nil {
 		return nil, err
@@ -45,16 +46,32 @@ func (d *DraftFile) load(a recovery.Access) (map[string]string, error) {
 	if err != nil {
 		return nil, err
 	}
-	return recovery.RestoreDrafts(a, raw)
+	return raw, nil
+}
+
+func (d *DraftFile) load(a recovery.Access) (map[string]string, []byte, error) {
+	if _, err := a.Owner(); err != nil {
+		return nil, nil, err
+	}
+	raw, err := d.readCurrent()
+	if err != nil {
+		return nil, nil, err
+	}
+	if raw == nil {
+		return map[string]string{}, nil, nil
+	}
+	entries, err := recovery.RestoreDrafts(a, raw)
+	return entries, raw, err
 }
 
 func (d *DraftFile) Load(a recovery.Access) (map[string]string, error) {
 	d.mu.Lock()
 	defer d.mu.Unlock()
-	return d.load(a)
+	entries, _, err := d.load(a)
+	return entries, err
 }
 
-// Set deletes on nil. Never replace a corrupt or differently owned file.
+// Set deletes on nil. Recheck the single-writer profile immediately before publication.
 func (d *DraftFile) Set(a recovery.Access, key string, value *string) error {
 	d.mu.Lock()
 	defer d.mu.Unlock()
@@ -65,7 +82,17 @@ func (d *DraftFile) Set(a recovery.Access, key string, value *string) error {
 	if err != nil {
 		return err
 	}
-	entries, err := d.load(a)
+	// Pin every identity refresh to this owner, even if a different
+	// authenticated profile becomes current during the save.
+	bound := a
+	bound.Current = func() authority.Identity {
+		id := a.Current()
+		if id.ActorID != owner {
+			return authority.Identity{}
+		}
+		return id
+	}
+	entries, previous, err := d.load(bound)
 	if err != nil {
 		return err
 	}
@@ -74,7 +101,7 @@ func (d *DraftFile) Set(a recovery.Access, key string, value *string) error {
 	} else {
 		entries[key] = *value
 	}
-	raw, err := recovery.EncodeDrafts(a, entries)
+	raw, err := recovery.EncodeDrafts(bound, entries)
 	if err != nil {
 		return err
 	}
@@ -97,5 +124,21 @@ func (d *DraftFile) Set(a recovery.Access, key string, value *string) error {
 	if err != nil || current != owner {
 		return recovery.ErrDenied
 	}
-	return os.Rename(f.Name(), filepath.Join(d.Directory, "drafts.json"))
+	name := filepath.Join(d.Directory, "drafts.json")
+	if previous == nil {
+		// Atomic create without replacing a file that appeared during the save.
+		err := os.Link(f.Name(), name)
+		if errors.Is(err, os.ErrExist) {
+			return ErrDraftChanged
+		}
+		return err
+	}
+	latest, err := d.readCurrent()
+	if err != nil {
+		return err
+	}
+	if !bytes.Equal(previous, latest) {
+		return ErrDraftChanged
+	}
+	return os.Rename(f.Name(), name)
 }

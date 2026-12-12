@@ -110,7 +110,10 @@ func TestOwnerAttachmentsAndScopedReferences(t *testing.T) {
 	if saved.Availability != "available" {
 		t.Fatal(saved)
 	}
-	_, err = s.Reference(agent, p, ref.ID)
+	stored, err := s.Reference(agent, p, ref.ID)
+	if stored.Availability != "available" {
+		t.Fatal(stored)
+	}
 	check(t, err, nil)
 	other := recovery.NewAssets(owner.Workspace, "other", decode)
 	_, err = other.SaveReference(owner, requirements.NewProject("other", "", nil), ref, 0, nil)
@@ -124,6 +127,10 @@ func TestOwnerAttachmentsAndScopedReferences(t *testing.T) {
 	_, err = s.SaveReference(agent, p, ref, 1, lookup)
 	check(t, err, recovery.ErrInvalid)
 	ref.AttachmentID = ""
+	grant.ProjectID = "different"
+	_, err = s.SaveReference(owner, p, ref, 1, lookup)
+	check(t, err, recovery.ErrDenied)
+	grant.ProjectID = project
 	_, err = s.SaveReference(agent, p, ref, 1, lookup)
 	check(t, err, recovery.ErrDenied)
 	grant.SessionID = "session"
@@ -245,6 +252,16 @@ func TestBundle(t *testing.T) {
 	check(t, err, recovery.ErrDenied)
 	p, err := tr.Preview(owner, target, key, out)
 	check(t, err, nil)
+	alternate := bytes.Replace(raw, []byte(`"schema_version": 2`), []byte(`"schema_version": 2.0`), 1)
+	alternate = bytes.Replace(alternate, []byte(`"byte_length": 95`), []byte(`"byte_length": 9.5e1`), 1)
+	if bytes.Equal(alternate, raw) {
+		t.Fatal("numeric fixture unchanged")
+	}
+	normalized, err := tr.Preview(owner, target, key, alternate)
+	check(t, err, nil)
+	if normalized != p {
+		t.Fatal(normalized)
+	}
 	if !p.CanApply || p.Hash != hash || p.Objects != 15 {
 		t.Fatal(p)
 	}
@@ -312,5 +329,61 @@ func TestLegacyBridge(t *testing.T) {
 	check(t, err, nil)
 	if !bytes.Contains(md, []byte(imageHash)) || bytes.Contains(md, []byte("iVBOR")) {
 		t.Fatal("markdown projection")
+	}
+}
+
+func TestDraftChangedBeforePublish(t *testing.T) {
+	for _, exists := range []bool{false, true} {
+		dir := t.TempDir()
+		store := private.DraftFile{Directory: dir}
+		name := filepath.Join(dir, "drafts.json")
+		if exists {
+			check(t, os.WriteFile(name, fixture(t, "private-drafts"), 0600), nil)
+		}
+		owner := access(authority.Owner)
+		concurrent := owner
+		newer := []byte(`{"owner":"another","drafts":{}}`)
+		swapped := false
+		concurrent.Current = func() authority.Identity {
+			files, err := filepath.Glob(filepath.Join(dir, "draft-*.tmp"))
+			check(t, err, nil)
+			if len(files) > 0 && !swapped {
+				swapped = true
+				check(t, os.WriteFile(name, newer, 0600), nil)
+			}
+			return owner.Current()
+		}
+		v := "{}"
+		err := store.Set(concurrent, "acb:draft:v1:new-project", &v)
+		check(t, err, private.ErrDraftChanged)
+		data, err := os.ReadFile(name)
+		check(t, err, nil)
+		if !swapped || !bytes.Equal(data, newer) {
+			t.Fatal("lost competing draft file")
+		}
+	}
+}
+
+func TestDraftNewFileAndOwnerSwitch(t *testing.T) {
+	store := private.DraftFile{Directory: t.TempDir()}
+	owner := access(authority.Owner)
+	draftKey := "acb:draft:v1:new-project"
+	value := "{}"
+	check(t, store.Set(owner, draftKey, &value), nil)
+	changed := owner
+	calls := 0
+	changed.Current = func() authority.Identity {
+		calls++
+		id := owner.Current()
+		if calls == 2 {
+			id.ActorID = "different"
+		}
+		return id
+	}
+	check(t, store.Set(changed, draftKey, nil), recovery.ErrDenied)
+	got, err := store.Load(owner)
+	check(t, err, nil)
+	if got[draftKey] != value {
+		t.Fatal(got)
 	}
 }
