@@ -3,8 +3,10 @@ package core
 import (
 	"crypto/rand"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
+	"mime"
 	"net/http"
 	"regexp"
 	"strings"
@@ -12,6 +14,7 @@ import (
 	"time"
 
 	"github.com/go-chi/chi/v5"
+	"github.com/google/uuid"
 	"github.com/zxy920319/witchup/internal/core/authority"
 	"github.com/zxy920319/witchup/internal/core/board"
 )
@@ -57,6 +60,29 @@ func (p *ProjectPreview) patch(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	id := chi.URLParam(r, "id")
+	if len(id) != 36 || uuid.Validate(id) != nil {
+		fail(400, "VALIDATION_FAILED")
+		return
+	}
+	media, _, err := mime.ParseMediaType(r.Header.Get("Content-Type"))
+	if err != nil || media != "application/json" {
+		fail(400, "VALIDATION_FAILED")
+		return
+	}
+	// Read through trailing whitespace before locking so over-limit bodies
+	// cannot be mistaken for malformed JSON or delay other writers.
+	body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 512*1024))
+	var tooLarge *http.MaxBytesError
+	if errors.As(err, &tooLarge) {
+		fail(413, "PAYLOAD_TOO_LARGE")
+		return
+	}
+	var input map[string]*string
+	if err != nil || json.Unmarshal(body, &input) != nil || len(input) != 1 || input["name"] == nil {
+		fail(400, "VALIDATION_FAILED")
+		return
+	}
+
 	token := ""
 	if parts := strings.Fields(r.Header.Get("Authorization")); len(parts) == 2 && strings.EqualFold(parts[0], "Bearer") {
 		token = parts[1]
@@ -96,12 +122,6 @@ func (p *ProjectPreview) patch(w http.ResponseWriter, r *http.Request) {
 		fail(400, "VALIDATION_FAILED")
 		return
 	}
-	var input map[string]*string
-	decoder := json.NewDecoder(http.MaxBytesReader(w, r.Body, 8192))
-	if decoder.Decode(&input) != nil || len(input) != 1 || input["name"] == nil || decoder.Decode(new(any)) != io.EOF {
-		fail(400, "VALIDATION_FAILED")
-		return
-	}
 	name := *input["name"]
 	// The instance fixes workspace, project and operation. Name is the entire
 	// canonical payload for this slice of the legacy PATCH contract.
@@ -124,7 +144,7 @@ func (p *ProjectPreview) patch(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		if err := p.project.UpdateProject(d.Version, name, d.Description, d.Archived); err != nil {
-			fail(422, err.Error())
+			fail(projectError(err))
 			return
 		}
 		d = p.project.Details()
@@ -145,5 +165,22 @@ func (p *ProjectPreview) view(d board.Details) map[string]any {
 		"background":   map[string]any{"kind": "solid", "asset_id": nil, "color": "#f5f2eb", "shade_percent": 0, "photographer": nil, "source_url": nil},
 		"counts":       map[string]int{"todo": 0, "in_progress": 0, "done": 0},
 		"work_summary": map[string]any{"effective_leaves": 0, "done_leaves": 0, "blocked_leaves": 0, "last_report_at": nil},
+	}
+}
+
+func projectError(err error) (int, string) {
+	switch {
+	case errors.Is(err, board.ErrInvalid):
+		return 422, "VALIDATION_FAILED"
+	case errors.Is(err, board.ErrArchived):
+		return 409, "ARCHIVED"
+	case errors.Is(err, board.ErrActiveExecution):
+		return 409, "ACTIVE_EXECUTION"
+	case errors.Is(err, board.ErrVersion):
+		return 412, "VERSION_MISMATCH"
+	case errors.Is(err, board.ErrNotFound):
+		return 404, "NOT_FOUND"
+	default:
+		return 503, "SERVICE_UNAVAILABLE"
 	}
 }

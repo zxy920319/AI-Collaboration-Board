@@ -10,7 +10,17 @@
       "status": 428,
       "code": "PRECONDITION_REQUIRED",
       "persistedName": "Original",
-      "replayed": false
+      "replayed": false,
+      "envelope": {
+        "error": {
+          "code": "PRECONDITION_REQUIRED",
+          "message": "PRECONDITION_REQUIRED",
+          "retryable": false
+        },
+        "meta": {
+          "request_id": "<request>"
+        }
+      }
     },
     {
       "name": "missing idempotency key",
@@ -20,7 +30,17 @@
       "status": 428,
       "code": "PRECONDITION_REQUIRED",
       "persistedName": "Original",
-      "replayed": false
+      "replayed": false,
+      "envelope": {
+        "error": {
+          "code": "PRECONDITION_REQUIRED",
+          "message": "PRECONDITION_REQUIRED",
+          "retryable": false
+        },
+        "meta": {
+          "request_id": "<request>"
+        }
+      }
     },
     {
       "name": "successful update",
@@ -29,7 +49,46 @@
       "nameValue": "Revised",
       "status": 200,
       "persistedName": "Revised",
-      "replayed": false
+      "replayed": false,
+      "envelope": {
+        "data": {
+          "id": "<project>",
+          "etag": "\"project-<project>-v2\"",
+          "key": "PARITY",
+          "name": "Revised",
+          "description": "",
+          "workspace_id": "<workspace>",
+          "default_ticket_type": "general",
+          "directory_grant_id": null,
+          "archived": false,
+          "background": {
+            "kind": "solid",
+            "asset_id": null,
+            "color": "#f5f2eb",
+            "shade_percent": 0,
+            "photographer": null,
+            "source_url": null
+          },
+          "row_version": 2,
+          "counts": {
+            "todo": 0,
+            "in_progress": 0,
+            "done": 0
+          },
+          "created_at": "<created>",
+          "repository": null,
+          "repository_configuration_revision": 0,
+          "work_summary": {
+            "effective_leaves": 0,
+            "done_leaves": 0,
+            "blocked_leaves": 0,
+            "last_report_at": null
+          }
+        },
+        "meta": {
+          "request_id": "<request>"
+        }
+      }
     },
     {
       "name": "repeat with original ETag",
@@ -38,7 +97,47 @@
       "nameValue": "Revised",
       "status": 200,
       "persistedName": "Revised",
-      "replayed": true
+      "replayed": true,
+      "envelope": {
+        "data": {
+          "id": "<project>",
+          "etag": "\"project-<project>-v2\"",
+          "key": "PARITY",
+          "name": "Revised",
+          "description": "",
+          "workspace_id": "<workspace>",
+          "default_ticket_type": "general",
+          "directory_grant_id": null,
+          "archived": false,
+          "background": {
+            "kind": "solid",
+            "asset_id": null,
+            "color": "#f5f2eb",
+            "shade_percent": 0,
+            "photographer": null,
+            "source_url": null
+          },
+          "row_version": 2,
+          "counts": {
+            "todo": 0,
+            "in_progress": 0,
+            "done": 0
+          },
+          "created_at": "<created>",
+          "repository": null,
+          "repository_configuration_revision": 0,
+          "work_summary": {
+            "effective_leaves": 0,
+            "done_leaves": 0,
+            "blocked_leaves": 0,
+            "last_report_at": null
+          }
+        },
+        "meta": {
+          "request_id": "<request>",
+          "replayed": true
+        }
+      }
     },
     {
       "name": "same key with new payload",
@@ -48,7 +147,17 @@
       "status": 409,
       "code": "IDEMPOTENCY_KEY_REUSED",
       "persistedName": "Revised",
-      "replayed": false
+      "replayed": false,
+      "envelope": {
+        "error": {
+          "code": "IDEMPOTENCY_KEY_REUSED",
+          "message": "IDEMPOTENCY_KEY_REUSED",
+          "retryable": false
+        },
+        "meta": {
+          "request_id": "<request>"
+        }
+      }
     },
     {
       "name": "stale ETag with fresh key",
@@ -58,7 +167,17 @@
       "status": 412,
       "code": "VERSION_MISMATCH",
       "persistedName": "Revised",
-      "replayed": false
+      "replayed": false,
+      "envelope": {
+        "error": {
+          "code": "VERSION_MISMATCH",
+          "message": "VERSION_MISMATCH",
+          "retryable": false
+        },
+        "meta": {
+          "request_id": "<request>"
+        }
+      }
     }
   ]
 }

@@ -3,9 +3,11 @@ package core
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"reflect"
 	"strings"
 	"sync"
 	"testing"
@@ -13,6 +15,7 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/zxy920319/witchup/internal/core/authority"
+	"github.com/zxy920319/witchup/internal/core/board"
 )
 
 type testAccess struct {
@@ -42,6 +45,7 @@ func TestProjectUpdateFixture(t *testing.T) {
 		InitialName string
 		Scenarios   []struct {
 			Name, Etag, Key, NameValue, Code, PersistedName string
+			Envelope                                        json.RawMessage
 			Status                                          int
 			Replayed                                        bool
 		}
@@ -91,6 +95,11 @@ func TestProjectUpdateFixture(t *testing.T) {
 		}
 		if w.Code != s.Status || json.Unmarshal(w.Body.Bytes(), &result) != nil || result.Meta.RequestID == "" || result.Error.Code != s.Code || result.Error.Message != s.Code || result.Error.Retryable || result.Meta.Replayed != s.Replayed {
 			t.Fatalf("%s: %d %s", s.Name, w.Code, w.Body)
+		}
+		expected := strings.NewReplacer("<request>", result.Meta.RequestID, "<project>", id, "<workspace>", preview.workspace, "<created>", preview.created).Replace(string(s.Envelope))
+		var actual, want any
+		if json.Unmarshal(w.Body.Bytes(), &actual) != nil || json.Unmarshal([]byte(expected), &want) != nil || !reflect.DeepEqual(actual, want) {
+			t.Fatalf("%s: got %s want %s", s.Name, w.Body, expected)
 		}
 		after := preview.project.Details()
 		if after.Name != s.PersistedName {
@@ -164,5 +173,66 @@ func TestProjectUpdateFixture(t *testing.T) {
 	}
 	if retry("fixture") != 200 || preview.project.Details().Name != "Concurrent" {
 		t.Fatal("old replay overwrote newer data")
+	}
+}
+
+func TestProjectRequestValidation(t *testing.T) {
+	id := uuid.NewString()
+	a := &testAccess{identity: authority.Identity{Role: authority.Owner, ActorID: "owner", WorkspaceID: "workspace", ExpiresAt: time.Now().Add(time.Hour)}}
+	preview, err := NewProjectPreview("workspace", id, "PARITY", "Original", a, a)
+	if err != nil {
+		t.Fatal(err)
+	}
+	handler := HandlerWithProjects(a, preview)
+	const valid = `{"name":"Revised"}`
+	const invalid = "VALIDATION_FAILED"
+	for _, tc := range []struct {
+		label, path, media, body string
+		status                   int
+		code                     string
+	}{
+		{"malformed id", "bad", "application/json", valid, 400, invalid},
+		{"unknown project", uuid.NewString(), "application/json", valid, 404, "NOT_FOUND"},
+		{"not JSON", id, "text/plain", valid, 400, invalid},
+		{"unknown field", id, "application/json", `{"name":"a","extra":1}`, 400, invalid},
+		{"null", id, "application/json", `{"name":null}`, 400, invalid},
+		{"blank", id, "application/json", `{"name":" "}`, 422, invalid},
+		{"oversize", id, "application/json", valid + strings.Repeat(" ", 512*1024-len(valid)+1), 413, "PAYLOAD_TOO_LARGE"},
+		{"at limit", id, "application/json; charset=utf-8", valid + strings.Repeat(" ", 512*1024-len(valid)), 200, ""},
+	} {
+		t.Run(tc.label, func(t *testing.T) {
+			r := httptest.NewRequest(http.MethodPatch, "/api/v1/projects/"+tc.path, strings.NewReader(tc.body))
+			r.Header.Set("Authorization", "Bearer fixture")
+			r.Header.Set("Content-Type", tc.media)
+			r.Header.Set("If-Match", projectTag(preview.project.Details()))
+			r.Header.Set("Idempotency-Key", uuid.NewString())
+			before := preview.project.Details()
+			w := httptest.NewRecorder()
+			handler.ServeHTTP(w, r)
+			var result struct{ Error struct{ Code string } }
+			if w.Code != tc.status || json.Unmarshal(w.Body.Bytes(), &result) != nil || result.Error.Code != tc.code {
+				t.Fatalf("%d %s", w.Code, w.Body)
+			}
+			if tc.status != 200 && before != preview.project.Details() {
+				t.Fatal("rejected update mutated project")
+			}
+		})
+	}
+}
+
+func TestProjectError(t *testing.T) {
+	for _, tc := range []struct {
+		err    error
+		status int
+		code   string
+	}{
+		{board.ErrArchived, 409, "ARCHIVED"}, {board.ErrActiveExecution, 409, "ACTIVE_EXECUTION"},
+		{board.ErrInvalid, 422, "VALIDATION_FAILED"}, {board.ErrVersion, 412, "VERSION_MISMATCH"},
+		{board.ErrNotFound, 404, "NOT_FOUND"}, {context.DeadlineExceeded, 503, "SERVICE_UNAVAILABLE"},
+	} {
+		status, code := projectError(fmt.Errorf("private detail: %w", tc.err))
+		if status != tc.status || code != tc.code {
+			t.Errorf("%v: %d %s", tc.err, status, code)
+		}
 	}
 }
