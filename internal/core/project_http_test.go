@@ -18,6 +18,7 @@ import (
 type testAccess struct {
 	identity authority.Identity
 	events   []authority.AuditEvent
+	auditErr error
 }
 
 func (a *testAccess) Resolve(_ context.Context, token string) (authority.Identity, error) {
@@ -28,7 +29,7 @@ func (a *testAccess) Resolve(_ context.Context, token string) (authority.Identit
 }
 func (a *testAccess) Record(_ context.Context, e authority.AuditEvent) error {
 	a.events = append(a.events, e)
-	return nil
+	return a.auditErr
 }
 func (*testAccess) Ping(context.Context) error { return nil }
 
@@ -136,6 +137,18 @@ func TestProjectUpdateFixture(t *testing.T) {
 
 	a.identity.Revoked = false
 	a.identity.ProjectScopes[id][authority.PlanWrite] = true
+	a.auditErr = context.DeadlineExceeded
+	failed := patch("fixture", keys["update"], initial, `{"name":"Revised"}`)
+	var outage struct {
+		Error struct {
+			Code      string
+			Retryable bool
+		}
+	}
+	if failed.Code != http.StatusServiceUnavailable || json.Unmarshal(failed.Body.Bytes(), &outage) != nil || outage.Error.Code != "AUTHORITY_UNAVAILABLE" || !outage.Error.Retryable {
+		t.Fatal(failed.Body.String())
+	}
+	a.auditErr = nil
 	var group sync.WaitGroup
 	key := uuid.NewString()
 	for range 20 {

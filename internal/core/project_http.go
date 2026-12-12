@@ -50,7 +50,7 @@ func (p *ProjectPreview) patch(w http.ResponseWriter, r *http.Request) {
 	meta := map[string]any{"request_id": rand.Text()}
 	fail := func(status int, code string) {
 		w.WriteHeader(status)
-		_ = json.NewEncoder(w).Encode(map[string]any{"error": map[string]any{"code": code, "message": code, "retryable": false}, "meta": meta})
+		_ = json.NewEncoder(w).Encode(map[string]any{"error": map[string]any{"code": code, "message": code, "retryable": status == http.StatusServiceUnavailable}, "meta": meta})
 	}
 	if p == nil {
 		fail(401, "UNAUTHENTICATED")
